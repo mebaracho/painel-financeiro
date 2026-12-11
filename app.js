@@ -175,82 +175,210 @@ function renderGrafico(k){
   const bi=vals.indexOf(Math.max(...vals)),wi=vals.indexOf(Math.min(...vals));
   $("hnote").textContent=`Melhor mês: ${short(ks[bi])} (${brl(vals[bi])}). Pior: ${short(ks[wi])} (${brl(vals[wi])}). ${dados.some(d=>d.prev)?"* Ainda pode mudar. ":""}Toque numa barra para abrir o mês.`;
 }
-function render(){
-const k=S.cur;const m=metas();$("mlabel").textContent=cap(lab(k));$("ftitle").textContent="Fechar "+lab(k);$("prev").disabled=k<=MIN;
-{const ys=[...new Set(Object.keys(S.meses).filter(x=>x>=MIN).map(x=>x.slice(0,4)).concat(curKey.slice(0,4)))].sort();if(!ys.includes(String(S.year)))S.year=ys.includes(curKey.slice(0,4))?curKey.slice(0,4):ys[ys.length-1];S.years=ys}
-const f=S.meses[k];const L=S.lanc.filter(x=>mesDe(x)===k);
-if(!S.ready){return}
-{const fl=f&&Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];const st=!f?["Sem dados","var(--g)"]:f.aberto?["Em aberto · fatura ainda pode mudar","var(--y)"]:f.previsto&&fl.length?["Incompleto · faltam "+fl.length+(fl.length===1?" valor":" valores"),"var(--y)"]:f.previsto?["Previsão · mês em andamento","var(--y)"]:f&&tot(f).ep>0?["Fechado, mas inclui "+brl0(tot(f).ep)+" de renda prevista","var(--b)"]:["Fechado · conferido com extrato","var(--ok)"];$("mstat").textContent=st[0];$("mstat").style.background=st[1]}
-// título
-if(!f){$("title").textContent=cap(MES[+k.slice(5)-1])+" ainda não foi fechado";$("subt").textContent="Lance os números do mês em “Fechar o mês”, ou mande os prints para o Claude.";}
-else if(f.aberto){const nm=cap(MES[+k.slice(5)-1]);$("title").textContent=nm+" ainda em aberto";$("subt").textContent=`Até agora: fatura Santander ${brl(f.santander)}${f.inter?", fatura Inter "+brl(f.inter):""}. O saldo só sai quando o mês fechar.`;}
-else{const t=tot(f);const nm=cap(MES[+k.slice(5)-1]);const fl=Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];const sf0=typeof f.saldoSantander==="number"?f.saldoSantander:null;const ini=typeof f.saldoSantanderIni==="number"?f.saldoSantanderIni:(sf0!==null?sf0-t.l:null);const rv=n(f.resgate)-n(f.aplicado);const resv=rv>0?` Além disso, ${brl(rv)} saíram da reserva.`:rv<0?` Além disso, ${brl(-rv)} foram guardados na reserva.`:"";
-if(f.previsto){$("title").textContent=fl.length?(t.l<0?`${nm}: pelo menos ${brl(-t.l)} no vermelho`:`${nm}: sobra no máximo ${brl(t.l)}`):(t.l<0?`Previsão: ${nm} fecha ${brl(-t.l)} no vermelho`:`Previsão: ${nm} sobra ${brl(t.l)}`);
-$("subt").textContent=(fl.length?`Conta só o que já tem comprovante ou data marcada. Ainda faltam: ${fl.join(", ")}.`:`Conta o que já tem comprovante e o que tem data marcada até o fim do mês.`)+(sf0!==null?` Hoje a conta Santander está em ${brl(sf0)}.`:"")+resv}
-else{$("title").textContent=sf0!==null?`${nm} fechou com a conta em ${brl(sf0)}${sf0<0?" (no vermelho)":""}`:(t.l<0?`${nm} fechou ${brl(-t.l)} no vermelho`:`${nm} sobrou ${brl(t.l)}`);
-$("subt").textContent=(t.l<0?`Saiu ${brl(-t.l)} a mais do que entrou, somando os 3 bancos.`:`Entrou ${brl(t.l)} a mais do que saiu, somando os 3 bancos.`)+(sf0!==null&&ini!==null&&ini<0&&sf0<0?(sf0>=ini?` A dívida do cheque especial caiu de ${brl(-ini)} para ${brl(-sf0)}.`:` A dívida do cheque especial subiu de ${brl(-ini)} para ${brl(-sf0)}.`):"")+resv}}
-// anel
-const t=f?tot(f):{e:0,s:0,l:0};
-const B=bank(f)||{sc:0,so:0,ic:0,io:0,ix:0,bc:0,bo:0,bx:0};const segs=[{k:"Santander · cartão",v:B.sc,c:"var(--bs)"},{k:"Santander · conta",v:B.so,c:"var(--bs)",a:.45},{k:"Inter · cartão",v:n(B.ic),c:"var(--bi)"},{k:"Inter · conta",v:n(B.io),c:"var(--bi)",a:.45},{k:"Inter · conta e cartão (sem extrato)",v:B.ix,c:"var(--bi)"},{k:"BB · cartão",v:n(B.bc),c:"var(--bb)"},{k:"BB · conta",v:n(B.bo),c:"var(--bb)",a:.45},{k:"BB · conta e cartão",v:B.bx,c:"var(--bb)"},{k:f&&f.aberto?"Ainda não comprometido":"Entrou a mais",v:Math.max(t.l,0),c:"var(--ok)"}];
-{const fech=f&&!f.aberto,tt=Math.max(t.e,t.s,1),sv=segs.filter(x=>x.v>0&&!/^(Ainda não|Entrou a mais)/.test(x.k));
-$("flow").innerHTML=!f?`<p class="note">Sem números para ${esc(lab(k))} ainda.</p>`:`<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${brl(t.e)}"><i class="kc" style="--bc:var(--ink);width:${t.e/tt*100}%"></i></div><span class="num">${brl(t.e)}</span></div><div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${brl(t.s)}">${sv.map(x=>`<i class="${x.a?"ka":"kc"}" title="${esc(x.k)}: ${brl(x.v)}" style="--bc:${x.c};width:${x.v/tt*100}%"></i>`).join("")}</div><span class="num">${brl(t.s)}</span></div>`+(f&&n(f.resgate)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.resgate)} foram tirados da reserva.</p>`:"")+(f&&n(f.aplicado)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.aplicado)} foram guardados na reserva.</p>`:"")+(f&&!fech?`<p class="note" style="margin:0">Mês em aberto: as saídas ainda podem crescer.</p>`:"")}
-// cartões
-const res=f&&typeof f.reserva==="number"?f.reserva:null;const sf=f&&typeof f.saldoSantander==="number"?f.saldoSantander:null;
-// por categoria
-const sum=(fn)=>L.filter(fn).reduce((a,x)=>a+n(x.valor),0);
-const fora=c=>sum(x=>x.cat===c&&x.meio!=="Caju");const caju=c=>sum(x=>x.cat===c&&x.meio==="Caju");
-const ap=(m.aportes||DEF.aportes).filter(a=>a.de<=k).sort((a,b)=>a.de<b.de?-1:1).pop();const apMeta=ap?n(ap.valor):0;const apFeito=fora("Reserva/Investimento")+caju("Reserva/Investimento");
-{const L=(m.aportes||[]).slice().sort((x,y)=>x.de<y.de?-1:1);$("aportes").hidden=!L.length;$("aportes").textContent=L.length?"Cronograma de aportes: "+L.map(x=>(x.de<MIN?"início":"a partir de "+short(x.de))+" "+brl0(n(x.valor))).join(", ")+". Para mudar, peça ao Claude.":""}
-$("metlist").innerHTML=meter("Teto fatura Santander",n(f?.santander),m.tetoSantander)+meter("Teto fatura Inter",f&&has(f,"interCartao")?n(f.interCartao):n(f?.inter),m.tetoInter)+meter("Aporte na reserva",apFeito,apMeta,{color:"var(--ok)",tag:apFeito>=apMeta?tag("ok","feito"):tag("low","faltam "+brl(apMeta-apFeito))})+meter(m.reservaPrazo?"Reserva até "+short(m.reservaPrazo):"Reserva",res||0,m.reservaMeta,{color:"var(--ok)",tag:tag(res>=m.reservaMeta?"ok":"low",Math.round((res||0)/m.reservaMeta*100)+"%")});
-$("mpend").hidden=!!m.aceitas;const cj=m.caju;$("cajuh").textContent="Caju · "+brl0(Object.values(cj).reduce((a,b)=>a+n(b),0));const cajuC={"Saúde":["Saúde"],"Mobilidade":["Mobilidade"],"Alimentação (necessidade)":["Alimentação (necessidade)"],"Alimentação (desejo)":["Alimentação (desejo)"],"Cultura e assinaturas":["Assinaturas","Cultura e lazer"]};const temC=c=>L.some(x=>x.meio==="Caju"&&(cajuC[c]||[c]).includes(x.cat));
-const cajuV={"Saúde":caju("Saúde"),"Mobilidade":caju("Mobilidade"),"Alimentação (necessidade)":caju("Alimentação (necessidade)"),"Alimentação (desejo)":caju("Alimentação (desejo)"),"Cultura e assinaturas":caju("Assinaturas")+caju("Cultura e lazer")};
-const semC=!L.some(x=>x.meio==="Caju"),semF=!L.some(x=>x.meio!=="Caju");
-$("cajulist").innerHTML=semC?`<p class="note">Nenhum gasto do Caju lançado em ${esc(lab(k))}. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>`:Object.keys(cj).map(c=>{const lb=c==="Alimentação (necessidade)"?"Mercado e marmitas":c==="Alimentação (desejo)"?"Lazer de comida":c;return temC(c)?meter(lb,cajuV[c]||0,n(cj[c])):vazio(lb,n(cj[c]))}).join("");
-const temG=g=>L.some(x=>x.meio!=="Caju"&&CATS.some(c=>c[0]===x.cat&&c[1]===g));
-const grp=g=>CATS.filter(c=>c[1]===g).reduce((a,c)=>a+fora(c[0]),0);
-$("grplist").innerHTML=semF?`<p class="note">Nenhum gasto lançado fora do Caju em ${esc(lab(k))}.</p>`:["Necessidades","Desejos","Futuro"].map(g=>!temG(g)?vazio(g,m.grupos[g]):g==="Futuro"?meter(g,grp(g),m.grupos[g],{color:"var(--b)",tag:grp(g)>=m.grupos[g]?tag("ok","meta batida"):tag("low","abaixo da meta")}):meter(g,grp(g),m.grupos[g])).join("");
-// alertas
-const rota=["Mobilidade","Alimentação (necessidade)","Alimentação (desejo)"].reduce((a,c)=>a+fora(c),0);const roupa=fora("Roupa de trabalho"),ecom=fora("E-commerce");
-$("alerts").innerHTML=(rota>0?meter("Comida ou Uber fora do Caju",rota,0,{tag:tag("over","erro de rota"),right:"deve ser zero"}):vazio("Comida ou Uber fora do Caju",0,"deve ser zero"))+(roupa<=0?vazio("Roupa de trabalho",0,"só com a sobra do salário"):meter("Roupa de trabalho",roupa,0,{color:"var(--pe)",tag:roupa>0&&f&&t.l<0?tag("over","comprou sem sobra"):tag("ok","ok"),right:"só com a sobra do salário"}));
-// próximos
-const C=S.comp||{parcelas:[],fixos:[]};
-{const tdy=new Date().toISOString().slice(0,10);const BK=[["Santander","santander"],["Inter","interCartao"],["BB","bbCartao"]];const pad=x=>String(x).padStart(2,"0");
-S.compFn=mk=>{const F=S.meses[mk]||{};const it=[];const known={};
-for(const[b,key]of BK){const v=has(F,key)?F[key]:b==="Inter"&&has(F,"inter")?F.inter:null;known[b]=v;
-if(v!==null)it.push({t:"Fatura "+b+(F.aberto||F.previsto?" (até hoje)":""),v,b,src:"fatura"});
-else (C.parcelas||[]).filter(p=>(p.meio||"Santander")===b&&p.de&&p.de<=mk&&p.ate>=mk).forEach(p=>it.push({t:p.item+" (parcela)",v:n(p.valor),b,src:"parcela"}))}
-for(const x of (C.fixos||[]).filter(x=>x.bolso==="Salário")){if(x.meio==="Santander"||x.meio==="Inter"){const d=n(x.dia)||1;const cm=x.meio==="Santander"?(d<=29?addM(mk,-1):addM(mk,-2)):(d<=18?mk:addM(mk,-1));const dt=cm+"-"+pad(d);if(known[x.meio]!==null&&dt<=tdy)continue;it.push({t:x.item,v:n(x.valor),b:x.meio,src:x.tipo==="variável"?"var":"fixo"})}else it.push({t:x.item,v:n(x.valor),b:"",src:x.tipo==="variável"?"var":"fixo"})}
-return it};
+/* ---- Tela Mês ----
+   render() só organiza: calcula os números do mês uma vez (contextoDoMes) e chama uma função por bloco.
+   Cada bloco roda dentro de bloco(): se um deles quebrar, só ele mostra o aviso (com saída para tentar de novo)
+   e o resto da tela continua funcionando. */
+function bloco(nome,alvo,fn,curto){
+  try{fn()}catch(e){
+    console.error("Erro no bloco «"+nome+"»:",e);
+    const el=$(alvo);if(!el)return;
+    el.hidden=false;
+    if(curto){el.textContent=curto;return}
+    const aviso=`Não deu para mostrar «${esc(nome)}». <button type="button" class="tentar" data-tentar>Tentar de novo</button>`;
+    el.innerHTML=el.tagName==="TBODY"?`<tr><td colspan="6" role="alert">${aviso}</td></tr>`:`<p class="note erro-bloco" role="alert">${aviso}</p>`;
+  }
 }
-{const b=bank(f);const r=(l,v,d)=>`<div class="row"><span class="lb ${/^Cart/.test(l)?"kc":/^Conta ·/.test(l)?"ka":""}">${esc(l)}</span><span class="num" style="font-weight:600">${v===null?'<span class="na">sem extrato</span>':brl(v)}</span>${d?`<div class="vl"><span>${esc(d)}</span></div>`:""}</div>`;const sv=kk=>f&&has(f,kk)?f[kk]:null;const parts=a=>a.filter(x=>x[1]>0).map(x=>x[0]+" "+brl(x[1])).join(" · ");
-$("banklist").innerHTML=!b?`<p class="note">Sem dados deste mês.</p>`:[["Santander","var(--bs)","santander",r("Cartão · fatura do mês",has(f,"santander")?b.sc:null)+r("Conta · saiu",["casa","pix","juros","outros"].some(x=>has(f,x))?b.so:null,parts([["Casa",n(f.casa)],["Pix e débito",n(f.pix)],["Juros",n(f.juros)],["Outros",n(f.outros)]]))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoSantander"))],
-["Inter","var(--bi)","inter",r("Cartão · fatura do mês",b.ic)+r("Conta · saiu",b.io,b.ic===null&&b.ix>0?`Sem extrato separado: ${brl(b.ix)} foram do Santander e do BB para o Inter`:"")+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoInter"))],
-["Banco do Brasil","var(--bb)","bb",r("Cartão · fatura do mês",b.bc)+r("Conta · saiu",b.bo,b.bc===null&&b.bx>0?`Sem extrato separado: ${brl(b.bx)} entre conta e cartão`:(b.bo?"Tarifas":""))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoBB"))]].map(x=>`<div class="bk" id="bancos-${x[2]}" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[3]}</div>`).join("");}
-const ob=f&&f.obs?String(f.obs):"";$("mnotes").hidden=!ob;$("mobs").textContent=ob;
-{const A=[];const add=(lv,t,d,v,h)=>A.push({lv,t,d,v,h});
-if(f){const t2=tot(f),pv=!!f.previsto,ab=!!f.aberto,sfa=has(f,"saldoSantander")?f.saldoSantander:null;
-if(!ab&&t2.l<0)add("hi",pv?"Vai faltar dinheiro este mês":"Saiu mais do que entrou",pv?"Para fechar no zero: cortar gastos até o fim do mês ou cobrir com outra entrada.":"A diferença virou dívida no cheque especial ou saiu de outro lugar.","",pv?"#dinheiro":"#dinheiro");
-if(sfa!==null&&sfa<0)add("hi","Conta Santander no cheque especial",`Hoje em ${brl(sfa)}. Juros de 8% ao mês sobre o que ficar negativo.`,"","#bancos-santander");
-if(n(f.juros)>0)add("md","Juros e IOF do cheque especial",`${brl(n(f.juros))} pagos só por estar no vermelho.`,"","#bancos-santander");
-const fs=n(f.santander),fi=has(f,"interCartao")?n(f.interCartao):n(f.inter);
-if(fs>m.tetoSantander)add("md","Fatura Santander acima do teto",`Passou ${brl(fs-m.tetoSantander)} do teto proposto.`,"","#metas");
-if(fi>m.tetoInter)add("md","Fatura Inter acima do teto",`Passou ${brl(fi-m.tetoInter)} do teto proposto.`,"","#metas");
-if(n(f.resgate)>1)add("md","Tirou dinheiro da reserva",`${brl(n(f.resgate))} saíram. Não é gasto, mas a reserva diminuiu.`,"","#metas");
-const cf=(ob.match(/\[CONFIRMAR\]/g)||[]).length;if(cf)add("in",cf===1?"1 valor a confirmar":cf+" valores a confirmar","Estão marcados na nota do mês.","","#mnotes");
-const nk=addM(k,1);if(S.compFn&&k>=curKey){const it=S.compFn(nk);const tt=it.reduce((a,x)=>a+x.v,0);if(tt>0)add("in","Já comprometido em "+MES[+nk.slice(5)-1].toLowerCase(),`${brl(tt)} em faturas, parcelas e fixos que já estão marcados.`,"","#futuro")}
-if(!A.some(a=>a.lv==="hi"||a.lv==="md"))A.unshift({lv:"ok",t:"Nada fora do lugar",d:"Sem cheque especial, sem juros e faturas dentro do teto.",v:""});}
-const IC={hi:"!",md:"!",ok:"✓",in:"i"};
-$("malerts").innerHTML=A.map(a=>{const inner=`<span class="ic" aria-hidden="true">${IC[a.lv]}</span><div><b>${esc(a.t)}</b>${a.d?`<span class="d">${esc(a.d)}</span>`:""}</div>`;return a.h?`<a class="al ${a.lv}" href="${a.h}" data-go="${a.h}">${inner}<span class="v" aria-hidden="true">Ver →</span></a>`:`<div class="al ${a.lv}">${inner}<span class="v"></span></div>`}).join("");}
-$("ptb").innerHTML=(C.parcelas||[]).map(p=>`<tr><td data-l="Parcela">${esc(p.item)}</td><td data-l="Valor" class="num">${brl(p.valor)}</td><td data-l="Período">${esc(p.de?short(p.de):"?")} a ${esc(p.ate?short(p.ate):"?")}</td><td data-l="Observação" class="cf">${esc(p.obs||"")}</td></tr>`).join("");
-$("ftb").innerHTML=(C.fixos||[]).map(x=>`<tr><td data-l="Conta">${esc(x.item)}${x.tipo==="variável"?" "+tag("low","variável"):""}</td><td data-l="Valor" class="num">${brl(x.valor)}</td><td data-l="De onde sai">${esc(x.bolso)}</td><td data-l="Observação" class="cf">${esc(x.obs||"")}</td></tr>`).join("");
-// histórico
-renderGrafico(k);
-renderGeral();
-// lançamentos
-$("ltb").innerHTML=L.length?L.slice().sort((a,b)=>a.data<b.data?-1:1).map(x=>{const d=String(x.data||"");return `<tr><td data-l="Compra">${esc(d.slice(8,10)+"/"+d.slice(5,7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${({"Caju":"var(--cj)","Cartão Santander":"var(--bs)","Cartão Inter":"var(--bi)","Cartão BB":"var(--bb)"})[x.meio]||"var(--mute)"}"><span class="dot kc"></span>${esc(x.meio||"")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar">×</button></td></tr>`}).join(""):`<tr><td colspan="6" style="color:var(--mute)">Nenhum lançamento em ${esc(lab(k))}.</td></tr>`;
-// formulário
-$("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(g=>`<fieldset class="fg"><legend>${esc(g)}</legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`).join("")}</div></fieldset>`).join("")+`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
-$("mfields").innerHTML=[["tetoSantander","Teto fatura Santander",m.tetoSantander],["tetoInter","Teto fatura Inter",m.tetoInter],["reservaMeta","Meta da reserva",m.reservaMeta],["g_Necessidades","Necessidades (50%)",m.grupos.Necessidades],["g_Desejos","Desejos (30%)",m.grupos.Desejos],["g_Futuro","Futuro (20%)",m.grupos.Futuro]].concat(Object.keys(m.caju).map(c=>["c_"+c,"Caju: "+c,m.caju[c]])).map(([id,l,v],i)=>`<label>${esc(l)}<input data-k="${esc(id)}" id="m_${i}" inputmode="decimal" value="${esc(toIn(v))}"></label>`).join("");
+// Tudo o que mais de um bloco precisa saber sobre o mês aberto.
+function contextoDoMes(k){
+  const m=metas(),f=S.meses[k],L=S.lanc.filter(x=>mesDe(x)===k);
+  const t=f?tot(f):{e:0,s:0,l:0};
+  const sum=fn=>L.filter(fn).reduce((a,x)=>a+n(x.valor),0);
+  return{k,m,f,L,t,
+    fora:c=>sum(x=>x.cat===c&&x.meio!=="Caju"),   // gasto de uma categoria fora do Caju
+    caju:c=>sum(x=>x.cat===c&&x.meio==="Caju"),   // gasto de uma categoria no Caju
+    ob:f&&f.obs?String(f.obs):"",
+    C:S.comp||{parcelas:[],fixos:[]}};
+}
+function ajustaAnos(){
+  const ys=[...new Set(Object.keys(S.meses).filter(x=>x>=MIN).map(x=>x.slice(0,4)).concat(curKey.slice(0,4)))].sort();
+  if(!ys.includes(String(S.year)))S.year=ys.includes(curKey.slice(0,4))?curKey.slice(0,4):ys[ys.length-1];
+  S.years=ys;
+}
+function mesStatus({f}){
+  const fl=f&&Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];
+  const st=!f?["Sem dados","var(--g)"]
+    :f.aberto?["Em aberto · fatura ainda pode mudar","var(--y)"]
+    :f.previsto&&fl.length?["Incompleto · faltam "+fl.length+(fl.length===1?" valor":" valores"),"var(--y)"]
+    :f.previsto?["Previsão · mês em andamento","var(--y)"]
+    :tot(f).ep>0?["Fechado, mas inclui "+brl0(tot(f).ep)+" de renda prevista","var(--b)"]
+    :["Fechado · conferido com extrato","var(--ok)"];
+  $("mstat").textContent=st[0];$("mstat").style.background=st[1];
+}
+function mesTitulo({k,f,t}){
+  const nm=cap(MES[+k.slice(5)-1]);
+  if(!f){$("title").textContent=nm+" ainda não foi fechado";$("subt").textContent="Lance os números do mês em “Fechar o mês”, ou mande os prints para o Claude.";return}
+  if(f.aberto){$("title").textContent=nm+" ainda em aberto";$("subt").textContent=`Até agora: fatura Santander ${brl(f.santander)}${f.inter?", fatura Inter "+brl(f.inter):""}. O saldo só sai quando o mês fechar.`;return}
+  const fl=Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];
+  const sf0=typeof f.saldoSantander==="number"?f.saldoSantander:null;
+  const ini=typeof f.saldoSantanderIni==="number"?f.saldoSantanderIni:(sf0!==null?sf0-t.l:null);
+  const rv=n(f.resgate)-n(f.aplicado);
+  const resv=rv>0?` Além disso, ${brl(rv)} saíram da reserva.`:rv<0?` Além disso, ${brl(-rv)} foram guardados na reserva.`:"";
+  if(f.previsto){
+    $("title").textContent=fl.length?(t.l<0?`${nm}: pelo menos ${brl(-t.l)} no vermelho`:`${nm}: sobra no máximo ${brl(t.l)}`):(t.l<0?`Previsão: ${nm} fecha ${brl(-t.l)} no vermelho`:`Previsão: ${nm} sobra ${brl(t.l)}`);
+    $("subt").textContent=(fl.length?`Conta só o que já tem comprovante ou data marcada. Ainda faltam: ${fl.join(", ")}.`:`Conta o que já tem comprovante e o que tem data marcada até o fim do mês.`)+(sf0!==null?` Hoje a conta Santander está em ${brl(sf0)}.`:"")+resv;
+    return;
+  }
+  $("title").textContent=sf0!==null?`${nm} fechou com a conta em ${brl(sf0)}${sf0<0?" (no vermelho)":""}`:(t.l<0?`${nm} fechou ${brl(-t.l)} no vermelho`:`${nm} sobrou ${brl(t.l)}`);
+  $("subt").textContent=(t.l<0?`Saiu ${brl(-t.l)} a mais do que entrou, somando os 3 bancos.`:`Entrou ${brl(t.l)} a mais do que saiu, somando os 3 bancos.`)
+    +(sf0!==null&&ini!==null&&ini<0&&sf0<0?(sf0>=ini?` A dívida do cheque especial caiu de ${brl(-ini)} para ${brl(-sf0)}.`:` A dívida do cheque especial subiu de ${brl(-ini)} para ${brl(-sf0)}.`):"")+resv;
+}
+// Entrou x Saiu do mês, com a saída repartida por banco (cartão em cor cheia, conta listrada).
+function mesFluxo({k,f,t}){
+  const B=bank(f)||{sc:0,so:0,ic:0,io:0,ix:0,bc:0,bo:0,bx:0};
+  const segs=[{k:"Santander · cartão",v:B.sc,c:"var(--bs)"},{k:"Santander · conta",v:B.so,c:"var(--bs)",a:.45},{k:"Inter · cartão",v:n(B.ic),c:"var(--bi)"},{k:"Inter · conta",v:n(B.io),c:"var(--bi)",a:.45},{k:"Inter · conta e cartão (sem extrato)",v:B.ix,c:"var(--bi)"},{k:"BB · cartão",v:n(B.bc),c:"var(--bb)"},{k:"BB · conta",v:n(B.bo),c:"var(--bb)",a:.45},{k:"BB · conta e cartão",v:B.bx,c:"var(--bb)"}];
+  const fech=f&&!f.aberto,tt=Math.max(t.e,t.s,1),sv=segs.filter(x=>x.v>0);
+  $("flow").innerHTML=!f?`<p class="note">Sem números para ${esc(lab(k))} ainda.</p>`
+    :`<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${brl(t.e)}"><i class="kc" style="--bc:var(--ink);width:${t.e/tt*100}%"></i></div><span class="num">${brl(t.e)}</span></div>`
+    +`<div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${brl(t.s)}">${sv.map(x=>`<i class="${x.a?"ka":"kc"}" title="${esc(x.k)}: ${brl(x.v)}" style="--bc:${x.c};width:${x.v/tt*100}%"></i>`).join("")}</div><span class="num">${brl(t.s)}</span></div>`
+    +(n(f.resgate)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.resgate)} foram tirados da reserva.</p>`:"")
+    +(n(f.aplicado)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.aplicado)} foram guardados na reserva.</p>`:"")
+    +(!fech?`<p class="note" style="margin:0">Mês em aberto: as saídas ainda podem crescer.</p>`:"");
+}
+function mesAportes({m}){
+  const L=(m.aportes||[]).slice().sort((x,y)=>x.de<y.de?-1:1);
+  $("aportes").hidden=!L.length;
+  $("aportes").textContent=L.length?"Cronograma de aportes: "+L.map(x=>(x.de<MIN?"início":"a partir de "+short(x.de))+" "+brl0(n(x.valor))).join(", ")+". Para mudar, peça ao Claude.":"";
+}
+function mesMetas({k,m,f,fora,caju}){
+  const res=f&&typeof f.reserva==="number"?f.reserva:null;
+  const ap=(m.aportes||DEF.aportes).filter(a=>a.de<=k).sort((a,b)=>a.de<b.de?-1:1).pop();
+  const apMeta=ap?n(ap.valor):0,apFeito=fora("Reserva/Investimento")+caju("Reserva/Investimento");
+  $("metlist").innerHTML=meter("Teto fatura Santander",n(f?.santander),m.tetoSantander)
+    +meter("Teto fatura Inter",f&&has(f,"interCartao")?n(f.interCartao):n(f?.inter),m.tetoInter)
+    +meter("Aporte na reserva",apFeito,apMeta,{color:"var(--ok)",tag:apFeito>=apMeta?tag("ok","feito"):tag("low","faltam "+brl(apMeta-apFeito))})
+    +meter(m.reservaPrazo?"Reserva até "+short(m.reservaPrazo):"Reserva",res||0,m.reservaMeta,{color:"var(--ok)",tag:tag(res>=m.reservaMeta?"ok":"low",Math.round((res||0)/m.reservaMeta*100)+"%")});
+  $("mpend").hidden=!!m.aceitas;
+}
+function mesCaju({k,m,L,caju}){
+  const cj=m.caju;
+  $("cajuh").textContent="Caju · "+brl0(Object.values(cj).reduce((a,b)=>a+n(b),0));
+  const cajuC={"Saúde":["Saúde"],"Mobilidade":["Mobilidade"],"Alimentação (necessidade)":["Alimentação (necessidade)"],"Alimentação (desejo)":["Alimentação (desejo)"],"Cultura e assinaturas":["Assinaturas","Cultura e lazer"]};
+  const temC=c=>L.some(x=>x.meio==="Caju"&&(cajuC[c]||[c]).includes(x.cat));
+  const cajuV={"Saúde":caju("Saúde"),"Mobilidade":caju("Mobilidade"),"Alimentação (necessidade)":caju("Alimentação (necessidade)"),"Alimentação (desejo)":caju("Alimentação (desejo)"),"Cultura e assinaturas":caju("Assinaturas")+caju("Cultura e lazer")};
+  const semC=!L.some(x=>x.meio==="Caju");
+  $("cajulist").innerHTML=semC?`<p class="note">Nenhum gasto do Caju lançado em ${esc(lab(k))}. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>`
+    :Object.keys(cj).map(c=>{const lb=c==="Alimentação (necessidade)"?"Mercado e marmitas":c==="Alimentação (desejo)"?"Lazer de comida":c;return temC(c)?meter(lb,cajuV[c]||0,n(cj[c])):vazio(lb,n(cj[c]))}).join("");
+}
+function mesGrupos({k,m,L,fora}){
+  const temG=g=>L.some(x=>x.meio!=="Caju"&&CATS.some(c=>c[0]===x.cat&&c[1]===g));
+  const grp=g=>CATS.filter(c=>c[1]===g).reduce((a,c)=>a+fora(c[0]),0);
+  const semF=!L.some(x=>x.meio!=="Caju");
+  $("grplist").innerHTML=semF?`<p class="note">Nenhum gasto lançado fora do Caju em ${esc(lab(k))}.</p>`
+    :["Necessidades","Desejos","Futuro"].map(g=>!temG(g)?vazio(g,m.grupos[g]):g==="Futuro"?meter(g,grp(g),m.grupos[g],{color:"var(--b)",tag:grp(g)>=m.grupos[g]?tag("ok","meta batida"):tag("low","abaixo da meta")}):meter(g,grp(g),m.grupos[g])).join("");
+}
+function mesRegras({f,t,fora}){
+  const rota=["Mobilidade","Alimentação (necessidade)","Alimentação (desejo)"].reduce((a,c)=>a+fora(c),0),roupa=fora("Roupa de trabalho");
+  $("alerts").innerHTML=(rota>0?meter("Comida ou Uber fora do Caju",rota,0,{tag:tag("over","erro de rota"),right:"deve ser zero"}):vazio("Comida ou Uber fora do Caju",0,"deve ser zero"))
+    +(roupa<=0?vazio("Roupa de trabalho",0,"só com a sobra do salário"):meter("Roupa de trabalho",roupa,0,{color:"var(--pe)",tag:roupa>0&&f&&t.l<0?tag("over","comprou sem sobra"):tag("ok","ok"),right:"só com a sobra do salário"}));
+}
+// Define S.compFn(mês): o que já está comprometido num mês (faturas, parcelas e contas fixas). Usada pelos avisos e pela Visão geral.
+function mesCompromissos({C}){
+  const tdy=new Date().toISOString().slice(0,10),BK=[["Santander","santander"],["Inter","interCartao"],["BB","bbCartao"]],pad=x=>String(x).padStart(2,"0");
+  S.compFn=mk=>{
+    const F=S.meses[mk]||{},it=[],known={};
+    for(const[b,key]of BK){
+      const v=has(F,key)?F[key]:b==="Inter"&&has(F,"inter")?F.inter:null;known[b]=v;
+      if(v!==null)it.push({t:"Fatura "+b+(F.aberto||F.previsto?" (até hoje)":""),v,b,src:"fatura"});
+      else (C.parcelas||[]).filter(p=>(p.meio||"Santander")===b&&p.de&&p.de<=mk&&p.ate>=mk).forEach(p=>it.push({t:p.item+" (parcela)",v:n(p.valor),b,src:"parcela"}));
+    }
+    for(const x of (C.fixos||[]).filter(x=>x.bolso==="Salário")){
+      if(x.meio==="Santander"||x.meio==="Inter"){
+        const d=n(x.dia)||1;
+        const cm=x.meio==="Santander"?(d<=29?addM(mk,-1):addM(mk,-2)):(d<=18?mk:addM(mk,-1));
+        const dt=cm+"-"+pad(d);
+        if(known[x.meio]!==null&&dt<=tdy)continue;
+        it.push({t:x.item,v:n(x.valor),b:x.meio,src:x.tipo==="variável"?"var":"fixo"});
+      }else it.push({t:x.item,v:n(x.valor),b:"",src:x.tipo==="variável"?"var":"fixo"});
+    }
+    return it;
+  };
+}
+function mesBancos({f}){
+  const b=bank(f);
+  const r=(l,v,d)=>`<div class="row"><span class="lb ${/^Cart/.test(l)?"kc":/^Conta ·/.test(l)?"ka":""}">${esc(l)}</span><span class="num" style="font-weight:600">${v===null?'<span class="na">sem extrato</span>':brl(v)}</span>${d?`<div class="vl"><span>${esc(d)}</span></div>`:""}</div>`;
+  const sv=kk=>f&&has(f,kk)?f[kk]:null,parts=a=>a.filter(x=>x[1]>0).map(x=>x[0]+" "+brl(x[1])).join(" · ");
+  $("banklist").innerHTML=!b?`<p class="note">Sem dados deste mês.</p>`:[
+    ["Santander","var(--bs)","santander",r("Cartão · fatura do mês",has(f,"santander")?b.sc:null)+r("Conta · saiu",["casa","pix","juros","outros"].some(x=>has(f,x))?b.so:null,parts([["Casa",n(f.casa)],["Pix e débito",n(f.pix)],["Juros",n(f.juros)],["Outros",n(f.outros)]]))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoSantander"))],
+    ["Inter","var(--bi)","inter",r("Cartão · fatura do mês",b.ic)+r("Conta · saiu",b.io,b.ic===null&&b.ix>0?`Sem extrato separado: ${brl(b.ix)} foram do Santander e do BB para o Inter`:"")+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoInter"))],
+    ["Banco do Brasil","var(--bb)","bb",r("Cartão · fatura do mês",b.bc)+r("Conta · saiu",b.bo,b.bc===null&&b.bx>0?`Sem extrato separado: ${brl(b.bx)} entre conta e cartão`:(b.bo?"Tarifas":""))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoBB"))]
+  ].map(x=>`<div class="bk" id="bancos-${x[2]}" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[3]}</div>`).join("");
+}
+function mesNotas({ob}){$("mnotes").hidden=!ob;$("mobs").textContent=ob}
+function mesAvisos({k,m,f,ob}){
+  const A=[],add=(lv,t,d,v,h)=>A.push({lv,t,d,v,h});
+  if(f){
+    const t2=tot(f),pv=!!f.previsto,ab=!!f.aberto,sfa=has(f,"saldoSantander")?f.saldoSantander:null;
+    if(!ab&&t2.l<0)add("hi",pv?"Vai faltar dinheiro este mês":"Saiu mais do que entrou",pv?"Para fechar no zero: cortar gastos até o fim do mês ou cobrir com outra entrada.":"A diferença virou dívida no cheque especial ou saiu de outro lugar.","","#dinheiro");
+    if(sfa!==null&&sfa<0)add("hi","Conta Santander no cheque especial",`Hoje em ${brl(sfa)}. Juros de 8% ao mês sobre o que ficar negativo.`,"","#bancos-santander");
+    if(n(f.juros)>0)add("md","Juros e IOF do cheque especial",`${brl(n(f.juros))} pagos só por estar no vermelho.`,"","#bancos-santander");
+    const fs=n(f.santander),fi=has(f,"interCartao")?n(f.interCartao):n(f.inter);
+    if(fs>m.tetoSantander)add("md","Fatura Santander acima do teto",`Passou ${brl(fs-m.tetoSantander)} do teto proposto.`,"","#metas");
+    if(fi>m.tetoInter)add("md","Fatura Inter acima do teto",`Passou ${brl(fi-m.tetoInter)} do teto proposto.`,"","#metas");
+    if(n(f.resgate)>1)add("md","Tirou dinheiro da reserva",`${brl(n(f.resgate))} saíram. Não é gasto, mas a reserva diminuiu.`,"","#metas");
+    const cf=(ob.match(/\[CONFIRMAR\]/g)||[]).length;
+    if(cf)add("in",cf===1?"1 valor a confirmar":cf+" valores a confirmar","Estão marcados na nota do mês.","","#mnotes");
+    const nk=addM(k,1);
+    if(S.compFn&&k>=curKey){const it=S.compFn(nk),tt=it.reduce((a,x)=>a+x.v,0);if(tt>0)add("in","Já comprometido em "+MES[+nk.slice(5)-1].toLowerCase(),`${brl(tt)} em faturas, parcelas e fixos que já estão marcados.`,"","#futuro")}
+    if(!A.some(a=>a.lv==="hi"||a.lv==="md"))A.unshift({lv:"ok",t:"Nada fora do lugar",d:"Sem cheque especial, sem juros e faturas dentro do teto.",v:""});
+  }
+  const IC={hi:"!",md:"!",ok:"✓",in:"i"};
+  $("malerts").innerHTML=A.map(a=>{
+    const inner=`<span class="ic" aria-hidden="true">${IC[a.lv]}</span><div><b>${esc(a.t)}</b>${a.d?`<span class="d">${esc(a.d)}</span>`:""}</div>`;
+    return a.h?`<a class="al ${a.lv}" href="${a.h}" data-go="${a.h}">${inner}<span class="v" aria-hidden="true">Ver →</span></a>`:`<div class="al ${a.lv}">${inner}<span class="v"></span></div>`;
+  }).join("");
+}
+function mesTabelasDeCompromissos({C}){
+  $("ptb").innerHTML=(C.parcelas||[]).map(p=>`<tr><td data-l="Parcela">${esc(p.item)}</td><td data-l="Valor" class="num">${brl(p.valor)}</td><td data-l="Período">${esc(p.de?short(p.de):"?")} a ${esc(p.ate?short(p.ate):"?")}</td><td data-l="Observação" class="cf">${esc(p.obs||"")}</td></tr>`).join("");
+  $("ftb").innerHTML=(C.fixos||[]).map(x=>`<tr><td data-l="Conta">${esc(x.item)}${x.tipo==="variável"?" "+tag("low","variável"):""}</td><td data-l="Valor" class="num">${brl(x.valor)}</td><td data-l="De onde sai">${esc(x.bolso)}</td><td data-l="Observação" class="cf">${esc(x.obs||"")}</td></tr>`).join("");
+}
+const COR_DO_MEIO={"Caju":"var(--cj)","Cartão Santander":"var(--bs)","Cartão Inter":"var(--bi)","Cartão BB":"var(--bb)"};
+function mesLancamentos({k,L}){
+  $("ltb").innerHTML=L.length?L.slice().sort((a,b)=>a.data<b.data?-1:1).map(x=>{
+    const d=String(x.data||"");
+    return `<tr><td data-l="Compra">${esc(d.slice(8,10)+"/"+d.slice(5,7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${COR_DO_MEIO[x.meio]||"var(--mute)"}"><span class="dot kc"></span>${esc(x.meio||"")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar">×</button></td></tr>`;
+  }).join(""):`<tr><td colspan="6" style="color:var(--mute)">Nenhum lançamento em ${esc(lab(k))}.</td></tr>`;
+}
+function mesFormularios({f,m}){
+  $("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(g=>`<fieldset class="fg"><legend>${esc(g)}</legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`).join("")}</div></fieldset>`).join("")
+    +`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
+  $("mfields").innerHTML=[["tetoSantander","Teto fatura Santander",m.tetoSantander],["tetoInter","Teto fatura Inter",m.tetoInter],["reservaMeta","Meta da reserva",m.reservaMeta],["g_Necessidades","Necessidades (50%)",m.grupos.Necessidades],["g_Desejos","Desejos (30%)",m.grupos.Desejos],["g_Futuro","Futuro (20%)",m.grupos.Futuro]]
+    .concat(Object.keys(m.caju).map(c=>["c_"+c,"Caju: "+c,m.caju[c]]))
+    .map(([id,l,v],i)=>`<label>${esc(l)}<input data-k="${esc(id)}" id="m_${i}" inputmode="decimal" value="${esc(toIn(v))}"></label>`).join("");
+}
+function render(){
+  const k=S.cur;
+  $("mlabel").textContent=cap(lab(k));$("ftitle").textContent="Fechar "+lab(k);$("prev").disabled=k<=MIN;
+  ajustaAnos();
+  if(!S.ready)return;
+  const c=contextoDoMes(k);
+  bloco("situação do mês","mstat",()=>mesStatus(c),"Situação indisponível");
+  bloco("título do mês","subt",()=>mesTitulo(c));
+  bloco("entrou e saiu","flow",()=>mesFluxo(c));
+  bloco("cronograma de aportes","aportes",()=>mesAportes(c));
+  bloco("metas do mês","metlist",()=>mesMetas(c));
+  bloco("Caju","cajulist",()=>mesCaju(c));
+  bloco("grupos 50/30/20","grplist",()=>mesGrupos(c));
+  bloco("regras","alerts",()=>mesRegras(c));
+  bloco("compromissos","ptb",()=>mesCompromissos(c));
+  bloco("bancos","banklist",()=>mesBancos(c));
+  bloco("notas do mês","mobs",()=>mesNotas(c));
+  bloco("avisos","malerts",()=>mesAvisos(c));
+  bloco("parcelas e contas fixas","ptb",()=>mesTabelasDeCompromissos(c));
+  bloco("resultado de cada mês","hist",()=>renderGrafico(k));
+  bloco("Visão geral","gresultado",()=>renderGeral());
+  bloco("lançamentos","ltb",()=>mesLancamentos(c));
+  bloco("formulários","ffields",()=>mesFormularios(c));
 }
 $("lcat").innerHTML=CATS.map(c=>`<option>${esc(c[0])}</option>`).join("");$("lmeio").innerHTML=MEIOS.map(c=>`<option>${esc(c)}</option>`).join("");
 $("prev").onclick=()=>{if(S.cur<=MIN)return;S.cur=addM(S.cur,-1);render()};$("next").onclick=()=>{S.cur=addM(S.cur,1);render()};
@@ -308,6 +436,7 @@ $("ff").addEventListener("submit",async e=>{e.preventDefault();if(!live()){$("fm
 $("mf").addEventListener("submit",async e=>{e.preventDefault();if(!live())return;const m=metas();const o={aceitas:true,tetoSantander:m.tetoSantander,tetoInter:m.tetoInter,reservaMeta:m.reservaMeta,reservaPrazo:m.reservaPrazo,ecommerce:m.ecommerce,aportes:m.aportes,grupos:Object.assign({},m.grupos),caju:Object.assign({},m.caju)};for(const el of $("mfields").querySelectorAll("input")){const v=parse(el.value);if(v===null||isNaN(v)){$("mmsg").textContent="Confira os valores.";return}const kk=el.dataset.k;if(kk.startsWith("g_"))o.grupos[kk.slice(2)]=v;else if(kk.startsWith("c_"))o.caju[kk.slice(2)]=v;else o[kk]=v}try{await S.db.doc("config/metas").set(o);$("mmsg").textContent="Metas salvas."}catch(err){$("mmsg").textContent="Não deu para salvar agora."}});
 $("maccept").addEventListener("click",async()=>{if(!live())return;try{await S.db.doc("config/metas").set(Object.assign({},S.metas||metas(),{aceitas:true}));undoMsg("mamsg","Metas aceitas.",async()=>{await S.db.doc("config/metas").set(Object.assign({},S.metas,{aceitas:false}))})}catch(e){$("mamsg").textContent="Não deu para salvar agora. Tente de novo."}});
 $("malerts").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;const el=document.querySelector(a.dataset.go);if(!el)return;e.preventDefault();window.showView&&showView(el);if(el.tagName==="DETAILS"){el.hidden=false;el.open=true}el.scrollIntoView({behavior:"smooth",block:"center"})});
+document.addEventListener("click",e=>{if(e.target.closest("[data-tentar]"))render()});
 $("bexp").addEventListener("click",exportar);$("bimp").addEventListener("change",e=>{const f=e.target.files[0];if(f)importar(f);e.target.value=""});
 const d0=new Date();$("ld").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
 (async()=>{
