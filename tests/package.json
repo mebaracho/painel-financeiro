@@ -1,0 +1,11 @@
+{
+  "name": "painel-financeiro-testes",
+  "private": true,
+  "description": "Teste de fumaça do painel: abre o site de verdade num navegador, com dados inventados e Supabase de mentira.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

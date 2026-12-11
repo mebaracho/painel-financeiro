@@ -1,0 +1,203 @@
+{
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const CATS=[["Contas da casa","Necessidades"],["Assinaturas","Necessidades"],["Saúde","Necessidades"],["Mobilidade","Necessidades"],["Alimentação (necessidade)","Necessidades"],["Pet","Necessidades"],["Dívidas","Necessidades"],["Alimentação (desejo)","Desejos"],["Roupa de trabalho","Desejos"],["E-commerce","Desejos"],["Estética e cosméticos","Desejos"],["Cultura e lazer","Desejos"],["Formatura","Desejos"],["Outros","Desejos"],["Viagem","Desejos"],["Reserva/Investimento","Futuro"]];
+const MEIOS=["Caju","Cartão Santander","Cartão Inter","Cartão BB","Pix/débito","Dinheiro"];
+const FIELDS=[["salario","Entradas","Salário"],["bolsa","Entradas","Bolsa"],["reembolso","Entradas","Reembolso das contas da casa"],["outras","Entradas","Outras (reserva, família)"],["santander","Santander","Fatura do cartão que vence no mês"],["casa","Santander","Conta: contas da casa"],["pix","Santander","Conta: Pix e débito"],["juros","Santander","Conta: juros e IOF"],["outros","Santander","Conta: outros débitos"],["saldoSantanderIni","Santander","Saldo no início do mês"],["saldoSantander","Santander","Saldo no fim (ou hoje)"],["interCartao","Inter","Fatura do cartão que vence no mês"],["interConta","Inter","Conta: Pix e débito"],["saldoInter","Inter","Saldo no fim"],["bbCartao","Banco do Brasil","Fatura do cartão que vence no mês"],["bbConta","Banco do Brasil","Conta: tarifas e débitos"],["saldoBB","Banco do Brasil","Saldo no fim"],["resgate","Reserva","Tirado no mês"],["aplicado","Reserva","Guardado no mês"],["reserva","Reserva","Saldo"]];
+const DEF={tetoSantander:0,tetoInter:0,reservaMeta:0,reservaPrazo:"",ecommerce:0,aportes:[],grupos:{Necessidades:0,Desejos:0,Futuro:0},caju:{"Saúde":0,"Mobilidade":0,"Alimentação (necessidade)":0,"Alimentação (desejo)":0,"Cultura e assinaturas":0}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const brl=v=>fmt.format(v||0);const fmt0=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});const brl0=v=>fmt0.format(v||0);
+const n=v=>typeof v==="number"&&isFinite(v)?v:0;
+const parse=s=>{s=String(s).trim().replace(/\s|R\$/g,"");if(!s)return null;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const v=Number(s);return isFinite(v)?v:NaN};
+const toIn=v=>typeof v==="number"?String(v).replace(".",","):"";
+const today=new Date();const curKey=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
+const MIN="2026-03";
+const addM=(k,d)=>{let[y,m]=k.split("-").map(Number);m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+"-"+String(m).padStart(2,"0")};
+const mesDe=x=>{if(x.mes)return x.mes;const d=String(x.data||"");if(!/^\d{4}-\d{2}-\d{2}/.test(d))return "";const k=d.slice(0,7),day=+d.slice(8,10);if(x.meio==="Cartão Santander")return addM(k,day<=29?1:2);if(x.meio==="Cartão Inter")return addM(k,day<=18?0:1);return k};
+const lab=k=>{const[y,m]=k.split("-").map(Number);return MES[m-1]+" "+y};
+const short=k=>{if(!/^\d{4}-\d{2}$/.test(String(k||"")))return "";const[y,m]=k.split("-").map(Number);return MES[m-1].slice(0,3)+"/"+String(y).slice(2)};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const S={year:null,years:[],meses:{},lanc:[],metas:null,comp:null,ready:false,cur:null,db:null};
+const metas=()=>Object.assign({},DEF,S.metas||{},{grupos:Object.assign({},DEF.grupos,(S.metas||{}).grupos||{}),caju:Object.assign({},DEF.caju,(S.metas||{}).caju||{})});
+const RF={salario:0,bolsa:0};
+const fx=(f,k)=>typeof f[k]==="number"?f[k]:RF[k];
+const has=(f,k)=>typeof f?.[k]==="number";
+const bank=f=>{if(!f)return null;const ip=has(f,"interCartao")||has(f,"interConta"),bp=has(f,"bbCartao")||has(f,"bbConta");return{sc:n(f.santander),so:n(f.casa)+n(f.pix)+n(f.juros)+n(f.outros),ic:ip?n(f.interCartao):null,io:ip?n(f.interConta):null,ix:ip?0:n(f.inter),bc:bp?n(f.bbCartao):null,bo:bp?n(f.bbConta):null,bx:bp?0:n(f.bb)}};
+const tot=f=>{const e=fx(f,"salario")+fx(f,"bolsa")+n(f.reembolso)+n(f.outras),s=(b=>b.sc+b.so+n(b.ic)+n(b.io)+b.ix+n(b.bc)+n(b.bo)+b.bx)(bank(f));return{e,s,l:e-s}};
+const tag=(cls,t)=>`<span class="tag ${cls}">${esc(t)}</span>`;
+const vazio=(label,lim,right)=>`<div class="row"><span class="lb">${esc(label)}</span>${tag("none","sem lançamentos")}<div class="bar"></div><div class="vl"><span class="num">—</span><span class="num">${lim>0?"de "+brl(lim):right||""}</span></div></div>`;
+const meter=(label,v,lim,opt={})=>{const over=lim>0?v>lim:v>0;const pct=lim>0?Math.min(v/lim,1)*100:(v>0?100:0);const col=opt.color||(over?"var(--p)":"var(--o)");const status=opt.tag||(over?tag("over","passou "+brl(v-lim)):tag("ok","ok"));return `<div class="row"><span class="lb">${esc(label)}</span>${status}<div class="bar"><i style="width:${pct}%;background:${col}"></i></div><div class="vl"><span class="num">${brl(v)}</span><span class="num">${lim>0?"de "+brl(lim):opt.right||""}</span></div></div>`};
+const entSub=f=>{const prev=RF.salario+RF.bolsa;if(!f||f.aberto)return "Previsto: salário "+brl0(RF.salario)+" + bolsa "+brl0(RF.bolsa);const dif=[];if(typeof f.salario==="number"&&f.salario!==RF.salario)dif.push("salário "+brl0(f.salario));if(typeof f.bolsa==="number"&&f.bolsa!==RF.bolsa)dif.push("bolsa "+brl0(f.bolsa));return dif.length?"Previsto "+brl0(prev)+". Caiu: "+dif.join(", "):"Salário + bolsa "+brl0(prev)+(n(f.reembolso)+n(f.outras)?" + extras":"")};
+function renderGeral(){
+const Y=String(S.year);
+$("yr").innerHTML=(S.years||[]).map(y=>`<button type="button" data-y="${esc(y)}" aria-pressed="${y===Y}">${esc(y)}</button>`).join("");
+// já comprometido: os próximos 6 meses a partir de hoje
+if(S.compFn)$("next2").innerHTML=[1,2,3,4,5,6].map(d=>{const mk=addM(curKey,d);const it=S.compFn(mk);const tt=it.reduce((a,x)=>a+x.v,0);const left=RF.salario+RF.bolsa-tt;
+return `<div class="row"><span class="lb">${esc(cap(lab(mk)))}</span><span class="num" style="font-weight:600">${brl(tt)}</span><div class="vl" style="display:block"><span>${it.map(x=>esc(x.t)+" "+(x.src==="var"?"~":"")+esc(brl(x.v))).join(" · ")||"Nada marcado ainda"}</span><span class="num" style="display:block;margin-top:4px">Sobra da renda base: <b class="${left<0?"neg":""}">${esc(brl(left))}</b></span></div></div>`}).join("");
+// entradas e saídas do ano
+const ks=Object.keys(S.meses).filter(x=>x>=MIN&&x.slice(0,4)===Y&&!S.meses[x].aberto).sort();
+if(!ks.length){$("gt").textContent="Sem números de "+Y+" ainda";$("gs").textContent="Quando o primeiro mês de "+Y+" fechar, o resultado do ano aparece aqui.";$("gflowbars").innerHTML=`<p class="note">Sem números fechados em ${esc(Y)}.</p>`;$("gbanks").innerHTML="";return}
+const A={e:0,sc:0,so:0,ic:0,io:0,ix:0,bc:0,bo:0,bx:0,casa:0,pix:0,juros:0,outros:0,res:0,apl:0};let anyI=false,anyB=false;
+ks.forEach(x=>{const f=S.meses[x],b=bank(f),t=tot(f);A.e+=t.e;A.sc+=b.sc;A.so+=b.so;A.ic+=n(b.ic);A.io+=n(b.io);A.ix+=b.ix;A.bc+=n(b.bc);A.bo+=n(b.bo);A.bx+=b.bx;if(b.ic!==null)anyI=true;if(b.bc!==null)anyB=true;["casa","pix","juros","outros"].forEach(q=>A[q]+=n(f[q]));A.res+=n(f.resgate);A.apl+=n(f.aplicado)});
+const sa=A.sc+A.so+A.ic+A.io+A.ix+A.bc+A.bo+A.bx,L=A.e-sa;
+const pv=ks.filter(x=>S.meses[x].previsto).map(x=>{const fl=Array.isArray(S.meses[x].faltam)?S.meses[x].faltam.filter(Boolean):[];return short(x)+" ainda está em andamento"+(fl.length?" (faltam "+fl.join(", ")+")":"")});
+$("gt").textContent=L<0?`${Y}: faltaram ${brl0(-L)}`:`${Y}: sobraram ${brl0(L)}`;
+$("gs").textContent=`Soma de ${ks.length>1?"de "+short(ks[0])+" a "+short(ks[ks.length-1]):short(ks[0])} nos 3 bancos, conta e cartão, sem contar a reserva.`.replace("Soma de de","Soma de")+(pv.length?` ${pv.join("; ")}: o resultado ainda pode mudar.`:"");
+const tt=Math.max(A.e,sa,1);
+const segs=[["Santander · cartão",A.sc,"var(--bs)"],["Santander · conta",A.so,"var(--bs)",1],["Inter · cartão",A.ic,"var(--bi)"],["Inter · conta",A.io,"var(--bi)",1],["Inter · conta e cartão (sem extrato)",A.ix,"var(--bi)"],["BB · cartão",A.bc,"var(--bb)"],["BB · conta",A.bo,"var(--bb)",1],["BB · conta e cartão",A.bx,"var(--bb)"]].filter(x=>x[1]>0);
+$("gflowbars").innerHTML=`<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${brl(A.e)}"><i class="kc" style="--bc:var(--ink);width:${A.e/tt*100}%"></i></div><span class="num">${brl(A.e)}</span></div><div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${brl(sa)}">${segs.map(x=>`<i class="${x[3]?"ka":"kc"}" title="${esc(x[0])}: ${brl(x[1])}" style="--bc:${x[2]};width:${x[1]/tt*100}%"></i>`).join("")}</div><span class="num">${brl(sa)}</span></div>`
++(A.res>0?`<p class="note" style="margin:0">Além disso, ${brl(A.res)} foram tirados da reserva.</p>`:"")+(A.apl>0?`<p class="note" style="margin:0">Além disso, ${brl(A.apl)} foram guardados na reserva.</p>`:"");
+const r=(l,v,d)=>`<div class="row"><span class="lb ${/^Cart/.test(l)?"kc":/^Conta/.test(l)?"ka":""}">${esc(l)}</span><span class="num" style="font-weight:600">${v===null?'<span class="na">sem extrato</span>':brl(v)}</span>${d?`<div class="vl"><span>${esc(d)}</span></div>`:""}</div>`;
+const parts=a=>a.filter(x=>x[1]>0).map(x=>x[0]+" "+brl(x[1])).join(" · ");
+$("gbanks").innerHTML=[["Santander","var(--bs)",r("Cartão · faturas",A.sc)+r("Conta · saiu",A.so,parts([["Casa",A.casa],["Pix e débito",A.pix],["Juros",A.juros],["Outros",A.outros]]))],
+["Inter","var(--bi)",r("Cartão · faturas",anyI?A.ic:null)+r("Conta · saiu",anyI?A.io:null)+(A.ix>0?r("Conta e cartão · sem extrato separado",A.ix):"")],
+["Banco do Brasil","var(--bb)",r("Cartão · faturas",anyB?A.bc:null)+r("Conta · saiu",anyB?A.bo:null)+(A.bx>0?r("Conta e cartão · sem extrato separado",A.bx):"")]].map(x=>`<div class="bk" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[2]}</div>`).join("");
+}
+function render(){
+const k=S.cur;const m=metas();$("mlabel").textContent=cap(lab(k));$("ftitle").textContent="Fechar "+lab(k);$("prev").disabled=k<=MIN;
+{const ys=[...new Set(Object.keys(S.meses).filter(x=>x>=MIN).map(x=>x.slice(0,4)).concat(curKey.slice(0,4)))].sort();if(!ys.includes(String(S.year)))S.year=ys.includes(curKey.slice(0,4))?curKey.slice(0,4):ys[ys.length-1];S.years=ys}
+const f=S.meses[k];const L=S.lanc.filter(x=>mesDe(x)===k);
+if(!S.ready){return}
+{const fl=f&&Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];const st=!f?["Sem dados","var(--g)"]:f.aberto?["Em aberto · fatura ainda pode mudar","var(--y)"]:f.previsto&&fl.length?["Incompleto · faltam "+fl.length+(fl.length===1?" valor":" valores"),"var(--y)"]:f.previsto?["Previsão · mês em andamento","var(--y)"]:["Fechado · conferido com extrato","var(--o)"];$("mstat").textContent=st[0];$("mstat").style.background=st[1]}
+// título
+if(!f){$("title").textContent=cap(MES[+k.slice(5)-1])+" ainda não foi fechado";$("subt").textContent="Lance os números do mês em “Fechar o mês”, ou mande os prints para o Claude.";}
+else if(f.aberto){const nm=cap(MES[+k.slice(5)-1]);$("title").textContent=nm+" ainda em aberto";$("subt").textContent=`Até agora: fatura Santander ${brl(f.santander)}${f.inter?", fatura Inter "+brl(f.inter):""}. O saldo só sai quando o mês fechar.`;}
+else{const t=tot(f);const nm=cap(MES[+k.slice(5)-1]);const fl=Array.isArray(f.faltam)?f.faltam.filter(Boolean):[];const sf0=typeof f.saldoSantander==="number"?f.saldoSantander:null;const ini=typeof f.saldoSantanderIni==="number"?f.saldoSantanderIni:(sf0!==null?sf0-t.l:null);const rv=n(f.resgate)-n(f.aplicado);const resv=rv>0?` Além disso, ${brl(rv)} saíram da reserva.`:rv<0?` Além disso, ${brl(-rv)} foram guardados na reserva.`:"";
+if(f.previsto){$("title").textContent=fl.length?(t.l<0?`${nm}: pelo menos ${brl(-t.l)} no vermelho`:`${nm}: sobra no máximo ${brl(t.l)}`):(t.l<0?`Previsão: ${nm} fecha ${brl(-t.l)} no vermelho`:`Previsão: ${nm} sobra ${brl(t.l)}`);
+$("subt").textContent=(fl.length?`Conta só o que já tem comprovante ou data marcada. Ainda faltam: ${fl.join(", ")}.`:`Conta o que já tem comprovante e o que tem data marcada até o fim do mês.`)+(sf0!==null?` Hoje a conta Santander está em ${brl(sf0)}.`:"")+resv}
+else{$("title").textContent=sf0!==null?`${nm} fechou com a conta em ${brl(sf0)}${sf0<0?" (no vermelho)":""}`:(t.l<0?`${nm} fechou ${brl(-t.l)} no vermelho`:`${nm} sobrou ${brl(t.l)}`);
+$("subt").textContent=(t.l<0?`Saiu ${brl(-t.l)} a mais do que entrou, somando os 3 bancos.`:`Entrou ${brl(t.l)} a mais do que saiu, somando os 3 bancos.`)+(sf0!==null&&ini!==null&&ini<0&&sf0<0?(sf0>=ini?` A dívida do cheque especial caiu de ${brl(-ini)} para ${brl(-sf0)}.`:` A dívida do cheque especial subiu de ${brl(-ini)} para ${brl(-sf0)}.`):"")+resv}}
+// anel
+const t=f?tot(f):{e:0,s:0,l:0};
+const B=bank(f)||{sc:0,so:0,ic:0,io:0,ix:0,bc:0,bo:0,bx:0};const segs=[{k:"Santander · cartão",v:B.sc,c:"var(--bs)"},{k:"Santander · conta",v:B.so,c:"var(--bs)",a:.45},{k:"Inter · cartão",v:n(B.ic),c:"var(--bi)"},{k:"Inter · conta",v:n(B.io),c:"var(--bi)",a:.45},{k:"Inter · conta e cartão (sem extrato)",v:B.ix,c:"var(--bi)"},{k:"BB · cartão",v:n(B.bc),c:"var(--bb)"},{k:"BB · conta",v:n(B.bo),c:"var(--bb)",a:.45},{k:"BB · conta e cartão",v:B.bx,c:"var(--bb)"},{k:f&&f.aberto?"Ainda não comprometido":"Entrou a mais",v:Math.max(t.l,0),c:"var(--o)"}];
+{const fech=f&&!f.aberto,tt=Math.max(t.e,t.s,1),sv=segs.filter(x=>x.v>0&&!/^(Ainda não|Entrou a mais)/.test(x.k));
+$("flow").innerHTML=!f?`<p class="note">Sem números para ${esc(lab(k))} ainda.</p>`:`<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${brl(t.e)}"><i class="kc" style="--bc:var(--ink);width:${t.e/tt*100}%"></i></div><span class="num">${brl(t.e)}</span></div><div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${brl(t.s)}">${sv.map(x=>`<i class="${x.a?"ka":"kc"}" title="${esc(x.k)}: ${brl(x.v)}" style="--bc:${x.c};width:${x.v/tt*100}%"></i>`).join("")}</div><span class="num">${brl(t.s)}</span></div>`+(f&&n(f.resgate)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.resgate)} foram tirados da reserva.</p>`:"")+(f&&n(f.aplicado)>0?`<p class="note" style="margin:0">Além disso, ${brl(f.aplicado)} foram guardados na reserva.</p>`:"")+(f&&!fech?`<p class="note" style="margin:0">Mês em aberto: as saídas ainda podem crescer.</p>`:"")}
+// cartões
+const res=f&&typeof f.reserva==="number"?f.reserva:null;const sf=f&&typeof f.saldoSantander==="number"?f.saldoSantander:null;
+// por categoria
+const sum=(fn)=>L.filter(fn).reduce((a,x)=>a+n(x.valor),0);
+const fora=c=>sum(x=>x.cat===c&&x.meio!=="Caju");const caju=c=>sum(x=>x.cat===c&&x.meio==="Caju");
+const ap=(m.aportes||DEF.aportes).filter(a=>a.de<=k).sort((a,b)=>a.de<b.de?-1:1).pop();const apMeta=ap?n(ap.valor):0;const apFeito=fora("Reserva/Investimento")+caju("Reserva/Investimento");
+{const L=(m.aportes||[]).slice().sort((x,y)=>x.de<y.de?-1:1);$("aportes").hidden=!L.length;$("aportes").textContent=L.length?"Cronograma de aportes: "+L.map(x=>(x.de<MIN?"início":"a partir de "+short(x.de))+" "+brl0(n(x.valor))).join(", ")+". Para mudar, peça ao Claude.":""}
+$("metlist").innerHTML=meter("Teto fatura Santander",n(f?.santander),m.tetoSantander)+meter("Teto fatura Inter",f&&has(f,"interCartao")?n(f.interCartao):n(f?.inter),m.tetoInter)+meter("Aporte na reserva",apFeito,apMeta,{color:"var(--o)",tag:apFeito>=apMeta?tag("ok","feito"):tag("low","faltam "+brl(apMeta-apFeito))})+meter(m.reservaPrazo?"Reserva até "+short(m.reservaPrazo):"Reserva",res||0,m.reservaMeta,{color:"var(--o)",tag:tag(res>=m.reservaMeta?"ok":"low",Math.round((res||0)/m.reservaMeta*100)+"%")});
+$("mpend").hidden=!!m.aceitas;const cj=m.caju;$("cajuh").textContent="Caju · "+brl0(Object.values(cj).reduce((a,b)=>a+n(b),0));const cajuC={"Saúde":["Saúde"],"Mobilidade":["Mobilidade"],"Alimentação (necessidade)":["Alimentação (necessidade)"],"Alimentação (desejo)":["Alimentação (desejo)"],"Cultura e assinaturas":["Assinaturas","Cultura e lazer"]};const temC=c=>L.some(x=>x.meio==="Caju"&&(cajuC[c]||[c]).includes(x.cat));
+const cajuV={"Saúde":caju("Saúde"),"Mobilidade":caju("Mobilidade"),"Alimentação (necessidade)":caju("Alimentação (necessidade)"),"Alimentação (desejo)":caju("Alimentação (desejo)"),"Cultura e assinaturas":caju("Assinaturas")+caju("Cultura e lazer")};
+const semC=!L.some(x=>x.meio==="Caju"),semF=!L.some(x=>x.meio!=="Caju");
+$("cajulist").innerHTML=semC?`<p class="note">Nenhum gasto do Caju lançado em ${esc(lab(k))}. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>`:Object.keys(cj).map(c=>{const lb=c==="Alimentação (necessidade)"?"Mercado e marmitas":c==="Alimentação (desejo)"?"Lazer de comida":c;return temC(c)?meter(lb,cajuV[c]||0,n(cj[c])):vazio(lb,n(cj[c]))}).join("");
+const temG=g=>L.some(x=>x.meio!=="Caju"&&CATS.some(c=>c[0]===x.cat&&c[1]===g));
+const grp=g=>CATS.filter(c=>c[1]===g).reduce((a,c)=>a+fora(c[0]),0);
+$("grplist").innerHTML=semF?`<p class="note">Nenhum gasto lançado fora do Caju em ${esc(lab(k))}.</p>`:["Necessidades","Desejos","Futuro"].map(g=>!temG(g)?vazio(g,m.grupos[g]):g==="Futuro"?meter(g,grp(g),m.grupos[g],{color:"var(--b)",tag:grp(g)>=m.grupos[g]?tag("ok","meta batida"):tag("low","abaixo da meta")}):meter(g,grp(g),m.grupos[g])).join("");
+// alertas
+const rota=["Mobilidade","Alimentação (necessidade)","Alimentação (desejo)"].reduce((a,c)=>a+fora(c),0);const roupa=fora("Roupa de trabalho"),ecom=fora("E-commerce");
+$("alerts").innerHTML=(rota>0?meter("Comida ou Uber fora do Caju",rota,0,{tag:tag("over","erro de rota"),right:"deve ser zero"}):vazio("Comida ou Uber fora do Caju",0,"deve ser zero"))+(roupa<=0?vazio("Roupa de trabalho",0,"só com a sobra do salário"):meter("Roupa de trabalho",roupa,0,{color:"var(--pe)",tag:roupa>0&&f&&t.l<0?tag("over","comprou sem sobra"):tag("ok","ok"),right:"só com a sobra do salário"}));
+// próximos
+const C=S.comp||{parcelas:[],fixos:[]};
+{const tdy=new Date().toISOString().slice(0,10);const BK=[["Santander","santander"],["Inter","interCartao"],["BB","bbCartao"]];const pad=x=>String(x).padStart(2,"0");
+S.compFn=mk=>{const F=S.meses[mk]||{};const it=[];const known={};
+for(const[b,key]of BK){const v=has(F,key)?F[key]:b==="Inter"&&has(F,"inter")?F.inter:null;known[b]=v;
+if(v!==null)it.push({t:"Fatura "+b+(F.aberto||F.previsto?" (até hoje)":""),v,b,src:"fatura"});
+else (C.parcelas||[]).filter(p=>(p.meio||"Santander")===b&&p.de&&p.de<=mk&&p.ate>=mk).forEach(p=>it.push({t:p.item+" (parcela)",v:n(p.valor),b,src:"parcela"}))}
+for(const x of (C.fixos||[]).filter(x=>x.bolso==="Salário")){if(x.meio==="Santander"||x.meio==="Inter"){const d=n(x.dia)||1;const cm=x.meio==="Santander"?(d<=29?addM(mk,-1):addM(mk,-2)):(d<=18?mk:addM(mk,-1));const dt=cm+"-"+pad(d);if(known[x.meio]!==null&&dt<=tdy)continue;it.push({t:x.item,v:n(x.valor),b:x.meio,src:x.tipo==="variável"?"var":"fixo"})}else it.push({t:x.item,v:n(x.valor),b:"",src:x.tipo==="variável"?"var":"fixo"})}
+return it};
+}
+{const b=bank(f);const r=(l,v,d)=>`<div class="row"><span class="lb ${/^Cart/.test(l)?"kc":/^Conta ·/.test(l)?"ka":""}">${esc(l)}</span><span class="num" style="font-weight:600">${v===null?'<span class="na">sem extrato</span>':brl(v)}</span>${d?`<div class="vl"><span>${esc(d)}</span></div>`:""}</div>`;const sv=kk=>f&&has(f,kk)?f[kk]:null;const parts=a=>a.filter(x=>x[1]>0).map(x=>x[0]+" "+brl(x[1])).join(" · ");
+$("banklist").innerHTML=!b?`<p class="note">Sem dados deste mês.</p>`:[["Santander","var(--bs)","santander",r("Cartão · fatura do mês",has(f,"santander")?b.sc:null)+r("Conta · saiu",["casa","pix","juros","outros"].some(x=>has(f,x))?b.so:null,parts([["Casa",n(f.casa)],["Pix e débito",n(f.pix)],["Juros",n(f.juros)],["Outros",n(f.outros)]]))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoSantander"))],
+["Inter","var(--bi)","inter",r("Cartão · fatura do mês",b.ic)+r("Conta · saiu",b.io,b.ic===null&&b.ix>0?`Sem extrato separado: ${brl(b.ix)} foram do Santander e do BB para o Inter`:"")+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoInter"))],
+["Banco do Brasil","var(--bb)","bb",r("Cartão · fatura do mês",b.bc)+r("Conta · saiu",b.bo,b.bc===null&&b.bx>0?`Sem extrato separado: ${brl(b.bx)} entre conta e cartão`:(b.bo?"Tarifas":""))+r(f.previsto?"Conta · saldo hoje":"Conta · saldo no fim",sv("saldoBB"))]].map(x=>`<div class="bk" id="bancos-${x[2]}" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[3]}</div>`).join("");}
+const ob=f&&f.obs?String(f.obs):"";$("mnotes").hidden=!ob;$("mobs").textContent=ob;
+{const A=[];const add=(lv,t,d,v,h)=>A.push({lv,t,d,v,h});
+if(f){const t2=tot(f),pv=!!f.previsto,ab=!!f.aberto,sfa=has(f,"saldoSantander")?f.saldoSantander:null;
+if(!ab&&t2.l<0)add("hi",pv?"Vai faltar dinheiro este mês":"Saiu mais do que entrou",pv?"Para fechar no zero: cortar gastos até o fim do mês ou cobrir com outra entrada.":"A diferença virou dívida no cheque especial ou saiu de outro lugar.","",pv?"#dinheiro":"#dinheiro");
+if(sfa!==null&&sfa<0)add("hi","Conta Santander no cheque especial",`Hoje em ${brl(sfa)}. Juros de 8% ao mês sobre o que ficar negativo.`,"","#bancos-santander");
+if(n(f.juros)>0)add("md","Juros e IOF do cheque especial",`${brl(n(f.juros))} pagos só por estar no vermelho.`,"","#bancos-santander");
+const fs=n(f.santander),fi=has(f,"interCartao")?n(f.interCartao):n(f.inter);
+if(fs>m.tetoSantander)add("md","Fatura Santander acima do teto",`Passou ${brl(fs-m.tetoSantander)} do teto proposto.`,"","#metas");
+if(fi>m.tetoInter)add("md","Fatura Inter acima do teto",`Passou ${brl(fi-m.tetoInter)} do teto proposto.`,"","#metas");
+if(n(f.resgate)>1)add("md","Tirou dinheiro da reserva",`${brl(n(f.resgate))} saíram. Não é gasto, mas a reserva diminuiu.`,"","#metas");
+const cf=(ob.match(/\[CONFIRMAR\]/g)||[]).length;if(cf)add("in",cf===1?"1 valor a confirmar":cf+" valores a confirmar","Estão marcados na nota do mês.","","#mnotes");
+const nk=addM(k,1);if(S.compFn&&k>=curKey){const it=S.compFn(nk);const tt=it.reduce((a,x)=>a+x.v,0);if(tt>0)add("in","Já comprometido em "+MES[+nk.slice(5)-1].toLowerCase(),`${brl(tt)} em faturas, parcelas e fixos que já estão marcados.`,"","#futuro")}
+if(!A.some(a=>a.lv==="hi"||a.lv==="md"))A.unshift({lv:"ok",t:"Nada fora do lugar",d:"Sem cheque especial, sem juros e faturas dentro do teto.",v:""});}
+const IC={hi:"!",md:"!",ok:"✓",in:"i"};
+$("malerts").innerHTML=A.map(a=>{const inner=`<span class="ic" aria-hidden="true">${IC[a.lv]}</span><div><b>${esc(a.t)}</b>${a.d?`<span class="d">${esc(a.d)}</span>`:""}</div>`;return a.h?`<a class="al ${a.lv}" href="${a.h}" data-go="${a.h}">${inner}<span class="v" aria-hidden="true">Ver →</span></a>`:`<div class="al ${a.lv}">${inner}<span class="v"></span></div>`}).join("");}
+$("ptb").innerHTML=(C.parcelas||[]).map(p=>`<tr><td data-l="Parcela">${esc(p.item)}</td><td data-l="Valor" class="num">${brl(p.valor)}</td><td data-l="Período">${esc(p.de?short(p.de):"?")} a ${esc(p.ate?short(p.ate):"?")}</td><td data-l="Observação" class="cf">${esc(p.obs||"")}</td></tr>`).join("");
+$("ftb").innerHTML=(C.fixos||[]).map(x=>`<tr><td data-l="Conta">${esc(x.item)}${x.tipo==="variável"?" "+tag("low","variável"):""}</td><td data-l="Valor" class="num">${brl(x.valor)}</td><td data-l="De onde sai">${esc(x.bolso)}</td><td data-l="Observação" class="cf">${esc(x.obs||"")}</td></tr>`).join("");
+// histórico
+$("htitle").textContent="Resultado de cada mês de "+S.year;
+const ks=Object.keys(S.meses).filter(x=>x>=MIN&&x.slice(0,4)===String(S.year)&&!S.meses[x].aberto).sort();const vals=ks.map(x=>tot(S.meses[x]).l);const mx=Math.max(1,...vals.map(Math.abs));
+$("hist").innerHTML=ks.map((x,i)=>{const v=vals[i];const h=Math.abs(v)/mx*100;const pvx=!!S.meses[x].previsto;return `<button class="hc${x===k?" on":""}${pvx?" pv":""}" data-k="${esc(x)}" title="${esc(short(x))}: ${esc(brl(v))}${pvx?" (em andamento)":""}" aria-label="${esc(lab(x))}: ${esc(brl(v))}${pvx?", em andamento":""}"><div class="up">${v>=0?`<i style="height:${h}%"></i>`:""}</div><div class="dn">${v<0?`<i style="height:${h}%"></i>`:""}</div><span>${esc(MES[+x.slice(5)-1].slice(0,3))}<em class="${v<0?"neg":""}">${esc(brl0(v))}</em></span></button>`}).join("");
+if(ks.length){const bi=vals.indexOf(Math.max(...vals)),wi=vals.indexOf(Math.min(...vals));$("hnote").textContent=`Melhor mês: ${short(ks[bi])} (${brl(vals[bi])}). Pior: ${short(ks[wi])} (${brl(vals[wi])}). Toque numa barra para abrir o mês.`}else $("hnote").textContent="Nenhum mês fechado em "+S.year+" ainda.";
+renderGeral();
+// lançamentos
+$("ltb").innerHTML=L.length?L.slice().sort((a,b)=>a.data<b.data?-1:1).map(x=>{const d=String(x.data||"");return `<tr><td data-l="Compra">${esc(d.slice(8,10)+"/"+d.slice(5,7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${({"Caju":"var(--cj)","Cartão Santander":"var(--bs)","Cartão Inter":"var(--bi)","Cartão BB":"var(--bb)"})[x.meio]||"var(--mute)"}"><span class="dot kc"></span>${esc(x.meio||"")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar">×</button></td></tr>`}).join(""):`<tr><td colspan="6" style="color:var(--mute)">Nenhum lançamento em ${esc(lab(k))}.</td></tr>`;
+// formulário
+$("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(g=>`<fieldset class="fg"><legend>${esc(g)}</legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`).join("")}</div></fieldset>`).join("")+`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
+$("mfields").innerHTML=[["tetoSantander","Teto fatura Santander",m.tetoSantander],["tetoInter","Teto fatura Inter",m.tetoInter],["reservaMeta","Meta da reserva",m.reservaMeta],["g_Necessidades","Necessidades (50%)",m.grupos.Necessidades],["g_Desejos","Desejos (30%)",m.grupos.Desejos],["g_Futuro","Futuro (20%)",m.grupos.Futuro]].concat(Object.keys(m.caju).map(c=>["c_"+c,"Caju: "+c,m.caju[c]])).map(([id,l,v],i)=>`<label>${esc(l)}<input data-k="${esc(id)}" id="m_${i}" inputmode="decimal" value="${esc(toIn(v))}"></label>`).join("");
+}
+$("lcat").innerHTML=CATS.map(c=>`<option>${esc(c[0])}</option>`).join("");$("lmeio").innerHTML=MEIOS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("prev").onclick=()=>{if(S.cur<=MIN)return;S.cur=addM(S.cur,-1);render()};$("next").onclick=()=>{S.cur=addM(S.cur,1);render()};
+$("yr").addEventListener("click",e=>{const b=e.target.closest("[data-y]");if(b){S.year=b.dataset.y;render()}});
+$("hist").addEventListener("click",e=>{const b=e.target.closest(".hc");if(b){S.cur=b.dataset.k;render();location.hash="#/mes"}});
+S.cur=curKey;$("mlabel").textContent=cap(lab(S.cur));
+const live=()=>S.db&&S.ready;
+// ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
+function mkdb(sb,uid){let cache={},loaded=false;const subs=[];
+const fire=()=>{if(loaded)subs.forEach(f=>{try{f()}catch(e){console.error("Erro ao desenhar o painel:",e)}})};
+const load=async()=>{const {data,error}=await sb.from("docs").select("path,data");if(error)throw error;cache={};data.forEach(r=>cache[r.path]=r.data);loaded=true;fire()};
+const put=async(path,d)=>{const {error}=await sb.from("docs").upsert({user_id:uid,path,data:d,updated_at:new Date().toISOString()});if(error)throw error;cache[path]=d;fire()};
+const del=async path=>{const {error}=await sb.from("docs").delete().eq("path",path);if(error)throw error;delete cache[path];fire()};
+const docsOf=name=>Object.keys(cache).filter(p=>p.startsWith(name+"/")&&p.split("/").length===2).map(p=>({id:p.slice(name.length+1),data:()=>cache[p]}));
+return {load,all:()=>Object.assign({},cache),put,
+collection:name=>({onSnapshot:(cb)=>{const f=()=>cb({docs:docsOf(name)});subs.push(f);fire()},add:async d=>put(name+"/"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)),d)}),
+doc:path=>({onSnapshot:(cb)=>{const f=()=>cb({exists:path in cache,data:()=>cache[path]});subs.push(f);fire()},set:d=>put(path,d),delete:()=>del(path)})}}
+const gate=(t,u)=>{$("gate").hidden=false;$("gtitle").textContent=t;$("gsub").textContent=u};
+function showLogin(sb){document.body.classList.add("out");$("login").hidden=false;gate("Entre para ver seus dados","Só você tem acesso aos números deste painel.");$("sync").textContent="Desconectada";
+$("loginf").addEventListener("submit",async e=>{e.preventDefault();const email=$("lemail").value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){$("loginmsg").textContent="Confira o e-mail. Exemplo: nome@gmail.com";return}
+$("loginbtn").disabled=true;$("loginmsg").textContent="Enviando…";const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$("loginbtn").disabled=false;
+$("loginmsg").textContent=error?"Não deu para enviar o link. Confira se é o e-mail cadastrado no Supabase e tente de novo.":"Pronto. Abra o link que chegou no seu e-mail neste mesmo navegador."})}
+async function exportar(){if(!live())return;const blob=new Blob([JSON.stringify({app:"painel-financeiro",versao:1,exportado:new Date().toISOString().slice(0,10),docs:S.db.all()},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="painel-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)}
+async function importar(file){if(!live()){$("bmsg").textContent="Seus dados ainda não carregaram.";return}let j;try{j=JSON.parse(await file.text())}catch(e){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
+const docs=j&&j.app==="painel-financeiro"&&j.docs;if(!docs||typeof docs!=="object"){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
+const ks=Object.keys(docs).filter(k=>/^(meses|lancamentos|config)\/[\w-]+$/.test(k));const novos=ks.filter(k=>!(k in S.db.all())).length;
+if(!confirm(`Importar ${ks.length} registros? ${ks.length-novos} já existem e serão substituídos pelos do arquivo.`))return;
+$("bmsg").textContent="Importando…";try{for(const k of ks)await S.db.put(k,docs[k]);$("bmsg").textContent=`Importados ${ks.length} registros.`}catch(e){console.error("Importação:",e);$("bmsg").textContent="A importação parou no meio"+(e&&e.message?" ("+e.message+")":"")+". Tente de novo: o que já entrou não duplica."}}
+
+function undoMsg(id,t,fn){const el=$(id);el.textContent=t+" ";const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Desfazer";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){el.textContent="Não deu para desfazer agora."}};el.appendChild(b);clearTimeout(el._t);el._t=setTimeout(()=>{if(b.isConnected)b.remove()},10000)}
+document.addEventListener("keydown",e=>{if($("top").hidden||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==="ArrowLeft"){$("prev").click()}else if(e.key==="ArrowRight"){$("next").click()}});
+$("ltb").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!live())return;const old=S.lanc.find(x=>x.id===b.dataset.del);try{await S.db.doc("lancamentos/"+b.dataset.del).delete();undoMsg("lmsg","Lançamento “"+(old?.desc||"")+"” apagado.",async()=>{if(!old)return;const c=Object.assign({},old);delete c.id;await S.db.collection("lancamentos").add(c);$("lmsg").textContent="Lançamento de volta."})}catch(err){$("lmsg").textContent="Não deu para apagar agora."}});
+$("addf").addEventListener("submit",async e=>{e.preventDefault();if(!live()){$("lmsg").textContent="Seus dados ainda não carregaram.";return}const v=parse($("lval").value);if(!v||isNaN(v)){$("lmsg").textContent="Confira o valor.";return}try{await S.db.collection("lancamentos").add({data:$("ld").value,desc:$("ldesc").value.trim(),cat:$("lcat").value,meio:$("lmeio").value,valor:v});const mk=mesDe({data:$("ld").value,meio:$("lmeio").value});$("ldesc").value="";$("lval").value="";$("lmsg").textContent="Adicionado em "+lab(mk)+"."}catch(err){$("lmsg").textContent="Não deu para salvar agora."}});
+$("ff").addEventListener("submit",async e=>{e.preventDefault();if(!live()){$("fmsg").textContent="Seus dados ainda não carregaram.";return}const o={};for(const[id]of FIELDS){const v=parse($("f_"+id).value);if(Number.isNaN(v)){const fx0=FIELDS.find(x=>x[0]===id)||[id,"",id];const lb=fx0[1]+" · "+fx0[2];$("fmsg").textContent="“"+lb+"” não parece um valor. Use só números, como 1234,56.";$("f_"+id).focus();return}if(v!==null)o[id]=v}o.previsto=$("f_prev").checked;o.obs=$("f_obs").value.trim();const fa=$("f_falt").value.split("\n").map(x=>x.trim()).filter(Boolean);if(fa.length)o.faltam=fa;const key=S.cur,prev=S.meses[key]?JSON.parse(JSON.stringify(S.meses[key])):null;if(prev&&prev.aberto)o.aberto=true;try{await S.db.doc("meses/"+key).set(o);undoMsg("fmsg",cap(lab(key))+" salvo.",async()=>{prev?await S.db.doc("meses/"+key).set(prev):await S.db.doc("meses/"+key).delete();$("fmsg").textContent="Voltou ao que era antes."})}catch(err){$("fmsg").textContent="Não deu para salvar agora."}});
+$("mf").addEventListener("submit",async e=>{e.preventDefault();if(!live())return;const m=metas();const o={aceitas:true,tetoSantander:m.tetoSantander,tetoInter:m.tetoInter,reservaMeta:m.reservaMeta,reservaPrazo:m.reservaPrazo,ecommerce:m.ecommerce,aportes:m.aportes,grupos:Object.assign({},m.grupos),caju:Object.assign({},m.caju)};for(const el of $("mfields").querySelectorAll("input")){const v=parse(el.value);if(v===null||isNaN(v)){$("mmsg").textContent="Confira os valores.";return}const kk=el.dataset.k;if(kk.startsWith("g_"))o.grupos[kk.slice(2)]=v;else if(kk.startsWith("c_"))o.caju[kk.slice(2)]=v;else o[kk]=v}try{await S.db.doc("config/metas").set(o);$("mmsg").textContent="Metas salvas."}catch(err){$("mmsg").textContent="Não deu para salvar agora."}});
+$("maccept").addEventListener("click",async()=>{if(!live())return;try{await S.db.doc("config/metas").set(Object.assign({},S.metas||metas(),{aceitas:true}));undoMsg("mamsg","Metas aceitas.",async()=>{await S.db.doc("config/metas").set(Object.assign({},S.metas,{aceitas:false}))})}catch(e){$("mamsg").textContent="Não deu para salvar agora. Tente de novo."}});
+$("malerts").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;const el=document.querySelector(a.dataset.go);if(!el)return;e.preventDefault();window.showView&&showView(el);if(el.tagName==="DETAILS"){el.hidden=false;el.open=true}el.scrollIntoView({behavior:"smooth",block:"center"})});
+$("bexp").addEventListener("click",exportar);$("bimp").addEventListener("change",e=>{const f=e.target.files[0];if(f)importar(f);e.target.value=""});
+const d0=new Date();$("ld").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+(async()=>{
+const C=window.PAINEL_CONFIG||{};
+if(!C.supabaseUrl||!C.supabaseKey||!window.supabase){document.body.classList.add("out");gate("Site ainda não configurado","Preencha config.js com o endereço e a chave pública do seu projeto no Supabase.");$("sync").textContent="Sem conexão com os dados";return}
+const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
+let {data:{session}}=await sb.auth.getSession();
+if(!session){showLogin(sb);return}
+$("logout").hidden=false;$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+const db=mkdb(sb,session.user.id);S.db=db;
+const timer=setTimeout(()=>{$("sync").textContent="Os dados estão demorando. Podem estar desatualizados.";if(!S.ready){$("title").textContent=$("gt").textContent="Seus dados ainda não chegaram";$("subt").textContent=$("gs").textContent="Verifique a conexão e recarregue a página."}},10000);
+let got={m:false,l:false,a:false,c:false,r:false};
+const done=(key)=>{got[key]=true;if(got.m&&got.l&&got.a&&got.c&&got.r&&!S.ready){S.ready=true;clearTimeout(timer);$("sync").textContent="Dados sincronizados";render()}else if(S.ready)render()};
+const err=e=>{clearTimeout(timer);$("sync").textContent="Não foi possível ler os dados agora."};
+db.collection("meses").onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(/^\d{4}-\d{2}$/.test(d.id))o[d.id]=Object.assign({},d.data())});S.meses=o;done("m")},err);
+db.collection("lancamentos").onSnapshot(s=>{S.lanc=s.docs.map(d=>Object.assign({id:d.id},d.data()));done("l")},err);
+db.doc("config/metas").onSnapshot(s=>{S.metas=s.exists?s.data():null;done("a")},err);
+db.doc("config/compromissos").onSnapshot(s=>{S.comp=s.exists?s.data():null;done("c")},err);
+db.doc("config/renda").onSnapshot(s=>{const r=s.exists?s.data():{};RF.salario=n(r.salario);RF.bolsa=n(r.bolsa);done("r")},err);
+db.load().catch(err);
+addEventListener("focus",()=>db.load().catch(()=>{}));
+})().catch(()=>{$("sync").textContent="Não foi possível ler os dados agora."});
+}
+{const VIEWS=["geral","mes","atualizar"],views=[...document.querySelectorAll("[data-view]")];let cur=null;
+const show=v=>{if(!VIEWS.includes(v))v="geral";views.forEach(el=>el.hidden=el.dataset.view!==v);document.getElementById("top").hidden=v==="geral";document.getElementById("goclose").hidden=v==="atualizar";
+document.querySelectorAll(".side a,.mnav a").forEach(a=>{const on=a.getAttribute("href")==="#/"+v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+if(cur!==v){cur=v;scrollTo(0,0)}};
+window.showView=el=>{const w=el.closest("[data-view]");if(w)show(w.dataset.view)};
+const route=()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]);
+addEventListener("hashchange",route);route();
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.go)return;const h=a.getAttribute("href");if(h.startsWith("#/"))return;const el=document.getElementById(h.slice(1));if(!el)return;e.preventDefault();showView(el);el.scrollIntoView({behavior:"smooth"})})}

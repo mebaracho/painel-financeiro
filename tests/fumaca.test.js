@@ -1,0 +1,129 @@
+// Teste de fumaça: abre o painel num navegador de verdade e confere o essencial.
+// Rodar:  cd tests && npm install && npm test
+const { describe, it, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { iniciarServidor, abrirNavegador, abrirPagina, telasVisiveis } = require("./helpers");
+const { docs, comAportes, backupInventado } = require("./dados");
+
+let servidor, url, navegador;
+before(async () => {
+  ({ servidor, url } = await iniciarServidor());
+  navegador = await abrirNavegador();
+});
+after(async () => {
+  await navegador.close();
+  servidor.close();
+});
+
+/** Abre uma página, roda o teste e garante que ela fecha e que o console ficou sem erros. */
+async function comPagina(opcoes, teste) {
+  const ctx = await abrirPagina(navegador, url, opcoes);
+  try {
+    await teste(ctx);
+    assert.deepEqual(ctx.erros, [], "o console da página mostrou erros");
+  } finally {
+    await ctx.page.close();
+  }
+}
+
+describe("sem login", () => {
+  it("mostra o portão de entrada e nenhuma tela de dados", () =>
+    comPagina({ logada: false }, async ({ page }) => {
+      assert.equal(await page.isVisible("#login"), true);
+      assert.deepEqual(await telasVisiveis(page), []);
+    }));
+});
+
+for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 390, 800]]) {
+  describe(`com login, no ${nome}`, () => {
+    const abrir = (teste, rota = "") => comPagina({ docs, largura, altura, rota }, teste);
+
+    it("começa na Visão geral, com o ano de hoje marcado", () =>
+      abrir(async ({ page }) => {
+        assert.deepEqual(await telasVisiveis(page), ["geral"]);
+        const anos = await page.$$eval("#yr button", (b) => b.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
+        assert.deepEqual(anos, ["2026*", "2027"]);
+      }));
+
+    it("desenha uma barra por mês de 2026 e os 6 próximos meses comprometidos", () =>
+      abrir(async ({ page }) => {
+        assert.equal(await page.$$eval("#hist .hc", (b) => b.length), 10); // março a dezembro
+        assert.equal(await page.$$eval("#next2 .row", (b) => b.length), 6);
+      }));
+
+    it("em 2027 avisa que ainda não há números", () =>
+      abrir(async ({ page }) => {
+        await page.click('#yr button[data-y="2027"]');
+        assert.match(await page.textContent("#gt"), /Sem números de 2027/);
+      }));
+
+    it("clicar num mês do histórico abre a tela Mês", () =>
+      abrir(async ({ page }) => {
+        await page.click("#hist .hc >> nth=1");
+        await page.waitForFunction(() => document.querySelector('[data-view="mes"]').offsetParent);
+        assert.deepEqual(await telasVisiveis(page), ["mes"]);
+        assert.equal(await page.evaluate(() => location.hash), "#/mes");
+      }));
+
+    it("não deixa voltar antes de março de 2026", () =>
+      abrir(async ({ page }) => {
+        for (let i = 0; i < 12; i++) await page.click("#prev", { force: true });
+        assert.match(await page.textContent("#mlabel"), /mar/i);
+        assert.equal(await page.$eval("#prev", (b) => b.disabled), true);
+        await page.keyboard.press("ArrowLeft");
+        assert.match(await page.textContent("#mlabel"), /mar/i);
+      }, "#/mes"));
+
+    it("deixa avançar sem limite", () =>
+      abrir(async ({ page }) => {
+        for (let i = 0; i < 24; i++) await page.click("#next");
+        assert.match(await page.textContent("#mlabel"), /2028/);
+      }, "#/mes"));
+
+    it("a tela Atualizar dados esconde o atalho 'Fechar o mês'", () =>
+      abrir(async ({ page }) => {
+        assert.deepEqual(await telasVisiveis(page), ["atualizar"]);
+        assert.equal(await page.$eval("#goclose", (e) => e.hidden), true);
+      }, "#/atualizar"));
+  });
+}
+
+describe("cronograma de aportes", () => {
+  it("monta o texto a partir dos aportes que estão no banco", () =>
+    comPagina({ docs: comAportes([{ de: "2000-01", valor: 11 }, { de: "2027-03", valor: 22 }]), rota: "#/mes" }, async ({ page }) => {
+      assert.equal(await page.$eval("#aportes", (e) => e.hidden), false);
+      assert.match(await page.textContent("#aportes"), /início R\$\s?11.*a partir de mar\/27 R\$\s?22/);
+    }));
+
+  it("some quando não há aportes", () =>
+    comPagina({ docs: comAportes([]), rota: "#/mes" }, async ({ page }) => {
+      assert.equal(await page.$eval("#aportes", (e) => e.hidden), true);
+    }));
+});
+
+describe("importação de backup", () => {
+  const arquivoTemporario = (conteudo) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "painel-teste-"));
+    const arq = path.join(dir, "backup.json");
+    fs.writeFileSync(arq, typeof conteudo === "string" ? conteudo : JSON.stringify(conteudo));
+    return arq;
+  };
+
+  it("grava todos os registros do arquivo e avisa quantos foram", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+      await page.setInputFiles("#bimp", arquivoTemporario(backupInventado()));
+      await page.waitForFunction(() => /Importados/.test(document.getElementById("bmsg").textContent));
+      assert.match(await page.textContent("#bmsg"), /Importados 3 registros/);
+      assert.deepEqual(gravados.sort(), ["config/renda", "meses/2026-03", "meses/2026-04"]);
+    }));
+
+  it("recusa um arquivo que não é backup do painel", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+      await page.setInputFiles("#bimp", arquivoTemporario({ qualquer: "coisa" }));
+      await page.waitForFunction(() => /não é um backup/.test(document.getElementById("bmsg").textContent));
+      assert.deepEqual(gravados, []);
+    }));
+});

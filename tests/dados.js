@@ -1,0 +1,47 @@
+// Dados INVENTADOS para os testes. Nenhum número aqui é da vida real.
+// O repositório é público: nunca cole valores reais neste arquivo.
+
+const lancamentoDoMes = (i, extra = {}) => ({
+  santander: 900 + i * 40, casa: 100, pix: 300, juros: 5,
+  interCartao: 300 + i * 10, interConta: 200,
+  bbCartao: 100, bbConta: 5,
+  salario: 2000, bolsa: 900, outras: 100,
+  saldoSantander: -50, previsto: false,
+  ...extra,
+});
+
+const mesesDe2026 = {};
+for (let m = 3; m <= 11; m++) {
+  mesesDe2026[`meses/2026-${String(m).padStart(2, "0")}`] = lancamentoDoMes(m);
+}
+
+const docs = {
+  ...mesesDe2026,
+  // Dezembro incompleto: faltam informações.
+  "meses/2026-12": lancamentoDoMes(12, { previsto: true, faltam: ["contas da casa", "fatura do BB"] }),
+  "meses/2027-01": { aberto: true, previsto: true, santander: 800 },
+  "config/renda": { salario: 2000, bolsa: 900 },
+  "config/metas": {
+    tetoSantander: 1200, tetoInter: 400, reservaMeta: 4000, reservaPrazo: "2027-10",
+    grupos: { Necessidades: 1500, Desejos: 900, Futuro: 600 }, caju: {}, aportes: [],
+  },
+  "config/compromissos": {
+    fixos: [{ bolso: "Salário", item: "Streaming", meio: "Santander", dia: 8, valor: 50 }],
+    parcelas: [{ item: "Compra", meio: "Inter", de: "2026-07", ate: "2027-06", valor: 75 }],
+  },
+};
+
+const comAportes = (aportes) => ({
+  ...docs,
+  "config/metas": { ...docs["config/metas"], aportes },
+});
+
+// Arquivo de backup no formato que o botão "Baixar backup" gera.
+const backupInventado = (quais = ["meses/2026-03", "meses/2026-04", "config/renda"]) => ({
+  app: "painel-financeiro",
+  versao: 1,
+  exportado: "2026-12-11",
+  docs: Object.fromEntries(quais.map((k) => [k, docs[k]])),
+});
+
+module.exports = { docs, comAportes, backupInventado };
