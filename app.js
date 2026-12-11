@@ -377,7 +377,13 @@ function atualizaStatusDoFormulario(k){
 }
 function mesFormularios({k,f,m}){
   const foco=document.activeElement&&$("ffields").contains(document.activeElement)?{id:document.activeElement.id,ini:document.activeElement.selectionStart,fim:document.activeElement.selectionEnd}:null;
-  const campo=([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`;
+  // Salário e bolsa NÃO vêm preenchidos com a renda base: isso transformaria previsão em comprovante.
+  // Se o mês ainda não tem o valor e há renda base, ela aparece só como sugestão, que a pessoa aceita se quiser.
+  const campo=([id,,l])=>{
+    const entrada=`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:null))}"></label>`;
+    const sugestao=(id==="salario"||id==="bolsa")&&typeof f?.[id]!=="number"&&RF[id]>0;
+    return sugestao?`<div class="campo-sug">${entrada}<button type="button" class="sugestao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}">Renda base: ${esc(brl(RF[id]))} · usar</button></div>`:entrada;
+  };
   const grupo=g=>`<fieldset class="fg" data-grupo="${esc(g)}"><legend>${COR_DO_BANCO[g]?`<span class="dot kc" style="--bc:var(${COR_DO_BANCO[g]})"></span>`:""}${esc(g)}<span class="cont"></span></legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(campo).join("")}</div></fieldset>`;
   $("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(grupo).join("")
     +`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
@@ -547,6 +553,12 @@ $("ff").addEventListener("submit",async e=>{
   }
 });
 $("ffields").addEventListener("input",e=>{e.target.removeAttribute("aria-invalid");guardaRascunho(S.cur);atualizaStatusDoFormulario(S.cur);$("fmsg").textContent=""});
+$("ffields").addEventListener("click",e=>{
+  const b=e.target.closest("[data-usar]");if(!b)return;
+  const campo=$(b.dataset.usar);campo.value=b.dataset.valor;
+  campo.dispatchEvent(new Event("input",{bubbles:true}));  // atualiza o rascunho e a contagem
+  campo.focus();
+});
 $("fdescartar").addEventListener("click",()=>{delete rascunhos[S.cur];$("fmsg").textContent="Voltou ao que está salvo.";render()});
 $("mf").addEventListener("submit",async e=>{e.preventDefault();if(!live())return;const m=metas();const o={aceitas:true,tetoSantander:m.tetoSantander,tetoInter:m.tetoInter,reservaMeta:m.reservaMeta,reservaPrazo:m.reservaPrazo,ecommerce:m.ecommerce,aportes:m.aportes,grupos:Object.assign({},m.grupos),caju:Object.assign({},m.caju)};for(const el of $("mfields").querySelectorAll("input")){const v=parse(el.value);if(v===null||isNaN(v)){$("mmsg").textContent="Confira os valores.";return}const kk=el.dataset.k;if(kk.startsWith("g_"))o.grupos[kk.slice(2)]=v;else if(kk.startsWith("c_"))o.caju[kk.slice(2)]=v;else o[kk]=v}try{await S.db.doc("config/metas").set(o);$("mmsg").textContent="Metas salvas."}catch(err){$("mmsg").textContent="Não deu para salvar agora."}});
 $("maccept").addEventListener("click",async()=>{if(!live())return;try{await S.db.doc("config/metas").set(Object.assign({},S.metas||metas(),{aceitas:true}));undoMsg("mamsg","Metas aceitas.",async()=>{await S.db.doc("config/metas").set(Object.assign({},S.metas,{aceitas:false}))})}catch(e){$("mamsg").textContent="Não deu para salvar agora. Tente de novo."}});
