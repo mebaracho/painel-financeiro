@@ -1,9 +1,6 @@
-/* VOICE work, pessoal: calmo, claro, com cor
-   IDEA o extrato do mês desenhado como um app de bem-estar financeiro: um anel de onde foi a renda
-   PICTURE anel segmentado com pontas arredondadas, saldo livre no centro
-   COLOUR creme, tinta preta, pastéis chapados (amarelo, rosa, lavanda, oliva, pêssego), coral para o que passou
-   TYPE Figtree em quatro tamanhos
-   LAYOUT barra lateral preta + título-achado; anel à esquerda, 4 cartões pastel à direita; celular empilha */
+/* Painel financeiro: fundo creme, cartões arredondados, pílulas pretas.
+   Cores de status: rosa (grave), amarelo (atenção), verde (ok), azul pastel (informação).
+   Cada banco tem a sua cor, que nunca se confunde com as de status. */
 :root{color-scheme:light dark;--bg:light-dark(#f7f1e4,#191713);--panel:light-dark(#efe7d6,#24211c);--card:light-dark(#fffaf0,#2c2823);--ink:light-dark(#151412,#f2ede4);--mute:light-dark(#5f584e,#a9a296);--rule:light-dark(#e0d6c2,#3a352e);--pb:light-dark(#141311,#f2ede4);--pt:light-dark(#f7f1e4,#141311);--ph:light-dark(#34312c,#d9d2c5);--neg:light-dark(#ad2f1b,#ff8a73);--y:#f4d465;--p:#f4b9d5;--b:#b8c7ef;--o:#aab56a;--pe:#f3c4a3;--g:#cfc8ba;--on:#151412;--bs:light-dark(#d8231c,#ff5a4f);--bi:light-dark(#ff7a00,#ff9a3d);--bb:light-dark(#2f55d4,#7d9bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;--cj:light-dark(#7a5bd0,#b49cff);min-width:0}
@@ -28,25 +25,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 h1{font-size:clamp(32px,4.2vw,50px);line-height:1.05;letter-spacing:-.025em;font-weight:600;margin:18px 0 8px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 26px;max-width:62ch}
 h2{font-size:22px;letter-spacing:-.015em;font-weight:600;margin:0 0 14px}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px}
 .box{background:var(--panel);border-radius:28px;padding:24px}
-.ringbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
-.fig{position:relative;aspect-ratio:1;max-width:300px;width:100%;margin:auto}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ctr b{font-size:clamp(26px,2.6vw,36px);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctr small{color:var(--mute);font-size:14px;margin-top:6px}
-.leg{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.leg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;line-height:1.25;border-bottom:1px solid var(--rule);font-size:15px}
-.leg li:last-child{border:0}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}.kc{background:var(--bc)}.ka{background:repeating-linear-gradient(45deg,var(--bc) 0 2px,transparent 2px 4.5px);box-shadow:inset 0 0 0 1.5px var(--bc)}.bk .lb{display:inline-flex;align-items:center;gap:8px}.bk .lb::before{content:"";width:12px;height:12px;border-radius:4px;flex:none}.bk .lb.kc::before{background:var(--bc)}.bk .lb.ka::before{background:repeating-linear-gradient(45deg,var(--bc) 0 2px,transparent 2px 4.5px);box-shadow:inset 0 0 0 1.5px var(--bc)}.bk .lb.kc,.bk .lb.ka{background:none;box-shadow:none}.bklg{display:flex;gap:18px;font-size:13px;color:var(--mute);margin:-6px 0 14px}.bklg span{display:inline-flex;align-items:center;gap:6px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.st{border-radius:28px;padding:20px 22px;color:var(--on);position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
-.st h3{margin:0;font-size:17px;font-weight:600;position:relative}
-.st b{font-size:clamp(24px,2.3vw,32px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative}
-.st p{margin:0;font-size:13px;position:relative;opacity:.8}
-.st svg.deco{position:absolute;right:-18px;top:-14px;width:110px;height:110px;opacity:.5}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
@@ -124,5 +105,4 @@ details.edit{margin-top:14px}
 @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.mnav{display:flex;gap:6px;overflow-x:auto;background:light-dark(#141311,#0e0d0b);border:1px solid light-dark(#141311,#3a352e);border-radius:999px;padding:5px;margin-bottom:10px}.mnav a{flex:none;color:#e8e2d8;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:14px}.mnav a:hover{background:#2a2824}}
 @media(max-width:700px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .w{grid-column:1/-1}}
-@media(max-width:600px){.ringbox{grid-template-columns:minmax(0,1fr)}.stats{gap:10px}.st{min-height:124px;padding:16px}.box{padding:18px;border-radius:24px}.hist{height:180px;gap:2px}.hc span{font-size:12px}.hc span em{font-size:10px;letter-spacing:-.4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
-@media(prefers-reduced-motion:no-preference){.seg{transition:stroke-dasharray .6s ease}}
+@media(max-width:600px){.box{padding:18px;border-radius:24px}.hist{height:180px;gap:2px}.hc span{font-size:12px}.hc span em{font-size:10px;letter-spacing:-.4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
