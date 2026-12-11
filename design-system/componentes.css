@@ -1,0 +1,5 @@
+/* Design system da Pepita: componentes.
+   Cada componente tem um bloco próprio, com uma classe em português (.botao, .campo, .aviso)
+   e variações com dois traços (.botao--secundario). Só usa variáveis de tokens.css.
+   Regras de todos: fonte de 14px ou mais, alvos de 44px ou mais, anel de foco visível
+   e estado desabilitado com contraste. */

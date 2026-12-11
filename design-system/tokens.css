@@ -1,0 +1,178 @@
+/* Design system da Pepita: tokens.
+   Tudo o que os componentes usam vem daqui: cores, fonte, espaços e raios.
+   Os componentes nunca usam um código de cor solto, só estas variáveis.
+
+   Como ler:
+   1. Escalas: cada matiz tem 10 passos, do 50 (quase branco) ao 900 (quase preto).
+      O mesmo passo tem o mesmo contraste com o fundo em todas as matizes:
+      50 a 200 = fundos; 300 e 400 = enfeite, sem texto em cima;
+      500 = bordas e ícones (3:1); 600 a 900 = texto (4,5:1).
+      As cores foram geradas em OKLCH a partir das referências da paleta.
+   2. Papéis: o nome do trabalho (fundo, acao, perigo-borda...). É o que os componentes usam.
+      Para mudar uma cor no sistema todo, mude o passo do papel.
+   Só tem tema claro, de propósito. */
+
+/* Figtree (SIL Open Font License, ver ../fonts/OFL.txt). Para trocar a fonte, troque --fonte lá embaixo. */
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/figtree-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/figtree-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root {
+  /* ---------- 1. Escalas ---------- */
+  /* Neutro */
+  --neutro-50: #fffaf2;
+  --neutro-100: #f3ede3;
+  --neutro-200: #e7dacc;
+  --neutro-300: #d4c3b0;
+  --neutro-400: #bda896;
+  --neutro-500: #a08a7a;
+  --neutro-600: #816d5f;
+  --neutro-700: #69564c;
+  --neutro-800: #52423b;
+  --neutro-900: #2c211e;
+
+  /* Rosa (marca) */
+  --rosa-50: #fef3f6;
+  --rosa-100: #ffe8ee;
+  --rosa-200: #ffd0dc;
+  --rosa-300: #feb1c5;
+  --rosa-400: #ff85a8;
+  --rosa-500: #f45387;
+  --rosa-600: #cb3467;
+  --rosa-700: #aa2450;
+  --rosa-800: #831b3b;
+  --rosa-900: #4d031c;
+
+  /* Lilás (segunda cor da marca) */
+  --lilas-50: #f7f4fe;
+  --lilas-100: #f1ebfe;
+  --lilas-200: #e1d7fe;
+  --lilas-300: #cfbbfe;
+  --lilas-400: #ba9bfe;
+  --lilas-500: #9d7ce3;
+  --lilas-600: #7d5fbd;
+  --lilas-700: #654b9d;
+  --lilas-800: #4d3979;
+  --lilas-900: #291b47;
+
+  /* Coral (perigo) */
+  --coral-50: #fef4f1;
+  --coral-100: #fee9e4;
+  --coral-200: #ffd2c8;
+  --coral-300: #feb3a2;
+  --coral-400: #ff8b72;
+  --coral-500: #ed6144;
+  --coral-600: #c6432a;
+  --coral-700: #a4331d;
+  --coral-800: #7f2616;
+  --coral-900: #4a0d04;
+
+  /* Amarelo (aviso) */
+  --amarelo-50: #fef6dc;
+  --amarelo-100: #fcedbd;
+  --amarelo-200: #f6db83;
+  --amarelo-300: #e9c141;
+  --amarelo-400: #d0a70c;
+  --amarelo-500: #ae8a02;
+  --amarelo-600: #8b6d07;
+  --amarelo-700: #715705;
+  --amarelo-800: #584301;
+  --amarelo-900: #2f2201;
+
+  /* Verde (sucesso) */
+  --verde-50: #f6f8e2;
+  --verde-100: #edf1ca;
+  --verde-200: #dae29c;
+  --verde-300: #c1cd70;
+  --verde-400: #a4b34c;
+  --verde-500: #85972d;
+  --verde-600: #66780c;
+  --verde-700: #4f6102;
+  --verde-800: #3b4b06;
+  --verde-900: #1c2800;
+
+  /* Azul (informação) */
+  --azul-50: #edf8fe;
+  --azul-100: #ddf0fe;
+  --azul-200: #bbe1fe;
+  --azul-300: #8bcdff;
+  --azul-400: #5cb2f7;
+  --azul-500: #4293d8;
+  --azul-600: #2b74b4;
+  --azul-700: #225d96;
+  --azul-800: #1d4675;
+  --azul-900: #0a2444;
+
+  --branco: #ffffff;
+
+  /* ---------- 2. Papéis ---------- */
+  /* Superfícies */
+  --fundo: var(--neutro-50);          /* fundo da página */
+  --superficie: var(--branco);        /* cartões e janelas */
+  --superficie-2: var(--neutro-100);  /* blocos dentro dos cartões */
+  --borda: var(--neutro-200);         /* divisórias e bordas suaves */
+  --borda-forte: var(--neutro-500);   /* bordas de campos e controles (3:1) */
+
+  /* Texto */
+  --texto: var(--neutro-900);         /* texto principal */
+  --texto-suave: var(--neutro-700);   /* legendas e apoio */
+  --texto-inverso: var(--neutro-50);  /* texto sobre fundos escuros */
+  --texto-sobre-acao: var(--branco);  /* texto dentro do botão principal */
+  --link: var(--rosa-700);            /* links no meio do texto */
+
+  /* Marca e ação */
+  --marca: var(--rosa-300);           /* a Pepita e as ilustrações */
+  --destaque: var(--lilas-200);       /* fundos decorativos e destaques (só decoração) */
+  --destaque-forte: var(--lilas-700); /* detalhes de ilustração e enfeites */
+  --acao: var(--rosa-700);            /* botão principal */
+  --acao-hover: var(--rosa-800);      /* botão principal com o mouse em cima */
+  --acao-suave: var(--rosa-100);      /* botão secundário e item selecionado */
+  --foco: var(--rosa-600);            /* anel do foco do teclado */
+
+  /* Feedback: sempre com ícone e palavra, nunca só a cor */
+  --perigo-fundo: var(--coral-200);
+  --perigo-borda: var(--coral-500);
+  --perigo-texto: var(--coral-800);
+  --aviso-fundo: var(--amarelo-200);
+  --aviso-borda: var(--amarelo-500);
+  --aviso-texto: var(--amarelo-800);
+  --sucesso-fundo: var(--verde-200);
+  --sucesso-borda: var(--verde-500);
+  --sucesso-texto: var(--verde-800);
+  --info-fundo: var(--azul-200);
+  --info-borda: var(--azul-500);
+  --info-texto: var(--azul-800);
+
+  /* ---------- 3. Fonte ---------- */
+  --fonte: Figtree, system-ui, sans-serif;
+  --fonte-p: 14px;      /* menor tamanho permitido: legendas, selos, notas */
+  --fonte-m: 16px;      /* texto corrido e campos */
+  --fonte-g: 18px;      /* texto de destaque */
+  --fonte-titulo-2: 22px;
+  --fonte-titulo-1: clamp(32px, 4.2vw, 50px);
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --altura-linha: 1.5;
+
+  /* ---------- 4. Espaços ---------- */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+
+  /* ---------- 5. Raios ---------- */
+  --raio-p: 8px;        /* detalhes pequenos */
+  --raio-m: 14px;       /* campos */
+  --raio-g: 20px;       /* avisos e blocos internos */
+  --raio-xg: 28px;      /* cartões */
+  --raio-pilula: 999px; /* botões, selos e alternadores */
+
+  /* ---------- 6. Medidas fixas ---------- */
+  --alvo-minimo: 44px;  /* nenhum alvo de toque menor que isto */
+  --anel-foco: 3px;
+  --borda-largura: 1.5px;
+  --sombra-flutuante: 0 8px 24px rgb(44 33 30 / 0.1);
+}
