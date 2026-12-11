@@ -45,6 +45,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
   const page = await navegador.newPage({ viewport: { width: largura, height: altura } });
   const erros = [];
   const gravados = [];
+  const apagados = [];
   const requisicoes = [];
   page.on("request", (r) => requisicoes.push(r.url()));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
@@ -54,7 +55,8 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
   if (logada) {
     await page.addInitScript((s) => {
       localStorage.setItem("sb-zyrmbigjvetvutgubzgw-auth-token", JSON.stringify(s));
-      window.confirm = () => true;
+      window.__confirms = 0;
+      window.confirm = () => { window.__confirms++; return true; };
     }, sessaoFalsa());
   }
   await page.route("**/*.supabase.co/**", (rota_) => {
@@ -62,6 +64,10 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
     const json = (status, corpo) => rota_.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
     if (!req.url().includes("/rest/v1/docs")) return json(200, {});
     if (req.method() === "GET") return json(200, Object.entries(docs).map(([path, data]) => ({ path, data })));
+    if (req.method() === "DELETE") {
+      apagados.push(decodeURIComponent((req.url().match(/path=eq\.([^&]+)/) || [])[1] || ""));
+      return json(204, []);
+    }
     const corpo = req.postDataJSON();
     (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => gravados.push(l.path));
     return json(201, []);
@@ -73,7 +79,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
     const telas = [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent);
     return logada_ ? gate.hidden && telas.length > 0 : !gate.hidden;
   }, logada);
-  return { page, erros, gravados, requisicoes };
+  return { page, erros, gravados, apagados, requisicoes };
 }
 
 const telasVisiveis = (page) =>

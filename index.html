@@ -39,21 +39,21 @@
 <h2>Lançamentos do mês</h2>
 <p class="note" style="margin:-6px 0 14px">Compras no cartão entram no mês em que a fatura vence: Santander fecha dia 29 e vence dia 5; Inter fecha dia 18 e vence dia 25.</p>
 <form class="add" id="addf">
-<input type="date" id="ld" aria-label="Data" required>
-<input id="ldesc" class="w" placeholder="Descrição" aria-label="Descrição" required>
-<select id="lcat" aria-label="Categoria"></select>
-<select id="lmeio" aria-label="Meio"></select>
-<input id="lval" inputmode="decimal" placeholder="0,00" aria-label="Valor" required>
+<label>Data<input type="date" id="ld" required></label>
+<label class="w">Descrição<input id="ldesc" required></label>
+<label>Categoria<select id="lcat"></select></label>
+<label>Meio<select id="lmeio"></select></label>
+<label>Valor (R$)<input id="lval" inputmode="decimal" placeholder="0,00" required></label>
 <button class="pill" type="submit">Adicionar</button>
 </form>
 <div class="scroll"><table class="stack"><thead><tr><th>Compra</th><th>Descrição</th><th>Categoria</th><th>Meio</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
 <p class="msg" id="lmsg" role="status"></p>
 </section><section class="box" id="fechar" style="margin-top:20px">
 <h2 id="ftitle">Fechar o mês</h2>
-<p class="note" style="margin:0 0 14px">Preencha com os valores dos extratos. Ou mande os prints para o Claude e peça “fecha o mês”.</p>
+<p class="note" style="margin:0 0 14px">Para fechar outro mês, troque o mês na barra de cima. Preencha com os valores dos extratos e deixe em branco o que você não tem comprovante: o painel mostra “sem extrato”, nunca zero. Ou mande os prints para o Claude e peça “fecha o mês”.</p>
 <form id="ff"><div id="ffields"></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill" type="submit" id="fsave">Salvar mês</button><span class="msg" id="fmsg" role="status" style="margin:0"></span></div></form>
-</section></section><section class="box" id="backup" style="margin-top:20px"><h2>Backup</h2><p class="note" style="margin:0 0 14px">Baixe uma cópia dos seus dados de vez em quando. Para trazer dados de outro lugar, importe um arquivo de backup.</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="pill" id="bexp">Baixar backup</button><label class="pill ghost" style="cursor:pointer">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label><span class="msg" id="bmsg" role="status" style="margin:0"></span></div></section>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill" type="submit" id="fsave">Salvar mês</button><button type="button" class="pill ghost" id="fdescartar" hidden>Descartar alterações</button><span class="msg" id="fstatus" role="status" style="margin:0"></span><span class="msg" id="fmsg" role="status" style="margin:0"></span></div></form>
+</section></section><section class="box" id="backup" style="margin-top:20px"><h2>Backup</h2><p class="note" style="margin:0 0 14px">Baixe uma cópia dos seus dados de vez em quando. Para trazer dados de outro lugar, importe um arquivo de backup.</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="pill" id="bexp">Baixar backup</button><label class="pill ghost" style="cursor:pointer">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label><span class="msg" id="bmsg" role="status" style="margin:0"></span></div><div class="resumo-imp" id="bresumo" hidden></div></section>
 <p class="note" style="padding:8px 4px 30px">A previdência fica fora deste painel. Não é aconselhamento profissional.</p></div>
 </main>
 </div>
