@@ -38,21 +38,23 @@ function sessaoFalsa() {
 /**
  * Abre uma página com o Supabase simulado.
  * - logada: false mostra a tela de login.
+ * - viaLink: true = ninguém está logada ainda, mas o endereço traz os dados do link do e-mail (em "rota").
  * - docs: registros que o "banco" devolve.
  * Devolve a página, a lista de erros do console e os registros que o painel gravou.
  */
-async function abrirPagina(navegador, url, { logada = true, docs = {}, largura = 1280, altura = 900, rota = "", esquema = "light" } = {}) {
+async function abrirPagina(navegador, url, { logada = true, viaLink = false, docs = {}, largura = 1280, altura = 900, rota = "", esquema = "light" } = {}) {
   const page = await navegador.newPage({ viewport: { width: largura, height: altura } });
   const erros = [];
   const gravados = [];
   const apagados = [];
+  const valoresGravados = {}; // último conteúdo gravado em cada caminho
   const requisicoes = [];
   page.on("request", (r) => requisicoes.push(r.url()));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
   page.on("pageerror", (e) => erros.push(`pageerror: ${e.message}`));
   await page.emulateMedia({ colorScheme: esquema });
   await page.clock.setFixedTime(HOJE);
-  if (logada) {
+  if (logada && !viaLink) {
     await page.addInitScript((s) => {
       localStorage.setItem("sb-zyrmbigjvetvutgubzgw-auth-token", JSON.stringify(s));
       window.__confirms = 0;
@@ -62,6 +64,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
   await page.route("**/*.supabase.co/**", (rota_) => {
     const req = rota_.request();
     const json = (status, corpo) => rota_.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
+    if (req.url().includes("/auth/v1/user")) return json(200, sessaoFalsa().user);
     if (!req.url().includes("/rest/v1/docs")) return json(200, {});
     if (req.method() === "GET") return json(200, Object.entries(docs).map(([path, data]) => ({ path, data })));
     if (req.method() === "DELETE") {
@@ -69,7 +72,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
       return json(204, []);
     }
     const corpo = req.postDataJSON();
-    (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => gravados.push(l.path));
+    (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => { gravados.push(l.path); valoresGravados[l.path] = l.data; });
     return json(201, []);
   });
   await page.goto(url + rota);
@@ -78,11 +81,11 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
     const gate = document.getElementById("gate");
     const telas = [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent);
     return logada_ ? gate.hidden && telas.length > 0 : !gate.hidden;
-  }, logada);
-  return { page, erros, gravados, apagados, requisicoes };
+  }, logada || viaLink);
+  return { page, erros, gravados, apagados, valoresGravados, requisicoes };
 }
 
 const telasVisiveis = (page) =>
   page.evaluate(() => [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent).map((e) => e.dataset.view));
 
-module.exports = { iniciarServidor, abrirNavegador, abrirPagina, telasVisiveis };
+module.exports = { iniciarServidor, abrirNavegador, abrirPagina, telasVisiveis, sessaoFalsa };

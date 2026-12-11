@@ -162,3 +162,41 @@ describe("lançamentos com nomes visíveis", () => {
       assert.equal(await page.getByRole("button", { name: "Apagar lançamento Mercado" }).count(), 1);
     }));
 });
+
+describe("renda base só como sugestão (Fase 6)", () => {
+  // Dezembro sem salário e sem bolsa lançados: a renda base (do banco) existe, mas não é comprovante.
+  const { salario, bolsa, ...semRenda } = docs["meses/2026-12"];
+  const dezSemRenda = { ...docs, "meses/2026-12": semRenda };
+
+  it("salário e bolsa vêm em branco, com a renda base oferecida para usar", () =>
+    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page }) => {
+      assert.equal(await page.inputValue("#f_salario"), "");
+      assert.equal(await page.inputValue("#f_bolsa"), "");
+      const botao = page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ });
+      assert.equal(await botao.count(), 1);
+      assert.equal((await botao.boundingBox()).height >= 44, true, "alvo de toque abaixo de 44px");
+    }));
+
+  it("clicar em 'usar' preenche o campo e conta como alteração não salva", () =>
+    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page }) => {
+      await page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ }).click();
+      assert.equal(await page.inputValue("#f_salario"), "2000");
+      assert.match(await page.textContent("#fstatus"), /não foram salvas/);
+      assert.match(await page.locator('fieldset[data-grupo="Entradas"] .cont').innerText(), /^2 de 4/); // "Outras" já tinha valor; o salário entra agora
+    }));
+
+  it("salvar sem usar a sugestão NÃO grava salário nem bolsa", () =>
+    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page, valoresGravados }) => {
+      await page.click("#fsave");
+      await page.waitForFunction(() => /salvo/.test(document.getElementById("fmsg").textContent));
+      const gravado = valoresGravados["meses/2026-12"];
+      assert.ok(gravado, "o mês deveria ter sido gravado");
+      assert.ok(!("salario" in gravado) && !("bolsa" in gravado), "previsão não pode virar comprovante");
+    }));
+
+  it("mês que já tem salário e bolsa não mostra sugestão", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+      assert.equal(await page.inputValue("#f_salario"), "2000");
+      assert.equal(await page.locator(".sugestao").count(), 0);
+    }));
+});

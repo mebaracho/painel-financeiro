@@ -377,7 +377,13 @@ function atualizaStatusDoFormulario(k){
 }
 function mesFormularios({k,f,m}){
   const foco=document.activeElement&&$("ffields").contains(document.activeElement)?{id:document.activeElement.id,ini:document.activeElement.selectionStart,fim:document.activeElement.selectionEnd}:null;
-  const campo=([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`;
+  // Salário e bolsa NÃO vêm preenchidos com a renda base: isso transformaria previsão em comprovante.
+  // Se o mês ainda não tem o valor e há renda base, ela aparece só como sugestão, que a pessoa aceita se quiser.
+  const campo=([id,,l])=>{
+    const entrada=`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:null))}"></label>`;
+    const sugestao=(id==="salario"||id==="bolsa")&&typeof f?.[id]!=="number"&&RF[id]>0;
+    return sugestao?`<div class="campo-sug">${entrada}<button type="button" class="sugestao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}">Renda base: ${esc(brl(RF[id]))} · usar</button></div>`:entrada;
+  };
   const grupo=g=>`<fieldset class="fg" data-grupo="${esc(g)}"><legend>${COR_DO_BANCO[g]?`<span class="dot kc" style="--bc:var(${COR_DO_BANCO[g]})"></span>`:""}${esc(g)}<span class="cont"></span></legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(campo).join("")}</div></fieldset>`;
   $("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(grupo).join("")
     +`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
@@ -430,7 +436,14 @@ return {load,all:()=>Object.assign({},cache),put,
 collection:name=>({onSnapshot:(cb)=>{const f=()=>cb({docs:docsOf(name)});subs.push(f);fire()},add:async d=>put(name+"/"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)),d)}),
 doc:path=>({onSnapshot:(cb)=>{const f=()=>cb({exists:path in cache,data:()=>cache[path]});subs.push(f);fire()},set:d=>put(path,d),delete:()=>del(path)})}}
 const gate=(t,u)=>{$("gate").hidden=false;$("gtitle").textContent=t;$("gsub").textContent=u};
-function showLogin(sb){document.body.classList.add("out");$("login").hidden=false;gate("Entre para ver seus dados","Só você tem acesso aos números deste painel.");$("sync").textContent="Desconectada";
+// Link do e-mail vencido ou já usado: o Supabase devolve "#error=...&error_code=otp_expired" no endereço.
+// Lemos o aviso e limpamos o endereço, para a pessoa saber o que houve e o que fazer.
+function avisoDoLinkDeLogin(){
+  if(!new URLSearchParams(location.hash.slice(1)).get("error"))return"";
+  history.replaceState(null,"",location.pathname+location.search);
+  return"Esse link venceu ou já foi usado (cada link vale uma vez só). Peça um novo abaixo.";
+}
+function showLogin(sb,aviso){document.body.classList.add("out");$("login").hidden=false;gate("Entre para ver seus dados","Só você tem acesso aos números deste painel.");$("sync").textContent="Desconectada";if(aviso)$("loginmsg").textContent=aviso;
 $("loginf").addEventListener("submit",async e=>{e.preventDefault();const email=$("lemail").value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){$("loginmsg").textContent="Confira o e-mail. Exemplo: nome@gmail.com";return}
 $("loginbtn").disabled=true;$("loginmsg").textContent="Enviando…";const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$("loginbtn").disabled=false;
 $("loginmsg").textContent=error?"Não deu para enviar o link. Confira se é o e-mail cadastrado no Supabase e tente de novo.":"Pronto. Abra o link que chegou no seu e-mail neste mesmo navegador."})}
@@ -540,6 +553,12 @@ $("ff").addEventListener("submit",async e=>{
   }
 });
 $("ffields").addEventListener("input",e=>{e.target.removeAttribute("aria-invalid");guardaRascunho(S.cur);atualizaStatusDoFormulario(S.cur);$("fmsg").textContent=""});
+$("ffields").addEventListener("click",e=>{
+  const b=e.target.closest("[data-usar]");if(!b)return;
+  const campo=$(b.dataset.usar);campo.value=b.dataset.valor;
+  campo.dispatchEvent(new Event("input",{bubbles:true}));  // atualiza o rascunho e a contagem
+  campo.focus();
+});
 $("fdescartar").addEventListener("click",()=>{delete rascunhos[S.cur];$("fmsg").textContent="Voltou ao que está salvo.";render()});
 $("mf").addEventListener("submit",async e=>{e.preventDefault();if(!live())return;const m=metas();const o={aceitas:true,tetoSantander:m.tetoSantander,tetoInter:m.tetoInter,reservaMeta:m.reservaMeta,reservaPrazo:m.reservaPrazo,ecommerce:m.ecommerce,aportes:m.aportes,grupos:Object.assign({},m.grupos),caju:Object.assign({},m.caju)};for(const el of $("mfields").querySelectorAll("input")){const v=parse(el.value);if(v===null||isNaN(v)){$("mmsg").textContent="Confira os valores.";return}const kk=el.dataset.k;if(kk.startsWith("g_"))o.grupos[kk.slice(2)]=v;else if(kk.startsWith("c_"))o.caju[kk.slice(2)]=v;else o[kk]=v}try{await S.db.doc("config/metas").set(o);$("mmsg").textContent="Metas salvas."}catch(err){$("mmsg").textContent="Não deu para salvar agora."}});
 $("maccept").addEventListener("click",async()=>{if(!live())return;try{await S.db.doc("config/metas").set(Object.assign({},S.metas||metas(),{aceitas:true}));undoMsg("mamsg","Metas aceitas.",async()=>{await S.db.doc("config/metas").set(Object.assign({},S.metas,{aceitas:false}))})}catch(e){$("mamsg").textContent="Não deu para salvar agora. Tente de novo."}});
@@ -550,9 +569,9 @@ const d0=new Date();$("ld").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).p
 (async()=>{
 const C=window.PAINEL_CONFIG||{};
 if(!C.supabaseUrl||!C.supabaseKey||!window.supabase){document.body.classList.add("out");gate("Site ainda não configurado","Preencha config.js com o endereço e a chave pública do seu projeto no Supabase.");$("sync").textContent="Sem conexão com os dados";return}
-const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
+const aviso=avisoDoLinkDeLogin(),sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
 let {data:{session}}=await sb.auth.getSession();
-if(!session){showLogin(sb);return}
+if(!session){showLogin(sb,aviso);return}
 $("logout").hidden=false;$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 const db=mkdb(sb,session.user.id);S.db=db;
 const timer=setTimeout(()=>{document.body.classList.remove("carregando");$("sync").textContent="Os dados estão demorando. Podem estar desatualizados.";if(!S.ready){$("title").textContent=$("gt").textContent="Seus dados ainda não chegaram";$("subt").textContent=$("gs").textContent="Verifique a conexão e recarregue a página."}},10000);
