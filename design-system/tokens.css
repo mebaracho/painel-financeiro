@@ -166,6 +166,8 @@
   --perigo-fundo: var(--coral-200);
   --perigo-borda: var(--coral-500);
   --perigo-texto: var(--coral-800);
+  --perigo-acao: var(--coral-700);        /* botão que apaga ou desfaz algo sério */
+  --perigo-acao-hover: var(--coral-800);
   --aviso-fundo: var(--amarelo-200);
   --aviso-borda: var(--amarelo-500);
   --aviso-texto: var(--amarelo-800);

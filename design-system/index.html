@@ -37,6 +37,27 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 .vt-fills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--espaco-3); }
 .vt-fill { display: grid; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-g); border: var(--borda-largura) solid; }
 .vt-fill code { font-size: var(--fonte-p); }
+.vt-comp { border-top: var(--borda-largura) solid var(--borda); padding-top: var(--espaco-5); margin-top: var(--espaco-5); }
+.vt-comp > h3 { margin-bottom: var(--espaco-1); }
+.vt-comp > .vt-nota { margin: 0 0 var(--espaco-4); max-width: 72ch; }
+.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
+.vt-estado { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+.vt-estado figcaption { font-size: var(--fonte-p); color: var(--texto-suave); }
+.vt-frase { margin: 0; max-width: 34ch; }
+.vt-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espaco-4); margin-top: var(--espaco-4); }
+.vt-regras h4 { margin: 0 0 var(--espaco-1); font-size: var(--fonte-m); }
+.vt-regras ul { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: var(--fonte-p); display: grid; gap: var(--espaco-1); }
+.vt-codigo { margin-top: var(--espaco-3); }
+.vt-codigo summary { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); cursor: pointer; font-weight: var(--peso-medio); border-radius: var(--raio-p); }
+.vt-codigo summary::before { content: "▸"; display: inline-block; width: 20px; transition: transform 0.15s; }
+.vt-codigo[open] summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .vt-codigo summary::before { transition: none; } }
+.vt-codigo summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-m); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--fonte-p); overflow-x: auto; }
+/* Estados parados, só para mostrar na vitrine: usam as mesmas variáveis do componente. */
+.botao.demo-hover { background: var(--b-hover); }
+.demo-foco { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.link.demo-hover-link { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .vt-em-breve { color: var(--texto-suave); font-style: italic; margin: 0; }
 </style>
 </head>
@@ -91,7 +112,63 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 <li class="vt-fill" style="background: var(--fill-azul); color: var(--fill-azul-texto); border-color: var(--fill-azul-borda)"><strong>Azul</strong><code>--fill-azul</code></li>
 </ul>
 </section>
-<section class="vt-secao" id="botoes" aria-labelledby="t-botoes"><h2 id="t-botoes">Botões e links</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="botoes" aria-labelledby="t-botoes">
+<h2 id="t-botoes">Botões e links</h2>
+<p>Um botão faz uma ação; um link leva a outro lugar. Todos têm pelo menos 44px de altura e um anel rosa quando recebem o foco do teclado. Passe o mouse e use a tecla Tab nos exemplos da coluna Normal para ver os estados de verdade.</p>
+<div class="vt-comp">
+<h3>Botão principal</h3>
+<p class="vt-nota">A ação mais importante da tela ou do bloco. Sempre rosa, com texto branco.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao">Salvar mês</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao demo-hover">Salvar mês</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao demo-foco">Salvar mês</button><figcaption>Foco do teclado</figcaption></figure><figure class="vt-estado"><button type="button" class="botao" disabled>Salvar mês</button><figcaption>Desabilitado</figcaption></figure><figure class="vt-estado"><button type="button" class="botao" aria-busy="true">Salvando…</button><figcaption>Carregando</figcaption></figure><figure class="vt-estado"><button type="button" class="botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button><figcaption>Com ícone</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Uma vez por tela ou por bloco, na ação que conclui a tarefa.</li><li>Com um verbo que diz o que acontece: Salvar mês, Adicionar.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Mais de um na mesma área: o olho não sabe para onde ir.</li><li>Para ir a outra página: use um link.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao&quot;&gt;Salvar mês&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao&quot; aria-busy=&quot;true&quot;&gt;Salvando…&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao&quot; disabled&gt;Salvar mês&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botões secundários</h3>
+<p class="vt-nota">Ações de apoio. Podem usar qualquer preenchimento: a cor não quer dizer nada, é só para agrupar ou dar ritmo.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--neutro">Ver detalhes</button><figcaption>Neutro</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--rosa">Ver detalhes</button><figcaption>Rosa</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas">Ver detalhes</button><figcaption>Lilás</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--coral">Ver detalhes</button><figcaption>Coral</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--amarelo">Ver detalhes</button><figcaption>Amarelo</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--verde">Ver detalhes</button><figcaption>Verde</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--azul">Ver detalhes</button><figcaption>Azul</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas demo-hover">Ver detalhes</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas demo-foco">Ver detalhes</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas" disabled>Ver detalhes</button><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Ações que ficam ao lado do principal: Baixar cópia, Ver detalhes.</li><li>Para separar grupos de ações por cor, se ajudar a ler.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para dizer que algo deu certo ou errado: isso é trabalho dos avisos, com ícone e palavra.</li><li>Com cores diferentes lado a lado sem motivo.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--lilas&quot;&gt;Ver detalhes&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao botao--verde&quot;&gt;Baixar cópia&lt;/button&gt;
+&lt;!-- .botao--secundario é o mesmo que .botao--neutro --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão de perigo</h3>
+<p class="vt-nota">Ações que apagam algo ou não têm volta.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--perigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo demo-hover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo demo-foco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo" aria-busy="true">Apagando…</button><figcaption>Carregando</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para apagar, sobrescrever ou desfazer algo sério.</li><li>Com a palavra exata do que vai acontecer e, se possível, um jeito de desfazer depois.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Como botão principal comum só porque chama atenção.</li><li>Sem dizer o que será apagado.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--perigo&quot;&gt;
+  &lt;svg …ícone de lixeira… aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+  Apagar lançamento
+&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão discreto</h3>
+<p class="vt-nota">Sem fundo. Para ações de pouco peso, como Cancelar.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--discreto">Cancelar</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto demo-hover">Cancelar</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto demo-foco">Cancelar</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto" disabled>Cancelar</button><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Ao lado de um botão principal, para a saída: Cancelar, Voltar.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Sozinho, para a ação mais importante: some na tela.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--discreto&quot;&gt;Cancelar&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão só com ícone</h3>
+<p class="vt-nota">Quadrado de 44px. O nome vai no aria-label, para quem usa leitor de tela, e no title, para quem passa o mouse.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--icone botao--neutro" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Secundário</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--perigo" aria-label="Apagar lançamento" title="Apagar lançamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button><figcaption>Perigo</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone" aria-label="Próximo mês" title="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><figcaption>Principal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--discreto" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Discreto</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--neutro demo-foco" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Foco</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando o ícone é conhecido por todos: fechar, apagar, setas.</li><li>Em listas, onde o texto repetiria em todas as linhas.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para ações novas ou raras: escreva a palavra.</li><li>Sem aria-label.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--icone botao--neutro&quot;
+        aria-label=&quot;Fechar&quot; title=&quot;Fechar&quot;&gt;
+  &lt;svg …ícone… aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Links</h3>
+<p class="vt-nota">Levam a outro lugar. O link no texto é sempre sublinhado. O link-botão é um botão com cara de link, para ações leves.</p>
+<div class="vt-demo"><figure class="vt-estado"><p class="vt-frase">Os valores vêm do extrato. <a class="link" href="#botoes">Ver como é calculado</a>.</p><figcaption>Link no texto</figcaption></figure><figure class="vt-estado"><a class="link demo-hover-link" href="#botoes">Ver como é calculado</a><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><a class="link demo-foco" href="#botoes">Ver como é calculado</a><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="link-botao">Sair</button><figcaption>Link-botão</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Link: para ir a outra seção ou página.</li><li>Link-botão: para ações leves que não precisam de destaque, como Sair.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Link sem sublinhado: só a cor não basta para ser reconhecido.</li><li>Link para fazer uma ação importante: use um botão.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;a class=&quot;link&quot; href=&quot;#mes&quot;&gt;Ver no Mês&lt;/a&gt;
+&lt;button type=&quot;button&quot; class=&quot;link-botao&quot;&gt;Sair&lt;/button&gt;</code></pre></details>
+</div>
+</section>
 <section class="vt-secao" id="campos" aria-labelledby="t-campos"><h2 id="t-campos">Campos</h2><p class="vt-em-breve">Em construção.</p></section>
 <section class="vt-secao" id="avisos" aria-labelledby="t-avisos"><h2 id="t-avisos">Avisos e selos</h2><p class="vt-em-breve">Em construção.</p></section>
 <section class="vt-secao" id="cartao" aria-labelledby="t-cartao"><h2 id="t-cartao">Cartão e navegação</h2><p class="vt-em-breve">Em construção.</p></section>

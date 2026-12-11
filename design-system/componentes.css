@@ -3,3 +3,125 @@
    e variações com dois traços (.botao--secundario). Só usa variáveis de tokens.css.
    Regras de todos: fonte de 14px ou mais, alvos de 44px ou mais, anel de foco visível
    e estado desabilitado com contraste. */
+
+/* =====================================================================
+   BOTÃO
+   Um botão faz uma ação. Para ir a outra página ou seção, use um link.
+   - .botao: o principal (rosa). Um só por tela ou por bloco.
+   - .botao--neutro, --rosa, --lilas, --coral, --amarelo, --verde, --azul:
+     secundários, com qualquer preenchimento. A cor não quer dizer nada.
+   - .botao--perigo: ações que apagam ou não têm volta. Sempre com palavra clara.
+   - .botao--discreto: sem fundo, para "Cancelar" e ações de pouco peso.
+   - .botao--icone: só ícone, quadrado. Precisa de aria-label.
+   Estados: :hover, :focus-visible, :disabled (ou aria-disabled="true")
+   e carregando (aria-busy="true").
+   As variações só trocam quatro variáveis locais (--b-fundo, --b-hover,
+   --b-texto, --b-borda); o desenho do botão é um só.
+   ===================================================================== */
+.botao {
+  --b-fundo: var(--acao);
+  --b-hover: var(--acao-hover);
+  --b-texto: var(--texto-sobre-acao);
+  --b-borda: var(--acao);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-minimo);
+  min-width: var(--alvo-minimo);
+  padding: 0 var(--espaco-5);
+  border: var(--borda-largura) solid var(--b-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--b-fundo);
+  color: var(--b-texto);
+  font: inherit;
+  font-size: var(--fonte-m);
+  font-weight: var(--peso-forte);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.botao:hover { background: var(--b-hover); }
+.botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.botao svg { flex: none; width: 20px; height: 20px; }
+
+/* Secundários: um para cada matiz. .botao--secundario é o mesmo que .botao--neutro. */
+.botao--secundario,
+.botao--neutro  { --b-fundo: var(--fill-neutro);  --b-hover: var(--fill-neutro-hover);  --b-texto: var(--fill-neutro-texto);  --b-borda: var(--fill-neutro-borda); }
+.botao--rosa    { --b-fundo: var(--fill-rosa);    --b-hover: var(--fill-rosa-hover);    --b-texto: var(--fill-rosa-texto);    --b-borda: var(--fill-rosa-borda); }
+.botao--lilas   { --b-fundo: var(--fill-lilas);   --b-hover: var(--fill-lilas-hover);   --b-texto: var(--fill-lilas-texto);   --b-borda: var(--fill-lilas-borda); }
+.botao--coral   { --b-fundo: var(--fill-coral);   --b-hover: var(--fill-coral-hover);   --b-texto: var(--fill-coral-texto);   --b-borda: var(--fill-coral-borda); }
+.botao--amarelo { --b-fundo: var(--fill-amarelo); --b-hover: var(--fill-amarelo-hover); --b-texto: var(--fill-amarelo-texto); --b-borda: var(--fill-amarelo-borda); }
+.botao--verde   { --b-fundo: var(--fill-verde);   --b-hover: var(--fill-verde-hover);   --b-texto: var(--fill-verde-texto);   --b-borda: var(--fill-verde-borda); }
+.botao--azul    { --b-fundo: var(--fill-azul);    --b-hover: var(--fill-azul-hover);    --b-texto: var(--fill-azul-texto);    --b-borda: var(--fill-azul-borda); }
+
+.botao--perigo   { --b-fundo: var(--perigo-acao); --b-hover: var(--perigo-acao-hover); --b-texto: var(--texto-sobre-acao); --b-borda: var(--perigo-acao); }
+.botao--discreto { --b-fundo: transparent; --b-hover: var(--superficie-2); --b-texto: var(--texto); --b-borda: transparent; }
+.botao--icone    { padding: 0; width: var(--alvo-minimo); }
+
+/* Desabilitado: continua legível (5,9:1) e ganha borda tracejada, para não depender só da cor. */
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  --b-fundo: var(--superficie-2);
+  --b-hover: var(--superficie-2);
+  --b-texto: var(--texto-suave);
+  --b-borda: var(--borda-forte);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* Carregando: o texto continua ("Salvando…") e um círculo gira na frente. */
+.botao[aria-busy="true"] { cursor: progress; }
+.botao[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: botao-gira 0.8s linear infinite;
+}
+@keyframes botao-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .botao { transition: none; }
+  .botao[aria-busy="true"]::before { animation: none; }
+}
+
+/* =====================================================================
+   LINK
+   - .link: link no meio do texto, sempre sublinhado.
+   - .link-botao: um <button> com cara de link, para ações leves ("Sair", "Ver mais").
+   ===================================================================== */
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  border-radius: var(--raio-p);
+}
+.link:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.link:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+
+.link-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-minimo);
+  min-width: var(--alvo-minimo);
+  padding: 0 var(--espaco-1);
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
