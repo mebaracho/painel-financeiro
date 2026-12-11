@@ -1,6 +1,10 @@
 /* Painel financeiro: fundo creme, cartões arredondados, pílulas pretas.
    Cores de status: rosa (grave), amarelo (atenção), verde (ok), azul pastel (informação).
    Cada banco tem a sua cor, que nunca se confunde com as de status. */
+/* Figtree (SIL Open Font License, ver fonts/OFL.txt). Fonte variável: um arquivo cobre os pesos 400 a 700.
+   Fica no repositório para o painel não depender do Google. */
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;--bg:light-dark(#f7f1e4,#191713);--panel:light-dark(#efe7d6,#24211c);--card:light-dark(#fffaf0,#2c2823);--ink:light-dark(#151412,#f2ede4);--mute:light-dark(#5f584e,#a9a296);--rule:light-dark(#e0d6c2,#3a352e);--pb:light-dark(#141311,#f2ede4);--pt:light-dark(#f7f1e4,#141311);--ph:light-dark(#34312c,#d9d2c5);--neg:light-dark(#ad2f1b,#ff8a73);--y:#f4d465;--p:#f4b9d5;--b:#b8c7ef;--o:#aab56a;--pe:#f3c4a3;--g:#cfc8ba;--on:#151412;--bs:light-dark(#d8231c,#ff5a4f);--bi:light-dark(#ff7a00,#ff9a3d);--bb:light-dark(#2f55d4,#7d9bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;--cj:light-dark(#7a5bd0,#b49cff);min-width:0}

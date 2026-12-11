@@ -45,6 +45,8 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
   const page = await navegador.newPage({ viewport: { width: largura, height: altura } });
   const erros = [];
   const gravados = [];
+  const requisicoes = [];
+  page.on("request", (r) => requisicoes.push(r.url()));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
   page.on("pageerror", (e) => erros.push(`pageerror: ${e.message}`));
   await page.clock.setFixedTime(HOJE);
@@ -70,7 +72,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
     const telas = [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent);
     return logada_ ? gate.hidden && telas.length > 0 : !gate.hidden;
   }, logada);
-  return { page, erros, gravados };
+  return { page, erros, gravados, requisicoes };
 }
 
 const telasVisiveis = (page) =>
