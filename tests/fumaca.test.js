@@ -51,7 +51,7 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
     it("desenha uma barra por mês de 2026 e os 6 próximos meses comprometidos", () =>
       abrir(async ({ page }) => {
         assert.equal(await page.$$eval("#hist .hc", (b) => b.length), 10); // março a dezembro
-        assert.equal(await page.$$eval("#next2 .row", (b) => b.length), 6);
+        assert.equal(await page.$$eval("#next2 details.mc", (b) => b.length), 6);
       }));
 
     it("em 2027 avisa que ainda não há números", () =>

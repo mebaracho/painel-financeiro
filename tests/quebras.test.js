@@ -68,6 +68,7 @@ for (const largura of LARGURAS_CELULAR) {
             await d.locator(".hp.pronto").waitFor({ timeout: 2000 });
             const c = await d.locator(".hp").boundingBox();
             assert.ok(c.x >= 0 && c.x + c.width <= largura, `balão ${i} de ${rota} fora da tela: ${JSON.stringify(c)}`);
+            await page.keyboard.press("Escape"); // quem lê fecha um balão antes de abrir o próximo
           }
         }
       }));
@@ -131,15 +132,15 @@ describe("valores negativos", () => {
 describe("títulos honestos", () => {
   it("a Visão geral diz o período somado e que o último mês está incompleto", () =>
     comPagina({ docs }, async ({ page }) => {
-      const t = await page.textContent("#gt");
-      assert.match(t, /^Março a dezembro de 2026 \(dezembro incompleto\): sobra/i);
-      assert.doesNotMatch(t, /^2026:/);
+      assert.equal((await page.textContent("#gt")).trim(), "Março a dezembro de 2026");
+      assert.match(await page.textContent("#gaviso"), /Dezembro incompleto/);
+      assert.match(await page.textContent("#gresultado"), /Sobraram/);
     }));
 
   it("dá para saber quando faltam meses no meio do período", () => {
     const { mesesSemMarco } = require("./dados");
     return comPagina({ docs: mesesSemMarco(["meses/2026-05"]), largura: 1280 }, async ({ page }) => {
-      assert.match(await page.textContent("#gt"), /sem números de maio/i);
+      assert.match(await page.textContent("#gaviso"), /sem números de maio/i);
     });
   });
 });

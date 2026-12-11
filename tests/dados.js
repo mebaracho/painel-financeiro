@@ -51,4 +51,16 @@ const mesesSemMarco = (retirar) => {
   return copia;
 };
 
-module.exports = { docs, comAportes, backupInventado, mesesSemMarco };
+// Junho sem salário nem bolsa comprovados: o painel completa com a renda base e precisa avisar que é previsão.
+const comRendaPrevista = () => {
+  const { salario, bolsa, ...semRenda } = docs["meses/2026-06"];
+  return { ...docs, "meses/2026-06": semRenda };
+};
+
+// Um mês em que saiu muito mais do que entrou (resultado negativo).
+const comMesNegativo = () => ({ ...docs, "meses/2026-07": { ...docs["meses/2026-07"], santander: 6000 } });
+
+// Sem renda base cadastrada.
+const semRendaBase = () => ({ ...docs, "config/renda": { salario: 0, bolsa: 0 } });
+
+module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase };
