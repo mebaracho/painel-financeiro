@@ -156,8 +156,28 @@ $("loginf").addEventListener("submit",async e=>{e.preventDefault();const email=$
 $("loginbtn").disabled=true;$("loginmsg").textContent="Enviando…";const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$("loginbtn").disabled=false;
 $("loginmsg").textContent=error?"Não deu para enviar o link. Confira se é o e-mail cadastrado no Supabase e tente de novo.":"Pronto. Abra o link que chegou no seu e-mail neste mesmo navegador."})}
 async function exportar(){if(!live())return;const blob=new Blob([JSON.stringify({app:"painel-financeiro",versao:1,exportado:new Date().toISOString().slice(0,10),docs:S.db.all()},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="painel-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)}
+/* Confere um backup ANTES de gravar qualquer coisa. Devolve a lista de problemas em português
+   (vazia = tudo certo). Assim o painel nunca fica com a importação pela metade. */
+function problemasDoBackup(docs){
+const out=[],isObj=v=>v&&typeof v==="object"&&!Array.isArray(v),isNum=v=>typeof v==="number"&&Number.isFinite(v),isMes=v=>typeof v==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+const checaNumeros=(onde,d,chaves,nome)=>{for(const k of chaves)if(d[k]!=null&&!isNum(d[k]))out.push(`${onde}: "${nome(k)}" deveria ser um número`)};
+const nomeCampo=k=>(FIELDS.find(f=>f[0]===k)||[k,"",k])[2];
+for(const k of Object.keys(docs)){
+const d=docs[k];
+if(!/^(meses|lancamentos|config)\/[\w-]+$/.test(k))continue;
+if(!isObj(d)){out.push(`${k}: o conteúdo deveria ser um conjunto de campos`);continue}
+if(k.startsWith("meses/")){
+if(!isMes(k.slice(6)))out.push(`${k}: nome de mês inválido (esperado AAAA-MM)`);
+checaNumeros(k,d,FIELDS.map(f=>f[0]),nomeCampo)}
+else if(k==="config/renda")checaNumeros(k,d,["salario","bolsa"],x=>x);
+else if(k==="config/metas"){
+checaNumeros(k,d,["tetoSantander","tetoInter","reservaMeta","ecommerce"],x=>x);
+if(d.reservaPrazo&&!isMes(d.reservaPrazo))out.push(`${k}: "reservaPrazo" deveria ser AAAA-MM`);
+if(d.aportes!=null&&!(Array.isArray(d.aportes)&&d.aportes.every(a=>isObj(a)&&isMes(a.de)&&isNum(a.valor))))out.push(`${k}: "aportes" deveria ser uma lista de {de: AAAA-MM, valor: número}`)}}
+return out}
 async function importar(file){if(!live()){$("bmsg").textContent="Seus dados ainda não carregaram.";return}let j;try{j=JSON.parse(await file.text())}catch(e){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
 const docs=j&&j.app==="painel-financeiro"&&j.docs;if(!docs||typeof docs!=="object"){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
+const probs=problemasDoBackup(docs);if(probs.length){$("bmsg").textContent=`Nada foi importado: o arquivo tem ${probs.length} valor(es) fora do formato. Primeiro: ${probs[0]}.`;console.warn("Backup recusado:",probs);return}
 const ks=Object.keys(docs).filter(k=>/^(meses|lancamentos|config)\/[\w-]+$/.test(k));const novos=ks.filter(k=>!(k in S.db.all())).length;
 if(!confirm(`Importar ${ks.length} registros? ${ks.length-novos} já existem e serão substituídos pelos do arquivo.`))return;
 $("bmsg").textContent="Importando…";try{for(const k of ks)await S.db.put(k,docs[k]);$("bmsg").textContent=`Importados ${ks.length} registros.`}catch(e){console.error("Importação:",e);$("bmsg").textContent="A importação parou no meio"+(e&&e.message?" ("+e.message+")":"")+". Tente de novo: o que já entrou não duplica."}}

@@ -126,4 +126,30 @@ describe("importação de backup", () => {
       await page.waitForFunction(() => /não é um backup/.test(document.getElementById("bmsg").textContent));
       assert.deepEqual(gravados, []);
     }));
+
+  it("recusa tudo se algum valor estiver fora do formato (texto no lugar de número)", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+      const ruim = backupInventado();
+      ruim.docs["meses/2026-03"] = { ...ruim.docs["meses/2026-03"], salario: "duas mil" };
+      await page.setInputFiles("#bimp", arquivoTemporario(ruim));
+      await page.waitForFunction(() => /Nada foi importado/.test(document.getElementById("bmsg").textContent));
+      assert.match(await page.textContent("#bmsg"), /Salário.*deveria ser um número/);
+      assert.deepEqual(gravados, [], "não pode gravar nem os registros bons");
+    }));
+
+  it("recusa aportes com formato errado", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+      const ruim = backupInventado(["config/metas"]);
+      ruim.docs["config/metas"] = { ...ruim.docs["config/metas"], aportes: [{ de: "janeiro", valor: 10 }] };
+      await page.setInputFiles("#bimp", arquivoTemporario(ruim));
+      await page.waitForFunction(() => /Nada foi importado/.test(document.getElementById("bmsg").textContent));
+      assert.deepEqual(gravados, []);
+    }));
+});
+
+describe("página", () => {
+  it("pede para os buscadores não indexarem", () =>
+    comPagina({ logada: false }, async ({ page }) => {
+      assert.match(await page.getAttribute('meta[name="robots"]', "content"), /noindex/);
+    }));
 });
