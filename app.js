@@ -7,7 +7,8 @@ const DEF={tetoSantander:0,tetoInter:0,reservaMeta:0,reservaPrazo:"",ecommerce:0
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const fmt=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
-const brl=v=>fmt.format(v||0);const fmt0=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});const brl0=v=>fmt0.format(v||0);
+/* Valor negativo usa o sinal de menos de verdade (−) preso ao número: U+2060 impede a quebra de linha entre eles. */
+const sinal=t=>t.replace(/^-/,"\u2212\u2060");const brl=v=>sinal(fmt.format(v||0));const fmt0=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});const brl0=v=>sinal(fmt0.format(v||0));
 const n=v=>typeof v==="number"&&isFinite(v)?v:0;
 const parse=s=>{s=String(s).trim().replace(/\s|R\$/g,"");if(!s)return null;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const v=Number(s);return isFinite(v)?v:NaN};
 const toIn=v=>typeof v==="number"?String(v).replace(".",","):"";
@@ -41,8 +42,14 @@ if(!ks.length){$("gt").textContent="Sem números de "+Y+" ainda";$("gs").textCon
 const A={e:0,sc:0,so:0,ic:0,io:0,ix:0,bc:0,bo:0,bx:0,casa:0,pix:0,juros:0,outros:0,res:0,apl:0};let anyI=false,anyB=false;
 ks.forEach(x=>{const f=S.meses[x],b=bank(f),t=tot(f);A.e+=t.e;A.sc+=b.sc;A.so+=b.so;A.ic+=n(b.ic);A.io+=n(b.io);A.ix+=b.ix;A.bc+=n(b.bc);A.bo+=n(b.bo);A.bx+=b.bx;if(b.ic!==null)anyI=true;if(b.bc!==null)anyB=true;["casa","pix","juros","outros"].forEach(q=>A[q]+=n(f[q]));A.res+=n(f.resgate);A.apl+=n(f.aplicado)});
 const sa=A.sc+A.so+A.ic+A.io+A.ix+A.bc+A.bo+A.bx,L=A.e-sa;
-const pv=ks.filter(x=>S.meses[x].previsto).map(x=>{const fl=Array.isArray(S.meses[x].faltam)?S.meses[x].faltam.filter(Boolean):[];return short(x)+" ainda está em andamento"+(fl.length?" (faltam "+fl.join(", ")+")":"")});
-$("gt").textContent=L<0?`${Y}: faltaram ${brl0(-L)}`:`${Y}: sobraram ${brl0(L)}`;
+const pv=ks.filter(x=>S.meses[x].previsto).map(x=>{const fl=Array.isArray(S.meses[x].faltam)?S.meses[x].faltam.filter(Boolean):[];return cap(MES[+x.slice(5)-1])+" ainda está em andamento"+(fl.length?" (faltam "+fl.join(", ")+")":"")});
+const nomeMes=x=>MES[+x.slice(5)-1],lista=a=>a.length>1?a.slice(0,-1).join(", ")+" e "+a[a.length-1]:a[0];
+const buracos=[];for(let m=ks[0];m<ks[ks.length-1];m=addM(m,1))if(!ks.includes(m))buracos.push(nomeMes(m));
+const incompletos=ks.filter(x=>S.meses[x].previsto).map(nomeMes);
+const anoInteiro=ks[0]===Y+"-01"&&ks[ks.length-1]===Y+"-12"&&!buracos.length&&!incompletos.length;
+const periodo=anoInteiro?Y:ks.length===1?`${cap(nomeMes(ks[0]))} de ${Y}`:`${cap(nomeMes(ks[0]))} a ${nomeMes(ks[ks.length-1])} de ${Y}`;
+const avisos=[...(buracos.length?["sem números de "+lista(buracos)]:[]),...(incompletos.length?[lista(incompletos)+(incompletos.length>1?" incompletos":" incompleto")]:[])];
+$("gt").textContent=`${periodo}${avisos.length?` (${avisos.join("; ")})`:""}: ${L<0?`faltaram ${brl0(-L)}`:`sobraram ${brl0(L)}`}`;
 $("gs").textContent=`Soma de ${ks.length>1?"de "+short(ks[0])+" a "+short(ks[ks.length-1]):short(ks[0])} nos 3 bancos, conta e cartão, sem contar a reserva.`.replace("Soma de de","Soma de")+(pv.length?` ${pv.join("; ")}: o resultado ainda pode mudar.`:"");
 const tt=Math.max(A.e,sa,1);
 const segs=[["Santander · cartão",A.sc,"var(--bs)"],["Santander · conta",A.so,"var(--bs)",1],["Inter · cartão",A.ic,"var(--bi)"],["Inter · conta",A.io,"var(--bi)",1],["Inter · conta e cartão (sem extrato)",A.ix,"var(--bi)"],["BB · cartão",A.bc,"var(--bb)"],["BB · conta",A.bo,"var(--bb)",1],["BB · conta e cartão",A.bx,"var(--bb)"]].filter(x=>x[1]>0);
@@ -214,10 +221,22 @@ addEventListener("focus",()=>db.load().catch(()=>{}));
 })().catch(()=>{$("sync").textContent="Não foi possível ler os dados agora."});
 }
 {const VIEWS=["geral","mes","atualizar"],views=[...document.querySelectorAll("[data-view]")];let cur=null;
-const show=v=>{if(!VIEWS.includes(v))v="geral";views.forEach(el=>el.hidden=el.dataset.view!==v);document.getElementById("top").hidden=v==="geral";document.getElementById("goclose").hidden=v==="atualizar";
+const TITULOS={geral:"Visão geral",mes:"Mês",atualizar:"Atualizar dados"};
+const show=(v,focar)=>{if(!VIEWS.includes(v))v="geral";document.title=TITULOS[v]+" · Finanças";views.forEach(el=>el.hidden=el.dataset.view!==v);document.getElementById("top").hidden=v==="geral";document.getElementById("goclose").hidden=v==="atualizar";
 document.querySelectorAll(".side a,.mnav a").forEach(a=>{const on=a.getAttribute("href")==="#/"+v;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-if(cur!==v){cur=v;scrollTo(0,0)}};
-window.showView=el=>{const w=el.closest("[data-view]");if(w)show(w.dataset.view)};
-const route=()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]);
-addEventListener("hashchange",route);route();
+if(cur!==v){cur=v;scrollTo(0,0);if(focar){const alvo=views.find(el=>el.dataset.view===v).querySelector("h1,h2");if(alvo){alvo.tabIndex=-1;alvo.focus({preventScroll:true})}}}};
+window.showView=el=>{const w=el.closest("[data-view]");if(w)show(w.dataset.view,false)};
+const route=(focar)=>show((location.hash.match(/^#\/(\w+)/)||[])[1],focar===true);
+addEventListener("hashchange",()=>route(true));route();
+
+/* Balões do "?": só um aberto por vez, fecham com Esc e ao clicar fora, e nunca saem da tela. */
+const ajudas=[...document.querySelectorAll("details.help")];
+ajudas.forEach(d=>d.addEventListener("toggle",()=>{
+const hp=d.querySelector(".hp");hp.style.transform="";hp.classList.remove("pronto");if(!d.open)return;
+ajudas.forEach(o=>{if(o!==d)o.open=false});
+const r=hp.getBoundingClientRect(),m=8,w=document.documentElement.clientWidth;
+const desloca=r.right>w-m?w-m-r.right:r.left<m?m-r.left:0;
+if(desloca)hp.style.transform=`translateX(${desloca}px)`;hp.classList.add("pronto")}));
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const a=ajudas.find(d=>d.open);if(a){a.open=false;a.querySelector("summary").focus()}});
+document.addEventListener("click",e=>{ajudas.forEach(d=>{if(d.open&&!d.contains(e.target))d.open=false})});
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.go)return;const h=a.getAttribute("href");if(h.startsWith("#/"))return;const el=document.getElementById(h.slice(1));if(!el)return;e.preventDefault();showView(el);el.scrollIntoView({behavior:"smooth"})})}

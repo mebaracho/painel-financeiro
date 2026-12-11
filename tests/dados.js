@@ -44,4 +44,11 @@ const backupInventado = (quais = ["meses/2026-03", "meses/2026-04", "config/rend
   docs: Object.fromEntries(quais.map((k) => [k, docs[k]])),
 });
 
-module.exports = { docs, comAportes, backupInventado };
+// Os mesmos dados, sem alguns meses (para testar "faltam meses no meio").
+const mesesSemMarco = (retirar) => {
+  const copia = { ...docs };
+  retirar.forEach((k) => delete copia[k]);
+  return copia;
+};
+
+module.exports = { docs, comAportes, backupInventado, mesesSemMarco };
