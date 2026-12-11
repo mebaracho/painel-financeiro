@@ -341,7 +341,131 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 &lt;span class=&quot;selo selo--lilas&quot;&gt;Estudos&lt;/span&gt;</code></pre></details>
 </div>
 </section>
-<section class="vt-secao" id="cartao" aria-labelledby="t-cartao"><h2 id="t-cartao">Cartão e navegação</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="cartao" aria-labelledby="t-cartao">
+<h2 id="t-cartao">Cartão e navegação</h2>
+<p>O cartão é o bloco de cada assunto da tela. A navegação, o seletor de período e o alternador mudam o que aparece dentro deles. O que está escolhido fica lilás, a segunda cor da marca, para não se confundir com o rosa das ações.</p>
+<div class="vt-comp">
+<h3>Cartão</h3>
+<p class="vt-nota">Título em cima, com a ajuda "?" à direita, e o conteúdo embaixo. Cada cartão cuida de si: se um quebrar, só ele mostra o erro.</p>
+<div class="vt-demo"><figure class="vt-estado"><section class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4><details class="ajuda"><summary aria-label="Ajuda: Como é calculado"></summary><div class="ajuda__balao"><p>Soma das saídas dos três bancos no mês, sem contar a reserva.</p></div></details></div><div class="cartao__corpo"><p>Mercado, casa e transporte somaram a maior parte do mês. Os valores do exemplo são inventados.</p></div></section><figcaption>Normal</figcaption></figure><figure class="vt-estado"><section class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4><details class="ajuda" open><summary aria-label="Ajuda: Como é calculado"></summary><div class="ajuda__balao"><p>Soma das saídas dos três bancos no mês, sem contar a reserva.</p></div></details></div><div class="cartao__corpo"><p>O balão abre ali mesmo, por cima do conteúdo, sem sair da tela. Ele fecha com outro toque no "?" ou com a tecla Esc do teclado.</p></div></section><figcaption>Com a ajuda aberta</figcaption></figure><figure class="vt-estado"><section class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><div class="aviso aviso--perigo"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> Este bloco não carregou.</p><p class="aviso__texto">O resto da tela continua funcionando.</p><div class="aviso__acoes"><button type="button" class="botao">Tentar de novo</button></div></div></div></div></section><figcaption>Erro</figcaption></figure><figure class="vt-estado"><section class="cartao" aria-busy="true" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha esqueleto--curta"></span><span class="esqueleto esqueleto--bloco"></span></div></section><figcaption>Carregando</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Um cartão por assunto: Como está o mês, Para onde foi o dinheiro.</li><li>No erro, o aviso grave com "Tentar de novo" dentro do próprio cartão.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Cartão dentro de cartão.</li><li>Tela inteira de erro quando só um bloco falhou.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;section class=&quot;cartao&quot;&gt;
+  &lt;div class=&quot;cartao__cabeca&quot;&gt;
+    &lt;h2 class=&quot;cartao__titulo&quot;&gt;Para onde foi o dinheiro&lt;/h2&gt;
+    &lt;details class=&quot;ajuda&quot;&gt;
+      &lt;summary aria-label=&quot;Ajuda: como é calculado&quot;&gt;&lt;/summary&gt;
+      &lt;div class=&quot;ajuda__balao&quot;&gt;&lt;p&gt;Soma das saídas dos três bancos no mês.&lt;/p&gt;&lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;cartao__corpo&quot;&gt;…&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- Carregando: aria-busy no cartão e esqueletos no corpo --&gt;
+&lt;section class=&quot;cartao&quot; aria-busy=&quot;true&quot;&gt;
+  …
+  &lt;div class=&quot;cartao__corpo&quot;&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha esqueleto--curta&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--bloco&quot;&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Navegação</h3>
+<p class="vt-nota">As três telas do painel. A tela atual fica lilás, em negrito e com um traço, além do aria-current="page" para quem usa leitor de tela.</p>
+<div class="vt-demo"><figure class="vt-estado"><nav class="navegacao navegacao--lateral" aria-label="Telas" style="width: 240px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Lateral (computador)</figcaption></figure><figure class="vt-estado"><nav class="navegacao navegacao--barra" aria-label="Telas" style="width: 360px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Barra (celular)</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre visível, com ícone e palavra.</li><li>Lateral a partir de telas médias; barra embaixo no celular.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Só com ícones: a palavra ajuda a reconhecer, sem precisar lembrar.</li><li>Para ações (salvar, apagar): use botões.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;nav class=&quot;navegacao navegacao--lateral&quot; aria-label=&quot;Telas&quot;&gt;
+  &lt;span class=&quot;navegacao__marca&quot;&gt;grana&lt;/span&gt;
+  &lt;ul class=&quot;navegacao__lista&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/geral&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Visão geral&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/mes&quot; aria-current=&quot;page&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Mês&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/atualizar&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Atualizar dados&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;!-- No celular: troque navegacao--lateral por navegacao--barra --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Seletor de período</h3>
+<p class="vt-nota">Setas para o mês anterior e o próximo. No primeiro mês com dados, a seta da esquerda fica desabilitada: tracejada, mas ainda legível.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Abril de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Março de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>No primeiro mês</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para andar mês a mês.</li><li>Com o nome do mês por extenso no meio.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para pular muitos meses de uma vez: use uma seleção.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;seletor-periodo&quot; role=&quot;group&quot; aria-label=&quot;Escolher mês&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Mês anterior&quot; disabled&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;span class=&quot;seletor-periodo__nome&quot; aria-live=&quot;polite&quot;&gt;Março de 2026&lt;/span&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Próximo mês&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Alternador</h3>
+<p class="vt-nota">Um grupo de opções em que só uma fica escolhida. A escolhida fica lilás escuro com texto branco.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao" aria-pressed="true">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao demo-foco" aria-pressed="false">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button><button type="button" class="alternador__opcao" aria-pressed="true">Tudo</button></div><figcaption>Com foco na primeira</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para 2 a 5 opções curtas, como os anos.</li><li>Quando a troca muda a tela na hora.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para muitas opções: use uma seleção.</li><li>Para ligar e desligar uma coisa só: use a caixa de marcar.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;alternador&quot; role=&quot;group&quot; aria-label=&quot;Ano&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;true&quot;&gt;2026&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;false&quot;&gt;2027&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+</section><figcaption>Normal</figcaption></figure><figure class="vt-estado"><section class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4><details class="ajuda" open><summary aria-label="Ajuda: Como é calculado"></summary><div class="ajuda__balao"><p>Soma das saídas dos três bancos no mês, sem contar a reserva.</p></div></details></div><div class="cartao__corpo"><p>O balão abre ali mesmo, sem sair da tela.</p></div></section><figcaption>Com a ajuda aberta</figcaption></figure><figure class="vt-estado"><section class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><div class="aviso aviso--perigo"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> Este bloco não carregou.</p><p class="aviso__texto">O resto da tela continua funcionando.</p><div class="aviso__acoes"><button type="button" class="botao">Tentar de novo</button></div></div></div></div></section><figcaption>Erro</figcaption></figure><figure class="vt-estado"><section class="cartao" aria-busy="true" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha esqueleto--curta"></span><span class="esqueleto esqueleto--bloco"></span></div></section><figcaption>Carregando</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Um cartão por assunto: Como está o mês, Para onde foi o dinheiro.</li><li>No erro, o aviso grave com "Tentar de novo" dentro do próprio cartão.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Cartão dentro de cartão.</li><li>Tela inteira de erro quando só um bloco falhou.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;section class=&quot;cartao&quot;&gt;
+  &lt;div class=&quot;cartao__cabeca&quot;&gt;
+    &lt;h2 class=&quot;cartao__titulo&quot;&gt;Para onde foi o dinheiro&lt;/h2&gt;
+    &lt;details class=&quot;ajuda&quot;&gt;
+      &lt;summary aria-label=&quot;Ajuda: como é calculado&quot;&gt;&lt;/summary&gt;
+      &lt;div class=&quot;ajuda__balao&quot;&gt;&lt;p&gt;Soma das saídas dos três bancos no mês.&lt;/p&gt;&lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;cartao__corpo&quot;&gt;…&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;!-- Carregando: aria-busy no cartão e esqueletos no corpo --&gt;
+&lt;section class=&quot;cartao&quot; aria-busy=&quot;true&quot;&gt;
+  …
+  &lt;div class=&quot;cartao__corpo&quot;&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha esqueleto--curta&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--bloco&quot;&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Navegação</h3>
+<p class="vt-nota">As três telas do painel. A tela atual fica lilás, em negrito e com um traço, além do aria-current="page" para quem usa leitor de tela.</p>
+<div class="vt-demo"><figure class="vt-estado"><nav class="navegacao navegacao--lateral" aria-label="Telas" style="width: 240px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Lateral (computador)</figcaption></figure><figure class="vt-estado"><nav class="navegacao navegacao--barra" aria-label="Telas" style="width: 360px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Barra (celular)</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre visível, com ícone e palavra.</li><li>Lateral a partir de telas médias; barra embaixo no celular.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Só com ícones: a palavra ajuda a reconhecer, sem precisar lembrar.</li><li>Para ações (salvar, apagar): use botões.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;nav class=&quot;navegacao navegacao--lateral&quot; aria-label=&quot;Telas&quot;&gt;
+  &lt;span class=&quot;navegacao__marca&quot;&gt;grana&lt;/span&gt;
+  &lt;ul class=&quot;navegacao__lista&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/geral&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Visão geral&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/mes&quot; aria-current=&quot;page&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Mês&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/atualizar&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Atualizar dados&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;!-- No celular: troque navegacao--lateral por navegacao--barra --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Seletor de período</h3>
+<p class="vt-nota">Setas para o mês anterior e o próximo. No primeiro mês com dados, a seta da esquerda fica desabilitada: tracejada, mas ainda legível.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Abril de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Março de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>No primeiro mês</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para andar mês a mês.</li><li>Com o nome do mês por extenso no meio.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para pular muitos meses de uma vez: use uma seleção.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;seletor-periodo&quot; role=&quot;group&quot; aria-label=&quot;Escolher mês&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Mês anterior&quot; disabled&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;span class=&quot;seletor-periodo__nome&quot; aria-live=&quot;polite&quot;&gt;Março de 2026&lt;/span&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Próximo mês&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Alternador</h3>
+<p class="vt-nota">Um grupo de opções em que só uma fica escolhida. A escolhida fica lilás escuro com texto branco.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao" aria-pressed="true">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao demo-foco" aria-pressed="false">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button><button type="button" class="alternador__opcao" aria-pressed="true">Tudo</button></div><figcaption>Com foco na primeira</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para 2 a 5 opções curtas, como os anos.</li><li>Quando a troca muda a tela na hora.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para muitas opções: use uma seleção.</li><li>Para ligar e desligar uma coisa só: use a caixa de marcar.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;alternador&quot; role=&quot;group&quot; aria-label=&quot;Ano&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;true&quot;&gt;2026&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;false&quot;&gt;2027&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+</section>
 </main>
 </div>
 </body>

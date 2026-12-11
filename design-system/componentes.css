@@ -285,3 +285,88 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .selo--sem-dados { --s-fundo: transparent; --s-borda: var(--borda-forte); --s-texto: var(--texto-suave); border-style: dashed; }
 
 @media (prefers-reduced-motion: reduce) { .avisos-mais__resumo::before { transition: none; } }
+
+/* ===================================================================
+   CARTÃO
+   O bloco de cada assunto da tela. Título (com ajuda opcional) e corpo.
+   Se os dados não chegarem, o cartão mostra o erro dentro dele, com
+   "Tentar de novo"; enquanto chegam, mostra o esqueleto.
+   =================================================================== */
+.cartao { display: grid; gap: var(--espaco-4); padding: var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); background: var(--superficie); min-width: 0; }
+.cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
+.cartao__titulo { margin: 0; font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); line-height: 1.2; }
+.cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
+.cartao__corpo > p { margin: 0; }
+
+/* ===================================================================
+   AJUDA ("?")
+   Um botão redondo que abre um balão com a explicação, ali mesmo.
+   Funciona sem JavaScript (é um <details>).
+   =================================================================== */
+.ajuda { position: relative; flex: none; }
+.ajuda > summary { display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-minimo); height: var(--alvo-minimo); border-radius: 50%; cursor: pointer; list-style: none; color: var(--texto-suave); transition: background-color .15s; }
+.ajuda > summary::-webkit-details-marker { display: none; }
+.ajuda > summary::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: var(--borda-largura) solid var(--borda-forte); border-radius: 50%; font-size: var(--fonte-p); font-weight: var(--peso-forte); line-height: 1; }
+.ajuda > summary:hover { background: var(--superficie-2); }
+.ajuda > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.ajuda[open] > summary { color: var(--texto); background: var(--superficie-2); }
+.ajuda__balao { position: absolute; right: 0; top: calc(100% + var(--espaco-1)); z-index: 2; width: min(320px, 80vw); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-m); background: var(--superficie); box-shadow: var(--sombra-flutuante); font-size: var(--fonte-p); line-height: var(--altura-linha); color: var(--texto); }
+.ajuda__balao p { margin: 0; }
+
+/* ===================================================================
+   ESQUELETO
+   Formas cinza no lugar do conteúdo enquanto ele carrega.
+   Quem tem "reduzir movimento" ligado vê as formas paradas.
+   =================================================================== */
+.esqueleto { display: block; height: 1em; border-radius: var(--raio-p); background: linear-gradient(90deg, var(--superficie-2) 0%, var(--borda) 50%, var(--superficie-2) 100%) 0 0 / 200% 100%; animation: esqueleto-brilho 1.4s ease-in-out infinite; }
+.esqueleto--titulo { width: 40%; height: 28px; }
+.esqueleto--linha { width: 100%; height: 16px; }
+.esqueleto--curta { width: 60%; }
+.esqueleto--bloco { width: 100%; height: 120px; border-radius: var(--raio-m); }
+@keyframes esqueleto-brilho { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ===================================================================
+   NAVEGAÇÃO
+   A lista das telas. No computador fica de lado (--lateral);
+   no celular vira uma barra embaixo (--barra). A tela atual tem
+   aria-current="page": fica lilás, em negrito e com um traço.
+   =================================================================== */
+.navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); }
+.navegacao__marca { padding: 0 var(--espaco-3); font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); letter-spacing: -0.02em; color: var(--texto); }
+.navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
+.navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-m); color: var(--texto-suave); font-size: var(--fonte-m); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
+.navegacao__item svg { flex: none; width: 22px; height: 22px; }
+.navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
+.navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
+.navegacao__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: var(--raio-pilula); background: var(--selecionado); }
+.navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-g); }
+.navegacao--barra .navegacao__marca { display: none; }
+.navegacao--barra .navegacao__lista { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+.navegacao--barra .navegacao__item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: var(--espaco-1); font-size: var(--fonte-p); text-align: center; }
+.navegacao--barra .navegacao__item[aria-current="page"]::before { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 4px; }
+
+/* ===================================================================
+   SELETOR DE PERÍODO
+   Setas para o mês anterior e o próximo, com o mês no meio.
+   No limite (o primeiro mês com dados), a seta fica desabilitada,
+   tracejada e ainda legível, nunca apagada.
+   =================================================================== */
+.seletor-periodo { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+.seletor-periodo__nome { min-width: 10ch; text-align: center; font-size: var(--fonte-g); font-weight: var(--peso-forte); }
+
+/* ===================================================================
+   ALTERNADOR
+   Um grupo de botões em que só um fica escolhido (aria-pressed="true").
+   Para 2 a 5 opções curtas, como os anos.
+   =================================================================== */
+.alternador { display: inline-flex; flex-wrap: wrap; gap: var(--espaco-1); padding: var(--espaco-1); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-pilula); background: var(--superficie-2); }
+.alternador__opcao { min-height: var(--alvo-minimo); min-width: var(--alvo-minimo); padding: 0 var(--espaco-4); border: 0; border-radius: var(--raio-pilula); background: transparent; color: var(--texto); font: inherit; font-size: var(--fonte-m); font-weight: var(--peso-medio); cursor: pointer; transition: background-color .15s; }
+.alternador__opcao:hover { background: var(--superficie); }
+.alternador__opcao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.alternador__opcao[aria-pressed="true"] { background: var(--selecionado); color: var(--texto-sobre-acao); font-weight: var(--peso-forte); }
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; background: var(--superficie-2); }
+  .ajuda > summary, .navegacao__item, .alternador__opcao { transition: none; }
+}
