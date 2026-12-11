@@ -1,0 +1,372 @@
+/* Design system da Pepita: componentes.
+   Cada componente tem um bloco próprio, com uma classe em português (.botao, .campo, .aviso)
+   e variações com dois traços (.botao--secundario). Só usa variáveis de tokens.css.
+   Regras de todos: fonte de 14px ou mais, alvos de 44px ou mais, anel de foco visível
+   e estado desabilitado com contraste. */
+
+/* =====================================================================
+   BOTÃO
+   Um botão faz uma ação. Para ir a outra página ou seção, use um link.
+   - .botao: o principal (rosa). Um só por tela ou por bloco.
+   - .botao--neutro, --rosa, --lilas, --coral, --amarelo, --verde, --azul:
+     secundários, com qualquer preenchimento. A cor não quer dizer nada.
+   - .botao--perigo: ações que apagam ou não têm volta. Sempre com palavra clara.
+   - .botao--discreto: sem fundo, para "Cancelar" e ações de pouco peso.
+   - .botao--icone: só ícone, quadrado. Precisa de aria-label.
+   Estados: :hover, :focus-visible, :disabled (ou aria-disabled="true")
+   e carregando (aria-busy="true").
+   As variações só trocam quatro variáveis locais (--b-fundo, --b-hover,
+   --b-texto, --b-borda); o desenho do botão é um só.
+   ===================================================================== */
+.botao {
+  --b-fundo: var(--acao);
+  --b-hover: var(--acao-hover);
+  --b-texto: var(--texto-sobre-acao);
+  --b-borda: var(--acao);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-minimo);
+  min-width: var(--alvo-minimo);
+  padding: 0 var(--espaco-5);
+  border: var(--borda-largura) solid var(--b-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--b-fundo);
+  color: var(--b-texto);
+  font: inherit;
+  font-size: var(--fonte-m);
+  font-weight: var(--peso-forte);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.botao:hover { background: var(--b-hover); }
+.botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.botao svg { flex: none; width: 20px; height: 20px; }
+
+/* Secundários: um para cada matiz. .botao--secundario é o mesmo que .botao--neutro. */
+.botao--secundario,
+.botao--neutro  { --b-fundo: var(--fill-neutro);  --b-hover: var(--fill-neutro-hover);  --b-texto: var(--fill-neutro-texto);  --b-borda: var(--fill-neutro-borda); }
+.botao--rosa    { --b-fundo: var(--fill-rosa);    --b-hover: var(--fill-rosa-hover);    --b-texto: var(--fill-rosa-texto);    --b-borda: var(--fill-rosa-borda); }
+.botao--lilas   { --b-fundo: var(--fill-lilas);   --b-hover: var(--fill-lilas-hover);   --b-texto: var(--fill-lilas-texto);   --b-borda: var(--fill-lilas-borda); }
+.botao--coral   { --b-fundo: var(--fill-coral);   --b-hover: var(--fill-coral-hover);   --b-texto: var(--fill-coral-texto);   --b-borda: var(--fill-coral-borda); }
+.botao--amarelo { --b-fundo: var(--fill-amarelo); --b-hover: var(--fill-amarelo-hover); --b-texto: var(--fill-amarelo-texto); --b-borda: var(--fill-amarelo-borda); }
+.botao--verde   { --b-fundo: var(--fill-verde);   --b-hover: var(--fill-verde-hover);   --b-texto: var(--fill-verde-texto);   --b-borda: var(--fill-verde-borda); }
+.botao--azul    { --b-fundo: var(--fill-azul);    --b-hover: var(--fill-azul-hover);    --b-texto: var(--fill-azul-texto);    --b-borda: var(--fill-azul-borda); }
+
+.botao--perigo   { --b-fundo: var(--perigo-acao); --b-hover: var(--perigo-acao-hover); --b-texto: var(--texto-sobre-acao); --b-borda: var(--perigo-acao); }
+.botao--discreto { --b-fundo: transparent; --b-hover: var(--superficie-2); --b-texto: var(--texto); --b-borda: transparent; }
+.botao--icone    { padding: 0; width: var(--alvo-minimo); }
+
+/* Desabilitado: continua legível (5,9:1) e ganha borda tracejada, para não depender só da cor. */
+.botao:disabled,
+.botao[aria-disabled="true"] {
+  --b-fundo: var(--superficie-2);
+  --b-hover: var(--superficie-2);
+  --b-texto: var(--texto-suave);
+  --b-borda: var(--borda-forte);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* Carregando: o texto continua ("Salvando…") e um círculo gira na frente. */
+.botao[aria-busy="true"] { cursor: progress; }
+.botao[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: botao-gira 0.8s linear infinite;
+}
+@keyframes botao-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .botao { transition: none; }
+  .botao[aria-busy="true"]::before { animation: none; }
+}
+
+/* =====================================================================
+   LINK
+   - .link: link no meio do texto, sempre sublinhado.
+   - .link-botao: um <button> com cara de link, para ações leves ("Sair", "Ver mais").
+   ===================================================================== */
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  border-radius: var(--raio-p);
+}
+.link:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.link:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+
+.link-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-minimo);
+  min-width: var(--alvo-minimo);
+  padding: 0 var(--espaco-1);
+  border: 0;
+  border-radius: var(--raio-p);
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: var(--peso-medio);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+
+/* ===================================================================
+   CAMPO
+   Um campo é sempre: rótulo, (ajuda), controle e (erro).
+   O rótulo fica acima e nunca some; o placeholder não substitui o rótulo.
+   O erro tem ícone e texto, para não depender só da cor.
+   =================================================================== */
+.campo { display: grid; gap: var(--espaco-1); max-width: 100%; }
+.campo__rotulo { font-size: var(--fonte-m); font-weight: var(--peso-medio); color: var(--texto); }
+.campo__opcional { font-weight: var(--peso-normal); color: var(--texto-suave); }
+.campo__ajuda { margin: 0; font-size: var(--fonte-p); color: var(--texto-suave); }
+.campo__erro { display: flex; align-items: flex-start; gap: var(--espaco-1); margin: 0; font-size: var(--fonte-p); font-weight: var(--peso-medio); color: var(--perigo-texto); }
+.campo__erro svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+/* O controle: caixa de texto, número, seleção e área de texto. */
+.controle {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  padding: 0 var(--espaco-3);
+  border: var(--borda-largura) solid var(--borda-forte);
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--fonte-m); /* 16px: o celular não dá zoom ao tocar */
+  transition: border-color .15s;
+}
+.controle::placeholder { color: var(--texto-suave); opacity: 1; }
+.controle:hover { border-color: var(--borda-hover); }
+.controle:focus { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; border-color: var(--acao); }
+.controle[aria-invalid="true"] { border-color: var(--perigo-acao); }
+.controle:disabled { background: var(--superficie-2); color: var(--texto-suave); border-style: dashed; cursor: not-allowed; }
+textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); resize: vertical; line-height: var(--altura-linha); }
+
+/* Valor em reais: o "R$" fica dentro da borda, à esquerda. */
+.controle-prefixo { position: relative; display: block; }
+.controle-prefixo__sinal { position: absolute; left: var(--espaco-3); top: 50%; transform: translateY(-50%); color: var(--texto-suave); font-weight: var(--peso-medio); pointer-events: none; }
+.controle-prefixo .controle { padding-left: calc(var(--espaco-3) + 2.2em); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Seleção: a seta é desenhada com a cor do texto, sem imagem. */
+.controle-selecao { position: relative; display: block; }
+.controle-selecao .controle { appearance: none; padding-right: calc(var(--espaco-3) + 24px); cursor: pointer; }
+.controle-selecao::after { content: ""; position: absolute; right: calc(var(--espaco-3) + 4px); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.controle-selecao:has(.controle:disabled)::after { border-color: var(--texto-suave); }
+
+/* Campo com sugestão: o valor sugerido aparece ao lado, nunca dentro do campo. */
+.campo__sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); padding: 0 0 0 var(--espaco-3); border: var(--borda-largura) dashed var(--info-borda); border-radius: var(--raio-m); background: var(--info-fundo); color: var(--info-texto); font-size: var(--fonte-p); }
+.campo__sugestao .link-botao { color: var(--info-texto); font-weight: var(--peso-forte); }
+
+/* ===================================================================
+   CAIXA DE MARCAR
+   A linha inteira (caixa + texto) é clicável e tem 44px de altura.
+   =================================================================== */
+.marcar { display: inline-flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); cursor: pointer; font-size: var(--fonte-m); color: var(--texto); }
+.marcar input { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-p); background: var(--superficie); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.marcar:hover input { border-color: var(--borda-hover); }
+.marcar input:checked { background: var(--acao); border-color: var(--acao); }
+.marcar input:checked::after { content: ""; position: absolute; left: 7px; top: 2px; width: 6px; height: 12px; border-right: 2.5px solid var(--texto-sobre-acao); border-bottom: 2.5px solid var(--texto-sobre-acao); transform: rotate(45deg); }
+.marcar input:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.marcar input:disabled { background: var(--superficie-2); border-style: dashed; cursor: not-allowed; }
+.marcar input:checked:disabled { background: var(--texto-suave); border-color: var(--texto-suave); border-style: solid; }
+.marcar:has(input:disabled) { color: var(--texto-suave); cursor: not-allowed; }
+
+/* ===================================================================
+   GRUPO DE CAMPOS
+   Junta campos do mesmo assunto, com um título (legenda) e um contador.
+   =================================================================== */
+.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); margin: 0; padding: var(--espaco-4) var(--espaco-5) var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); min-width: 0; }
+.grupo-campos__legenda { display: flex; align-items: baseline; gap: var(--espaco-2); padding: 0 var(--espaco-1); font-size: var(--fonte-g); font-weight: var(--peso-forte); color: var(--texto); }
+.grupo-campos__contador { font-size: var(--fonte-p); font-weight: var(--peso-normal); color: var(--texto-suave); }
+
+@media (prefers-reduced-motion: reduce) { .controle, .marcar input { transition: none; } }
+
+/* ===================================================================
+   AVISO
+   Diz o que aconteceu, o que fazer e leva até lá.
+   Cada nível tem cor, palavra e um ícone de FORMA diferente
+   (octógono, triângulo, círculo com visto, círculo com i),
+   para não depender só da cor.
+   =================================================================== */
+.aviso {
+  --a-fundo: var(--info-fundo); --a-borda: var(--info-borda); --a-texto: var(--info-texto);
+  --a-acao: var(--info-acao); --a-acao-hover: var(--info-acao-hover); --a-hover: var(--fill-azul-hover);
+  display: flex; align-items: flex-start; gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: var(--borda-largura) solid var(--a-borda);
+  border-radius: var(--raio-g);
+  background: var(--a-fundo); color: var(--a-texto);
+  font-size: var(--fonte-m);
+}
+.aviso--perigo  { --a-fundo: var(--perigo-fundo);  --a-borda: var(--perigo-borda);  --a-texto: var(--perigo-texto);  --a-acao: var(--perigo-acao);  --a-acao-hover: var(--perigo-acao-hover);  --a-hover: var(--fill-coral-hover); }
+.aviso--aviso   { --a-fundo: var(--aviso-fundo);   --a-borda: var(--aviso-borda);   --a-texto: var(--aviso-texto);   --a-acao: var(--aviso-acao);   --a-acao-hover: var(--aviso-acao-hover);   --a-hover: var(--fill-amarelo-hover); }
+.aviso--sucesso { --a-fundo: var(--sucesso-fundo); --a-borda: var(--sucesso-borda); --a-texto: var(--sucesso-texto); --a-acao: var(--sucesso-acao); --a-acao-hover: var(--sucesso-acao-hover); --a-hover: var(--fill-verde-hover); }
+.aviso--info    { --a-fundo: var(--info-fundo);    --a-borda: var(--info-borda);    --a-texto: var(--info-texto);    --a-acao: var(--info-acao);    --a-acao-hover: var(--info-acao-hover);    --a-hover: var(--fill-azul-hover); }
+.aviso__icone { flex: none; width: 24px; height: 24px; }
+.aviso__corpo { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-top: 1px; }
+.aviso__titulo { margin: 0; font-weight: var(--peso-forte); line-height: 1.35; }
+.aviso__nivel { font-weight: var(--peso-forte); }
+.aviso__texto { margin: 0; font-size: var(--fonte-p); line-height: var(--altura-linha); }
+.aviso .link-botao { color: inherit; margin: -6px 0 -10px calc(var(--espaco-1) * -1); font-size: var(--fonte-p); font-weight: var(--peso-forte); }
+.aviso .link-botao:hover { color: inherit; }
+
+/* Aviso grande: um resumo antes de uma decisão, com botões. */
+.aviso--grande { padding: var(--espaco-4) var(--espaco-5); gap: var(--espaco-4); }
+.aviso--grande .aviso__icone { width: 28px; height: 28px; }
+.aviso--grande .aviso__corpo { gap: var(--espaco-2); padding: 0; }
+.aviso--grande .aviso__titulo { font-size: var(--fonte-g); }
+.aviso--grande .aviso__texto { font-size: var(--fonte-m); }
+.aviso__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-2); }
+/* Dentro de um aviso, os botões usam a cor do próprio aviso, para conversar com o fundo. */
+.aviso .botao { --b-fundo: var(--a-acao); --b-hover: var(--a-acao-hover); --b-texto: var(--texto-sobre-acao); --b-borda: var(--a-acao); }
+.aviso .botao--discreto { --b-fundo: transparent; --b-hover: var(--a-hover); --b-texto: var(--a-texto); --b-borda: transparent; }
+
+/* Lista de avisos e o agrupador "Mais N avisos".
+   Só o grave aparece inteiro; o resto fica guardado no agrupador. */
+.avisos { display: grid; gap: var(--espaco-2); }
+.avisos-mais { border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
+.avisos-mais__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-minimo); padding: var(--espaco-1) var(--espaco-4); border-radius: var(--raio-g); cursor: pointer; font-weight: var(--peso-forte); list-style: none; }
+.avisos-mais__resumo::-webkit-details-marker { display: none; }
+.avisos-mais__resumo::before { content: ""; flex: none; width: 7px; height: 7px; margin-right: var(--espaco-1); border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: rotate(-45deg); transition: transform .15s; }
+.avisos-mais[open] > .avisos-mais__resumo::before { transform: rotate(45deg); }
+.avisos-mais__resumo:hover { background: var(--superficie-2); }
+.avisos-mais__resumo:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.avisos-mais__lista { display: grid; gap: var(--espaco-2); padding: 0 var(--espaco-3) var(--espaco-3); }
+
+/* ===================================================================
+   SELO
+   Uma etiqueta curta e parada (não é botão).
+   De situação: cor + ícone + palavra (sucesso, aviso, perigo, info).
+   De cor: qualquer preenchimento, sem significado (categorias, grupos).
+   Sem dados: tracejado, para o que ainda não tem comprovante.
+   =================================================================== */
+.selo {
+  --s-fundo: var(--fill-neutro); --s-borda: var(--fill-neutro-borda); --s-texto: var(--fill-neutro-texto);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px var(--espaco-3);
+  border: var(--borda-largura) solid var(--s-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--s-fundo); color: var(--s-texto);
+  font-size: var(--fonte-p); font-weight: var(--peso-forte); line-height: 1.3;
+  white-space: nowrap;
+}
+.selo svg { flex: none; width: 16px; height: 16px; margin-left: -2px; }
+.selo--grande { padding: 6px var(--espaco-4); font-size: var(--fonte-m); }
+.selo--grande svg { width: 18px; height: 18px; }
+.selo--perigo  { --s-fundo: var(--perigo-fundo);  --s-borda: var(--perigo-borda);  --s-texto: var(--perigo-texto); }
+.selo--aviso   { --s-fundo: var(--aviso-fundo);   --s-borda: var(--aviso-borda);   --s-texto: var(--aviso-texto); }
+.selo--sucesso { --s-fundo: var(--sucesso-fundo); --s-borda: var(--sucesso-borda); --s-texto: var(--sucesso-texto); }
+.selo--info    { --s-fundo: var(--info-fundo);    --s-borda: var(--info-borda);    --s-texto: var(--info-texto); }
+.selo--neutro  { --s-fundo: var(--fill-neutro);  --s-borda: var(--fill-neutro-borda);  --s-texto: var(--fill-neutro-texto); }
+.selo--rosa    { --s-fundo: var(--fill-rosa);    --s-borda: var(--fill-rosa-borda);    --s-texto: var(--fill-rosa-texto); }
+.selo--lilas   { --s-fundo: var(--fill-lilas);   --s-borda: var(--fill-lilas-borda);   --s-texto: var(--fill-lilas-texto); }
+.selo--coral   { --s-fundo: var(--fill-coral);   --s-borda: var(--fill-coral-borda);   --s-texto: var(--fill-coral-texto); }
+.selo--amarelo { --s-fundo: var(--fill-amarelo); --s-borda: var(--fill-amarelo-borda); --s-texto: var(--fill-amarelo-texto); }
+.selo--verde   { --s-fundo: var(--fill-verde);   --s-borda: var(--fill-verde-borda);   --s-texto: var(--fill-verde-texto); }
+.selo--azul    { --s-fundo: var(--fill-azul);    --s-borda: var(--fill-azul-borda);    --s-texto: var(--fill-azul-texto); }
+.selo--sem-dados { --s-fundo: transparent; --s-borda: var(--borda-forte); --s-texto: var(--texto-suave); border-style: dashed; }
+
+@media (prefers-reduced-motion: reduce) { .avisos-mais__resumo::before { transition: none; } }
+
+/* ===================================================================
+   CARTÃO
+   O bloco de cada assunto da tela. Título (com ajuda opcional) e corpo.
+   Se os dados não chegarem, o cartão mostra o erro dentro dele, com
+   "Tentar de novo"; enquanto chegam, mostra o esqueleto.
+   =================================================================== */
+.cartao { display: grid; gap: var(--espaco-4); padding: var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); background: var(--superficie); min-width: 0; }
+.cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
+.cartao__titulo { margin: 0; font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); line-height: 1.2; }
+.cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
+.cartao__corpo > p { margin: 0; }
+
+/* ===================================================================
+   AJUDA ("?")
+   Um botão redondo que abre um balão com a explicação, ali mesmo.
+   Funciona sem JavaScript (é um <details>).
+   =================================================================== */
+.ajuda { position: relative; flex: none; }
+.ajuda > summary { display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-minimo); height: var(--alvo-minimo); border-radius: 50%; cursor: pointer; list-style: none; color: var(--texto-suave); transition: background-color .15s; }
+.ajuda > summary::-webkit-details-marker { display: none; }
+.ajuda > summary::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: var(--borda-largura) solid var(--borda-forte); border-radius: 50%; font-size: var(--fonte-p); font-weight: var(--peso-forte); line-height: 1; }
+.ajuda > summary:hover { background: var(--superficie-2); }
+.ajuda > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.ajuda[open] > summary { color: var(--texto); background: var(--superficie-2); }
+.ajuda__balao { position: absolute; right: 0; top: calc(100% + var(--espaco-1)); z-index: 2; width: min(320px, 80vw); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-m); background: var(--superficie); box-shadow: var(--sombra-flutuante); font-size: var(--fonte-p); line-height: var(--altura-linha); color: var(--texto); }
+.ajuda__balao p { margin: 0; }
+
+/* ===================================================================
+   ESQUELETO
+   Formas cinza no lugar do conteúdo enquanto ele carrega.
+   Quem tem "reduzir movimento" ligado vê as formas paradas.
+   =================================================================== */
+.esqueleto { display: block; height: 1em; border-radius: var(--raio-p); background: linear-gradient(90deg, var(--superficie-2) 0%, var(--borda) 50%, var(--superficie-2) 100%) 0 0 / 200% 100%; animation: esqueleto-brilho 1.4s ease-in-out infinite; }
+.esqueleto--titulo { width: 40%; height: 28px; }
+.esqueleto--linha { width: 100%; height: 16px; }
+.esqueleto--curta { width: 60%; }
+.esqueleto--bloco { width: 100%; height: 120px; border-radius: var(--raio-m); }
+@keyframes esqueleto-brilho { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ===================================================================
+   NAVEGAÇÃO
+   A lista das telas. No computador fica de lado (--lateral);
+   no celular vira uma barra embaixo (--barra). A tela atual tem
+   aria-current="page": fica lilás, em negrito e com um traço.
+   =================================================================== */
+.navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); }
+.navegacao__marca { padding: 0 var(--espaco-3); font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); letter-spacing: -0.02em; color: var(--texto); }
+.navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
+.navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-m); color: var(--texto-suave); font-size: var(--fonte-m); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
+.navegacao__item svg { flex: none; width: 22px; height: 22px; }
+.navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
+.navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
+.navegacao__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: var(--raio-pilula); background: var(--selecionado); }
+.navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-g); }
+.navegacao--barra .navegacao__marca { display: none; }
+.navegacao--barra .navegacao__lista { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+.navegacao--barra .navegacao__item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: var(--espaco-1); font-size: var(--fonte-p); text-align: center; }
+.navegacao--barra .navegacao__item[aria-current="page"]::before { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 4px; }
+
+/* ===================================================================
+   SELETOR DE PERÍODO
+   Setas para o mês anterior e o próximo, com o mês no meio.
+   No limite (o primeiro mês com dados), a seta fica desabilitada,
+   tracejada e ainda legível, nunca apagada.
+   =================================================================== */
+.seletor-periodo { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+.seletor-periodo__nome { min-width: 10ch; text-align: center; font-size: var(--fonte-g); font-weight: var(--peso-forte); }
+
+/* ===================================================================
+   ALTERNADOR
+   Um grupo de botões em que só um fica escolhido (aria-pressed="true").
+   Para 2 a 5 opções curtas, como os anos.
+   =================================================================== */
+.alternador { display: inline-flex; flex-wrap: wrap; gap: var(--espaco-1); padding: var(--espaco-1); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-pilula); background: var(--superficie-2); }
+.alternador__opcao { min-height: var(--alvo-minimo); min-width: var(--alvo-minimo); padding: 0 var(--espaco-4); border: 0; border-radius: var(--raio-pilula); background: transparent; color: var(--texto); font: inherit; font-size: var(--fonte-m); font-weight: var(--peso-medio); cursor: pointer; transition: background-color .15s; }
+.alternador__opcao:hover { background: var(--superficie); }
+.alternador__opcao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.alternador__opcao[aria-pressed="true"] { background: var(--selecionado); color: var(--texto-sobre-acao); font-weight: var(--peso-forte); }
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; background: var(--superficie-2); }
+  .ajuda > summary, .navegacao__item, .alternador__opcao { transition: none; }
+}

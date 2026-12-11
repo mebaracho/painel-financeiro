@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system da Pepita</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="componentes.css">
+<style>
+/* Estilos só da vitrine (prefixo vt-). Não fazem parte do design system. */
+body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fonte-m)/var(--altura-linha) var(--fonte); }
+.vt-pagina { max-width: 1200px; margin: 0 auto; padding: var(--espaco-6) var(--espaco-5) var(--espaco-7); }
+.vt-pagina h1 { font-size: var(--fonte-titulo-1); line-height: 1.05; letter-spacing: -0.025em; font-weight: var(--peso-forte); margin: 0 0 var(--espaco-3); }
+.vt-pagina h2 { font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); margin: 0 0 var(--espaco-2); }
+.vt-pagina h3 { font-size: var(--fonte-g); font-weight: var(--peso-forte); margin: 0 0 var(--espaco-3); }
+.vt-intro { color: var(--texto-suave); max-width: 68ch; margin: 0 0 var(--espaco-5); }
+.vt-nota { color: var(--texto-suave); font-size: var(--fonte-p); }
+.vt-sumario ol { display: flex; flex-wrap: wrap; gap: var(--espaco-2); list-style: none; margin: 0 0 var(--espaco-6); padding: 0; }
+.vt-sumario a { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie); border: var(--borda-largura) solid var(--borda); color: var(--texto); text-decoration: none; font-size: var(--fonte-p); font-weight: var(--peso-medio); }
+.vt-sumario a:hover { border-color: var(--borda-forte); }
+.vt-sumario a:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.vt-secao { background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); padding: var(--espaco-5); margin-bottom: var(--espaco-5); scroll-margin-top: var(--espaco-4); }
+.vt-secao > p { margin: 0 0 var(--espaco-4); color: var(--texto-suave); max-width: 72ch; }
+.vt-escalas { display: grid; gap: var(--espaco-2); overflow-x: auto; }
+.vt-escala { display: grid; grid-template-columns: 80px repeat(10, minmax(52px, 1fr)); gap: var(--espaco-1); align-items: center; }
+.vt-escala-nome { font-weight: var(--peso-forte); }
+.vt-amostra { height: 52px; border-radius: var(--raio-p); display: flex; align-items: flex-end; padding: var(--espaco-1) var(--espaco-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--neutro-900); font-size: var(--fonte-p); font-weight: var(--peso-medio); }
+.vt-tinta-clara { color: var(--branco); }
+.vt-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espaco-5); }
+.vt-papeis { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
+.vt-papel { display: flex; gap: var(--espaco-3); align-items: center; }
+.vt-papel-cor { flex: none; width: 40px; height: 32px; border-radius: var(--raio-p); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+.vt-papel code { font-size: var(--fonte-p); font-weight: var(--peso-forte); }
+.vt-sub { margin-top: var(--espaco-6) !important; }
+.vt-sub-nota { margin: 0 0 var(--espaco-3); max-width: 72ch; }
+.vt-fills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--espaco-3); }
+.vt-fill { display: grid; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-g); border: var(--borda-largura) solid; }
+.vt-fill code { font-size: var(--fonte-p); }
+.vt-comp { border-top: var(--borda-largura) solid var(--borda); padding-top: var(--espaco-5); margin-top: var(--espaco-5); }
+.vt-comp > h3 { margin-bottom: var(--espaco-1); }
+.vt-comp > .vt-nota { margin: 0 0 var(--espaco-4); max-width: 72ch; }
+.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
+.vt-estado { max-width: 100%; min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+.vt-estado figcaption { font-size: var(--fonte-p); color: var(--texto-suave); }
+.vt-frase { margin: 0; max-width: 34ch; }
+.vt-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espaco-4); margin-top: var(--espaco-4); }
+.vt-regras h4 { margin: 0 0 var(--espaco-1); font-size: var(--fonte-m); }
+.vt-regras ul { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: var(--fonte-p); display: grid; gap: var(--espaco-1); }
+.vt-codigo { margin-top: var(--espaco-3); }
+.vt-codigo summary { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); cursor: pointer; font-weight: var(--peso-medio); border-radius: var(--raio-p); }
+.vt-codigo summary::before { content: "▸"; display: inline-block; width: 20px; transition: transform 0.15s; }
+.vt-codigo[open] summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .vt-codigo summary::before { transition: none; } }
+.vt-codigo summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-m); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--fonte-p); overflow-x: auto; }
+/* Estados parados, só para mostrar na vitrine: usam as mesmas variáveis do componente. */
+.botao.demo-hover { background: var(--b-hover); }
+.demo-foco { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.link.demo-hover-link { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.controle.demo-hover-campo { border-color: var(--borda-hover); }
+.controle.demo-foco { border-color: var(--acao); }
+.vt-em-breve { color: var(--texto-suave); font-style: italic; margin: 0; }
+</style>
+</head>
+<body>
+<div class="vt-pagina">
+<header>
+<h1>Design system da Pepita</h1>
+<p class="vt-intro">A vitrine mostra cada peça do sistema em todas as variações e estados. Para usar um componente, linke <code>tokens.css</code> e <code>componentes.css</code> e copie o código de exemplo. Os textos de exemplo são inventados.</p>
+</header>
+<nav class="vt-sumario" aria-label="Sumário">
+<ol>
+<li><a href="#escalas">Escalas</a></li>
+<li><a href="#papeis">Papéis</a></li>
+<li><a href="#botoes">Botões e links</a></li>
+<li><a href="#campos">Campos</a></li>
+<li><a href="#avisos">Avisos e selos</a></li>
+<li><a href="#cartao">Cartão e navegação</a></li>
+</ol>
+</nav>
+<main>
+<section class="vt-secao" id="escalas" aria-labelledby="t-escalas">
+<h2 id="t-escalas">Escalas</h2>
+<p>7 matizes com 10 passos cada. O mesmo passo tem o mesmo contraste com o fundo em todas: 50 a 200 para fundos, 300 e 400 para enfeite, 500 para bordas e ícones, 600 a 900 para texto. Cada quadrado é pintado pela variável do <code>tokens.css</code>: se algum aparecer sem cor, a variável não carregou.</p>
+<div class="vt-escalas">
+<div class="vt-escala"><span class="vt-escala-nome">Neutro</span><div class="vt-amostra " style="background: var(--neutro-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--neutro-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--neutro-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--neutro-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--neutro-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--neutro-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--neutro-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--neutro-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--neutro-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--neutro-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Rosa</span><div class="vt-amostra " style="background: var(--rosa-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--rosa-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--rosa-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--rosa-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--rosa-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--rosa-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--rosa-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--rosa-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--rosa-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--rosa-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Lilás</span><div class="vt-amostra " style="background: var(--lilas-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--lilas-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--lilas-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--lilas-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--lilas-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--lilas-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--lilas-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--lilas-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--lilas-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--lilas-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Coral</span><div class="vt-amostra " style="background: var(--coral-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--coral-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--coral-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--coral-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--coral-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--coral-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--coral-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--coral-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--coral-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--coral-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Amarelo</span><div class="vt-amostra " style="background: var(--amarelo-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--amarelo-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--amarelo-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--amarelo-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--amarelo-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--amarelo-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--amarelo-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--amarelo-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--amarelo-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--amarelo-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Verde</span><div class="vt-amostra " style="background: var(--verde-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--verde-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--verde-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--verde-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--verde-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--verde-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--verde-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--verde-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--verde-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--verde-900)"><span>900</span></div></div>
+<div class="vt-escala"><span class="vt-escala-nome">Azul</span><div class="vt-amostra " style="background: var(--azul-50)"><span>50</span></div><div class="vt-amostra " style="background: var(--azul-100)"><span>100</span></div><div class="vt-amostra " style="background: var(--azul-200)"><span>200</span></div><div class="vt-amostra " style="background: var(--azul-300)"><span>300</span></div><div class="vt-amostra " style="background: var(--azul-400)"><span>400</span></div><div class="vt-amostra " style="background: var(--azul-500)"><span>500</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--azul-600)"><span>600</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--azul-700)"><span>700</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--azul-800)"><span>800</span></div><div class="vt-amostra vt-tinta-clara" style="background: var(--azul-900)"><span>900</span></div></div>
+</div>
+</section>
+<section class="vt-secao" id="papeis" aria-labelledby="t-papeis">
+<h2 id="t-papeis">Papéis</h2>
+<p>Os componentes usam o nome do papel, nunca o passo direto. Para mudar uma cor no sistema todo, muda-se só o passo do papel.</p>
+<div class="vt-grupos">
+<div><h3>Superfícies</h3><ul class="vt-papeis"><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--fundo)"></span><span><code>--fundo</code><br><span class="vt-nota">fundo da página</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--superficie)"></span><span><code>--superficie</code><br><span class="vt-nota">cartões e janelas</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--superficie-2)"></span><span><code>--superficie-2</code><br><span class="vt-nota">blocos dentro dos cartões</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--borda)"></span><span><code>--borda</code><br><span class="vt-nota">divisórias e bordas suaves</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--borda-forte)"></span><span><code>--borda-forte</code><br><span class="vt-nota">bordas de campos e controles</span></span></li></ul></div>
+<div><h3>Texto</h3><ul class="vt-papeis"><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--texto)"></span><span><code>--texto</code><br><span class="vt-nota">texto principal</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--texto-suave)"></span><span><code>--texto-suave</code><br><span class="vt-nota">legendas e apoio</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--texto-inverso)"></span><span><code>--texto-inverso</code><br><span class="vt-nota">texto sobre fundos escuros</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--texto-sobre-acao)"></span><span><code>--texto-sobre-acao</code><br><span class="vt-nota">texto dentro do botão principal</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--link)"></span><span><code>--link</code><br><span class="vt-nota">links no meio do texto</span></span></li></ul></div>
+<div><h3>Marca e ação</h3><ul class="vt-papeis"><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--marca)"></span><span><code>--marca</code><br><span class="vt-nota">a Pepita e as ilustrações</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--destaque)"></span><span><code>--destaque</code><br><span class="vt-nota">fundos decorativos</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--destaque-forte)"></span><span><code>--destaque-forte</code><br><span class="vt-nota">detalhes de ilustração</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--acao)"></span><span><code>--acao</code><br><span class="vt-nota">botão principal</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--acao-hover)"></span><span><code>--acao-hover</code><br><span class="vt-nota">botão principal com o mouse em cima</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--acao-suave)"></span><span><code>--acao-suave</code><br><span class="vt-nota">botão secundário e item selecionado</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--foco)"></span><span><code>--foco</code><br><span class="vt-nota">anel do foco do teclado</span></span></li></ul></div>
+<div><h3>Feedback</h3><ul class="vt-papeis"><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--perigo-fundo)"></span><span><code>--perigo-fundo</code><br><span class="vt-nota">fundo</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--perigo-borda)"></span><span><code>--perigo-borda</code><br><span class="vt-nota">borda e ícone</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--perigo-texto)"></span><span><code>--perigo-texto</code><br><span class="vt-nota">texto colorido</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--aviso-fundo)"></span><span><code>--aviso-fundo</code><br><span class="vt-nota">fundo</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--aviso-borda)"></span><span><code>--aviso-borda</code><br><span class="vt-nota">borda e ícone</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--aviso-texto)"></span><span><code>--aviso-texto</code><br><span class="vt-nota">texto colorido</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--sucesso-fundo)"></span><span><code>--sucesso-fundo</code><br><span class="vt-nota">fundo</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--sucesso-borda)"></span><span><code>--sucesso-borda</code><br><span class="vt-nota">borda e ícone</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--sucesso-texto)"></span><span><code>--sucesso-texto</code><br><span class="vt-nota">texto colorido</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--info-fundo)"></span><span><code>--info-fundo</code><br><span class="vt-nota">fundo</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--info-borda)"></span><span><code>--info-borda</code><br><span class="vt-nota">borda e ícone</span></span></li><li class="vt-papel"><span class="vt-papel-cor" style="background: var(--info-texto)"></span><span><code>--info-texto</code><br><span class="vt-nota">texto colorido</span></span></li></ul></div>
+</div>
+<h3 class="vt-sub">Preenchimentos</h3>
+<p class="vt-nota vt-sub-nota">Qualquer matiz pode preencher botões, selos e cartões. Cada uma tem fundo (200), mouse em cima (300), borda (500) e texto (800). A cor sozinha não quer dizer nada: perigo, aviso, sucesso e informação sempre vêm com ícone e palavra.</p>
+<ul class="vt-fills">
+<li class="vt-fill" style="background: var(--fill-neutro); color: var(--fill-neutro-texto); border-color: var(--fill-neutro-borda)"><strong>Neutro</strong><code>--fill-neutro</code></li>
+<li class="vt-fill" style="background: var(--fill-rosa); color: var(--fill-rosa-texto); border-color: var(--fill-rosa-borda)"><strong>Rosa</strong><code>--fill-rosa</code></li>
+<li class="vt-fill" style="background: var(--fill-lilas); color: var(--fill-lilas-texto); border-color: var(--fill-lilas-borda)"><strong>Lilás</strong><code>--fill-lilas</code></li>
+<li class="vt-fill" style="background: var(--fill-coral); color: var(--fill-coral-texto); border-color: var(--fill-coral-borda)"><strong>Coral</strong><code>--fill-coral</code></li>
+<li class="vt-fill" style="background: var(--fill-amarelo); color: var(--fill-amarelo-texto); border-color: var(--fill-amarelo-borda)"><strong>Amarelo</strong><code>--fill-amarelo</code></li>
+<li class="vt-fill" style="background: var(--fill-verde); color: var(--fill-verde-texto); border-color: var(--fill-verde-borda)"><strong>Verde</strong><code>--fill-verde</code></li>
+<li class="vt-fill" style="background: var(--fill-azul); color: var(--fill-azul-texto); border-color: var(--fill-azul-borda)"><strong>Azul</strong><code>--fill-azul</code></li>
+</ul>
+</section>
+<section class="vt-secao" id="botoes" aria-labelledby="t-botoes">
+<h2 id="t-botoes">Botões e links</h2>
+<p>Um botão faz uma ação; um link leva a outro lugar. Todos têm pelo menos 44px de altura e um anel rosa quando recebem o foco do teclado. Passe o mouse e use a tecla Tab nos exemplos da coluna Normal para ver os estados de verdade.</p>
+<div class="vt-comp">
+<h3>Botão principal</h3>
+<p class="vt-nota">A ação mais importante da tela ou do bloco. Sempre rosa, com texto branco.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao">Salvar mês</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao demo-hover">Salvar mês</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao demo-foco">Salvar mês</button><figcaption>Foco do teclado</figcaption></figure><figure class="vt-estado"><button type="button" class="botao" disabled>Salvar mês</button><figcaption>Desabilitado</figcaption></figure><figure class="vt-estado"><button type="button" class="botao" aria-busy="true">Salvando…</button><figcaption>Carregando</figcaption></figure><figure class="vt-estado"><button type="button" class="botao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button><figcaption>Com ícone</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Uma vez por tela ou por bloco, na ação que conclui a tarefa.</li><li>Com um verbo que diz o que acontece: Salvar mês, Adicionar.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Mais de um na mesma área: o olho não sabe para onde ir.</li><li>Para ir a outra página: use um link.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao&quot;&gt;Salvar mês&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao&quot; aria-busy=&quot;true&quot;&gt;Salvando…&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao&quot; disabled&gt;Salvar mês&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botões secundários</h3>
+<p class="vt-nota">Ações de apoio. Podem usar qualquer preenchimento: a cor não quer dizer nada, é só para agrupar ou dar ritmo.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--neutro">Ver detalhes</button><figcaption>Neutro</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--rosa">Ver detalhes</button><figcaption>Rosa</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas">Ver detalhes</button><figcaption>Lilás</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--coral">Ver detalhes</button><figcaption>Coral</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--amarelo">Ver detalhes</button><figcaption>Amarelo</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--verde">Ver detalhes</button><figcaption>Verde</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--azul">Ver detalhes</button><figcaption>Azul</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas demo-hover">Ver detalhes</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas demo-foco">Ver detalhes</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--lilas" disabled>Ver detalhes</button><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Ações que ficam ao lado do principal: Baixar cópia, Ver detalhes.</li><li>Para separar grupos de ações por cor, se ajudar a ler.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para dizer que algo deu certo ou errado: isso é trabalho dos avisos, com ícone e palavra.</li><li>Com cores diferentes lado a lado sem motivo.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--lilas&quot;&gt;Ver detalhes&lt;/button&gt;
+&lt;button type=&quot;button&quot; class=&quot;botao botao--verde&quot;&gt;Baixar cópia&lt;/button&gt;
+&lt;!-- .botao--secundario é o mesmo que .botao--neutro --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão de perigo</h3>
+<p class="vt-nota">Ações que apagam algo ou não têm volta.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--perigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo demo-hover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo demo-foco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Apagar lançamento</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--perigo" aria-busy="true">Apagando…</button><figcaption>Carregando</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para apagar, sobrescrever ou desfazer algo sério.</li><li>Com a palavra exata do que vai acontecer e, se possível, um jeito de desfazer depois.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Como botão principal comum só porque chama atenção.</li><li>Sem dizer o que será apagado.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--perigo&quot;&gt;
+  &lt;svg …ícone de lixeira… aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+  Apagar lançamento
+&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão discreto</h3>
+<p class="vt-nota">Sem fundo. Para ações de pouco peso, como Cancelar.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--discreto">Cancelar</button><figcaption>Normal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto demo-hover">Cancelar</button><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto demo-foco">Cancelar</button><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--discreto" disabled>Cancelar</button><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Ao lado de um botão principal, para a saída: Cancelar, Voltar.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Sozinho, para a ação mais importante: some na tela.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--discreto&quot;&gt;Cancelar&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Botão só com ícone</h3>
+<p class="vt-nota">Quadrado de 44px. O nome vai no aria-label, para quem usa leitor de tela, e no title, para quem passa o mouse.</p>
+<div class="vt-demo"><figure class="vt-estado"><button type="button" class="botao botao--icone botao--neutro" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Secundário</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--perigo" aria-label="Apagar lançamento" title="Apagar lançamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button><figcaption>Perigo</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone" aria-label="Próximo mês" title="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><figcaption>Principal</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--discreto" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Discreto</figcaption></figure><figure class="vt-estado"><button type="button" class="botao botao--icone botao--neutro demo-foco" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><figcaption>Foco</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando o ícone é conhecido por todos: fechar, apagar, setas.</li><li>Em listas, onde o texto repetiria em todas as linhas.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para ações novas ou raras: escreva a palavra.</li><li>Sem aria-label.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;button type=&quot;button&quot; class=&quot;botao botao--icone botao--neutro&quot;
+        aria-label=&quot;Fechar&quot; title=&quot;Fechar&quot;&gt;
+  &lt;svg …ícone… aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+&lt;/button&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Links</h3>
+<p class="vt-nota">Levam a outro lugar. O link no texto é sempre sublinhado. O link-botão é um botão com cara de link, para ações leves.</p>
+<div class="vt-demo"><figure class="vt-estado"><p class="vt-frase">Os valores vêm do extrato. <a class="link" href="#botoes">Ver como é calculado</a>.</p><figcaption>Link no texto</figcaption></figure><figure class="vt-estado"><a class="link demo-hover-link" href="#botoes">Ver como é calculado</a><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><a class="link demo-foco" href="#botoes">Ver como é calculado</a><figcaption>Foco</figcaption></figure><figure class="vt-estado"><button type="button" class="link-botao">Sair</button><figcaption>Link-botão</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Link: para ir a outra seção ou página.</li><li>Link-botão: para ações leves que não precisam de destaque, como Sair.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Link sem sublinhado: só a cor não basta para ser reconhecido.</li><li>Link para fazer uma ação importante: use um botão.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;a class=&quot;link&quot; href=&quot;#mes&quot;&gt;Ver no Mês&lt;/a&gt;
+&lt;button type=&quot;button&quot; class=&quot;link-botao&quot;&gt;Sair&lt;/button&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="campos" aria-labelledby="t-campos">
+<h2 id="t-campos">Campos</h2>
+<p>Todo campo tem um rótulo em cima, que nunca some. A ajuda fica entre o rótulo e o campo, e o erro embaixo, com ícone e texto. A borda tem contraste de 3:1 e o foco ganha o anel rosa. Clique e use a tecla Tab nos campos da coluna Normal.</p>
+<div class="vt-comp">
+<h3>Campo de texto</h3>
+<p class="vt-nota">Para textos curtos: um nome, uma descrição de lançamento.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-1">Descrição</label><input type="text" class="controle" id="c-1" placeholder="Ex.: mercado"></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-2">Descrição</label><input type="text" class="controle demo-hover-campo" id="c-2" placeholder="Ex.: mercado"></div><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-3">Descrição</label><input type="text" class="controle demo-foco" id="c-3" value="Mercado"></div><figcaption>Foco</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-4">Descrição</label><p class="campo__ajuda" id="c-4-ajuda">Aparece no extrato do mês.</p><input type="text" class="controle" id="c-4" aria-describedby="c-4-ajuda" value="Mercado"></div><figcaption>Com ajuda</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-5">Descrição</label><input type="text" class="controle" id="c-5" aria-describedby="c-5-erro" aria-invalid="true"><p class="campo__erro" id="c-5-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Escreva uma descrição.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-6">Descrição</label><input type="text" class="controle" id="c-6" disabled value="Mercado"></div><figcaption>Desabilitado</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-7">Observação <span class="campo__opcional">(opcional)</span></label><input type="text" class="controle" id="c-7"></div><figcaption>Opcional</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre com rótulo, mesmo que o placeholder pareça bastar.</li><li>Marque o que é opcional, não o que é obrigatório: quase tudo é obrigatório.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Placeholder no lugar do rótulo: ele some quando a pessoa começa a digitar.</li><li>Erro só com borda vermelha: escreva o que fazer.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;descricao&quot;&gt;Descrição&lt;/label&gt;
+  &lt;p class=&quot;campo__ajuda&quot; id=&quot;descricao-ajuda&quot;&gt;Aparece no extrato do mês.&lt;/p&gt;
+  &lt;input type=&quot;text&quot; class=&quot;controle&quot; id=&quot;descricao&quot; aria-describedby=&quot;descricao-ajuda&quot;&gt;
+&lt;/div&gt;
+
+&lt;!-- Com erro: aria-invalid no controle e a mensagem ligada pelo aria-describedby --&gt;
+&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;desc2&quot;&gt;Descrição&lt;/label&gt;
+  &lt;input type=&quot;text&quot; class=&quot;controle&quot; id=&quot;desc2&quot; aria-invalid=&quot;true&quot; aria-describedby=&quot;desc2-erro&quot;&gt;
+  &lt;p class=&quot;campo__erro&quot; id=&quot;desc2-erro&quot;&gt;&lt;svg …ícone…&gt;&lt;/svg&gt;Escreva uma descrição.&lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Valor em reais</h3>
+<p class="vt-nota">O "R$" fica dentro do campo, e os números se alinham à direita, como num extrato.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-8">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-8"></span></div><figcaption>Vazio</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-9">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-9" value="1.250,00"></span></div><figcaption>Preenchido</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-10">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-10" aria-describedby="c-10-erro" aria-invalid="true" value="12,5,0"></span><p class="campo__erro" id="c-10-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Use só números e vírgula: 12,50.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-11">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-11" disabled value="300,00"></span></div><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para qualquer valor em dinheiro.</li><li>Com o teclado numérico no celular (inputmode="decimal").</li></ul></div><div><h4>Quando não usar</h4><ul><li>Com o "R$" escrito pela pessoa: ele já está no campo.</li><li>Para números que não são dinheiro.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;valor&quot;&gt;Valor&lt;/label&gt;
+  &lt;span class=&quot;controle-prefixo&quot;&gt;
+    &lt;span class=&quot;controle-prefixo__sinal&quot; aria-hidden=&quot;true&quot;&gt;R$&lt;/span&gt;
+    &lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;controle&quot; id=&quot;valor&quot;&gt;
+  &lt;/span&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Seleção</h3>
+<p class="vt-nota">Para escolher uma opção numa lista de mais de 4 itens.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-12">Categoria</label><span class="controle-selecao"><select class="controle" id="c-12"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-13">Categoria</label><span class="controle-selecao"><select class="controle demo-foco" id="c-13"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Foco</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-14">Categoria</label><span class="controle-selecao"><select class="controle" id="c-14" aria-describedby="c-14-erro" aria-invalid="true"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span><p class="campo__erro" id="c-14-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Escolha uma categoria.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-15">Categoria</label><span class="controle-selecao"><select class="controle" id="c-15" disabled><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Listas longas ou que podem crescer.</li><li>Com uma primeira opção que diz o que fazer.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para 2 ou 3 opções: mostre todas de uma vez (Alternador).</li><li>Para sim ou não: use a caixa de marcar.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;categoria&quot;&gt;Categoria&lt;/label&gt;
+  &lt;span class=&quot;controle-selecao&quot;&gt;
+    &lt;select class=&quot;controle&quot; id=&quot;categoria&quot;&gt;
+      &lt;option&gt;Escolha uma categoria&lt;/option&gt;
+      &lt;option&gt;Mercado&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/span&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Área de texto</h3>
+<p class="vt-nota">Para textos longos, como uma anotação. Cresce para baixo quando a pessoa puxa o canto.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 340px; max-width: 100%"><label class="campo__rotulo" for="c-16">Anotação <span class="campo__opcional">(opcional)</span></label><textarea class="controle" id="c-16" placeholder="Escreva o que quiser lembrar" rows="3"></textarea></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 340px; max-width: 100%"><label class="campo__rotulo" for="c-17">Anotação <span class="campo__opcional">(opcional)</span></label><p class="campo__ajuda" id="c-17-ajuda">Só você vê.</p><textarea class="controle" id="c-17" aria-describedby="c-17-ajuda" rows="3">Conferir a fatura antes do vencimento.</textarea></div><figcaption>Preenchida</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando o texto pode passar de uma linha.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para dados curtos como nomes e valores.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;anotacao&quot;&gt;Anotação &lt;span class=&quot;campo__opcional&quot;&gt;(opcional)&lt;/span&gt;&lt;/label&gt;
+  &lt;textarea class=&quot;controle&quot; id=&quot;anotacao&quot; rows=&quot;3&quot;&gt;&lt;/textarea&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Campo com sugestão</h3>
+<p class="vt-nota">O campo começa vazio e a sugestão aparece embaixo, tracejada. Ela só entra no campo quando a pessoa toca em "Usar". Os valores do exemplo são inventados.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 300px; max-width: 100%"><label class="campo__rotulo" for="c-18">Salário</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-18" aria-describedby="c-18-sug"></span><p class="campo__sugestao" id="c-18-sug"><span>Sugestão: R$ 1.000,00</span><button type="button" class="link-botao">Usar</button></p></div><figcaption>Com sugestão</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando existe um valor provável, mas ainda não confirmado.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para preencher o campo sozinho: um valor sugerido nunca vira comprovante sem a pessoa decidir.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;salario&quot;&gt;Salário&lt;/label&gt;
+  &lt;span class=&quot;controle-prefixo&quot;&gt;
+    &lt;span class=&quot;controle-prefixo__sinal&quot; aria-hidden=&quot;true&quot;&gt;R$&lt;/span&gt;
+    &lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;controle&quot; id=&quot;salario&quot; aria-describedby=&quot;salario-sug&quot;&gt;
+  &lt;/span&gt;
+  &lt;p class=&quot;campo__sugestao&quot; id=&quot;salario-sug&quot;&gt;
+    &lt;span&gt;Sugestão: R$ 1.000,00&lt;/span&gt;
+    &lt;button type=&quot;button&quot; class=&quot;link-botao&quot;&gt;Usar&lt;/button&gt;
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Caixa de marcar</h3>
+<p class="vt-nota">Para ligar ou desligar uma coisa. A linha inteira é clicável.</p>
+<div class="vt-demo"><figure class="vt-estado"><label class="marcar"><input type="checkbox">Já paguei</label><figcaption>Desmarcada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" checked>Já paguei</label><figcaption>Marcada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" class="demo-foco">Já paguei</label><figcaption>Foco</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" disabled>Já paguei</label><figcaption>Desabilitada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" checked disabled>Já paguei</label><figcaption>Marcada e desabilitada</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sim ou não, que vale assim que marca.</li><li>Várias opções independentes numa lista.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para uma ação que precisa de confirmação: use um botão.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;label class=&quot;marcar&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; Já paguei&lt;/label&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Grupo de campos</h3>
+<p class="vt-nota">Junta campos do mesmo assunto, com um título e um contador de quantos já foram preenchidos.</p>
+<div class="vt-demo"><figure class="vt-estado"><fieldset class="grupo-campos" style="width: 560px; max-width: 100%"><legend class="grupo-campos__legenda">Entradas do mês <span class="grupo-campos__contador">1 de 2 preenchidos</span></legend><div class="campo" style="width: 500px; max-width: 100%"><label class="campo__rotulo" for="c-21">Salário</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-21" value="1.000,00"></span></div><div class="campo" style="width: 500px; max-width: 100%"><label class="campo__rotulo" for="c-22">Bolsa</label><p class="campo__ajuda" id="c-22-ajuda">Deixe em branco se ainda não caiu.</p><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-22" aria-describedby="c-22-ajuda"></span></div></fieldset><figcaption>Grupo</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Formulários com mais de 4 campos: os grupos dividem em partes.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para um campo só.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;fieldset class=&quot;grupo-campos&quot;&gt;
+  &lt;legend class=&quot;grupo-campos__legenda&quot;&gt;Entradas do mês &lt;span class=&quot;grupo-campos__contador&quot;&gt;1 de 2 preenchidos&lt;/span&gt;&lt;/legend&gt;
+  &lt;div class=&quot;campo&quot;&gt;…&lt;/div&gt;
+  &lt;div class=&quot;campo&quot;&gt;…&lt;/div&gt;
+&lt;/fieldset&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="avisos" aria-labelledby="t-avisos">
+<h2 id="t-avisos">Avisos e selos</h2>
+<p>Avisos e selos são os únicos lugares onde a cor tem significado: coral é grave, amarelo é atenção, verde é tudo certo e azul é para saber. Mesmo assim, a cor nunca trabalha sozinha: cada nível tem uma palavra e um ícone de forma diferente. Os textos são inventados.</p>
+<div class="vt-comp">
+<h3>Aviso</h3>
+<p class="vt-nota">Diz o que aconteceu e o que fazer, e o link leva até a seção certa.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="aviso aviso--perigo" style="width: 520px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> A fatura do cartão está sem extrato.</p><p class="aviso__texto">Sem ela, o resultado do mês fica incompleto.</p><a class="link-botao" href="#avisos">Enviar extrato</a></div></div><figcaption>Grave</figcaption></figure><figure class="vt-estado"><div class="aviso aviso--aviso" style="width: 520px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> Mercado chegou a 90% do combinado.</p><p class="aviso__texto">Faltam 8 dias para o mês acabar.</p><a class="link-botao" href="#avisos">Ver Mercado</a></div></div><figcaption>Atenção</figcaption></figure><figure class="vt-estado"><div class="aviso aviso--sucesso" style="width: 520px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Tudo certo:</span> Mês fechado com todos os comprovantes.</p></div></div><figcaption>Tudo certo, sem ação</figcaption></figure><figure class="vt-estado"><div class="aviso aviso--info" style="width: 520px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> O salário deste mês ainda é uma previsão.</p><p class="aviso__texto">Ele vira comprovado quando o extrato chegar.</p><a class="link-botao" href="#avisos">Como funciona</a></div></div><figcaption>Para saber</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para algo que pede uma ação ou muda como ler a tela.</li><li>Com um verbo no link que diz para onde vai: Enviar extrato, Ver Mercado.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para enfeitar ou repetir um número que já está na tela.</li><li>Grave para o que não é urgente: se tudo é grave, nada é.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;aviso aviso--perigo&quot;&gt;
+  &lt;svg class=&quot;aviso__icone&quot; …octógono…&gt;&lt;/svg&gt;
+  &lt;div class=&quot;aviso__corpo&quot;&gt;
+    &lt;p class=&quot;aviso__titulo&quot;&gt;&lt;span class=&quot;aviso__nivel&quot;&gt;Grave:&lt;/span&gt; A fatura do cartão está sem extrato.&lt;/p&gt;
+    &lt;p class=&quot;aviso__texto&quot;&gt;Sem ela, o resultado do mês fica incompleto.&lt;/p&gt;
+    &lt;a class=&quot;link-botao&quot; href=&quot;#atualizar&quot;&gt;Enviar extrato&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- Dentro do aviso, .botao e .botao--discreto pegam a cor do aviso sozinhos.
+     Níveis: aviso--perigo, aviso--aviso, aviso--sucesso, aviso--info.
+     Se o aviso aparecer depois que a tela carregou, ponha role=&quot;status&quot; (ou role=&quot;alert&quot; no grave). --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Aviso grande</h3>
+<p class="vt-nota">Um resumo antes de uma decisão, com os botões da decisão dentro dele. Os botões usam a cor do próprio aviso, para conversar com o fundo.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="aviso aviso--info aviso--grande" style="width: 640px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> Antes de gravar, confira o resumo.</p><p class="aviso__texto">12 lançamentos novos e 2 repetidos, que vão ficar de fora.</p><div class="aviso__acoes"><button type="button" class="botao">Gravar 12 lançamentos</button><button type="button" class="botao botao--discreto">Cancelar</button></div></div></div><figcaption>Para saber</figcaption></figure><figure class="vt-estado"><div class="aviso aviso--perigo aviso--grande" style="width: 640px; max-width: 100%"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> Apagar os 3 lançamentos marcados?</p><p class="aviso__texto">Depois de apagar, não dá para desfazer.</p><div class="aviso__acoes"><button type="button" class="botao">Apagar 3 lançamentos</button><button type="button" class="botao botao--discreto">Cancelar</button></div></div></div><figcaption>Grave</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Antes de gravar, importar ou apagar várias coisas de uma vez.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para avisos comuns: use o aviso normal.</li><li>Com o botão rosa dentro: ele briga com a cor do aviso.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;aviso aviso--info aviso--grande&quot;&gt;
+  &lt;svg class=&quot;aviso__icone&quot; …&gt;&lt;/svg&gt;
+  &lt;div class=&quot;aviso__corpo&quot;&gt;
+    &lt;p class=&quot;aviso__titulo&quot;&gt;&lt;span class=&quot;aviso__nivel&quot;&gt;Para saber:&lt;/span&gt; Antes de gravar, confira o resumo.&lt;/p&gt;
+    &lt;p class=&quot;aviso__texto&quot;&gt;12 lançamentos novos e 2 repetidos, que vão ficar de fora.&lt;/p&gt;
+    &lt;div class=&quot;aviso__acoes&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;botao&quot;&gt;Gravar 12 lançamentos&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;botao botao--discreto&quot;&gt;Cancelar&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Agrupador de avisos</h3>
+<p class="vt-nota">Só o grave aparece inteiro. Os outros ficam guardados em "Mais N avisos", com selos que contam quantos são de cada nível.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="avisos" style="width: 560px; max-width: 100%"><div class="aviso aviso--perigo"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> A fatura do cartão está sem extrato.</p><p class="aviso__texto">Sem ela, o resultado do mês fica incompleto.</p><a class="link-botao" href="#avisos">Enviar extrato</a></div></div><details class="avisos-mais"><summary class="avisos-mais__resumo">Mais 3 avisos <span class="selo selo--aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>1 atenção</span> <span class="selo selo--info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>2 para saber</span></summary><div class="avisos-mais__lista"><div class="aviso aviso--aviso"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> Mercado chegou a 90% do combinado.</p><a class="link-botao" href="#avisos">Ver Mercado</a></div></div><div class="aviso aviso--info"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> O salário deste mês ainda é uma previsão.</p><a class="link-botao" href="#avisos">Como funciona</a></div></div><div class="aviso aviso--info"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> Duas compras parceladas terminam este mês.</p></div></div></div></details></div><figcaption>Fechado</figcaption></figure><figure class="vt-estado"><div class="avisos" style="width: 560px; max-width: 100%"><div class="aviso aviso--perigo"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> A fatura do cartão está sem extrato.</p><p class="aviso__texto">Sem ela, o resultado do mês fica incompleto.</p><a class="link-botao" href="#avisos">Enviar extrato</a></div></div><details class="avisos-mais" open><summary class="avisos-mais__resumo">Mais 3 avisos <span class="selo selo--aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>1 atenção</span> <span class="selo selo--info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>2 para saber</span></summary><div class="avisos-mais__lista"><div class="aviso aviso--aviso"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> Mercado chegou a 90% do combinado.</p><a class="link-botao" href="#avisos">Ver Mercado</a></div></div><div class="aviso aviso--info"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> O salário deste mês ainda é uma previsão.</p><a class="link-botao" href="#avisos">Como funciona</a></div></div><div class="aviso aviso--info"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> Duas compras parceladas terminam este mês.</p></div></div></div></details></div><figcaption>Aberto</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando há mais de um aviso no mesmo bloco.</li><li>Na ordem de gravidade: grave, atenção, para saber, tudo certo.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para esconder um aviso grave: ele fica sempre de fora.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;avisos&quot;&gt;
+  &lt;div class=&quot;aviso aviso--perigo&quot;&gt;…&lt;/div&gt;
+  &lt;details class=&quot;avisos-mais&quot;&gt;
+    &lt;summary class=&quot;avisos-mais__resumo&quot;&gt;
+      Mais 3 avisos
+      &lt;span class=&quot;selo selo--aviso&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;1 atenção&lt;/span&gt;
+      &lt;span class=&quot;selo selo--info&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;2 para saber&lt;/span&gt;
+    &lt;/summary&gt;
+    &lt;div class=&quot;avisos-mais__lista&quot;&gt;
+      &lt;div class=&quot;aviso aviso--aviso&quot;&gt;…&lt;/div&gt;
+      &lt;div class=&quot;aviso aviso--info&quot;&gt;…&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Selo de situação</h3>
+<p class="vt-nota">Uma etiqueta parada que diz como algo está. Sempre com ícone e palavra. O tracejado é para o que ainda não tem comprovante.</p>
+<div class="vt-demo"><figure class="vt-estado"><span class="selo selo--sucesso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/></svg>Dentro do combinado</span><figcaption>Tudo certo</figcaption></figure><figure class="vt-estado"><span class="selo selo--aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>Perto do limite</span><figcaption>Atenção</figcaption></figure><figure class="vt-estado"><span class="selo selo--perigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg>Passou do combinado</span><figcaption>Grave</figcaption></figure><figure class="vt-estado"><span class="selo selo--info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>Previsto</span><figcaption>Para saber</figcaption></figure><figure class="vt-estado"><span class="selo selo--sem-dados">Sem extrato</span><figcaption>Sem dados</figcaption></figure><figure class="vt-estado"><span class="selo selo--aviso selo--grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>Mês em aberto</span><figcaption>Grande (situação do mês)</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Ao lado de um título ou de uma linha, para dizer a situação de relance.</li><li>"Sem extrato" ou "Sem lançamentos" quando não há comprovante, nunca zero.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Como botão: selo não se clica.</li><li>Sem palavra, só com a cor.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;span class=&quot;selo selo--sucesso&quot;&gt;&lt;svg …círculo com visto…&gt;&lt;/svg&gt;Dentro do combinado&lt;/span&gt;
+&lt;span class=&quot;selo selo--sem-dados&quot;&gt;Sem extrato&lt;/span&gt;
+&lt;span class=&quot;selo selo--aviso selo--grande&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;Mês em aberto&lt;/span&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Selo de cor</h3>
+<p class="vt-nota">Para categorias e grupos. Aqui a cor não quer dizer nada, então pode ser qualquer uma.</p>
+<div class="vt-demo"><figure class="vt-estado"><span class="selo selo--neutro">Casa</span><figcaption>Neutro</figcaption></figure><figure class="vt-estado"><span class="selo selo--rosa">Lazer</span><figcaption>Rosa</figcaption></figure><figure class="vt-estado"><span class="selo selo--lilas">Estudos</span><figcaption>Lilás</figcaption></figure><figure class="vt-estado"><span class="selo selo--coral">Saúde</span><figcaption>Coral</figcaption></figure><figure class="vt-estado"><span class="selo selo--amarelo">Mercado</span><figcaption>Amarelo</figcaption></figure><figure class="vt-estado"><span class="selo selo--verde">Transporte</span><figcaption>Verde</figcaption></figure><figure class="vt-estado"><span class="selo selo--azul">Assinaturas</span><figcaption>Azul</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para separar categorias de relance, sempre com a mesma cor para a mesma categoria.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para dizer se algo está bom ou ruim: use o selo de situação, com ícone.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;span class=&quot;selo selo--amarelo&quot;&gt;Mercado&lt;/span&gt;
+&lt;span class=&quot;selo selo--lilas&quot;&gt;Estudos&lt;/span&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="cartao" aria-labelledby="t-cartao">
+<h2 id="t-cartao">Cartão e navegação</h2>
+<p>O cartão é o bloco de cada assunto da tela. A navegação, o seletor de período e o alternador mudam o que aparece dentro deles. O que está escolhido fica lilás, a segunda cor da marca, para não se confundir com o rosa das ações.</p>
+<div class="vt-comp">
+<h3>Cartão</h3>
+<p class="vt-nota">Título em cima, com a ajuda "?" à direita, e o conteúdo embaixo. Cada cartão cuida de si: se um quebrar, só ele mostra o erro.</p>
+<div class="vt-demo"><figure class="vt-estado"><article class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4><details class="ajuda"><summary aria-label="Ajuda: Como é calculado"></summary><div class="ajuda__balao"><p>Soma das saídas dos três bancos no mês, sem contar a reserva.</p></div></details></div><div class="cartao__corpo"><p>Mercado, casa e transporte somaram a maior parte do mês. Os valores do exemplo são inventados.</p></div></article><figcaption>Normal</figcaption></figure><figure class="vt-estado"><article class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4><details class="ajuda" open><summary aria-label="Ajuda: Como é calculado"></summary><div class="ajuda__balao"><p>Soma das saídas dos três bancos no mês, sem contar a reserva.</p></div></details></div><div class="cartao__corpo"><p>O balão abre ali mesmo, por cima do conteúdo, sem sair da tela. Ele fecha com outro toque no "?".</p></div></article><figcaption>Com a ajuda aberta</figcaption></figure><figure class="vt-estado"><article class="cartao" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><div class="aviso aviso--perigo"><svg class="aviso__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 7.5V13M12 16.5h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> Este bloco não carregou.</p><p class="aviso__texto">O resto da tela continua funcionando.</p><div class="aviso__acoes"><button type="button" class="botao">Tentar de novo</button></div></div></div></div></article><figcaption>Erro</figcaption></figure><figure class="vt-estado"><article class="cartao" aria-busy="true" style="width: 420px; max-width: 100%"><div class="cartao__cabeca"><h4 class="cartao__titulo">Para onde foi o dinheiro</h4></div><div class="cartao__corpo"><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha"></span><span class="esqueleto esqueleto--linha esqueleto--curta"></span><span class="esqueleto esqueleto--bloco"></span></div></article><figcaption>Carregando</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Um cartão por assunto: Como está o mês, Para onde foi o dinheiro.</li><li>No erro, o aviso grave com "Tentar de novo" dentro do próprio cartão.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Cartão dentro de cartão.</li><li>Tela inteira de erro quando só um bloco falhou.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;article class=&quot;cartao&quot;&gt;
+  &lt;div class=&quot;cartao__cabeca&quot;&gt;
+    &lt;h2 class=&quot;cartao__titulo&quot;&gt;Para onde foi o dinheiro&lt;/h2&gt;
+    &lt;details class=&quot;ajuda&quot;&gt;
+      &lt;summary aria-label=&quot;Ajuda: como é calculado&quot;&gt;&lt;/summary&gt;
+      &lt;div class=&quot;ajuda__balao&quot;&gt;&lt;p&gt;Soma das saídas dos três bancos no mês.&lt;/p&gt;&lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;cartao__corpo&quot;&gt;…&lt;/div&gt;
+&lt;/article&gt;
+
+&lt;!-- Carregando: aria-busy no cartão e esqueletos no corpo --&gt;
+&lt;article class=&quot;cartao&quot; aria-busy=&quot;true&quot;&gt;
+  …
+  &lt;div class=&quot;cartao__corpo&quot;&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--linha esqueleto--curta&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;esqueleto esqueleto--bloco&quot;&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/article&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Navegação</h3>
+<p class="vt-nota">As três telas do painel. A tela atual fica lilás, em negrito e com um traço, além do aria-current="page" para quem usa leitor de tela.</p>
+<div class="vt-demo"><figure class="vt-estado"><nav class="navegacao navegacao--lateral" aria-label="Telas" style="width: 240px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Lateral (computador)</figcaption></figure><figure class="vt-estado"><nav class="navegacao navegacao--barra" aria-label="Telas" style="width: 360px; max-width: 100%"><span class="navegacao__marca">grana</span><ul class="navegacao__lista"><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/></svg><span>Visão geral</span></a></li><li><a class="navegacao__item" href="#cartao" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Mês</span></a></li><li><a class="navegacao__item" href="#cartao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/></svg><span>Atualizar dados</span></a></li></ul></nav><figcaption>Barra (celular)</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre visível, com ícone e palavra.</li><li>Lateral a partir de telas médias; barra embaixo no celular.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Só com ícones: a palavra ajuda a reconhecer, sem precisar lembrar.</li><li>Para ações (salvar, apagar): use botões.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;nav class=&quot;navegacao navegacao--lateral&quot; aria-label=&quot;Telas&quot;&gt;
+  &lt;span class=&quot;navegacao__marca&quot;&gt;grana&lt;/span&gt;
+  &lt;ul class=&quot;navegacao__lista&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/geral&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Visão geral&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/mes&quot; aria-current=&quot;page&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Mês&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;navegacao__item&quot; href=&quot;#/atualizar&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;span&gt;Atualizar dados&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;!-- No celular: troque navegacao--lateral por navegacao--barra --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Seletor de período</h3>
+<p class="vt-nota">Setas para o mês anterior e o próximo. No primeiro mês com dados, a seta da esquerda fica desabilitada: tracejada, mas ainda legível.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Abril de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="seletor-periodo" role="group" aria-label="Escolher mês"><button type="button" class="botao botao--neutro botao--icone" aria-label="Mês anterior" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="seletor-periodo__nome" aria-live="polite">Março de 2026</span><button type="button" class="botao botao--neutro botao--icone" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><figcaption>No primeiro mês</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para andar mês a mês.</li><li>Com o nome do mês por extenso no meio.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para pular muitos meses de uma vez: use uma seleção.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;seletor-periodo&quot; role=&quot;group&quot; aria-label=&quot;Escolher mês&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Mês anterior&quot; disabled&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;span class=&quot;seletor-periodo__nome&quot; aria-live=&quot;polite&quot;&gt;Março de 2026&lt;/span&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--neutro botao--icone&quot; aria-label=&quot;Próximo mês&quot;&gt;&lt;svg …&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Alternador</h3>
+<p class="vt-nota">Um grupo de opções em que só uma fica escolhida. A escolhida fica lilás escuro com texto branco.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao" aria-pressed="true">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="alternador" role="group" aria-label="Ano"><button type="button" class="alternador__opcao demo-foco" aria-pressed="false">2026</button><button type="button" class="alternador__opcao" aria-pressed="false">2027</button><button type="button" class="alternador__opcao" aria-pressed="true">Tudo</button></div><figcaption>Com foco na primeira</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para 2 a 5 opções curtas, como os anos.</li><li>Quando a troca muda a tela na hora.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para muitas opções: use uma seleção.</li><li>Para ligar e desligar uma coisa só: use a caixa de marcar.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;alternador&quot; role=&quot;group&quot; aria-label=&quot;Ano&quot;&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;true&quot;&gt;2026&lt;/button&gt;
+  &lt;button type=&quot;button&quot; class=&quot;alternador__opcao&quot; aria-pressed=&quot;false&quot;&gt;2027&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>
