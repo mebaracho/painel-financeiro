@@ -47,6 +47,7 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
   const erros = [];
   const gravados = [];
   const apagados = [];
+  const valoresGravados = {}; // último conteúdo gravado em cada caminho
   const requisicoes = [];
   page.on("request", (r) => requisicoes.push(r.url()));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
@@ -71,7 +72,7 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
       return json(204, []);
     }
     const corpo = req.postDataJSON();
-    (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => gravados.push(l.path));
+    (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => { gravados.push(l.path); valoresGravados[l.path] = l.data; });
     return json(201, []);
   });
   await page.goto(url + rota);
@@ -81,7 +82,7 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
     const telas = [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent);
     return logada_ ? gate.hidden && telas.length > 0 : !gate.hidden;
   }, logada || viaLink);
-  return { page, erros, gravados, apagados, requisicoes };
+  return { page, erros, gravados, apagados, valoresGravados, requisicoes };
 }
 
 const telasVisiveis = (page) =>
