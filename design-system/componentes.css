@@ -412,3 +412,104 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   .numeros__valor { text-align: right; font-size: var(--fonte-g); }
   .numeros__nota { grid-column: 1 / -1; }
 }
+
+/* ===================================================================
+   MARCA DE BANCO E LEGENDA
+   Cada banco tem uma cor (--banco-*). Cartão: cor cheia. Conta: listrada.
+   A cor sempre vem com o nome do banco escrito ao lado.
+   =================================================================== */
+.banco--santander { --banco: var(--banco-santander); }
+.banco--inter     { --banco: var(--banco-inter); }
+.banco--bb        { --banco: var(--banco-bb); }
+.banco--caju      { --banco: var(--banco-caju); }
+.marca-banco { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--banco); }
+.marca-banco--conta, .listrado-conta { background: repeating-linear-gradient(45deg, var(--banco) 0 2.5px, color-mix(in srgb, var(--banco) 25%, transparent) 2.5px 5.5px); box-shadow: inset 0 0 0 1.5px var(--banco); }
+.legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: 0; padding: 0; list-style: none; font-size: var(--fonte-p); color: var(--texto); }
+.legenda__item { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+.legenda__item .marca-banco + .marca-banco { margin-left: calc(var(--espaco-1) * -1); }
+
+/* Previsto em gráfico: listrado sobre transparente, com contorno tracejado. */
+.listrado-previsto { background: repeating-linear-gradient(45deg, var(--c, var(--banco)) 0 1.5px, transparent 1.5px 6px); outline: 2px dashed var(--c, var(--banco)); outline-offset: -2px; }
+
+/* ===================================================================
+   MEDIDOR
+   Quanto já foi usado de um combinado (uma meta de gasto).
+   A barra tem a cor da situação, e o selo ao lado diz a situação
+   com ícone e palavra. role="meter" com os valores para leitor de tela.
+   =================================================================== */
+.medidor { --c: var(--sucesso-borda); display: grid; gap: var(--espaco-2); padding: var(--espaco-3) 0; }
+.medidor--aviso { --c: var(--aviso-borda); }
+.medidor--perigo { --c: var(--perigo-borda); }
+.medidor__topo { display: flex; align-items: baseline; justify-content: space-between; gap: var(--espaco-3); }
+.medidor__nome { font-weight: var(--peso-medio); }
+.medidor__valor { font-weight: var(--peso-forte); }
+.medidor__de { font-size: var(--fonte-p); font-weight: var(--peso-normal); color: var(--texto-suave); }
+.medidor__trilho { height: 12px; border-radius: var(--raio-pilula); background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--borda); overflow: hidden; }
+.medidor__barra { display: block; width: min(var(--pct, 0%), 100%); height: 100%; border-radius: var(--raio-pilula); background: var(--c); }
+.medidor__pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-2); font-size: var(--fonte-p); color: var(--texto-suave); }
+.medidor--sem-dados .medidor__trilho { background: transparent; box-shadow: none; border: var(--borda-largura) dashed var(--borda-forte); box-sizing: border-box; }
+
+/* ===================================================================
+   ENTRADAS E SAÍDAS
+   Duas barras na mesma escala, divididas por banco. A diferença
+   aparece desenhada: "sobrou" (verde, cheia) completa a barra de
+   saídas; "faltou" (coral, listrada) completa a de entradas.
+   A largura de cada parte vem em --tam (porcentagem do maior total).
+   =================================================================== */
+.fluxo { display: grid; gap: var(--espaco-3); }
+.fluxo__linha { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--espaco-3); }
+.fluxo__rotulo { font-weight: var(--peso-medio); }
+.fluxo__total { font-weight: var(--peso-forte); text-align: right; }
+.fluxo__trilho { display: flex; gap: 2px; height: 28px; }
+.fluxo__parte { flex: 0 1 var(--tam); min-width: 4px; }
+:where(.fluxo__parte) { background: var(--banco); } /* :where deixa as listras (conta e previsto) ganharem */
+.fluxo__parte:first-child { border-radius: 8px 0 0 8px; }
+.fluxo__parte:last-child { border-radius: 0 8px 8px 0; }
+.fluxo__parte:only-child { border-radius: 8px; }
+.fluxo__parte--sobrou { --c: var(--grafico-positivo); background: var(--c); }
+/* Faltou: um espaço vazio com borda tracejada, porque é dinheiro que não existe. */
+.fluxo__parte--faltou { --c: var(--perigo-acao); background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
+.fluxo__diferenca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--fonte-m); }
+.fluxo__amostra { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+@media (max-width: 600px) {
+  .fluxo__linha { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--espaco-1); }
+  .fluxo__trilho { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ===================================================================
+   COLUNAS (resultado de cada mês)
+   Positivo para cima, negativo para baixo, a partir da linha do zero.
+   --zero: onde fica o zero (fração da altura, de baixo para cima).
+   Em cada coluna, --v: tamanho da barra (fração da altura).
+   Cada coluna é um link para o mês. No celular vira uma lista.
+   =================================================================== */
+.colunas { --altura: 200px; --zero: 0.25; position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+.colunas__escala { position: relative; height: var(--altura); margin: var(--espaco-6) 0 var(--espaco-7); }
+.colunas__marca { position: absolute; right: var(--espaco-2); bottom: calc(var(--y) * 100%); transform: translateY(50%); font-size: var(--fonte-p); color: var(--texto-suave); white-space: nowrap; }
+.colunas__grade { position: absolute; left: 88px; right: 0; top: var(--espaco-6); height: var(--altura); pointer-events: none; }
+.colunas__linha { position: absolute; left: 0; right: 0; bottom: calc(var(--y) * 100%); border-top: 1px dashed var(--grafico-grade); }
+.colunas__linha--zero { border-top: 1.5px solid var(--grafico-zero); }
+.colunas__lista { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.coluna { position: relative; display: block; height: calc(var(--altura) + var(--espaco-6) + var(--espaco-7)); border-radius: var(--raio-m); color: var(--texto); text-decoration: none; }
+.coluna:hover { background: var(--superficie-2); }
+.coluna:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.coluna__area { position: absolute; left: 0; right: 0; top: var(--espaco-6); height: var(--altura); }
+.coluna__barra { --c: var(--grafico-positivo); position: absolute; left: 50%; width: min(60%, 40px); transform: translateX(-50%); bottom: calc(var(--zero) * 100%); height: max(calc(var(--v) * 100%), 3px); border-radius: 6px 6px 0 0; background: var(--c); }
+.coluna--negativa .coluna__barra { --c: var(--grafico-negativo); bottom: calc((var(--zero) - var(--v)) * 100%); border-radius: 0 0 6px 6px; }
+.coluna--previsto .coluna__barra { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.coluna__valor { position: absolute; left: -4px; right: -4px; text-align: center; font-size: var(--fonte-p); font-weight: var(--peso-medio); line-height: 20px; bottom: calc(var(--espaco-7) + (var(--zero) + var(--v)) * var(--altura) + 4px); }
+.coluna--negativa .coluna__valor { bottom: calc(var(--espaco-7) + (var(--zero) - var(--v)) * var(--altura) - 24px); }
+.coluna__mes { position: absolute; left: 0; right: 0; bottom: var(--espaco-1); text-align: center; font-size: var(--fonte-p); color: var(--texto-suave); }
+.coluna[aria-current="true"] { background: var(--selecionado-suave); }
+.coluna[aria-current="true"] .coluna__mes { color: var(--selecionado); font-weight: var(--peso-forte); }
+.coluna--sem-dados .coluna__valor { bottom: calc(var(--espaco-7) + var(--zero) * var(--altura) + 4px); color: var(--texto-suave); }
+@media (max-width: 600px) {
+  .colunas { display: block; }
+  .colunas__escala, .colunas__grade { display: none; }
+  .colunas__lista { grid-auto-flow: row; gap: var(--espaco-1); }
+  .coluna { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: var(--espaco-3); height: auto; min-height: var(--alvo-minimo); padding: 0 var(--espaco-2); }
+  .coluna__area { position: relative; top: auto; height: 12px; grid-column: 2; }
+  .coluna__barra, .coluna--negativa .coluna__barra { left: 0; transform: none; bottom: 0; height: 100%; width: max(calc(var(--v) * 100%), 3px); border-radius: var(--raio-pilula); }
+  .coluna__valor, .coluna--negativa .coluna__valor, .coluna--sem-dados .coluna__valor { position: static; grid-column: 3; text-align: right; }
+  .coluna__mes { position: static; grid-column: 1; grid-row: 1; text-align: left; }
+}

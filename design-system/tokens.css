@@ -187,6 +187,21 @@
   --info-acao: var(--azul-700);
   --info-acao-hover: var(--azul-800);
 
+  /* Bancos (só em gráficos e legendas). Passo 500 = 3:1 contra o fundo.
+     O lilás usa o 700 para não se confundir com o azul (conferido com o
+     validador de paletas: todos os pares passam, inclusive para daltonismo).
+     Cartão em cor cheia; conta listrada da mesma cor. */
+  --banco-santander: var(--rosa-500);
+  --banco-inter: var(--amarelo-500);
+  --banco-bb: var(--azul-500);
+  --banco-caju: var(--lilas-700);
+
+  /* Gráficos */
+  --grafico-grade: var(--borda);
+  --grafico-zero: var(--texto);
+  --grafico-positivo: var(--verde-500);
+  --grafico-negativo: var(--coral-500);
+
   /* ---------- 3. Fonte ---------- */
   --fonte: Figtree, system-ui, sans-serif;
   --fonte-p: 14px;      /* menor tamanho permitido: legendas, selos, notas */
