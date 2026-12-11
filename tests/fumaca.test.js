@@ -152,4 +152,14 @@ describe("página", () => {
     comPagina({ logada: false }, async ({ page }) => {
       assert.match(await page.getAttribute('meta[name="robots"]', "content"), /noindex/);
     }));
+
+  it("usa a fonte Figtree guardada no próprio site, sem pedir nada ao Google", () =>
+    comPagina({ logada: false }, async ({ page, requisicoes }) => {
+      await page.evaluate(() => document.fonts.ready);
+      const carregadas = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family));
+      assert.ok(carregadas.some((f) => /Figtree/.test(f)), "a Figtree não carregou");
+      const hosts = new Set(requisicoes.map((u) => new URL(u).hostname));
+      assert.ok(![...hosts].some((h) => /google|gstatic/.test(h)), `pedidos ao Google: ${[...hosts]}`);
+      assert.ok(requisicoes.some((u) => u.endsWith("/fonts/figtree-latin.woff2")));
+    }));
 });
