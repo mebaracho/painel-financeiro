@@ -172,12 +172,18 @@
   --aviso-fundo: var(--amarelo-200);
   --aviso-borda: var(--amarelo-500);
   --aviso-texto: var(--amarelo-800);
+  --aviso-acao: var(--amarelo-700);
+  --aviso-acao-hover: var(--amarelo-800);
   --sucesso-fundo: var(--verde-200);
   --sucesso-borda: var(--verde-500);
   --sucesso-texto: var(--verde-800);
+  --sucesso-acao: var(--verde-700);
+  --sucesso-acao-hover: var(--verde-800);
   --info-fundo: var(--azul-200);
   --info-borda: var(--azul-500);
   --info-texto: var(--azul-800);
+  --info-acao: var(--azul-700);
+  --info-acao-hover: var(--azul-800);
 
   /* ---------- 3. Fonte ---------- */
   --fonte: Figtree, system-ui, sans-serif;

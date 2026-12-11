@@ -208,6 +208,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    =================================================================== */
 .aviso {
   --a-fundo: var(--info-fundo); --a-borda: var(--info-borda); --a-texto: var(--info-texto);
+  --a-acao: var(--info-acao); --a-acao-hover: var(--info-acao-hover); --a-hover: var(--fill-azul-hover);
   display: flex; align-items: flex-start; gap: var(--espaco-3);
   padding: var(--espaco-3) var(--espaco-4);
   border: var(--borda-largura) solid var(--a-borda);
@@ -215,10 +216,10 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   background: var(--a-fundo); color: var(--a-texto);
   font-size: var(--fonte-m);
 }
-.aviso--perigo  { --a-fundo: var(--perigo-fundo);  --a-borda: var(--perigo-borda);  --a-texto: var(--perigo-texto); }
-.aviso--aviso   { --a-fundo: var(--aviso-fundo);   --a-borda: var(--aviso-borda);   --a-texto: var(--aviso-texto); }
-.aviso--sucesso { --a-fundo: var(--sucesso-fundo); --a-borda: var(--sucesso-borda); --a-texto: var(--sucesso-texto); }
-.aviso--info    { --a-fundo: var(--info-fundo);    --a-borda: var(--info-borda);    --a-texto: var(--info-texto); }
+.aviso--perigo  { --a-fundo: var(--perigo-fundo);  --a-borda: var(--perigo-borda);  --a-texto: var(--perigo-texto);  --a-acao: var(--perigo-acao);  --a-acao-hover: var(--perigo-acao-hover);  --a-hover: var(--fill-coral-hover); }
+.aviso--aviso   { --a-fundo: var(--aviso-fundo);   --a-borda: var(--aviso-borda);   --a-texto: var(--aviso-texto);   --a-acao: var(--aviso-acao);   --a-acao-hover: var(--aviso-acao-hover);   --a-hover: var(--fill-amarelo-hover); }
+.aviso--sucesso { --a-fundo: var(--sucesso-fundo); --a-borda: var(--sucesso-borda); --a-texto: var(--sucesso-texto); --a-acao: var(--sucesso-acao); --a-acao-hover: var(--sucesso-acao-hover); --a-hover: var(--fill-verde-hover); }
+.aviso--info    { --a-fundo: var(--info-fundo);    --a-borda: var(--info-borda);    --a-texto: var(--info-texto);    --a-acao: var(--info-acao);    --a-acao-hover: var(--info-acao-hover);    --a-hover: var(--fill-azul-hover); }
 .aviso__icone { flex: none; width: 24px; height: 24px; }
 .aviso__corpo { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-top: 1px; }
 .aviso__titulo { margin: 0; font-weight: var(--peso-forte); line-height: 1.35; }
@@ -234,6 +235,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .aviso--grande .aviso__titulo { font-size: var(--fonte-g); }
 .aviso--grande .aviso__texto { font-size: var(--fonte-m); }
 .aviso__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-2); }
+/* Dentro de um aviso, os botões usam a cor do próprio aviso, para conversar com o fundo. */
+.aviso .botao { --b-fundo: var(--a-acao); --b-hover: var(--a-acao-hover); --b-texto: var(--texto-sobre-acao); --b-borda: var(--a-acao); }
+.aviso .botao--discreto { --b-fundo: transparent; --b-hover: var(--a-hover); --b-texto: var(--a-texto); --b-borda: transparent; }
 
 /* Lista de avisos e o agrupador "Mais N avisos".
    Só o grave aparece inteiro; o resto fica guardado no agrupador. */
