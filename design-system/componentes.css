@@ -370,3 +370,45 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   .esqueleto { animation: none; background: var(--superficie-2); }
   .ajuda > summary, .navegacao__item, .alternador__opcao { transition: none; }
 }
+
+/* ===================================================================
+   VALOR
+   Qualquer número em reais. Algarismos de largura igual, para alinhar.
+   Negativo: sinal de menos de verdade (−) e cor de perigo; o sinal
+   diz sozinho, a cor só reforça.
+   Previsto: asterisco e uma nota explicando, nunca parece comprovado.
+   =================================================================== */
+.valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.valor--negativo { color: var(--perigo-texto); }
+.valor--previsto::after { content: "*"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
+.valor--sem-dados { color: var(--texto-suave); font-weight: var(--peso-medio); font-variant-numeric: normal; }
+.nota-previsto { margin: 0; font-size: var(--fonte-p); color: var(--texto-suave); }
+.nota-previsto::before { content: "* "; color: var(--info-texto); font-weight: var(--peso-forte); }
+
+/* ===================================================================
+   NÚMERO EM DESTAQUE
+   O número mais importante da tela (ex.: o resultado do mês),
+   com o rótulo em cima e uma nota embaixo.
+   =================================================================== */
+.destaque { display: grid; justify-items: start; gap: var(--espaco-1); margin: 0; }
+.destaque__rotulo { margin: 0; font-size: var(--fonte-g); font-weight: var(--peso-medio); color: var(--texto-suave); }
+.destaque__valor { margin: 0; font-size: var(--fonte-destaque); font-weight: var(--peso-forte); letter-spacing: -0.03em; line-height: 1; }
+.destaque__valor.valor--sem-dados { font-size: var(--fonte-titulo-2); letter-spacing: 0; line-height: 1.2; padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-m); }
+.destaque__nota { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--fonte-m); color: var(--texto-suave); }
+
+/* ===================================================================
+   NÚMEROS DE APOIO
+   Até 3 números menores que explicam o destaque.
+   No celular, cada um vira uma linha: rótulo à esquerda, valor à direita.
+   =================================================================== */
+.numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--espaco-3); margin: 0; }
+.numeros__item { display: grid; align-content: start; gap: 2px; padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
+.numeros__rotulo { font-size: var(--fonte-p); color: var(--texto-suave); line-height: 1.3; }
+.numeros__valor { margin: 0; font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); letter-spacing: -0.02em; line-height: 1.2; }
+.numeros__nota { margin: 0; font-size: var(--fonte-p); color: var(--texto-suave); }
+@media (max-width: 600px) {
+  .numeros { grid-template-columns: minmax(0, 1fr); gap: var(--espaco-2); }
+  .numeros__item { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--espaco-3); }
+  .numeros__valor { text-align: right; font-size: var(--fonte-g); }
+  .numeros__nota { grid-column: 1 / -1; }
+}

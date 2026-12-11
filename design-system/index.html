@@ -77,6 +77,10 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 <li><a href="#campos">Campos</a></li>
 <li><a href="#avisos">Avisos e selos</a></li>
 <li><a href="#cartao">Cartão e navegação</a></li>
+<li><a href="#numeros">Números</a></li>
+<li><a href="#graficos">Gráficos</a></li>
+<li><a href="#listas">Listas e tabelas</a></li>
+<li><a href="#telas">Telas</a></li>
 </ol>
 </nav>
 <main>
@@ -407,6 +411,49 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 &lt;/div&gt;</code></pre></details>
 </div>
 </section>
+<section class="vt-secao" id="numeros" aria-labelledby="t-numeros">
+<h2 id="t-numeros">Números</h2>
+<p>Os números são a parte principal do painel. Todo valor usa algarismos de mesma largura. Negativo tem o sinal de menos de verdade (−); previsto tem asterisco e nota; sem comprovante aparece como "Sem extrato", nunca como zero. Os valores são inventados.</p>
+<div class="vt-comp">
+<h3>Número em destaque</h3>
+<p class="vt-nota">O número mais importante da tela, como o resultado do mês. Quando é negativo, o sinal de menos e a palavra "faltou" dizem isso; a cor só reforça.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="destaque" style="width: 460px; max-width: 100%"><p class="destaque__rotulo">Resultado de abril</p><p class="destaque__valor valor">R$ 1.240,00</p><p class="destaque__nota">Sobrou: entradas menos saídas dos três bancos.</p></div><figcaption>Positivo</figcaption></figure><figure class="vt-estado"><div class="destaque" style="width: 460px; max-width: 100%"><p class="destaque__rotulo">Resultado de maio</p><p class="destaque__valor valor valor--negativo">−R$ 380,00</p><p class="destaque__nota">Faltou: as saídas passaram as entradas.</p></div><figcaption>Negativo</figcaption></figure><figure class="vt-estado"><div class="destaque" style="width: 460px; max-width: 100%"><p class="destaque__rotulo">Resultado de junho</p><p class="destaque__valor valor valor--previsto">R$ 900,00</p><p class="destaque__nota"><span class="selo selo--info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>Com renda prevista</span>O salário ainda não tem extrato.</p></div><figcaption>Com valor previsto</figcaption></figure><figure class="vt-estado"><div class="destaque" style="width: 460px; max-width: 100%"><p class="destaque__rotulo">Resultado de julho</p><p class="destaque__valor valor valor--sem-dados">Sem extrato</p><p class="destaque__nota">Envie os extratos para ver o resultado.</p></div><figcaption>Sem dados</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Um por tela, no topo, para a resposta principal.</li><li>Com um rótulo que diz de quando é o número.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Mais de um destaque na mesma tela.</li><li>Zero no lugar de "sem extrato": sem comprovante, o número não existe.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;destaque&quot;&gt;
+  &lt;p class=&quot;destaque__rotulo&quot;&gt;Resultado de maio&lt;/p&gt;
+  &lt;p class=&quot;destaque__valor valor valor--negativo&quot;&gt;−R$ 380,00&lt;/p&gt;
+  &lt;p class=&quot;destaque__nota&quot;&gt;Faltou: as saídas passaram as entradas.&lt;/p&gt;
+&lt;/div&gt;
+&lt;!-- Previsto: valor--previsto (põe o asterisco). Sem dados: valor--sem-dados. --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Números de apoio</h3>
+<p class="vt-nota">Até 3 números menores que explicam o destaque. No celular, cada um vira uma linha, com o valor à direita.</p>
+<div class="vt-demo"><figure class="vt-estado"><dl class="numeros" style="width: 640px; max-width: 100%"><div class="numeros__item"><dt class="numeros__rotulo">Entradas</dt><dd class="numeros__valor valor valor--previsto">R$ 5.000,00</dd><dd class="numeros__nota">Salário previsto</dd></div><div class="numeros__item"><dt class="numeros__rotulo">Saídas</dt><dd class="numeros__valor valor">R$ 3.760,00</dd><dd class="numeros__nota">3 bancos</dd></div><div class="numeros__item"><dt class="numeros__rotulo">Reserva</dt><dd class="numeros__valor valor valor--sem-dados">Sem extrato</dd></div></dl><figcaption>Três números</figcaption></figure><figure class="vt-estado"><p class="nota-previsto" style="width: 640px; max-width: 100%">Previsto: ainda sem comprovante. Vira comprovado quando o extrato chegar.</p><figcaption>Nota do previsto</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Logo abaixo do número em destaque.</li><li>Com a nota do previsto sempre que algum valor tiver asterisco.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Mais de 3: o olho perde o que é importante.</li><li>Repetindo um número que já aparece em outro bloco.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;dl class=&quot;numeros&quot;&gt;
+  &lt;div class=&quot;numeros__item&quot;&gt;
+    &lt;dt class=&quot;numeros__rotulo&quot;&gt;Entradas&lt;/dt&gt;
+    &lt;dd class=&quot;numeros__valor valor valor--previsto&quot;&gt;R$ 5.000,00&lt;/dd&gt;
+    &lt;dd class=&quot;numeros__nota&quot;&gt;Salário previsto&lt;/dd&gt;
+  &lt;/div&gt;
+  …
+&lt;/dl&gt;
+&lt;p class=&quot;nota-previsto&quot;&gt;Previsto: ainda sem comprovante.&lt;/p&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Valor no meio do texto</h3>
+<p class="vt-nota">A classe valor serve para qualquer número em reais, até dentro de uma frase.</p>
+<div class="vt-demo"><figure class="vt-estado"><p class="vt-frase">Você gastou <span class="valor">R$ 420,00</span> com mercado, <span class="valor valor--negativo">−R$ 20,00</span> além do combinado.</p><figcaption>Na frase</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Em todo valor em reais, para os algarismos se alinharem e o valor não quebrar de linha.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para números que não são dinheiro, como datas.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;span class=&quot;valor&quot;&gt;R$ 420,00&lt;/span&gt;
+&lt;span class=&quot;valor valor--negativo&quot;&gt;−R$ 20,00&lt;/span&gt;
+&lt;span class=&quot;valor valor--previsto&quot;&gt;R$ 5.000,00&lt;/span&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="graficos" aria-labelledby="t-graficos"><h2 id="t-graficos">Gráficos</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="listas" aria-labelledby="t-listas"><h2 id="t-listas">Listas e tabelas</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="telas" aria-labelledby="t-telas"><h2 id="t-telas">Telas</h2><p class="vt-em-breve">Em construção.</p></section>
 </main>
 </div>
 </body>

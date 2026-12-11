@@ -194,6 +194,7 @@
   --fonte-g: 18px;      /* texto de destaque */
   --fonte-titulo-2: 22px;
   --fonte-titulo-1: clamp(32px, 4.2vw, 50px);
+  --fonte-destaque: clamp(44px, 7vw, 84px);  /* o número mais importante da tela */
   --peso-normal: 400;
   --peso-medio: 500;
   --peso-forte: 600;
