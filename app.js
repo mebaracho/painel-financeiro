@@ -350,12 +350,40 @@ const COR_DO_MEIO={"Caju":"var(--cj)","Cartão Santander":"var(--bs)","Cartão I
 function mesLancamentos({k,L}){
   $("ltb").innerHTML=L.length?L.slice().sort((a,b)=>a.data<b.data?-1:1).map(x=>{
     const d=String(x.data||"");
-    return `<tr><td data-l="Compra">${esc(d.slice(8,10)+"/"+d.slice(5,7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${COR_DO_MEIO[x.meio]||"var(--mute)"}"><span class="dot kc"></span>${esc(x.meio||"")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar">×</button></td></tr>`;
+    return `<tr><td data-l="Compra">${esc(d.slice(8,10)+"/"+d.slice(5,7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${COR_DO_MEIO[x.meio]||"var(--mute)"}"><span class="dot kc"></span>${esc(x.meio||"")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">×</button></td></tr>`;
   }).join(""):`<tr><td colspan="6" style="color:var(--mute)">Nenhum lançamento em ${esc(lab(k))}.</td></tr>`;
 }
-function mesFormularios({f,m}){
-  $("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(g=>`<fieldset class="fg"><legend>${esc(g)}</legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`).join("")}</div></fieldset>`).join("")
+/* ---- Formulário "Fechar o mês" ----
+   O que a Madu digitou e ainda não salvou fica guardado em rascunhos[mês]. Assim, nada se perde quando a tela
+   é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). */
+const rascunhos={};
+const COR_DO_BANCO={"Santander":"--bs","Inter":"--bi","Banco do Brasil":"--bb"};
+const camposDoFormulario=()=>[...$("ffields").querySelectorAll("input,textarea")];
+function guardaRascunho(k){
+  const r={};camposDoFormulario().forEach(el=>{r[el.id]=el.type==="checkbox"?el.checked:el.value});rascunhos[k]=r;
+}
+function aplicaRascunho(k){
+  const r=rascunhos[k];if(!r)return;
+  camposDoFormulario().forEach(el=>{if(!(el.id in r))return;if(el.type==="checkbox")el.checked=r[el.id];else el.value=r[el.id]});
+}
+// "3 de 7 preenchidos" em cada grupo, e o aviso de alterações não salvas.
+function atualizaStatusDoFormulario(k){
+  $("ffields").querySelectorAll("fieldset[data-grupo]").forEach(g=>{
+    const campos=[...g.querySelectorAll("input")];
+    g.querySelector(".cont").textContent=campos.filter(c=>c.value.trim()!=="").length+" de "+campos.length+" preenchidos";
+  });
+  $("fstatus").textContent=rascunhos[k]?"Você tem alterações que ainda não foram salvas.":"";
+  $("fdescartar").hidden=!rascunhos[k];
+}
+function mesFormularios({k,f,m}){
+  const foco=document.activeElement&&$("ffields").contains(document.activeElement)?{id:document.activeElement.id,ini:document.activeElement.selectionStart,fim:document.activeElement.selectionEnd}:null;
+  const campo=([id,,l])=>`<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id]==="number"?f[id]:RF[id]))}"></label>`;
+  const grupo=g=>`<fieldset class="fg" data-grupo="${esc(g)}"><legend>${COR_DO_BANCO[g]?`<span class="dot kc" style="--bc:var(${COR_DO_BANCO[g]})"></span>`:""}${esc(g)}<span class="cont"></span></legend><div class="fields">${FIELDS.filter(x=>x[1]===g).map(campo).join("")}</div></fieldset>`;
+  $("ffields").innerHTML=[...new Set(FIELDS.map(x=>x[1]))].map(grupo).join("")
     +`<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto?" checked":""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam||[]).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs||"")}</textarea></label></fieldset>`;
+  aplicaRascunho(k);
+  atualizaStatusDoFormulario(k);
+  if(foco){const el=document.getElementById(foco.id);if(el){el.focus();try{el.setSelectionRange(foco.ini,foco.fim)}catch(e){}}}
   $("mfields").innerHTML=[["tetoSantander","Teto fatura Santander",m.tetoSantander],["tetoInter","Teto fatura Inter",m.tetoInter],["reservaMeta","Meta da reserva",m.reservaMeta],["g_Necessidades","Necessidades (50%)",m.grupos.Necessidades],["g_Desejos","Desejos (30%)",m.grupos.Desejos],["g_Futuro","Futuro (20%)",m.grupos.Futuro]]
     .concat(Object.keys(m.caju).map(c=>["c_"+c,"Caju: "+c,m.caju[c]]))
     .map(([id,l,v],i)=>`<label>${esc(l)}<input data-k="${esc(id)}" id="m_${i}" inputmode="decimal" value="${esc(toIn(v))}"></label>`).join("");
@@ -426,18 +454,93 @@ checaNumeros(k,d,["tetoSantander","tetoInter","reservaMeta","ecommerce"],x=>x);
 if(d.reservaPrazo&&!isMes(d.reservaPrazo))out.push(`${k}: "reservaPrazo" deveria ser AAAA-MM`);
 if(d.aportes!=null&&!(Array.isArray(d.aportes)&&d.aportes.every(a=>isObj(a)&&isMes(a.de)&&isNum(a.valor))))out.push(`${k}: "aportes" deveria ser uma lista de {de: AAAA-MM, valor: número}`)}}
 return out}
-async function importar(file){if(!live()){$("bmsg").textContent="Seus dados ainda não carregaram.";return}let j;try{j=JSON.parse(await file.text())}catch(e){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
-const docs=j&&j.app==="painel-financeiro"&&j.docs;if(!docs||typeof docs!=="object"){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
-const probs=problemasDoBackup(docs);if(probs.length){$("bmsg").textContent=`Nada foi importado: o arquivo tem ${probs.length} valor(es) fora do formato. Primeiro: ${probs[0]}.`;console.warn("Backup recusado:",probs);return}
-const ks=Object.keys(docs).filter(k=>/^(meses|lancamentos|config)\/[\w-]+$/.test(k));const novos=ks.filter(k=>!(k in S.db.all())).length;
-if(!confirm(`Importar ${ks.length} registros? ${ks.length-novos} já existem e serão substituídos pelos do arquivo.`))return;
-$("bmsg").textContent="Importando…";try{for(const k of ks)await S.db.put(k,docs[k]);$("bmsg").textContent=`Importados ${ks.length} registros.`}catch(e){console.error("Importação:",e);$("bmsg").textContent="A importação parou no meio"+(e&&e.message?" ("+e.message+")":"")+". Tente de novo: o que já entrou não duplica."}}
+/* ---- Importar backup ----
+   1) lê e confere o arquivo (nada é gravado); 2) mostra um resumo na própria tela e pede o ok;
+   3) grava guardando o que existia, para dar para desfazer. */
+const REGISTRO_DO_BACKUP=/^(meses|lancamentos|config)\/[\w-]+$/;
+const NOMES_DE_CONFIG={metas:"metas",compromissos:"compromissos",renda:"renda base"};
+// Conta o que o arquivo traz, sem mostrar valores: só os nomes dos meses, quantos lançamentos e quais configurações.
+function resumoDoBackup(docs,existentes){
+  const ks=Object.keys(docs).filter(k=>REGISTRO_DO_BACKUP.test(k));
+  const descreve=lista=>{
+    const meses=lista.filter(k=>k.startsWith("meses/")).map(k=>k.slice(6)).sort().map(lab);
+    const lanc=lista.filter(k=>k.startsWith("lancamentos/")).length;
+    const conf=lista.filter(k=>k.startsWith("config/")).map(k=>NOMES_DE_CONFIG[k.slice(7)]||k.slice(7));
+    return[meses.length&&"meses: "+meses.join(", "),lanc&&(lanc===1?"1 lançamento":lanc+" lançamentos"),conf.length&&"configurações: "+conf.join(", ")].filter(Boolean).join(" · ");
+  };
+  const novos=ks.filter(k=>!(k in existentes)),substituem=ks.filter(k=>k in existentes);
+  return{ks,novos:{n:novos.length,texto:descreve(novos)},substituem:{n:substituem.length,texto:descreve(substituem)}};
+}
+let importacaoPendente=null;
+function fechaResumoDaImportacao(){importacaoPendente=null;$("bresumo").hidden=true;$("bresumo").innerHTML=""}
+function mostraResumoDaImportacao(r){
+  const linha=(rotulo,x)=>x.n?`<li><b>${esc(rotulo)}:</b> ${x.n} ${x.n===1?"registro":"registros"} (${esc(x.texto)})</li>`:"";
+  $("bresumo").innerHTML=`<h3 class="h2" id="bres-t" tabindex="-1">Confira antes de importar</h3><p class="note" style="margin:0">O arquivo tem ${r.ks.length} ${r.ks.length===1?"registro":"registros"}. Nada foi gravado ainda.</p><ul>${linha("Novos",r.novos)}${linha("Já existem e serão substituídos pelos do arquivo",r.substituem)}</ul><p class="note" style="margin:0">O que não está no arquivo continua como está. Depois de importar, dá para desfazer.</p><div class="acoes"><button type="button" class="pill" id="bok">Importar ${r.ks.length} ${r.ks.length===1?"registro":"registros"}</button><button type="button" class="pill ghost" id="bcancela">Cancelar</button></div>`;
+  $("bresumo").hidden=false;$("bres-t").focus();
+}
+async function importar(file){
+  fechaResumoDaImportacao();
+  if(!live()){$("bmsg").textContent="Seus dados ainda não carregaram.";return}
+  let j;try{j=JSON.parse(await file.text())}catch(e){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
+  const docs=j&&j.app==="painel-financeiro"&&j.docs;if(!docs||typeof docs!=="object"){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
+  const probs=problemasDoBackup(docs);if(probs.length){$("bmsg").textContent=`Nada foi importado: o arquivo tem ${probs.length} valor(es) fora do formato. Primeiro: ${probs[0]}.`;console.warn("Backup recusado:",probs);return}
+  const r=resumoDoBackup(docs,S.db.all());
+  if(!r.ks.length){$("bmsg").textContent="Nada foi importado: o arquivo não tem registros do painel.";return}
+  importacaoPendente={docs,ks:r.ks};
+  $("bmsg").textContent="";
+  mostraResumoDaImportacao(r);
+}
+async function desfazerImportacao(feitos,antes){
+  for(const k of feitos){if(k in antes)await S.db.put(k,antes[k]);else await S.db.doc(k).delete()}
+  $("bmsg").textContent="Importação desfeita: tudo voltou ao que era antes.";
+}
+async function gravarImportacao(){
+  const p=importacaoPendente;if(!p||!live())return;
+  fechaResumoDaImportacao();
+  const antes=S.db.all(),feitos=[],desfazer=()=>desfazerImportacao(feitos,antes);
+  $("bmsg").textContent="Importando…";
+  try{for(const k of p.ks){await S.db.put(k,p.docs[k]);feitos.push(k)}
+    undoMsg("bmsg",`Importados ${p.ks.length} registros.`,desfazer,60000)}
+  catch(e){console.error("Importação:",e);
+    undoMsg("bmsg","A importação parou no meio"+(e&&e.message?" ("+e.message+")":"")+". Tente de novo: o que já entrou não duplica. Se preferir, desfaça o que já entrou.",desfazer,60000)}
+}
+$("bresumo").addEventListener("click",e=>{
+  if(e.target.closest("#bok"))gravarImportacao();
+  else if(e.target.closest("#bcancela")){fechaResumoDaImportacao();$("bmsg").textContent="Importação cancelada. Nada foi alterado.";$("bexp").focus()}
+});
 
-function undoMsg(id,t,fn){const el=$(id);el.textContent=t+" ";const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Desfazer";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){el.textContent="Não deu para desfazer agora."}};el.appendChild(b);clearTimeout(el._t);el._t=setTimeout(()=>{if(b.isConnected)b.remove()},10000)}
+function undoMsg(id,t,fn,ms=10000){const el=$(id);el.textContent=t+" ";const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Desfazer";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){el.textContent="Não deu para desfazer agora."}};el.appendChild(b);clearTimeout(el._t);el._t=setTimeout(()=>{if(b.isConnected)b.remove()},ms)}
 document.addEventListener("keydown",e=>{if($("top").hidden||e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==="ArrowLeft"){$("prev").click()}else if(e.key==="ArrowRight"){$("next").click()}});
 $("ltb").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!live())return;const old=S.lanc.find(x=>x.id===b.dataset.del);try{await S.db.doc("lancamentos/"+b.dataset.del).delete();undoMsg("lmsg","Lançamento “"+(old?.desc||"")+"” apagado.",async()=>{if(!old)return;const c=Object.assign({},old);delete c.id;await S.db.collection("lancamentos").add(c);$("lmsg").textContent="Lançamento de volta."})}catch(err){$("lmsg").textContent="Não deu para apagar agora."}});
 $("addf").addEventListener("submit",async e=>{e.preventDefault();if(!live()){$("lmsg").textContent="Seus dados ainda não carregaram.";return}const v=parse($("lval").value);if(!v||isNaN(v)){$("lmsg").textContent="Confira o valor.";return}try{await S.db.collection("lancamentos").add({data:$("ld").value,desc:$("ldesc").value.trim(),cat:$("lcat").value,meio:$("lmeio").value,valor:v});const mk=mesDe({data:$("ld").value,meio:$("lmeio").value});$("ldesc").value="";$("lval").value="";$("lmsg").textContent="Adicionado em "+lab(mk)+"."}catch(err){$("lmsg").textContent="Não deu para salvar agora."}});
-$("ff").addEventListener("submit",async e=>{e.preventDefault();if(!live()){$("fmsg").textContent="Seus dados ainda não carregaram.";return}const o={};for(const[id]of FIELDS){const v=parse($("f_"+id).value);if(Number.isNaN(v)){const fx0=FIELDS.find(x=>x[0]===id)||[id,"",id];const lb=fx0[1]+" · "+fx0[2];$("fmsg").textContent="“"+lb+"” não parece um valor. Use só números, como 1234,56.";$("f_"+id).focus();return}if(v!==null)o[id]=v}o.previsto=$("f_prev").checked;o.obs=$("f_obs").value.trim();const fa=$("f_falt").value.split("\n").map(x=>x.trim()).filter(Boolean);if(fa.length)o.faltam=fa;const key=S.cur,prev=S.meses[key]?JSON.parse(JSON.stringify(S.meses[key])):null;if(prev&&prev.aberto)o.aberto=true;try{await S.db.doc("meses/"+key).set(o);undoMsg("fmsg",cap(lab(key))+" salvo.",async()=>{prev?await S.db.doc("meses/"+key).set(prev):await S.db.doc("meses/"+key).delete();$("fmsg").textContent="Voltou ao que era antes."})}catch(err){$("fmsg").textContent="Não deu para salvar agora."}});
+$("ff").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!live()){$("fmsg").textContent="Seus dados ainda não carregaram.";return}
+  const o={};
+  for(const[id]of FIELDS){
+    const v=parse($("f_"+id).value);
+    if(Number.isNaN(v)){
+      const fx0=FIELDS.find(x=>x[0]===id)||[id,"",id];
+      $("fmsg").textContent="“"+fx0[1]+" · "+fx0[2]+"” não parece um valor. Use só números, como 1234,56.";
+      $("f_"+id).setAttribute("aria-invalid","true");$("f_"+id).focus();return;
+    }
+    if(v!==null)o[id]=v;
+  }
+  o.previsto=$("f_prev").checked;o.obs=$("f_obs").value.trim();
+  const fa=$("f_falt").value.split("\n").map(x=>x.trim()).filter(Boolean);if(fa.length)o.faltam=fa;
+  const key=S.cur,prev=S.meses[key]?JSON.parse(JSON.stringify(S.meses[key])):null,rascunho=rascunhos[key];
+  if(prev&&prev.aberto)o.aberto=true;
+  delete rascunhos[key];  // some antes de gravar: a tela se redesenha assim que o dado chega
+  try{
+    await S.db.doc("meses/"+key).set(o);
+    undoMsg("fmsg",cap(lab(key))+" salvo.",async()=>{prev?await S.db.doc("meses/"+key).set(prev):await S.db.doc("meses/"+key).delete();$("fmsg").textContent="Voltou ao que era antes."});
+  }catch(err){
+    if(rascunho){rascunhos[key]=rascunho;atualizaStatusDoFormulario(key)}
+    $("fmsg").textContent="Não deu para salvar agora. O que você digitou continua na tela.";
+  }
+});
+$("ffields").addEventListener("input",e=>{e.target.removeAttribute("aria-invalid");guardaRascunho(S.cur);atualizaStatusDoFormulario(S.cur);$("fmsg").textContent=""});
+$("fdescartar").addEventListener("click",()=>{delete rascunhos[S.cur];$("fmsg").textContent="Voltou ao que está salvo.";render()});
 $("mf").addEventListener("submit",async e=>{e.preventDefault();if(!live())return;const m=metas();const o={aceitas:true,tetoSantander:m.tetoSantander,tetoInter:m.tetoInter,reservaMeta:m.reservaMeta,reservaPrazo:m.reservaPrazo,ecommerce:m.ecommerce,aportes:m.aportes,grupos:Object.assign({},m.grupos),caju:Object.assign({},m.caju)};for(const el of $("mfields").querySelectorAll("input")){const v=parse(el.value);if(v===null||isNaN(v)){$("mmsg").textContent="Confira os valores.";return}const kk=el.dataset.k;if(kk.startsWith("g_"))o.grupos[kk.slice(2)]=v;else if(kk.startsWith("c_"))o.caju[kk.slice(2)]=v;else o[kk]=v}try{await S.db.doc("config/metas").set(o);$("mmsg").textContent="Metas salvas."}catch(err){$("mmsg").textContent="Não deu para salvar agora."}});
 $("maccept").addEventListener("click",async()=>{if(!live())return;try{await S.db.doc("config/metas").set(Object.assign({},S.metas||metas(),{aceitas:true}));undoMsg("mamsg","Metas aceitas.",async()=>{await S.db.doc("config/metas").set(Object.assign({},S.metas,{aceitas:false}))})}catch(e){$("mamsg").textContent="Não deu para salvar agora. Tente de novo."}});
 $("malerts").addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;const el=document.querySelector(a.dataset.go);if(!el)return;e.preventDefault();window.showView&&showView(el);if(el.tagName==="DETAILS"){el.hidden=false;el.open=true}el.scrollIntoView({behavior:"smooth",block:"center"})});

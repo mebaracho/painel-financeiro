@@ -214,3 +214,22 @@ details.mc .ms b.neg{color:var(--neg)}
 .maisav>summary::before{content:"▸";font-size:16px;display:inline-block;width:20px;transition:transform .15s}
 .maisav[open]>summary::before{transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){.maisav>summary::before{transition:none}}
+
+/* ================= Fase 5: Atualizar dados ================= */
+.bh{margin-bottom:12px}
+/* Lançamento: cada campo com o nome visível, alinhados pela base */
+form.add{align-items:end}
+form.add label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+/* Fechar o mês: cada grupo é um cartão com título, bolinha do banco e quantos campos já têm valor */
+.fields{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.fields label{align-content:end}
+fieldset.fg{border:1.5px solid var(--rule);border-radius:20px;padding:6px 16px 16px;margin:0 0 14px}
+fieldset.fg legend{display:flex;align-items:center;gap:8px}
+fieldset.fg .cont{margin-left:auto;font-weight:400;font-size:14px;color:var(--mute)}
+input[aria-invalid=true]{border-color:var(--neg)}
+/* Importar backup: resumo na própria tela, antes de gravar */
+.resumo-imp{margin-top:16px;padding:16px 18px;border-radius:20px;background:var(--card);border:1.5px solid var(--b-l)}
+.resumo-imp h3{margin:0 0 6px}
+.resumo-imp ul{margin:10px 0;padding-left:20px;display:grid;gap:6px}
+.resumo-imp .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.resumo-imp h3[tabindex="-1"]:focus{outline:none}
