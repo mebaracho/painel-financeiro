@@ -3,9 +3,12 @@
   "private": true,
   "description": "Teste de fumaça do painel: abre o site de verdade num navegador, com dados inventados e Supabase de mentira.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "formatar": "prettier --write ../app.js",
+    "formatacao": "prettier --check ../app.js"
   },
   "devDependencies": {
-    "playwright-core": "^1.50.0"
+    "playwright-core": "^1.50.0",
+    "prettier": "3.10.2"
   }
 }

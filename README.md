@@ -45,3 +45,13 @@ npm test
 ```
 
 O teste sobe um servidor próprio, usa um Supabase de mentira e só dados inventados. Nada sai do seu computador.
+
+## Formatar o código
+
+O `app.js` é formatado automaticamente pelo prettier (configuração em `.prettierrc`). Isso só muda a aparência do arquivo, nunca o que ele faz.
+
+```
+cd tests
+npm run formatar      # arruma o app.js
+npm run formatacao    # só confere, sem mexer
+```
