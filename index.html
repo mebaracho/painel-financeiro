@@ -10,14 +10,14 @@
 </head>
 <body>
 <div class="app">
-<nav class="side" aria-label="Seções">
+<nav class="side" aria-label="Menu lateral">
 <div class="brand">grana</div>
 <a href="#/geral">Visão geral</a><a href="#/mes">Mês</a><a href="#/atualizar" class="sep">Atualizar dados</a>
-<div class="foot"><span id="sync">Carregando…</span><br><button type="button" class="linkb" id="logout" hidden>Sair</button></div>
+<div class="foot"><span id="sync" role="status">Carregando…</span><br><button type="button" class="linkb" id="logout" hidden>Sair</button></div>
 </nav>
 <main>
-<nav class="mnav" aria-label="Seções"><a href="#/geral">Visão geral</a><a href="#/mes">Mês</a><a href="#/atualizar">Atualizar</a></nav>
-<div id="gate" hidden><h1 id="gtitle"></h1><p class="sub" id="gsub"></p><div class="box login" id="login" hidden><h2>Entrar</h2><form id="loginf" class="add" style="grid-template-columns:minmax(0,1fr) auto"><input type="email" id="lemail" autocomplete="email" placeholder="seu e-mail" aria-label="E-mail" required><button class="pill" id="loginbtn" type="submit">Mandar link de acesso</button></form><p class="msg" id="loginmsg">Você recebe um link por e-mail. Não precisa de senha.</p></div></div>
+<nav class="mnav" aria-label="Seções do painel"><a href="#/geral">Visão geral</a><a href="#/mes">Mês</a><a href="#/atualizar">Atualizar</a></nav>
+<div id="gate" hidden><h1 id="gtitle"></h1><p class="sub" id="gsub"></p><div class="box login" id="login" hidden><h2>Entrar</h2><form id="loginf" class="add" style="grid-template-columns:minmax(0,1fr) auto"><input type="email" id="lemail" autocomplete="email" placeholder="seu e-mail" aria-label="E-mail" required><button class="pill" id="loginbtn" type="submit">Mandar link de acesso</button></form><p class="msg" id="loginmsg" role="status">Você recebe um link por e-mail. Não precisa de senha.</p></div></div>
 <div class="top" id="top" hidden>
 <div class="mon"><button id="prev" aria-label="Mês anterior" title="Mês anterior (tecla ←)">‹</button><span id="mlabel">—</span><button id="next" aria-label="Próximo mês" title="Próximo mês (tecla →)">›</button></div>
 <span class="chip" id="mstat"></span><a class="pill" href="#fechar" id="goclose" style="margin-left:auto">Fechar o mês</a>
@@ -28,8 +28,8 @@
 <div class="alr" id="malerts" aria-live="polite"></div>
 </section>
 
-<section class="box blk" id="dinheiro"><div class="hh"><h2>Para onde foi o dinheiro</h2><details class="help"><summary aria-label="Como este número é calculado" title="Como é calculado">?</summary><div class="hp"><b>Entrou:</b> salário, bolsa, reembolsos e outras entradas do mês.<br><b>Saiu:</b> as faturas que vencem no mês, mais o que saiu das contas (Pix, débitos, contas da casa e juros).<br>A reserva fica de fora: tirar ou guardar dinheiro nela não conta como entrada nem como gasto.</div></details></div><div class="flow" id="flow"></div><div class="bklg"><span><span class="dot kc" style="--bc:var(--ink)"></span>Cartão (cheio)</span><span><span class="dot ka" style="--bc:var(--ink)"></span>Conta (listrado)</span></div><div class="grid3" style="margin-top:0" id="banklist"></div><details class="notes" id="mnotes" hidden><summary>De onde vêm os números deste mês</summary><p id="mobs"></p></details></section><section class="blk" id="combinado"><h2 class="bh">Estou dentro do combinado?</h2><div class="grid2"><section class="box" id="metas"><h2>Metas</h2><div id="mpend" class="pend"><p class="note" style="margin:0">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type="button" class="pill" id="maccept">Aceitar estas metas</button></div><div id="metlist"></div><p class="msg" id="mamsg"></p><details class="notes edit" id="medit"><summary>Editar metas</summary><form id="mf"><div class="fields" id="mfields"></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill ghost" type="submit">Salvar metas</button><span class="msg" id="mmsg" style="margin:0"></span></div></form>
+<section class="box blk" id="dinheiro"><div class="hh"><h2>Para onde foi o dinheiro</h2><details class="help"><summary aria-label="Como este número é calculado" title="Como é calculado">?</summary><div class="hp"><b>Entrou:</b> salário, bolsa, reembolsos e outras entradas do mês.<br><b>Saiu:</b> as faturas que vencem no mês, mais o que saiu das contas (Pix, débitos, contas da casa e juros).<br>A reserva fica de fora: tirar ou guardar dinheiro nela não conta como entrada nem como gasto.</div></details></div><div class="flow" id="flow"></div><div class="bklg"><span><span class="dot kc" style="--bc:var(--ink)"></span>Cartão (cheio)</span><span><span class="dot ka" style="--bc:var(--ink)"></span>Conta (listrado)</span></div><div class="grid3" style="margin-top:0" id="banklist"></div><details class="notes" id="mnotes" hidden><summary>De onde vêm os números deste mês</summary><p id="mobs"></p></details></section><section class="blk" id="combinado"><h2 class="bh">Estou dentro do combinado?</h2><div class="grid2"><section class="box" id="metas"><h2>Metas</h2><div id="mpend" class="pend"><p class="note" style="margin:0">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type="button" class="pill" id="maccept">Aceitar estas metas</button></div><div id="metlist"></div><p class="msg" id="mamsg" role="status"></p><details class="notes edit" id="medit"><summary>Editar metas</summary><form id="mf"><div class="fields" id="mfields"></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill ghost" type="submit">Salvar metas</button><span class="msg" id="mmsg" role="status" style="margin:0"></span></div></form>
 <p class="note" id="aportes" hidden></p>
 </details></section><section class="box"><h2>Regras</h2><div id="alerts"></div></section></div><div class="grid2"><section class="box" id="caju"><h2 id="cajuh">Caju</h2><div id="cajulist"></div></section><section class="box"><h2>Salário · 50/30/20</h2><div id="grplist"></div><p class="note">Só o que não saiu do Caju.</p></section></div></section></div><div data-view="atualizar" id="v-atualizar"><section class="blk" id="atualizar"><h2 class="bh">Atualizar dados</h2><section class="box" id="lanc">
 <h2>Lançamentos do mês</h2>
@@ -43,13 +43,13 @@
 <button class="pill" type="submit">Adicionar</button>
 </form>
 <div class="scroll"><table class="stack"><thead><tr><th>Compra</th><th>Descrição</th><th>Categoria</th><th>Meio</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div>
-<p class="msg" id="lmsg"></p>
+<p class="msg" id="lmsg" role="status"></p>
 </section><section class="box" id="fechar" style="margin-top:20px">
 <h2 id="ftitle">Fechar o mês</h2>
 <p class="note" style="margin:0 0 14px">Preencha com os valores dos extratos. Ou mande os prints para o Claude e peça “fecha o mês”.</p>
 <form id="ff"><div id="ffields"></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill" type="submit" id="fsave">Salvar mês</button><span class="msg" id="fmsg" style="margin:0"></span></div></form>
-</section></section><section class="box" id="backup" style="margin-top:20px"><h2>Backup</h2><p class="note" style="margin:0 0 14px">Baixe uma cópia dos seus dados de vez em quando. Para trazer dados de outro lugar, importe um arquivo de backup.</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="pill" id="bexp">Baixar backup</button><label class="pill ghost" style="cursor:pointer">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label><span class="msg" id="bmsg" style="margin:0"></span></div></section>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill" type="submit" id="fsave">Salvar mês</button><span class="msg" id="fmsg" role="status" style="margin:0"></span></div></form>
+</section></section><section class="box" id="backup" style="margin-top:20px"><h2>Backup</h2><p class="note" style="margin:0 0 14px">Baixe uma cópia dos seus dados de vez em quando. Para trazer dados de outro lugar, importe um arquivo de backup.</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="pill" id="bexp">Baixar backup</button><label class="pill ghost" style="cursor:pointer">Importar backup<input type="file" id="bimp" accept="application/json,.json" hidden></label><span class="msg" id="bmsg" role="status" style="margin:0"></span></div></section>
 <p class="note" style="padding:8px 4px 30px">A previdência fica fora deste painel. Não é aconselhamento profissional.</p></div>
 </main>
 </div>
