@@ -63,4 +63,15 @@ const comMesNegativo = () => ({ ...docs, "meses/2026-07": { ...docs["meses/2026-
 // Sem renda base cadastrada.
 const semRendaBase = () => ({ ...docs, "config/renda": { salario: 0, bolsa: 0 } });
 
-module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase };
+// Dados para o teste de caracterização: inclui lançamentos e uma nota com [CONFIRMAR].
+const comLancamentos = () => ({
+  ...docs,
+  "meses/2026-12": { ...docs["meses/2026-12"], obs: "Nota inventada. [CONFIRMAR] um valor." },
+  "lancamentos/a1": { data: "2026-12-03", desc: "Mercado", cat: "Alimentação (necessidade)", meio: "Caju", valor: 120 },
+  "lancamentos/a2": { data: "2026-12-04", desc: "Corrida de carro", cat: "Mobilidade", meio: "Cartão Inter", valor: 30 },
+  "lancamentos/a3": { data: "2026-12-05", desc: "Camiseta", cat: "Roupa de trabalho", meio: "Cartão Santander", valor: 80 },
+  "lancamentos/a4": { data: "2026-12-06", desc: "Aporte", cat: "Reserva/Investimento", meio: "Pix/débito", valor: 100 },
+  "config/metas": { ...docs["config/metas"], aceitas: true, aportes: [{ de: "2026-01", valor: 50 }], caju: { "Saúde": 200, "Mobilidade": 100 } },
+});
+
+module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase, comLancamentos };

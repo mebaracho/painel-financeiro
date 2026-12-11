@@ -1,0 +1,712 @@
+{
+ "maio-fechado": {
+  "title": {
+   "html": "Maio fechou com a conta em −⁠R$&nbsp;50,00 (no vermelho)",
+   "oculto": false,
+   "fundo": ""
+  },
+  "subt": {
+   "html": "Entrou R$&nbsp;840,00 a mais do que saiu, somando os 3 bancos. A dívida do cheque especial caiu de R$&nbsp;890,00 para R$&nbsp;50,00.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mstat": {
+   "html": "Fechado · conferido com extrato",
+   "oculto": false,
+   "fundo": "var(--ok)"
+  },
+  "flow": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;3.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100%\"></i></div><span class=\"num\">R$&nbsp;3.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;2.160,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;1.100,00\" style=\"--bc:var(--bs);width:36.666666666666664%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;405,00\" style=\"--bc:var(--bs);width:13.5%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;350,00\" style=\"--bc:var(--bi);width:11.666666666666666%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;200,00\" style=\"--bc:var(--bi);width:6.666666666666667%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;100,00\" style=\"--bc:var(--bb);width:3.3333333333333335%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;5,00\" style=\"--bc:var(--bb);width:0.16666666666666669%\"></i></div><span class=\"num\">R$&nbsp;2.160,00</span></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "banklist": {
+   "html": "<div class=\"bk\" id=\"bancos-santander\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.100,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;405,00</span><div class=\"vl\"><span>Casa R$&nbsp;100,00 · Pix e débito R$&nbsp;300,00 · Juros R$&nbsp;5,00</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\">−⁠R$&nbsp;50,00</span></div></div><div class=\"bk\" id=\"bancos-inter\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;350,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;200,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div><div class=\"bk\" id=\"bancos-bb\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;100,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;5,00</span><div class=\"vl\"><span>Tarifas</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "metlist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Teto fatura Santander</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:91.66666666666666%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;1.100,00</span><span class=\"num\">de R$&nbsp;1.200,00</span></div></div><div class=\"row\"><span class=\"lb\">Teto fatura Inter</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:87.5%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;350,00</span><span class=\"num\">de R$&nbsp;400,00</span></div></div><div class=\"row\"><span class=\"lb\">Aporte na reserva</span><span class=\"tag low\">faltam R$&nbsp;50,00</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;50,00</span></div></div><div class=\"row\"><span class=\"lb\">Reserva até out/27</span><span class=\"tag low\">0%</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;4.000,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mpend": {
+   "html": "<p class=\"note\" style=\"margin:0\">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type=\"button\" class=\"pill\" id=\"maccept\">Aceitar estas metas</button>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "cajuh": {
+   "html": "Caju · R$&nbsp;300",
+   "oculto": false,
+   "fundo": ""
+  },
+  "cajulist": {
+   "html": "<p class=\"note\">Nenhum gasto do Caju lançado em maio 2026. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "grplist": {
+   "html": "<p class=\"note\">Nenhum gasto lançado fora do Caju em maio 2026.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "alerts": {
+   "html": "<div class=\"row\"><span class=\"lb\">Comida ou Uber fora do Caju</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">deve ser zero</span></div></div><div class=\"row\"><span class=\"lb\">Roupa de trabalho</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">só com a sobra do salário</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "malerts": {
+   "html": "<a class=\"al hi\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Conta Santander no cheque especial</b><span class=\"d\">Hoje em −⁠R$&nbsp;50,00. Juros de 8% ao mês sobre o que ficar negativo.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al md\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Juros e IOF do cheque especial</b><span class=\"d\">R$&nbsp;5,00 pagos só por estar no vermelho.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mnotes": {
+   "html": "<summary>De onde vêm os números deste mês</summary><p id=\"mobs\"></p>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "mobs": {
+   "html": "",
+   "oculto": false,
+   "fundo": ""
+  },
+  "aportes": {
+   "html": "Cronograma de aportes: início R$&nbsp;50. Para mudar, peça ao Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ptb": {
+   "html": "<tr><td data-l=\"Parcela\">Compra</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;75,00</td><td data-l=\"Período\">jul/26 a jun/27</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ftb": {
+   "html": "<tr><td data-l=\"Conta\">Streaming</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;50,00</td><td data-l=\"De onde sai\">Salário</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ltb": {
+   "html": "<tr><td colspan=\"6\" style=\"color:var(--mute)\">Nenhum lançamento em maio 2026.</td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ffields": {
+   "html": "<fieldset class=\"fg\"><legend>Entradas</legend><div class=\"fields\"><label>Salário<input id=\"f_salario\" inputmode=\"decimal\" value=\"2000\"></label><label>Bolsa<input id=\"f_bolsa\" inputmode=\"decimal\" value=\"900\"></label><label>Reembolso das contas da casa<input id=\"f_reembolso\" inputmode=\"decimal\" value=\"\"></label><label>Outras (reserva, família)<input id=\"f_outras\" inputmode=\"decimal\" value=\"100\"></label></div></fieldset><fieldset class=\"fg\"><legend>Santander</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_santander\" inputmode=\"decimal\" value=\"1100\"></label><label>Conta: contas da casa<input id=\"f_casa\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: Pix e débito<input id=\"f_pix\" inputmode=\"decimal\" value=\"300\"></label><label>Conta: juros e IOF<input id=\"f_juros\" inputmode=\"decimal\" value=\"5\"></label><label>Conta: outros débitos<input id=\"f_outros\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no início do mês<input id=\"f_saldoSantanderIni\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim (ou hoje)<input id=\"f_saldoSantander\" inputmode=\"decimal\" value=\"-50\"></label></div></fieldset><fieldset class=\"fg\"><legend>Inter</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_interCartao\" inputmode=\"decimal\" value=\"350\"></label><label>Conta: Pix e débito<input id=\"f_interConta\" inputmode=\"decimal\" value=\"200\"></label><label>Saldo no fim<input id=\"f_saldoInter\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Banco do Brasil</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_bbCartao\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: tarifas e débitos<input id=\"f_bbConta\" inputmode=\"decimal\" value=\"5\"></label><label>Saldo no fim<input id=\"f_saldoBB\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Reserva</legend><div class=\"fields\"><label>Tirado no mês<input id=\"f_resgate\" inputmode=\"decimal\" value=\"\"></label><label>Guardado no mês<input id=\"f_aplicado\" inputmode=\"decimal\" value=\"\"></label><label>Saldo<input id=\"f_reserva\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Situação do mês</legend><label class=\"chk\"><input type=\"checkbox\" id=\"f_prev\"> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id=\"f_falt\" rows=\"3\" placeholder=\"contas da casa\"></textarea></label><label>Observação<textarea id=\"f_obs\" rows=\"6\"></textarea></label></fieldset>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mfields": {
+   "html": "<label>Teto fatura Santander<input data-k=\"tetoSantander\" id=\"m_0\" inputmode=\"decimal\" value=\"1200\"></label><label>Teto fatura Inter<input data-k=\"tetoInter\" id=\"m_1\" inputmode=\"decimal\" value=\"400\"></label><label>Meta da reserva<input data-k=\"reservaMeta\" id=\"m_2\" inputmode=\"decimal\" value=\"4000\"></label><label>Necessidades (50%)<input data-k=\"g_Necessidades\" id=\"m_3\" inputmode=\"decimal\" value=\"1500\"></label><label>Desejos (30%)<input data-k=\"g_Desejos\" id=\"m_4\" inputmode=\"decimal\" value=\"900\"></label><label>Futuro (20%)<input data-k=\"g_Futuro\" id=\"m_5\" inputmode=\"decimal\" value=\"600\"></label><label>Caju: Saúde<input data-k=\"c_Saúde\" id=\"m_6\" inputmode=\"decimal\" value=\"200\"></label><label>Caju: Mobilidade<input data-k=\"c_Mobilidade\" id=\"m_7\" inputmode=\"decimal\" value=\"100\"></label><label>Caju: Alimentação (necessidade)<input data-k=\"c_Alimentação (necessidade)\" id=\"m_8\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Alimentação (desejo)<input data-k=\"c_Alimentação (desejo)\" id=\"m_9\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Cultura e assinaturas<input data-k=\"c_Cultura e assinaturas\" id=\"m_10\" inputmode=\"decimal\" value=\"0\"></label>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "next2": {
+   "html": "<p class=\"note\">Renda base prevista: salário + bolsa = <b>R$&nbsp;2.900,00</b>. É uma previsão, não um comprovante.</p><details class=\"mc\"><summary><span class=\"mn\">Janeiro 2027</span><span class=\"mt num\">R$&nbsp;875,00</span><span class=\"mb\" role=\"img\" aria-label=\"30% da renda base\"><i style=\"width:30.17241379310345%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.025,00</b></span></summary><ul class=\"mi\"><li><span>Fatura Santander (até hoje)</span><span class=\"num\">R$&nbsp;800,00</span></li><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Fevereiro 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Março 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Abril 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Maio 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Junho 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gt": {
+   "html": "Março a dezembro de 2026",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gaviso": {
+   "html": "<span class=\"chip\" style=\"background:var(--y)\">Dezembro incompleto</span>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gresultado": {
+   "html": "<span class=\"rot\">Sobraram</span> <b class=\"big num\">R$&nbsp;7.150</b>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gapoio": {
+   "html": "<div><dt>Entrou</dt><dd class=\"num\">R$&nbsp;30.000</dd></div><div><dt>Saiu</dt><dd class=\"num\">R$&nbsp;22.850</dd></div><div><dt>Comprometido nos próximos 6 meses</dt><dd class=\"num\">R$&nbsp;1.500</dd></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gflowbars": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;30.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100.00%\"></i></div><span class=\"num\">R$&nbsp;30.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;22.850,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;12.000,00\" style=\"--bc:var(--bs);width:40.00%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;4.050,00\" style=\"--bc:var(--bs);width:13.50%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;3.750,00\" style=\"--bc:var(--bi);width:12.50%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;2.000,00\" style=\"--bc:var(--bi);width:6.67%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;1.000,00\" style=\"--bc:var(--bb);width:3.33%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;50,00\" style=\"--bc:var(--bb);width:0.17%\"></i><i class=\"dif ok\" title=\"Sobrou R$&nbsp;7.150,00\" style=\"width:23.83%\"></i></div><span class=\"num\">R$&nbsp;22.850,00</span></div><p class=\"difnote\"><span class=\"dot dif ok\"></span><b>Sobrou R$&nbsp;7.150,00</b> (24% do que entrou)</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gbanks": {
+   "html": "<div class=\"bk\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;12.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;4.050,00</span><div class=\"vl\"><span>Casa R$&nbsp;1.000,00 · Pix e débito R$&nbsp;3.000,00 · Juros R$&nbsp;50,00</span></div></div></div><div class=\"bk\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;3.750,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;2.000,00</span></div></div><div class=\"bk\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;50,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "hist": {
+   "html": "<div class=\"plot\" style=\"--zero:0.0000\"><div class=\"grade\" aria-hidden=\"true\"><span class=\"tick zero\" style=\"--f:0.0000\"><em>R$&nbsp;0</em></span><span class=\"tick\" style=\"--f:0.2128\"><em>R$&nbsp;200</em></span><span class=\"tick\" style=\"--f:0.4255\"><em>R$&nbsp;400</em></span><span class=\"tick\" style=\"--f:0.6383\"><em>R$&nbsp;600</em></span><span class=\"tick\" style=\"--f:0.8511\"><em>R$&nbsp;800</em></span></div><div class=\"cols\"><button type=\"button\" class=\"hc p\" data-k=\"2026-03\" style=\"--a:0.0000;--s:1.0000\" title=\"mar/26: R$&nbsp;940,00\" aria-label=\"março 2026: R$&nbsp;940,00\"><span class=\"mes\">mar</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;940</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-04\" style=\"--a:0.0000;--s:0.9468\" title=\"abr/26: R$&nbsp;890,00\" aria-label=\"abril 2026: R$&nbsp;890,00\"><span class=\"mes\">abr</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;890</span></button><button type=\"button\" class=\"hc p on\" data-k=\"2026-05\" style=\"--a:0.0000;--s:0.8936\" title=\"mai/26: R$&nbsp;840,00\" aria-label=\"maio 2026: R$&nbsp;840,00\"><span class=\"mes\">mai</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;840</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-06\" style=\"--a:0.0000;--s:0.8404\" title=\"jun/26: R$&nbsp;790,00\" aria-label=\"junho 2026: R$&nbsp;790,00\"><span class=\"mes\">jun</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;790</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-07\" style=\"--a:0.0000;--s:0.7872\" title=\"jul/26: R$&nbsp;740,00\" aria-label=\"julho 2026: R$&nbsp;740,00\"><span class=\"mes\">jul</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;740</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-08\" style=\"--a:0.0000;--s:0.7340\" title=\"ago/26: R$&nbsp;690,00\" aria-label=\"agosto 2026: R$&nbsp;690,00\"><span class=\"mes\">ago</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;690</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-09\" style=\"--a:0.0000;--s:0.6809\" title=\"set/26: R$&nbsp;640,00\" aria-label=\"setembro 2026: R$&nbsp;640,00\"><span class=\"mes\">set</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;640</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-10\" style=\"--a:0.0000;--s:0.6277\" title=\"out/26: R$&nbsp;590,00\" aria-label=\"outubro 2026: R$&nbsp;590,00\"><span class=\"mes\">out</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;590</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-11\" style=\"--a:0.0000;--s:0.5745\" title=\"nov/26: R$&nbsp;540,00\" aria-label=\"novembro 2026: R$&nbsp;540,00\"><span class=\"mes\">nov</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;540</span></button><button type=\"button\" class=\"hc p pv\" data-k=\"2026-12\" style=\"--a:0.0000;--s:0.5213\" title=\"dez/26: R$&nbsp;490,00 (em andamento)\" aria-label=\"dezembro 2026: R$&nbsp;490,00 (em andamento)\"><span class=\"mes\">dez</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;490*</span></button></div></div>",
+   "oculto": false,
+   "fundo": ""
+  }
+ },
+ "dezembro-previsto": {
+  "title": {
+   "html": "Dezembro: sobra no máximo R$&nbsp;490,00",
+   "oculto": false,
+   "fundo": ""
+  },
+  "subt": {
+   "html": "Conta só o que já tem comprovante ou data marcada. Ainda faltam: contas da casa, fatura do BB. Hoje a conta Santander está em −⁠R$&nbsp;50,00.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mstat": {
+   "html": "Incompleto · faltam 2 valores",
+   "oculto": false,
+   "fundo": "var(--y)"
+  },
+  "flow": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;3.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100%\"></i></div><span class=\"num\">R$&nbsp;3.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;2.510,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;1.380,00\" style=\"--bc:var(--bs);width:46%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;405,00\" style=\"--bc:var(--bs);width:13.5%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;420,00\" style=\"--bc:var(--bi);width:14.000000000000002%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;200,00\" style=\"--bc:var(--bi);width:6.666666666666667%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;100,00\" style=\"--bc:var(--bb);width:3.3333333333333335%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;5,00\" style=\"--bc:var(--bb);width:0.16666666666666669%\"></i></div><span class=\"num\">R$&nbsp;2.510,00</span></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "banklist": {
+   "html": "<div class=\"bk\" id=\"bancos-santander\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.380,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;405,00</span><div class=\"vl\"><span>Casa R$&nbsp;100,00 · Pix e débito R$&nbsp;300,00 · Juros R$&nbsp;5,00</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\">−⁠R$&nbsp;50,00</span></div></div><div class=\"bk\" id=\"bancos-inter\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;420,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;200,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div><div class=\"bk\" id=\"bancos-bb\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;100,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;5,00</span><div class=\"vl\"><span>Tarifas</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "metlist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Teto fatura Santander</span><span class=\"tag over\">passou R$&nbsp;180,00</span><div class=\"bar\"><i style=\"width:100%;--c:var(--p);--cl:var(--p-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;1.380,00</span><span class=\"num\">de R$&nbsp;1.200,00</span></div></div><div class=\"row\"><span class=\"lb\">Teto fatura Inter</span><span class=\"tag over\">passou R$&nbsp;20,00</span><div class=\"bar\"><i style=\"width:100%;--c:var(--p);--cl:var(--p-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;420,00</span><span class=\"num\">de R$&nbsp;400,00</span></div></div><div class=\"row\"><span class=\"lb\">Aporte na reserva</span><span class=\"tag ok\">feito</span><div class=\"bar\"><i style=\"width:100%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;100,00</span><span class=\"num\">de R$&nbsp;50,00</span></div></div><div class=\"row\"><span class=\"lb\">Reserva até out/27</span><span class=\"tag low\">0%</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;4.000,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mpend": {
+   "html": "<p class=\"note\" style=\"margin:0\">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type=\"button\" class=\"pill\" id=\"maccept\">Aceitar estas metas</button>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "cajuh": {
+   "html": "Caju · R$&nbsp;300",
+   "oculto": false,
+   "fundo": ""
+  },
+  "cajulist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Saúde</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">de R$&nbsp;200,00</span></div></div><div class=\"row\"><span class=\"lb\">Mobilidade</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">de R$&nbsp;100,00</span></div></div><div class=\"row\"><span class=\"lb\">Mercado e marmitas</span><span class=\"tag over\">passou R$&nbsp;120,00</span><div class=\"bar\"><i style=\"width:100%;--c:var(--p);--cl:var(--p-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;120,00</span><span class=\"num\"></span></div></div><div class=\"row\"><span class=\"lb\">Lazer de comida</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\"></span></div></div><div class=\"row\"><span class=\"lb\">Cultura e assinaturas</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\"></span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "grplist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Necessidades</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:2%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;30,00</span><span class=\"num\">de R$&nbsp;1.500,00</span></div></div><div class=\"row\"><span class=\"lb\">Desejos</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">de R$&nbsp;900,00</span></div></div><div class=\"row\"><span class=\"lb\">Futuro</span><span class=\"tag low\">abaixo da meta</span><div class=\"bar\"><i style=\"width:16.666666666666664%;--c:var(--b);--cl:var(--b-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;100,00</span><span class=\"num\">de R$&nbsp;600,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "alerts": {
+   "html": "<div class=\"row\"><span class=\"lb\">Comida ou Uber fora do Caju</span><span class=\"tag over\">erro de rota</span><div class=\"bar\"><i style=\"width:100%;--c:var(--p);--cl:var(--p-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;30,00</span><span class=\"num\">deve ser zero</span></div></div><div class=\"row\"><span class=\"lb\">Roupa de trabalho</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">só com a sobra do salário</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "malerts": {
+   "html": "<a class=\"al hi\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Conta Santander no cheque especial</b><span class=\"d\">Hoje em −⁠R$&nbsp;50,00. Juros de 8% ao mês sobre o que ficar negativo.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al md\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Juros e IOF do cheque especial</b><span class=\"d\">R$&nbsp;5,00 pagos só por estar no vermelho.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al md\" href=\"#metas\" data-go=\"#metas\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Fatura Santander acima do teto</b><span class=\"d\">Passou R$&nbsp;180,00 do teto proposto.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al md\" href=\"#metas\" data-go=\"#metas\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Fatura Inter acima do teto</b><span class=\"d\">Passou R$&nbsp;20,00 do teto proposto.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al in\" href=\"#mnotes\" data-go=\"#mnotes\"><span class=\"ic\" aria-hidden=\"true\">i</span><div><b>1 valor a confirmar</b><span class=\"d\">Estão marcados na nota do mês.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al in\" href=\"#futuro\" data-go=\"#futuro\"><span class=\"ic\" aria-hidden=\"true\">i</span><div><b>Já comprometido em janeiro</b><span class=\"d\">R$&nbsp;875,00 em faturas, parcelas e fixos que já estão marcados.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mnotes": {
+   "html": "<summary>De onde vêm os números deste mês</summary><p id=\"mobs\">Nota inventada. [CONFIRMAR] um valor.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mobs": {
+   "html": "Nota inventada. [CONFIRMAR] um valor.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "aportes": {
+   "html": "Cronograma de aportes: início R$&nbsp;50. Para mudar, peça ao Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ptb": {
+   "html": "<tr><td data-l=\"Parcela\">Compra</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;75,00</td><td data-l=\"Período\">jul/26 a jun/27</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ftb": {
+   "html": "<tr><td data-l=\"Conta\">Streaming</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;50,00</td><td data-l=\"De onde sai\">Salário</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ltb": {
+   "html": "<tr><td data-l=\"Compra\">03/12</td><td data-l=\"Descrição\">Mercado</td><td data-l=\"Categoria\">Alimentação (necessidade)</td><td data-l=\"Meio\"><span class=\"mp\" style=\"--bc:var(--cj)\"><span class=\"dot kc\"></span>Caju</span></td><td data-l=\"Valor\" class=\"num\">R$&nbsp;120,00</td><td><button class=\"x\" data-del=\"a1\" aria-label=\"Apagar\">×</button></td></tr><tr><td data-l=\"Compra\">04/12</td><td data-l=\"Descrição\">Corrida de carro</td><td data-l=\"Categoria\">Mobilidade</td><td data-l=\"Meio\"><span class=\"mp\" style=\"--bc:var(--bi)\"><span class=\"dot kc\"></span>Cartão Inter</span></td><td data-l=\"Valor\" class=\"num\">R$&nbsp;30,00</td><td><button class=\"x\" data-del=\"a2\" aria-label=\"Apagar\">×</button></td></tr><tr><td data-l=\"Compra\">06/12</td><td data-l=\"Descrição\">Aporte</td><td data-l=\"Categoria\">Reserva/Investimento</td><td data-l=\"Meio\"><span class=\"mp\" style=\"--bc:var(--mute)\"><span class=\"dot kc\"></span>Pix/débito</span></td><td data-l=\"Valor\" class=\"num\">R$&nbsp;100,00</td><td><button class=\"x\" data-del=\"a4\" aria-label=\"Apagar\">×</button></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ffields": {
+   "html": "<fieldset class=\"fg\"><legend>Entradas</legend><div class=\"fields\"><label>Salário<input id=\"f_salario\" inputmode=\"decimal\" value=\"2000\"></label><label>Bolsa<input id=\"f_bolsa\" inputmode=\"decimal\" value=\"900\"></label><label>Reembolso das contas da casa<input id=\"f_reembolso\" inputmode=\"decimal\" value=\"\"></label><label>Outras (reserva, família)<input id=\"f_outras\" inputmode=\"decimal\" value=\"100\"></label></div></fieldset><fieldset class=\"fg\"><legend>Santander</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_santander\" inputmode=\"decimal\" value=\"1380\"></label><label>Conta: contas da casa<input id=\"f_casa\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: Pix e débito<input id=\"f_pix\" inputmode=\"decimal\" value=\"300\"></label><label>Conta: juros e IOF<input id=\"f_juros\" inputmode=\"decimal\" value=\"5\"></label><label>Conta: outros débitos<input id=\"f_outros\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no início do mês<input id=\"f_saldoSantanderIni\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim (ou hoje)<input id=\"f_saldoSantander\" inputmode=\"decimal\" value=\"-50\"></label></div></fieldset><fieldset class=\"fg\"><legend>Inter</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_interCartao\" inputmode=\"decimal\" value=\"420\"></label><label>Conta: Pix e débito<input id=\"f_interConta\" inputmode=\"decimal\" value=\"200\"></label><label>Saldo no fim<input id=\"f_saldoInter\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Banco do Brasil</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_bbCartao\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: tarifas e débitos<input id=\"f_bbConta\" inputmode=\"decimal\" value=\"5\"></label><label>Saldo no fim<input id=\"f_saldoBB\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Reserva</legend><div class=\"fields\"><label>Tirado no mês<input id=\"f_resgate\" inputmode=\"decimal\" value=\"\"></label><label>Guardado no mês<input id=\"f_aplicado\" inputmode=\"decimal\" value=\"\"></label><label>Saldo<input id=\"f_reserva\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Situação do mês</legend><label class=\"chk\"><input type=\"checkbox\" id=\"f_prev\" checked=\"\"> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id=\"f_falt\" rows=\"3\" placeholder=\"contas da casa\">contas da casa\nfatura do BB</textarea></label><label>Observação<textarea id=\"f_obs\" rows=\"6\">Nota inventada. [CONFIRMAR] um valor.</textarea></label></fieldset>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mfields": {
+   "html": "<label>Teto fatura Santander<input data-k=\"tetoSantander\" id=\"m_0\" inputmode=\"decimal\" value=\"1200\"></label><label>Teto fatura Inter<input data-k=\"tetoInter\" id=\"m_1\" inputmode=\"decimal\" value=\"400\"></label><label>Meta da reserva<input data-k=\"reservaMeta\" id=\"m_2\" inputmode=\"decimal\" value=\"4000\"></label><label>Necessidades (50%)<input data-k=\"g_Necessidades\" id=\"m_3\" inputmode=\"decimal\" value=\"1500\"></label><label>Desejos (30%)<input data-k=\"g_Desejos\" id=\"m_4\" inputmode=\"decimal\" value=\"900\"></label><label>Futuro (20%)<input data-k=\"g_Futuro\" id=\"m_5\" inputmode=\"decimal\" value=\"600\"></label><label>Caju: Saúde<input data-k=\"c_Saúde\" id=\"m_6\" inputmode=\"decimal\" value=\"200\"></label><label>Caju: Mobilidade<input data-k=\"c_Mobilidade\" id=\"m_7\" inputmode=\"decimal\" value=\"100\"></label><label>Caju: Alimentação (necessidade)<input data-k=\"c_Alimentação (necessidade)\" id=\"m_8\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Alimentação (desejo)<input data-k=\"c_Alimentação (desejo)\" id=\"m_9\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Cultura e assinaturas<input data-k=\"c_Cultura e assinaturas\" id=\"m_10\" inputmode=\"decimal\" value=\"0\"></label>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "next2": {
+   "html": "<p class=\"note\">Renda base prevista: salário + bolsa = <b>R$&nbsp;2.900,00</b>. É uma previsão, não um comprovante.</p><details class=\"mc\"><summary><span class=\"mn\">Janeiro 2027</span><span class=\"mt num\">R$&nbsp;875,00</span><span class=\"mb\" role=\"img\" aria-label=\"30% da renda base\"><i style=\"width:30.17241379310345%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.025,00</b></span></summary><ul class=\"mi\"><li><span>Fatura Santander (até hoje)</span><span class=\"num\">R$&nbsp;800,00</span></li><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Fevereiro 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Março 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Abril 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Maio 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Junho 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gt": {
+   "html": "Março a dezembro de 2026",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gaviso": {
+   "html": "<span class=\"chip\" style=\"background:var(--y)\">Dezembro incompleto</span>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gresultado": {
+   "html": "<span class=\"rot\">Sobraram</span> <b class=\"big num\">R$&nbsp;7.150</b>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gapoio": {
+   "html": "<div><dt>Entrou</dt><dd class=\"num\">R$&nbsp;30.000</dd></div><div><dt>Saiu</dt><dd class=\"num\">R$&nbsp;22.850</dd></div><div><dt>Comprometido nos próximos 6 meses</dt><dd class=\"num\">R$&nbsp;1.500</dd></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gflowbars": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;30.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100.00%\"></i></div><span class=\"num\">R$&nbsp;30.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;22.850,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;12.000,00\" style=\"--bc:var(--bs);width:40.00%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;4.050,00\" style=\"--bc:var(--bs);width:13.50%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;3.750,00\" style=\"--bc:var(--bi);width:12.50%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;2.000,00\" style=\"--bc:var(--bi);width:6.67%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;1.000,00\" style=\"--bc:var(--bb);width:3.33%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;50,00\" style=\"--bc:var(--bb);width:0.17%\"></i><i class=\"dif ok\" title=\"Sobrou R$&nbsp;7.150,00\" style=\"width:23.83%\"></i></div><span class=\"num\">R$&nbsp;22.850,00</span></div><p class=\"difnote\"><span class=\"dot dif ok\"></span><b>Sobrou R$&nbsp;7.150,00</b> (24% do que entrou)</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gbanks": {
+   "html": "<div class=\"bk\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;12.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;4.050,00</span><div class=\"vl\"><span>Casa R$&nbsp;1.000,00 · Pix e débito R$&nbsp;3.000,00 · Juros R$&nbsp;50,00</span></div></div></div><div class=\"bk\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;3.750,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;2.000,00</span></div></div><div class=\"bk\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;50,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "hist": {
+   "html": "<div class=\"plot\" style=\"--zero:0.0000\"><div class=\"grade\" aria-hidden=\"true\"><span class=\"tick zero\" style=\"--f:0.0000\"><em>R$&nbsp;0</em></span><span class=\"tick\" style=\"--f:0.2128\"><em>R$&nbsp;200</em></span><span class=\"tick\" style=\"--f:0.4255\"><em>R$&nbsp;400</em></span><span class=\"tick\" style=\"--f:0.6383\"><em>R$&nbsp;600</em></span><span class=\"tick\" style=\"--f:0.8511\"><em>R$&nbsp;800</em></span></div><div class=\"cols\"><button type=\"button\" class=\"hc p\" data-k=\"2026-03\" style=\"--a:0.0000;--s:1.0000\" title=\"mar/26: R$&nbsp;940,00\" aria-label=\"março 2026: R$&nbsp;940,00\"><span class=\"mes\">mar</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;940</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-04\" style=\"--a:0.0000;--s:0.9468\" title=\"abr/26: R$&nbsp;890,00\" aria-label=\"abril 2026: R$&nbsp;890,00\"><span class=\"mes\">abr</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;890</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-05\" style=\"--a:0.0000;--s:0.8936\" title=\"mai/26: R$&nbsp;840,00\" aria-label=\"maio 2026: R$&nbsp;840,00\"><span class=\"mes\">mai</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;840</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-06\" style=\"--a:0.0000;--s:0.8404\" title=\"jun/26: R$&nbsp;790,00\" aria-label=\"junho 2026: R$&nbsp;790,00\"><span class=\"mes\">jun</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;790</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-07\" style=\"--a:0.0000;--s:0.7872\" title=\"jul/26: R$&nbsp;740,00\" aria-label=\"julho 2026: R$&nbsp;740,00\"><span class=\"mes\">jul</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;740</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-08\" style=\"--a:0.0000;--s:0.7340\" title=\"ago/26: R$&nbsp;690,00\" aria-label=\"agosto 2026: R$&nbsp;690,00\"><span class=\"mes\">ago</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;690</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-09\" style=\"--a:0.0000;--s:0.6809\" title=\"set/26: R$&nbsp;640,00\" aria-label=\"setembro 2026: R$&nbsp;640,00\"><span class=\"mes\">set</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;640</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-10\" style=\"--a:0.0000;--s:0.6277\" title=\"out/26: R$&nbsp;590,00\" aria-label=\"outubro 2026: R$&nbsp;590,00\"><span class=\"mes\">out</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;590</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-11\" style=\"--a:0.0000;--s:0.5745\" title=\"nov/26: R$&nbsp;540,00\" aria-label=\"novembro 2026: R$&nbsp;540,00\"><span class=\"mes\">nov</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;540</span></button><button type=\"button\" class=\"hc p on pv\" data-k=\"2026-12\" style=\"--a:0.0000;--s:0.5213\" title=\"dez/26: R$&nbsp;490,00 (em andamento)\" aria-label=\"dezembro 2026: R$&nbsp;490,00 (em andamento)\"><span class=\"mes\">dez</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;490*</span></button></div></div>",
+   "oculto": false,
+   "fundo": ""
+  }
+ },
+ "janeiro-aberto": {
+  "title": {
+   "html": "Janeiro ainda em aberto",
+   "oculto": false,
+   "fundo": ""
+  },
+  "subt": {
+   "html": "Até agora: fatura Santander R$&nbsp;800,00. O saldo só sai quando o mês fechar.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mstat": {
+   "html": "Em aberto · fatura ainda pode mudar",
+   "oculto": false,
+   "fundo": "var(--y)"
+  },
+  "flow": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;2.900,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100%\"></i></div><span class=\"num\">R$&nbsp;2.900,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;800,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;800,00\" style=\"--bc:var(--bs);width:27.586206896551722%\"></i></div><span class=\"num\">R$&nbsp;800,00</span></div><p class=\"note\" style=\"margin:0\">Mês em aberto: as saídas ainda podem crescer.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "banklist": {
+   "html": "<div class=\"bk\" id=\"bancos-santander\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;800,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div><div class=\"bk\" id=\"bancos-inter\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div><div class=\"bk\" id=\"bancos-bb\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo hoje</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "metlist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Teto fatura Santander</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:66.66666666666666%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;800,00</span><span class=\"num\">de R$&nbsp;1.200,00</span></div></div><div class=\"row\"><span class=\"lb\">Teto fatura Inter</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;400,00</span></div></div><div class=\"row\"><span class=\"lb\">Aporte na reserva</span><span class=\"tag low\">faltam R$&nbsp;50,00</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;50,00</span></div></div><div class=\"row\"><span class=\"lb\">Reserva até out/27</span><span class=\"tag low\">0%</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;4.000,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mpend": {
+   "html": "<p class=\"note\" style=\"margin:0\">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type=\"button\" class=\"pill\" id=\"maccept\">Aceitar estas metas</button>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "cajuh": {
+   "html": "Caju · R$&nbsp;300",
+   "oculto": false,
+   "fundo": ""
+  },
+  "cajulist": {
+   "html": "<p class=\"note\">Nenhum gasto do Caju lançado em janeiro 2027. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "grplist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Necessidades</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">de R$&nbsp;1.500,00</span></div></div><div class=\"row\"><span class=\"lb\">Desejos</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:8.88888888888889%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;80,00</span><span class=\"num\">de R$&nbsp;900,00</span></div></div><div class=\"row\"><span class=\"lb\">Futuro</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">de R$&nbsp;600,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "alerts": {
+   "html": "<div class=\"row\"><span class=\"lb\">Comida ou Uber fora do Caju</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">deve ser zero</span></div></div><div class=\"row\"><span class=\"lb\">Roupa de trabalho</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:100%;--c:var(--pe);--cl:var(--pe-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;80,00</span><span class=\"num\">só com a sobra do salário</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "malerts": {
+   "html": "<div class=\"al ok\"><span class=\"ic\" aria-hidden=\"true\">✓</span><div><b>Nada fora do lugar</b><span class=\"d\">Sem cheque especial, sem juros e faturas dentro do teto.</span></div><span class=\"v\"></span></div><a class=\"al in\" href=\"#futuro\" data-go=\"#futuro\"><span class=\"ic\" aria-hidden=\"true\">i</span><div><b>Já comprometido em fevereiro</b><span class=\"d\">R$&nbsp;125,00 em faturas, parcelas e fixos que já estão marcados.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mnotes": {
+   "html": "<summary>De onde vêm os números deste mês</summary><p id=\"mobs\"></p>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "mobs": {
+   "html": "",
+   "oculto": false,
+   "fundo": ""
+  },
+  "aportes": {
+   "html": "Cronograma de aportes: início R$&nbsp;50. Para mudar, peça ao Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ptb": {
+   "html": "<tr><td data-l=\"Parcela\">Compra</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;75,00</td><td data-l=\"Período\">jul/26 a jun/27</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ftb": {
+   "html": "<tr><td data-l=\"Conta\">Streaming</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;50,00</td><td data-l=\"De onde sai\">Salário</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ltb": {
+   "html": "<tr><td data-l=\"Compra\">05/12</td><td data-l=\"Descrição\">Camiseta</td><td data-l=\"Categoria\">Roupa de trabalho</td><td data-l=\"Meio\"><span class=\"mp\" style=\"--bc:var(--bs)\"><span class=\"dot kc\"></span>Cartão Santander</span></td><td data-l=\"Valor\" class=\"num\">R$&nbsp;80,00</td><td><button class=\"x\" data-del=\"a3\" aria-label=\"Apagar\">×</button></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ffields": {
+   "html": "<fieldset class=\"fg\"><legend>Entradas</legend><div class=\"fields\"><label>Salário<input id=\"f_salario\" inputmode=\"decimal\" value=\"2000\"></label><label>Bolsa<input id=\"f_bolsa\" inputmode=\"decimal\" value=\"900\"></label><label>Reembolso das contas da casa<input id=\"f_reembolso\" inputmode=\"decimal\" value=\"\"></label><label>Outras (reserva, família)<input id=\"f_outras\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Santander</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_santander\" inputmode=\"decimal\" value=\"800\"></label><label>Conta: contas da casa<input id=\"f_casa\" inputmode=\"decimal\" value=\"\"></label><label>Conta: Pix e débito<input id=\"f_pix\" inputmode=\"decimal\" value=\"\"></label><label>Conta: juros e IOF<input id=\"f_juros\" inputmode=\"decimal\" value=\"\"></label><label>Conta: outros débitos<input id=\"f_outros\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no início do mês<input id=\"f_saldoSantanderIni\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim (ou hoje)<input id=\"f_saldoSantander\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Inter</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_interCartao\" inputmode=\"decimal\" value=\"\"></label><label>Conta: Pix e débito<input id=\"f_interConta\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim<input id=\"f_saldoInter\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Banco do Brasil</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_bbCartao\" inputmode=\"decimal\" value=\"\"></label><label>Conta: tarifas e débitos<input id=\"f_bbConta\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim<input id=\"f_saldoBB\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Reserva</legend><div class=\"fields\"><label>Tirado no mês<input id=\"f_resgate\" inputmode=\"decimal\" value=\"\"></label><label>Guardado no mês<input id=\"f_aplicado\" inputmode=\"decimal\" value=\"\"></label><label>Saldo<input id=\"f_reserva\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Situação do mês</legend><label class=\"chk\"><input type=\"checkbox\" id=\"f_prev\" checked=\"\"> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id=\"f_falt\" rows=\"3\" placeholder=\"contas da casa\"></textarea></label><label>Observação<textarea id=\"f_obs\" rows=\"6\"></textarea></label></fieldset>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mfields": {
+   "html": "<label>Teto fatura Santander<input data-k=\"tetoSantander\" id=\"m_0\" inputmode=\"decimal\" value=\"1200\"></label><label>Teto fatura Inter<input data-k=\"tetoInter\" id=\"m_1\" inputmode=\"decimal\" value=\"400\"></label><label>Meta da reserva<input data-k=\"reservaMeta\" id=\"m_2\" inputmode=\"decimal\" value=\"4000\"></label><label>Necessidades (50%)<input data-k=\"g_Necessidades\" id=\"m_3\" inputmode=\"decimal\" value=\"1500\"></label><label>Desejos (30%)<input data-k=\"g_Desejos\" id=\"m_4\" inputmode=\"decimal\" value=\"900\"></label><label>Futuro (20%)<input data-k=\"g_Futuro\" id=\"m_5\" inputmode=\"decimal\" value=\"600\"></label><label>Caju: Saúde<input data-k=\"c_Saúde\" id=\"m_6\" inputmode=\"decimal\" value=\"200\"></label><label>Caju: Mobilidade<input data-k=\"c_Mobilidade\" id=\"m_7\" inputmode=\"decimal\" value=\"100\"></label><label>Caju: Alimentação (necessidade)<input data-k=\"c_Alimentação (necessidade)\" id=\"m_8\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Alimentação (desejo)<input data-k=\"c_Alimentação (desejo)\" id=\"m_9\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Cultura e assinaturas<input data-k=\"c_Cultura e assinaturas\" id=\"m_10\" inputmode=\"decimal\" value=\"0\"></label>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "next2": {
+   "html": "<p class=\"note\">Renda base prevista: salário + bolsa = <b>R$&nbsp;2.900,00</b>. É uma previsão, não um comprovante.</p><details class=\"mc\"><summary><span class=\"mn\">Janeiro 2027</span><span class=\"mt num\">R$&nbsp;875,00</span><span class=\"mb\" role=\"img\" aria-label=\"30% da renda base\"><i style=\"width:30.17241379310345%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.025,00</b></span></summary><ul class=\"mi\"><li><span>Fatura Santander (até hoje)</span><span class=\"num\">R$&nbsp;800,00</span></li><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Fevereiro 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Março 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Abril 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Maio 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Junho 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gt": {
+   "html": "Março a dezembro de 2026",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gaviso": {
+   "html": "<span class=\"chip\" style=\"background:var(--y)\">Dezembro incompleto</span>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gresultado": {
+   "html": "<span class=\"rot\">Sobraram</span> <b class=\"big num\">R$&nbsp;7.150</b>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gapoio": {
+   "html": "<div><dt>Entrou</dt><dd class=\"num\">R$&nbsp;30.000</dd></div><div><dt>Saiu</dt><dd class=\"num\">R$&nbsp;22.850</dd></div><div><dt>Comprometido nos próximos 6 meses</dt><dd class=\"num\">R$&nbsp;1.500</dd></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gflowbars": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;30.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100.00%\"></i></div><span class=\"num\">R$&nbsp;30.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;22.850,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;12.000,00\" style=\"--bc:var(--bs);width:40.00%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;4.050,00\" style=\"--bc:var(--bs);width:13.50%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;3.750,00\" style=\"--bc:var(--bi);width:12.50%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;2.000,00\" style=\"--bc:var(--bi);width:6.67%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;1.000,00\" style=\"--bc:var(--bb);width:3.33%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;50,00\" style=\"--bc:var(--bb);width:0.17%\"></i><i class=\"dif ok\" title=\"Sobrou R$&nbsp;7.150,00\" style=\"width:23.83%\"></i></div><span class=\"num\">R$&nbsp;22.850,00</span></div><p class=\"difnote\"><span class=\"dot dif ok\"></span><b>Sobrou R$&nbsp;7.150,00</b> (24% do que entrou)</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gbanks": {
+   "html": "<div class=\"bk\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;12.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;4.050,00</span><div class=\"vl\"><span>Casa R$&nbsp;1.000,00 · Pix e débito R$&nbsp;3.000,00 · Juros R$&nbsp;50,00</span></div></div></div><div class=\"bk\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;3.750,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;2.000,00</span></div></div><div class=\"bk\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;50,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "hist": {
+   "html": "<div class=\"plot\" style=\"--zero:0.0000\"><div class=\"grade\" aria-hidden=\"true\"><span class=\"tick zero\" style=\"--f:0.0000\"><em>R$&nbsp;0</em></span><span class=\"tick\" style=\"--f:0.2128\"><em>R$&nbsp;200</em></span><span class=\"tick\" style=\"--f:0.4255\"><em>R$&nbsp;400</em></span><span class=\"tick\" style=\"--f:0.6383\"><em>R$&nbsp;600</em></span><span class=\"tick\" style=\"--f:0.8511\"><em>R$&nbsp;800</em></span></div><div class=\"cols\"><button type=\"button\" class=\"hc p\" data-k=\"2026-03\" style=\"--a:0.0000;--s:1.0000\" title=\"mar/26: R$&nbsp;940,00\" aria-label=\"março 2026: R$&nbsp;940,00\"><span class=\"mes\">mar</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;940</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-04\" style=\"--a:0.0000;--s:0.9468\" title=\"abr/26: R$&nbsp;890,00\" aria-label=\"abril 2026: R$&nbsp;890,00\"><span class=\"mes\">abr</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;890</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-05\" style=\"--a:0.0000;--s:0.8936\" title=\"mai/26: R$&nbsp;840,00\" aria-label=\"maio 2026: R$&nbsp;840,00\"><span class=\"mes\">mai</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;840</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-06\" style=\"--a:0.0000;--s:0.8404\" title=\"jun/26: R$&nbsp;790,00\" aria-label=\"junho 2026: R$&nbsp;790,00\"><span class=\"mes\">jun</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;790</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-07\" style=\"--a:0.0000;--s:0.7872\" title=\"jul/26: R$&nbsp;740,00\" aria-label=\"julho 2026: R$&nbsp;740,00\"><span class=\"mes\">jul</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;740</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-08\" style=\"--a:0.0000;--s:0.7340\" title=\"ago/26: R$&nbsp;690,00\" aria-label=\"agosto 2026: R$&nbsp;690,00\"><span class=\"mes\">ago</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;690</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-09\" style=\"--a:0.0000;--s:0.6809\" title=\"set/26: R$&nbsp;640,00\" aria-label=\"setembro 2026: R$&nbsp;640,00\"><span class=\"mes\">set</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;640</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-10\" style=\"--a:0.0000;--s:0.6277\" title=\"out/26: R$&nbsp;590,00\" aria-label=\"outubro 2026: R$&nbsp;590,00\"><span class=\"mes\">out</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;590</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-11\" style=\"--a:0.0000;--s:0.5745\" title=\"nov/26: R$&nbsp;540,00\" aria-label=\"novembro 2026: R$&nbsp;540,00\"><span class=\"mes\">nov</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;540</span></button><button type=\"button\" class=\"hc p pv\" data-k=\"2026-12\" style=\"--a:0.0000;--s:0.5213\" title=\"dez/26: R$&nbsp;490,00 (em andamento)\" aria-label=\"dezembro 2026: R$&nbsp;490,00 (em andamento)\"><span class=\"mes\">dez</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;490*</span></button></div></div>",
+   "oculto": false,
+   "fundo": ""
+  }
+ },
+ "fevereiro-sem-dados": {
+  "title": {
+   "html": "Fevereiro ainda não foi fechado",
+   "oculto": false,
+   "fundo": ""
+  },
+  "subt": {
+   "html": "Lance os números do mês em “Fechar o mês”, ou mande os prints para o Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mstat": {
+   "html": "Sem dados",
+   "oculto": false,
+   "fundo": "var(--g)"
+  },
+  "flow": {
+   "html": "<p class=\"note\">Sem números para fevereiro 2027 ainda.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "banklist": {
+   "html": "<p class=\"note\">Sem dados deste mês.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "metlist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Teto fatura Santander</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;1.200,00</span></div></div><div class=\"row\"><span class=\"lb\">Teto fatura Inter</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;400,00</span></div></div><div class=\"row\"><span class=\"lb\">Aporte na reserva</span><span class=\"tag low\">faltam R$&nbsp;50,00</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;50,00</span></div></div><div class=\"row\"><span class=\"lb\">Reserva até out/27</span><span class=\"tag low\">0%</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;4.000,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mpend": {
+   "html": "<p class=\"note\" style=\"margin:0\">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type=\"button\" class=\"pill\" id=\"maccept\">Aceitar estas metas</button>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "cajuh": {
+   "html": "Caju · R$&nbsp;300",
+   "oculto": false,
+   "fundo": ""
+  },
+  "cajulist": {
+   "html": "<p class=\"note\">Nenhum gasto do Caju lançado em fevereiro 2027. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "grplist": {
+   "html": "<p class=\"note\">Nenhum gasto lançado fora do Caju em fevereiro 2027.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "alerts": {
+   "html": "<div class=\"row\"><span class=\"lb\">Comida ou Uber fora do Caju</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">deve ser zero</span></div></div><div class=\"row\"><span class=\"lb\">Roupa de trabalho</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">só com a sobra do salário</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "malerts": {
+   "html": "",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mnotes": {
+   "html": "<summary>De onde vêm os números deste mês</summary><p id=\"mobs\"></p>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "mobs": {
+   "html": "",
+   "oculto": false,
+   "fundo": ""
+  },
+  "aportes": {
+   "html": "Cronograma de aportes: início R$&nbsp;50. Para mudar, peça ao Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ptb": {
+   "html": "<tr><td data-l=\"Parcela\">Compra</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;75,00</td><td data-l=\"Período\">jul/26 a jun/27</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ftb": {
+   "html": "<tr><td data-l=\"Conta\">Streaming</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;50,00</td><td data-l=\"De onde sai\">Salário</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ltb": {
+   "html": "<tr><td colspan=\"6\" style=\"color:var(--mute)\">Nenhum lançamento em fevereiro 2027.</td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ffields": {
+   "html": "<fieldset class=\"fg\"><legend>Entradas</legend><div class=\"fields\"><label>Salário<input id=\"f_salario\" inputmode=\"decimal\" value=\"2000\"></label><label>Bolsa<input id=\"f_bolsa\" inputmode=\"decimal\" value=\"900\"></label><label>Reembolso das contas da casa<input id=\"f_reembolso\" inputmode=\"decimal\" value=\"\"></label><label>Outras (reserva, família)<input id=\"f_outras\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Santander</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_santander\" inputmode=\"decimal\" value=\"\"></label><label>Conta: contas da casa<input id=\"f_casa\" inputmode=\"decimal\" value=\"\"></label><label>Conta: Pix e débito<input id=\"f_pix\" inputmode=\"decimal\" value=\"\"></label><label>Conta: juros e IOF<input id=\"f_juros\" inputmode=\"decimal\" value=\"\"></label><label>Conta: outros débitos<input id=\"f_outros\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no início do mês<input id=\"f_saldoSantanderIni\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim (ou hoje)<input id=\"f_saldoSantander\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Inter</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_interCartao\" inputmode=\"decimal\" value=\"\"></label><label>Conta: Pix e débito<input id=\"f_interConta\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim<input id=\"f_saldoInter\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Banco do Brasil</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_bbCartao\" inputmode=\"decimal\" value=\"\"></label><label>Conta: tarifas e débitos<input id=\"f_bbConta\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim<input id=\"f_saldoBB\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Reserva</legend><div class=\"fields\"><label>Tirado no mês<input id=\"f_resgate\" inputmode=\"decimal\" value=\"\"></label><label>Guardado no mês<input id=\"f_aplicado\" inputmode=\"decimal\" value=\"\"></label><label>Saldo<input id=\"f_reserva\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Situação do mês</legend><label class=\"chk\"><input type=\"checkbox\" id=\"f_prev\"> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id=\"f_falt\" rows=\"3\" placeholder=\"contas da casa\"></textarea></label><label>Observação<textarea id=\"f_obs\" rows=\"6\"></textarea></label></fieldset>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mfields": {
+   "html": "<label>Teto fatura Santander<input data-k=\"tetoSantander\" id=\"m_0\" inputmode=\"decimal\" value=\"1200\"></label><label>Teto fatura Inter<input data-k=\"tetoInter\" id=\"m_1\" inputmode=\"decimal\" value=\"400\"></label><label>Meta da reserva<input data-k=\"reservaMeta\" id=\"m_2\" inputmode=\"decimal\" value=\"4000\"></label><label>Necessidades (50%)<input data-k=\"g_Necessidades\" id=\"m_3\" inputmode=\"decimal\" value=\"1500\"></label><label>Desejos (30%)<input data-k=\"g_Desejos\" id=\"m_4\" inputmode=\"decimal\" value=\"900\"></label><label>Futuro (20%)<input data-k=\"g_Futuro\" id=\"m_5\" inputmode=\"decimal\" value=\"600\"></label><label>Caju: Saúde<input data-k=\"c_Saúde\" id=\"m_6\" inputmode=\"decimal\" value=\"200\"></label><label>Caju: Mobilidade<input data-k=\"c_Mobilidade\" id=\"m_7\" inputmode=\"decimal\" value=\"100\"></label><label>Caju: Alimentação (necessidade)<input data-k=\"c_Alimentação (necessidade)\" id=\"m_8\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Alimentação (desejo)<input data-k=\"c_Alimentação (desejo)\" id=\"m_9\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Cultura e assinaturas<input data-k=\"c_Cultura e assinaturas\" id=\"m_10\" inputmode=\"decimal\" value=\"0\"></label>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "next2": {
+   "html": "<p class=\"note\">Renda base prevista: salário + bolsa = <b>R$&nbsp;2.900,00</b>. É uma previsão, não um comprovante.</p><details class=\"mc\"><summary><span class=\"mn\">Janeiro 2027</span><span class=\"mt num\">R$&nbsp;875,00</span><span class=\"mb\" role=\"img\" aria-label=\"30% da renda base\"><i style=\"width:30.17241379310345%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.025,00</b></span></summary><ul class=\"mi\"><li><span>Fatura Santander (até hoje)</span><span class=\"num\">R$&nbsp;800,00</span></li><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Fevereiro 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Março 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Abril 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Maio 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Junho 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gt": {
+   "html": "Março a dezembro de 2026",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gaviso": {
+   "html": "<span class=\"chip\" style=\"background:var(--y)\">Dezembro incompleto</span>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gresultado": {
+   "html": "<span class=\"rot\">Sobraram</span> <b class=\"big num\">R$&nbsp;7.150</b>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gapoio": {
+   "html": "<div><dt>Entrou</dt><dd class=\"num\">R$&nbsp;30.000</dd></div><div><dt>Saiu</dt><dd class=\"num\">R$&nbsp;22.850</dd></div><div><dt>Comprometido nos próximos 6 meses</dt><dd class=\"num\">R$&nbsp;1.500</dd></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gflowbars": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;30.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100.00%\"></i></div><span class=\"num\">R$&nbsp;30.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;22.850,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;12.000,00\" style=\"--bc:var(--bs);width:40.00%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;4.050,00\" style=\"--bc:var(--bs);width:13.50%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;3.750,00\" style=\"--bc:var(--bi);width:12.50%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;2.000,00\" style=\"--bc:var(--bi);width:6.67%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;1.000,00\" style=\"--bc:var(--bb);width:3.33%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;50,00\" style=\"--bc:var(--bb);width:0.17%\"></i><i class=\"dif ok\" title=\"Sobrou R$&nbsp;7.150,00\" style=\"width:23.83%\"></i></div><span class=\"num\">R$&nbsp;22.850,00</span></div><p class=\"difnote\"><span class=\"dot dif ok\"></span><b>Sobrou R$&nbsp;7.150,00</b> (24% do que entrou)</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gbanks": {
+   "html": "<div class=\"bk\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;12.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;4.050,00</span><div class=\"vl\"><span>Casa R$&nbsp;1.000,00 · Pix e débito R$&nbsp;3.000,00 · Juros R$&nbsp;50,00</span></div></div></div><div class=\"bk\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;3.750,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;2.000,00</span></div></div><div class=\"bk\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;50,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "hist": {
+   "html": "<div class=\"plot\" style=\"--zero:0.0000\"><div class=\"grade\" aria-hidden=\"true\"><span class=\"tick zero\" style=\"--f:0.0000\"><em>R$&nbsp;0</em></span><span class=\"tick\" style=\"--f:0.2128\"><em>R$&nbsp;200</em></span><span class=\"tick\" style=\"--f:0.4255\"><em>R$&nbsp;400</em></span><span class=\"tick\" style=\"--f:0.6383\"><em>R$&nbsp;600</em></span><span class=\"tick\" style=\"--f:0.8511\"><em>R$&nbsp;800</em></span></div><div class=\"cols\"><button type=\"button\" class=\"hc p\" data-k=\"2026-03\" style=\"--a:0.0000;--s:1.0000\" title=\"mar/26: R$&nbsp;940,00\" aria-label=\"março 2026: R$&nbsp;940,00\"><span class=\"mes\">mar</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;940</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-04\" style=\"--a:0.0000;--s:0.9468\" title=\"abr/26: R$&nbsp;890,00\" aria-label=\"abril 2026: R$&nbsp;890,00\"><span class=\"mes\">abr</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;890</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-05\" style=\"--a:0.0000;--s:0.8936\" title=\"mai/26: R$&nbsp;840,00\" aria-label=\"maio 2026: R$&nbsp;840,00\"><span class=\"mes\">mai</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;840</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-06\" style=\"--a:0.0000;--s:0.8404\" title=\"jun/26: R$&nbsp;790,00\" aria-label=\"junho 2026: R$&nbsp;790,00\"><span class=\"mes\">jun</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;790</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-07\" style=\"--a:0.0000;--s:0.7872\" title=\"jul/26: R$&nbsp;740,00\" aria-label=\"julho 2026: R$&nbsp;740,00\"><span class=\"mes\">jul</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;740</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-08\" style=\"--a:0.0000;--s:0.7340\" title=\"ago/26: R$&nbsp;690,00\" aria-label=\"agosto 2026: R$&nbsp;690,00\"><span class=\"mes\">ago</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;690</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-09\" style=\"--a:0.0000;--s:0.6809\" title=\"set/26: R$&nbsp;640,00\" aria-label=\"setembro 2026: R$&nbsp;640,00\"><span class=\"mes\">set</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;640</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-10\" style=\"--a:0.0000;--s:0.6277\" title=\"out/26: R$&nbsp;590,00\" aria-label=\"outubro 2026: R$&nbsp;590,00\"><span class=\"mes\">out</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;590</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-11\" style=\"--a:0.0000;--s:0.5745\" title=\"nov/26: R$&nbsp;540,00\" aria-label=\"novembro 2026: R$&nbsp;540,00\"><span class=\"mes\">nov</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;540</span></button><button type=\"button\" class=\"hc p pv\" data-k=\"2026-12\" style=\"--a:0.0000;--s:0.5213\" title=\"dez/26: R$&nbsp;490,00 (em andamento)\" aria-label=\"dezembro 2026: R$&nbsp;490,00 (em andamento)\"><span class=\"mes\">dez</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;490*</span></button></div></div>",
+   "oculto": false,
+   "fundo": ""
+  }
+ },
+ "marco-primeiro": {
+  "title": {
+   "html": "Março fechou com a conta em −⁠R$&nbsp;50,00 (no vermelho)",
+   "oculto": false,
+   "fundo": ""
+  },
+  "subt": {
+   "html": "Entrou R$&nbsp;940,00 a mais do que saiu, somando os 3 bancos. A dívida do cheque especial caiu de R$&nbsp;990,00 para R$&nbsp;50,00.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mstat": {
+   "html": "Fechado · conferido com extrato",
+   "oculto": false,
+   "fundo": "var(--ok)"
+  },
+  "flow": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;3.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100%\"></i></div><span class=\"num\">R$&nbsp;3.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;2.060,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;1.020,00\" style=\"--bc:var(--bs);width:34%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;405,00\" style=\"--bc:var(--bs);width:13.5%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;330,00\" style=\"--bc:var(--bi);width:11%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;200,00\" style=\"--bc:var(--bi);width:6.666666666666667%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;100,00\" style=\"--bc:var(--bb);width:3.3333333333333335%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;5,00\" style=\"--bc:var(--bb);width:0.16666666666666669%\"></i></div><span class=\"num\">R$&nbsp;2.060,00</span></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "banklist": {
+   "html": "<div class=\"bk\" id=\"bancos-santander\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.020,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;405,00</span><div class=\"vl\"><span>Casa R$&nbsp;100,00 · Pix e débito R$&nbsp;300,00 · Juros R$&nbsp;5,00</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\">−⁠R$&nbsp;50,00</span></div></div><div class=\"bk\" id=\"bancos-inter\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;330,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;200,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div><div class=\"bk\" id=\"bancos-bb\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · fatura do mês</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;100,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;5,00</span><div class=\"vl\"><span>Tarifas</span></div></div><div class=\"row\"><span class=\"lb ka\">Conta · saldo no fim</span><span class=\"num\" style=\"font-weight:600\"><span class=\"na\">sem extrato</span></span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "metlist": {
+   "html": "<div class=\"row\"><span class=\"lb\">Teto fatura Santander</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:85%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;1.020,00</span><span class=\"num\">de R$&nbsp;1.200,00</span></div></div><div class=\"row\"><span class=\"lb\">Teto fatura Inter</span><span class=\"tag ok\">ok</span><div class=\"bar\"><i style=\"width:82.5%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;330,00</span><span class=\"num\">de R$&nbsp;400,00</span></div></div><div class=\"row\"><span class=\"lb\">Aporte na reserva</span><span class=\"tag low\">faltam R$&nbsp;50,00</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;50,00</span></div></div><div class=\"row\"><span class=\"lb\">Reserva até out/27</span><span class=\"tag low\">0%</span><div class=\"bar\"><i style=\"width:0%;--c:var(--ok);--cl:var(--ok-l)\"></i></div><div class=\"vl\"><span class=\"num\">R$&nbsp;0,00</span><span class=\"num\">de R$&nbsp;4.000,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mpend": {
+   "html": "<p class=\"note\" style=\"margin:0\">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type=\"button\" class=\"pill\" id=\"maccept\">Aceitar estas metas</button>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "cajuh": {
+   "html": "Caju · R$&nbsp;300",
+   "oculto": false,
+   "fundo": ""
+  },
+  "cajulist": {
+   "html": "<p class=\"note\">Nenhum gasto do Caju lançado em março 2026. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "grplist": {
+   "html": "<p class=\"note\">Nenhum gasto lançado fora do Caju em março 2026.</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "alerts": {
+   "html": "<div class=\"row\"><span class=\"lb\">Comida ou Uber fora do Caju</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">deve ser zero</span></div></div><div class=\"row\"><span class=\"lb\">Roupa de trabalho</span><span class=\"tag none\">sem lançamentos</span><div class=\"bar\"></div><div class=\"vl\"><span class=\"num\">—</span><span class=\"num\">só com a sobra do salário</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "malerts": {
+   "html": "<a class=\"al hi\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Conta Santander no cheque especial</b><span class=\"d\">Hoje em −⁠R$&nbsp;50,00. Juros de 8% ao mês sobre o que ficar negativo.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a><a class=\"al md\" href=\"#bancos-santander\" data-go=\"#bancos-santander\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><b>Juros e IOF do cheque especial</b><span class=\"d\">R$&nbsp;5,00 pagos só por estar no vermelho.</span></div><span class=\"v\" aria-hidden=\"true\">Ver →</span></a>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mnotes": {
+   "html": "<summary>De onde vêm os números deste mês</summary><p id=\"mobs\"></p>",
+   "oculto": true,
+   "fundo": ""
+  },
+  "mobs": {
+   "html": "",
+   "oculto": false,
+   "fundo": ""
+  },
+  "aportes": {
+   "html": "Cronograma de aportes: início R$&nbsp;50. Para mudar, peça ao Claude.",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ptb": {
+   "html": "<tr><td data-l=\"Parcela\">Compra</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;75,00</td><td data-l=\"Período\">jul/26 a jun/27</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ftb": {
+   "html": "<tr><td data-l=\"Conta\">Streaming</td><td data-l=\"Valor\" class=\"num\">R$&nbsp;50,00</td><td data-l=\"De onde sai\">Salário</td><td data-l=\"Observação\" class=\"cf\"></td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ltb": {
+   "html": "<tr><td colspan=\"6\" style=\"color:var(--mute)\">Nenhum lançamento em março 2026.</td></tr>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "ffields": {
+   "html": "<fieldset class=\"fg\"><legend>Entradas</legend><div class=\"fields\"><label>Salário<input id=\"f_salario\" inputmode=\"decimal\" value=\"2000\"></label><label>Bolsa<input id=\"f_bolsa\" inputmode=\"decimal\" value=\"900\"></label><label>Reembolso das contas da casa<input id=\"f_reembolso\" inputmode=\"decimal\" value=\"\"></label><label>Outras (reserva, família)<input id=\"f_outras\" inputmode=\"decimal\" value=\"100\"></label></div></fieldset><fieldset class=\"fg\"><legend>Santander</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_santander\" inputmode=\"decimal\" value=\"1020\"></label><label>Conta: contas da casa<input id=\"f_casa\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: Pix e débito<input id=\"f_pix\" inputmode=\"decimal\" value=\"300\"></label><label>Conta: juros e IOF<input id=\"f_juros\" inputmode=\"decimal\" value=\"5\"></label><label>Conta: outros débitos<input id=\"f_outros\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no início do mês<input id=\"f_saldoSantanderIni\" inputmode=\"decimal\" value=\"\"></label><label>Saldo no fim (ou hoje)<input id=\"f_saldoSantander\" inputmode=\"decimal\" value=\"-50\"></label></div></fieldset><fieldset class=\"fg\"><legend>Inter</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_interCartao\" inputmode=\"decimal\" value=\"330\"></label><label>Conta: Pix e débito<input id=\"f_interConta\" inputmode=\"decimal\" value=\"200\"></label><label>Saldo no fim<input id=\"f_saldoInter\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Banco do Brasil</legend><div class=\"fields\"><label>Fatura do cartão que vence no mês<input id=\"f_bbCartao\" inputmode=\"decimal\" value=\"100\"></label><label>Conta: tarifas e débitos<input id=\"f_bbConta\" inputmode=\"decimal\" value=\"5\"></label><label>Saldo no fim<input id=\"f_saldoBB\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Reserva</legend><div class=\"fields\"><label>Tirado no mês<input id=\"f_resgate\" inputmode=\"decimal\" value=\"\"></label><label>Guardado no mês<input id=\"f_aplicado\" inputmode=\"decimal\" value=\"\"></label><label>Saldo<input id=\"f_reserva\" inputmode=\"decimal\" value=\"\"></label></div></fieldset><fieldset class=\"fg\"><legend>Situação do mês</legend><label class=\"chk\"><input type=\"checkbox\" id=\"f_prev\"> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id=\"f_falt\" rows=\"3\" placeholder=\"contas da casa\"></textarea></label><label>Observação<textarea id=\"f_obs\" rows=\"6\"></textarea></label></fieldset>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "mfields": {
+   "html": "<label>Teto fatura Santander<input data-k=\"tetoSantander\" id=\"m_0\" inputmode=\"decimal\" value=\"1200\"></label><label>Teto fatura Inter<input data-k=\"tetoInter\" id=\"m_1\" inputmode=\"decimal\" value=\"400\"></label><label>Meta da reserva<input data-k=\"reservaMeta\" id=\"m_2\" inputmode=\"decimal\" value=\"4000\"></label><label>Necessidades (50%)<input data-k=\"g_Necessidades\" id=\"m_3\" inputmode=\"decimal\" value=\"1500\"></label><label>Desejos (30%)<input data-k=\"g_Desejos\" id=\"m_4\" inputmode=\"decimal\" value=\"900\"></label><label>Futuro (20%)<input data-k=\"g_Futuro\" id=\"m_5\" inputmode=\"decimal\" value=\"600\"></label><label>Caju: Saúde<input data-k=\"c_Saúde\" id=\"m_6\" inputmode=\"decimal\" value=\"200\"></label><label>Caju: Mobilidade<input data-k=\"c_Mobilidade\" id=\"m_7\" inputmode=\"decimal\" value=\"100\"></label><label>Caju: Alimentação (necessidade)<input data-k=\"c_Alimentação (necessidade)\" id=\"m_8\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Alimentação (desejo)<input data-k=\"c_Alimentação (desejo)\" id=\"m_9\" inputmode=\"decimal\" value=\"0\"></label><label>Caju: Cultura e assinaturas<input data-k=\"c_Cultura e assinaturas\" id=\"m_10\" inputmode=\"decimal\" value=\"0\"></label>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "next2": {
+   "html": "<p class=\"note\">Renda base prevista: salário + bolsa = <b>R$&nbsp;2.900,00</b>. É uma previsão, não um comprovante.</p><details class=\"mc\"><summary><span class=\"mn\">Janeiro 2027</span><span class=\"mt num\">R$&nbsp;875,00</span><span class=\"mb\" role=\"img\" aria-label=\"30% da renda base\"><i style=\"width:30.17241379310345%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.025,00</b></span></summary><ul class=\"mi\"><li><span>Fatura Santander (até hoje)</span><span class=\"num\">R$&nbsp;800,00</span></li><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Fevereiro 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Março 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Abril 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Maio 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details><details class=\"mc\"><summary><span class=\"mn\">Junho 2027</span><span class=\"mt num\">R$&nbsp;125,00</span><span class=\"mb\" role=\"img\" aria-label=\"4% da renda base\"><i style=\"width:4.310344827586207%;--c:var(--b);--cl:var(--b-l)\"></i></span><span class=\"ms\">Sobra prevista <b class=\"num \">R$&nbsp;2.775,00</b></span></summary><ul class=\"mi\"><li><span>Compra (parcela)</span><span class=\"num\">R$&nbsp;75,00</span></li><li><span>Streaming</span><span class=\"num\">R$&nbsp;50,00</span></li></ul></details>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gt": {
+   "html": "Março a dezembro de 2026",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gaviso": {
+   "html": "<span class=\"chip\" style=\"background:var(--y)\">Dezembro incompleto</span>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gresultado": {
+   "html": "<span class=\"rot\">Sobraram</span> <b class=\"big num\">R$&nbsp;7.150</b>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gapoio": {
+   "html": "<div><dt>Entrou</dt><dd class=\"num\">R$&nbsp;30.000</dd></div><div><dt>Saiu</dt><dd class=\"num\">R$&nbsp;22.850</dd></div><div><dt>Comprometido nos próximos 6 meses</dt><dd class=\"num\">R$&nbsp;1.500</dd></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gflowbars": {
+   "html": "<div class=\"fl\"><span>Entrou</span><div class=\"tr\" role=\"img\" aria-label=\"Entrou R$&nbsp;30.000,00\"><i class=\"kc\" style=\"--bc:var(--ink);width:100.00%\"></i></div><span class=\"num\">R$&nbsp;30.000,00</span></div><div class=\"fl\"><span>Saiu</span><div class=\"tr\" role=\"img\" aria-label=\"Saiu R$&nbsp;22.850,00\"><i class=\"kc\" title=\"Santander · cartão: R$&nbsp;12.000,00\" style=\"--bc:var(--bs);width:40.00%\"></i><i class=\"ka\" title=\"Santander · conta: R$&nbsp;4.050,00\" style=\"--bc:var(--bs);width:13.50%\"></i><i class=\"kc\" title=\"Inter · cartão: R$&nbsp;3.750,00\" style=\"--bc:var(--bi);width:12.50%\"></i><i class=\"ka\" title=\"Inter · conta: R$&nbsp;2.000,00\" style=\"--bc:var(--bi);width:6.67%\"></i><i class=\"kc\" title=\"BB · cartão: R$&nbsp;1.000,00\" style=\"--bc:var(--bb);width:3.33%\"></i><i class=\"ka\" title=\"BB · conta: R$&nbsp;50,00\" style=\"--bc:var(--bb);width:0.17%\"></i><i class=\"dif ok\" title=\"Sobrou R$&nbsp;7.150,00\" style=\"width:23.83%\"></i></div><span class=\"num\">R$&nbsp;22.850,00</span></div><p class=\"difnote\"><span class=\"dot dif ok\"></span><b>Sobrou R$&nbsp;7.150,00</b> (24% do que entrou)</p>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "gbanks": {
+   "html": "<div class=\"bk\" style=\"--bc:var(--bs)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Santander</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;12.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;4.050,00</span><div class=\"vl\"><span>Casa R$&nbsp;1.000,00 · Pix e débito R$&nbsp;3.000,00 · Juros R$&nbsp;50,00</span></div></div></div><div class=\"bk\" style=\"--bc:var(--bi)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Inter</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;3.750,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;2.000,00</span></div></div><div class=\"bk\" style=\"--bc:var(--bb)\"><h3 style=\"display:flex;align-items:center;gap:8px;margin:0 0 6px\"><span class=\"dot kc\"></span>Banco do Brasil</h3><div class=\"row\"><span class=\"lb kc\">Cartão · faturas</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;1.000,00</span></div><div class=\"row\"><span class=\"lb ka\">Conta · saiu</span><span class=\"num\" style=\"font-weight:600\">R$&nbsp;50,00</span></div></div>",
+   "oculto": false,
+   "fundo": ""
+  },
+  "hist": {
+   "html": "<div class=\"plot\" style=\"--zero:0.0000\"><div class=\"grade\" aria-hidden=\"true\"><span class=\"tick zero\" style=\"--f:0.0000\"><em>R$&nbsp;0</em></span><span class=\"tick\" style=\"--f:0.2128\"><em>R$&nbsp;200</em></span><span class=\"tick\" style=\"--f:0.4255\"><em>R$&nbsp;400</em></span><span class=\"tick\" style=\"--f:0.6383\"><em>R$&nbsp;600</em></span><span class=\"tick\" style=\"--f:0.8511\"><em>R$&nbsp;800</em></span></div><div class=\"cols\"><button type=\"button\" class=\"hc p on\" data-k=\"2026-03\" style=\"--a:0.0000;--s:1.0000\" title=\"mar/26: R$&nbsp;940,00\" aria-label=\"março 2026: R$&nbsp;940,00\"><span class=\"mes\">mar</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;940</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-04\" style=\"--a:0.0000;--s:0.9468\" title=\"abr/26: R$&nbsp;890,00\" aria-label=\"abril 2026: R$&nbsp;890,00\"><span class=\"mes\">abr</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;890</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-05\" style=\"--a:0.0000;--s:0.8936\" title=\"mai/26: R$&nbsp;840,00\" aria-label=\"maio 2026: R$&nbsp;840,00\"><span class=\"mes\">mai</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;840</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-06\" style=\"--a:0.0000;--s:0.8404\" title=\"jun/26: R$&nbsp;790,00\" aria-label=\"junho 2026: R$&nbsp;790,00\"><span class=\"mes\">jun</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;790</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-07\" style=\"--a:0.0000;--s:0.7872\" title=\"jul/26: R$&nbsp;740,00\" aria-label=\"julho 2026: R$&nbsp;740,00\"><span class=\"mes\">jul</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;740</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-08\" style=\"--a:0.0000;--s:0.7340\" title=\"ago/26: R$&nbsp;690,00\" aria-label=\"agosto 2026: R$&nbsp;690,00\"><span class=\"mes\">ago</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;690</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-09\" style=\"--a:0.0000;--s:0.6809\" title=\"set/26: R$&nbsp;640,00\" aria-label=\"setembro 2026: R$&nbsp;640,00\"><span class=\"mes\">set</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;640</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-10\" style=\"--a:0.0000;--s:0.6277\" title=\"out/26: R$&nbsp;590,00\" aria-label=\"outubro 2026: R$&nbsp;590,00\"><span class=\"mes\">out</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;590</span></button><button type=\"button\" class=\"hc p\" data-k=\"2026-11\" style=\"--a:0.0000;--s:0.5745\" title=\"nov/26: R$&nbsp;540,00\" aria-label=\"novembro 2026: R$&nbsp;540,00\"><span class=\"mes\">nov</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;540</span></button><button type=\"button\" class=\"hc p pv\" data-k=\"2026-12\" style=\"--a:0.0000;--s:0.5213\" title=\"dez/26: R$&nbsp;490,00 (em andamento)\" aria-label=\"dezembro 2026: R$&nbsp;490,00 (em andamento)\"><span class=\"mes\">dez</span><span class=\"area\"><i></i></span><span class=\"val num\">R$&nbsp;490*</span></button></div></div>",
+   "oculto": false,
+   "fundo": ""
+  }
+ }
+}
