@@ -333,10 +333,14 @@ function mesAvisos({k,m,f,ob}){
     if(!A.some(a=>a.lv==="hi"||a.lv==="md"))A.unshift({lv:"ok",t:"Nada fora do lugar",d:"Sem cheque especial, sem juros e faturas dentro do teto.",v:""});
   }
   const IC={hi:"!",md:"!",ok:"✓",in:"i"};
-  $("malerts").innerHTML=A.map(a=>{
+  const cartao=a=>{
     const inner=`<span class="ic" aria-hidden="true">${IC[a.lv]}</span><div><b>${esc(a.t)}</b>${a.d?`<span class="d">${esc(a.d)}</span>`:""}</div>`;
     return a.h?`<a class="al ${a.lv}" href="${a.h}" data-go="${a.h}">${inner}<span class="v" aria-hidden="true">Ver →</span></a>`:`<div class="al ${a.lv}">${inner}<span class="v"></span></div>`;
-  }).join("");
+  };
+  // Só o que é grave aparece inteiro. Sem nada grave, aparece o primeiro aviso. O resto fica numa lista curta.
+  const graves=A.filter(a=>a.lv==="hi"),aVista=graves.length?graves:A.slice(0,1),resto=A.filter(a=>!aVista.includes(a));
+  $("malerts").innerHTML=aVista.map(cartao).join("")
+    +(resto.length?`<details class="maisav"><summary>${resto.length===1?"Mais 1 aviso":"Mais "+resto.length+" avisos"}</summary><div class="alr">${resto.map(cartao).join("")}</div></details>`:"");
 }
 function mesTabelasDeCompromissos({C}){
   $("ptb").innerHTML=(C.parcelas||[]).map(p=>`<tr><td data-l="Parcela">${esc(p.item)}</td><td data-l="Valor" class="num">${brl(p.valor)}</td><td data-l="Período">${esc(p.de?short(p.de):"?")} a ${esc(p.ate?short(p.ate):"?")}</td><td data-l="Observação" class="cf">${esc(p.obs||"")}</td></tr>`).join("");
@@ -361,6 +365,7 @@ function render(){
   $("mlabel").textContent=cap(lab(k));$("ftitle").textContent="Fechar "+lab(k);$("prev").disabled=k<=MIN;
   ajustaAnos();
   if(!S.ready)return;
+  document.body.classList.remove("carregando");
   const c=contextoDoMes(k);
   bloco("situação do mês","mstat",()=>mesStatus(c),"Situação indisponível");
   bloco("título do mês","subt",()=>mesTitulo(c));
@@ -447,10 +452,10 @@ let {data:{session}}=await sb.auth.getSession();
 if(!session){showLogin(sb);return}
 $("logout").hidden=false;$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 const db=mkdb(sb,session.user.id);S.db=db;
-const timer=setTimeout(()=>{$("sync").textContent="Os dados estão demorando. Podem estar desatualizados.";if(!S.ready){$("title").textContent=$("gt").textContent="Seus dados ainda não chegaram";$("subt").textContent=$("gs").textContent="Verifique a conexão e recarregue a página."}},10000);
+const timer=setTimeout(()=>{document.body.classList.remove("carregando");$("sync").textContent="Os dados estão demorando. Podem estar desatualizados.";if(!S.ready){$("title").textContent=$("gt").textContent="Seus dados ainda não chegaram";$("subt").textContent=$("gs").textContent="Verifique a conexão e recarregue a página."}},10000);
 let got={m:false,l:false,a:false,c:false,r:false};
 const done=(key)=>{got[key]=true;if(got.m&&got.l&&got.a&&got.c&&got.r&&!S.ready){S.ready=true;clearTimeout(timer);$("sync").textContent="Dados sincronizados";render()}else if(S.ready)render()};
-const err=e=>{clearTimeout(timer);$("sync").textContent="Não foi possível ler os dados agora."};
+const err=e=>{clearTimeout(timer);document.body.classList.remove("carregando");$("sync").textContent="Não foi possível ler os dados agora."};
 db.collection("meses").onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(/^\d{4}-\d{2}$/.test(d.id))o[d.id]=Object.assign({},d.data())});S.meses=o;done("m")},err);
 db.collection("lancamentos").onSnapshot(s=>{S.lanc=s.docs.map(d=>Object.assign({id:d.id},d.data()));done("l")},err);
 db.doc("config/metas").onSnapshot(s=>{S.metas=s.exists?s.data():null;done("a")},err);
