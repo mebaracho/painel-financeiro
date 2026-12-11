@@ -41,7 +41,7 @@ function sessaoFalsa() {
  * - docs: registros que o "banco" devolve.
  * Devolve a página, a lista de erros do console e os registros que o painel gravou.
  */
-async function abrirPagina(navegador, url, { logada = true, docs = {}, largura = 1280, altura = 900, rota = "" } = {}) {
+async function abrirPagina(navegador, url, { logada = true, docs = {}, largura = 1280, altura = 900, rota = "", esquema = "light" } = {}) {
   const page = await navegador.newPage({ viewport: { width: largura, height: altura } });
   const erros = [];
   const gravados = [];
@@ -49,6 +49,7 @@ async function abrirPagina(navegador, url, { logada = true, docs = {}, largura =
   page.on("request", (r) => requisicoes.push(r.url()));
   page.on("console", (m) => { if (m.type() === "error") erros.push(m.text()); });
   page.on("pageerror", (e) => erros.push(`pageerror: ${e.message}`));
+  await page.emulateMedia({ colorScheme: esquema });
   await page.clock.setFixedTime(HOJE);
   if (logada) {
     await page.addInitScript((s) => {
