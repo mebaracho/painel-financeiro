@@ -430,7 +430,14 @@ return {load,all:()=>Object.assign({},cache),put,
 collection:name=>({onSnapshot:(cb)=>{const f=()=>cb({docs:docsOf(name)});subs.push(f);fire()},add:async d=>put(name+"/"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)),d)}),
 doc:path=>({onSnapshot:(cb)=>{const f=()=>cb({exists:path in cache,data:()=>cache[path]});subs.push(f);fire()},set:d=>put(path,d),delete:()=>del(path)})}}
 const gate=(t,u)=>{$("gate").hidden=false;$("gtitle").textContent=t;$("gsub").textContent=u};
-function showLogin(sb){document.body.classList.add("out");$("login").hidden=false;gate("Entre para ver seus dados","Só você tem acesso aos números deste painel.");$("sync").textContent="Desconectada";
+// Link do e-mail vencido ou já usado: o Supabase devolve "#error=...&error_code=otp_expired" no endereço.
+// Lemos o aviso e limpamos o endereço, para a pessoa saber o que houve e o que fazer.
+function avisoDoLinkDeLogin(){
+  if(!new URLSearchParams(location.hash.slice(1)).get("error"))return"";
+  history.replaceState(null,"",location.pathname+location.search);
+  return"Esse link venceu ou já foi usado (cada link vale uma vez só). Peça um novo abaixo.";
+}
+function showLogin(sb,aviso){document.body.classList.add("out");$("login").hidden=false;gate("Entre para ver seus dados","Só você tem acesso aos números deste painel.");$("sync").textContent="Desconectada";if(aviso)$("loginmsg").textContent=aviso;
 $("loginf").addEventListener("submit",async e=>{e.preventDefault();const email=$("lemail").value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){$("loginmsg").textContent="Confira o e-mail. Exemplo: nome@gmail.com";return}
 $("loginbtn").disabled=true;$("loginmsg").textContent="Enviando…";const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});$("loginbtn").disabled=false;
 $("loginmsg").textContent=error?"Não deu para enviar o link. Confira se é o e-mail cadastrado no Supabase e tente de novo.":"Pronto. Abra o link que chegou no seu e-mail neste mesmo navegador."})}
@@ -550,9 +557,9 @@ const d0=new Date();$("ld").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).p
 (async()=>{
 const C=window.PAINEL_CONFIG||{};
 if(!C.supabaseUrl||!C.supabaseKey||!window.supabase){document.body.classList.add("out");gate("Site ainda não configurado","Preencha config.js com o endereço e a chave pública do seu projeto no Supabase.");$("sync").textContent="Sem conexão com os dados";return}
-const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
+const aviso=avisoDoLinkDeLogin(),sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey);
 let {data:{session}}=await sb.auth.getSession();
-if(!session){showLogin(sb);return}
+if(!session){showLogin(sb,aviso);return}
 $("logout").hidden=false;$("logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 const db=mkdb(sb,session.user.id);S.db=db;
 const timer=setTimeout(()=>{document.body.classList.remove("carregando");$("sync").textContent="Os dados estão demorando. Podem estar desatualizados.";if(!S.ready){$("title").textContent=$("gt").textContent="Seus dados ainda não chegaram";$("subt").textContent=$("gs").textContent="Verifique a conexão e recarregue a página."}},10000);
