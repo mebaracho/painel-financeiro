@@ -20,3 +20,28 @@ Entre no site com o link que chega por e-mail, vá em **Atualizar dados > Backup
 ## Backup
 
 Use **Baixar backup** de vez em quando. O arquivo tem todos os seus números, então guarde em lugar privado.
+
+## Estrutura dos arquivos
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | A estrutura da página (textos e blocos das 3 telas) |
+| `style.css` | Todo o visual: cores, tamanhos, celular e computador |
+| `app.js` | A lógica: login, leitura e gravação no Supabase, cálculos e desenho das telas |
+| `config.js` | URL e chave pública do Supabase |
+| `schema.sql` | A tabela do banco, para colar no SQL Editor |
+| `tests/` | Teste que abre o painel de verdade, com dados inventados |
+
+Não há etapa de instalação ou compilação para o site: é só abrir os arquivos.
+
+## Rodar o teste
+
+Precisa do Node.js e do Google Chrome instalados.
+
+```
+cd tests
+npm install
+npm test
+```
+
+O teste sobe um servidor próprio, usa um Supabase de mentira e só dados inventados. Nada sai do seu computador.
