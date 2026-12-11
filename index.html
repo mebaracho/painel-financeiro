@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finanças</title>
-<meta name="claude:search" content="Painel de finanças pessoais mensal: um anel colorido mostra para onde foi a renda do mês, com cartões pastel de entradas, saídas, saldo livre e reserva. Tem metas com tetos de fatura, orçamento do vale-benefício, regra 50/30/20, histórico de saldo por mês, lista de lançamentos e um formulário para fechar o mês. Visual creme com cartões arredondados em tons pastel e botões pretos em pílula.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -28,11 +28,6 @@
 <div class="hh sub-h"><p class="sub" id="subt">Os números aparecem assim que seus dados chegam.</p><details class="help"><summary aria-label="Como este número é calculado" title="Como é calculado">?</summary><div class="hp">O resultado do mês é tudo o que entrou menos tudo o que saiu, somando Santander, Inter e Banco do Brasil. Num mês em andamento, conta só o que já tem comprovante ou data marcada, e a lista do que ainda falta aparece aqui embaixo do título.</div></details></div>
 <div class="alr" id="malerts" aria-live="polite"></div>
 </section>
-
-
-
-
-
 
 <section class="box blk" id="dinheiro"><div class="hh"><h2>Para onde foi o dinheiro</h2><details class="help"><summary aria-label="Como este número é calculado" title="Como é calculado">?</summary><div class="hp"><b>Entrou:</b> salário, bolsa, reembolsos e outras entradas do mês.<br><b>Saiu:</b> as faturas que vencem no mês, mais o que saiu das contas (Pix, débitos, contas da casa e juros).<br>A reserva fica de fora: tirar ou guardar dinheiro nela não conta como entrada nem como gasto.</div></details></div><div class="flow" id="flow"></div><div class="bklg"><span><span class="dot kc" style="--bc:var(--ink)"></span>Cartão (cheio)</span><span><span class="dot ka" style="--bc:var(--ink)"></span>Conta (listrado)</span></div><div class="grid3" style="margin-top:0" id="banklist"></div><details class="notes" id="mnotes" hidden><summary>De onde vêm os números deste mês</summary><p id="mobs"></p></details></section><section class="blk" id="combinado"><h2 class="bh">Estou dentro do combinado?</h2><div class="grid2"><section class="box" id="metas"><h2>Metas</h2><div id="mpend" class="pend"><p class="note" style="margin:0">Estes valores são uma proposta e ainda não têm o seu ok.</p><button type="button" class="pill" id="maccept">Aceitar estas metas</button></div><div id="metlist"></div><p class="msg" id="mamsg"></p><details class="notes edit" id="medit"><summary>Editar metas</summary><form id="mf"><div class="fields" id="mfields"></div>
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center"><button class="pill ghost" type="submit">Salvar metas</button><span class="msg" id="mmsg" style="margin:0"></span></div></form>
@@ -59,7 +54,7 @@
 <p class="note" style="padding:8px 4px 30px">A previdência fica fora deste painel. Não é aconselhamento profissional.</p></div>
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
