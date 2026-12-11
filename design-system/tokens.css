@@ -10,6 +10,8 @@
       As cores foram geradas em OKLCH a partir das referências da paleta.
    2. Papéis: o nome do trabalho (fundo, acao, perigo-borda...). É o que os componentes usam.
       Para mudar uma cor no sistema todo, mude o passo do papel.
+   3. Preenchimentos: toda matiz pode ser fundo de botão, selo ou cartão (--fill-rosa, --fill-verde...).
+      A cor sozinha nunca quer dizer nada: o significado vem do ícone e da palavra.
    Só tem tema claro, de propósito. */
 
 /* Figtree (SIL Open Font License, ver ../fonts/OFL.txt). Para trocar a fonte, troque --fonte lá embaixo. */
@@ -121,12 +123,44 @@
 
   /* Marca e ação */
   --marca: var(--rosa-300);           /* a Pepita e as ilustrações */
-  --destaque: var(--lilas-200);       /* fundos decorativos e destaques (só decoração) */
+  --destaque: var(--lilas-200);       /* fundos decorativos e destaques */
   --destaque-forte: var(--lilas-700); /* detalhes de ilustração e enfeites */
   --acao: var(--rosa-700);            /* botão principal */
   --acao-hover: var(--rosa-800);      /* botão principal com o mouse em cima */
   --acao-suave: var(--rosa-100);      /* botão secundário e item selecionado */
   --foco: var(--rosa-600);            /* anel do foco do teclado */
+
+  /* Preenchimentos (fills): qualquer matiz pode preencher botões, selos e cartões.
+     A cor é livre; o significado (perigo, aviso, sucesso, info) vem sempre do ícone e da palavra.
+     Fundo 200, mouse em cima 300, borda 500 (3:1) e texto 800 (7:1 sobre o fundo). */
+  --fill-neutro: var(--neutro-200);
+  --fill-neutro-hover: var(--neutro-300);
+  --fill-neutro-borda: var(--neutro-500);
+  --fill-neutro-texto: var(--neutro-800);
+  --fill-rosa: var(--rosa-200);
+  --fill-rosa-hover: var(--rosa-300);
+  --fill-rosa-borda: var(--rosa-500);
+  --fill-rosa-texto: var(--rosa-800);
+  --fill-lilas: var(--lilas-200);
+  --fill-lilas-hover: var(--lilas-300);
+  --fill-lilas-borda: var(--lilas-500);
+  --fill-lilas-texto: var(--lilas-800);
+  --fill-coral: var(--coral-200);
+  --fill-coral-hover: var(--coral-300);
+  --fill-coral-borda: var(--coral-500);
+  --fill-coral-texto: var(--coral-800);
+  --fill-amarelo: var(--amarelo-200);
+  --fill-amarelo-hover: var(--amarelo-300);
+  --fill-amarelo-borda: var(--amarelo-500);
+  --fill-amarelo-texto: var(--amarelo-800);
+  --fill-verde: var(--verde-200);
+  --fill-verde-hover: var(--verde-300);
+  --fill-verde-borda: var(--verde-500);
+  --fill-verde-texto: var(--verde-800);
+  --fill-azul: var(--azul-200);
+  --fill-azul-hover: var(--azul-300);
+  --fill-azul-borda: var(--azul-500);
+  --fill-azul-texto: var(--azul-800);
 
   /* Feedback: sempre com ícone e palavra, nunca só a cor */
   --perigo-fundo: var(--coral-200);
