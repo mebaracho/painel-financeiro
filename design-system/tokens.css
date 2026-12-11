@@ -113,6 +113,7 @@
   --superficie-2: var(--neutro-100);  /* blocos dentro dos cartões */
   --borda: var(--neutro-200);         /* divisórias e bordas suaves */
   --borda-forte: var(--neutro-500);   /* bordas de campos e controles (3:1) */
+  --borda-hover: var(--neutro-700);     /* borda de campo com o mouse em cima */
 
   /* Texto */
   --texto: var(--neutro-900);         /* texto principal */

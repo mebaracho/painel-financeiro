@@ -40,8 +40,8 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 .vt-comp { border-top: var(--borda-largura) solid var(--borda); padding-top: var(--espaco-5); margin-top: var(--espaco-5); }
 .vt-comp > h3 { margin-bottom: var(--espaco-1); }
 .vt-comp > .vt-nota { margin: 0 0 var(--espaco-4); max-width: 72ch; }
-.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
-.vt-estado { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
+.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
+.vt-estado { max-width: 100%; min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
 .vt-estado figcaption { font-size: var(--fonte-p); color: var(--texto-suave); }
 .vt-frase { margin: 0; max-width: 34ch; }
 .vt-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espaco-4); margin-top: var(--espaco-4); }
@@ -58,6 +58,8 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 .botao.demo-hover { background: var(--b-hover); }
 .demo-foco { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .link.demo-hover-link { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
+.controle.demo-hover-campo { border-color: var(--borda-hover); }
+.controle.demo-foco { border-color: var(--acao); }
 .vt-em-breve { color: var(--texto-suave); font-style: italic; margin: 0; }
 </style>
 </head>
@@ -169,7 +171,101 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 &lt;button type=&quot;button&quot; class=&quot;link-botao&quot;&gt;Sair&lt;/button&gt;</code></pre></details>
 </div>
 </section>
-<section class="vt-secao" id="campos" aria-labelledby="t-campos"><h2 id="t-campos">Campos</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="campos" aria-labelledby="t-campos">
+<h2 id="t-campos">Campos</h2>
+<p>Todo campo tem um rótulo em cima, que nunca some. A ajuda fica entre o rótulo e o campo, e o erro embaixo, com ícone e texto. A borda tem contraste de 3:1 e o foco ganha o anel rosa. Clique e use a tecla Tab nos campos da coluna Normal.</p>
+<div class="vt-comp">
+<h3>Campo de texto</h3>
+<p class="vt-nota">Para textos curtos: um nome, uma descrição de lançamento.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-1">Descrição</label><input type="text" class="controle" id="c-1" placeholder="Ex.: mercado"></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-2">Descrição</label><input type="text" class="controle demo-hover-campo" id="c-2" placeholder="Ex.: mercado"></div><figcaption>Mouse em cima</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-3">Descrição</label><input type="text" class="controle demo-foco" id="c-3" value="Mercado"></div><figcaption>Foco</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-4">Descrição</label><p class="campo__ajuda" id="c-4-ajuda">Aparece no extrato do mês.</p><input type="text" class="controle" id="c-4" aria-describedby="c-4-ajuda" value="Mercado"></div><figcaption>Com ajuda</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-5">Descrição</label><input type="text" class="controle" id="c-5" aria-describedby="c-5-erro" aria-invalid="true"><p class="campo__erro" id="c-5-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Escreva uma descrição.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-6">Descrição</label><input type="text" class="controle" id="c-6" disabled value="Mercado"></div><figcaption>Desabilitado</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-7">Observação <span class="campo__opcional">(opcional)</span></label><input type="text" class="controle" id="c-7"></div><figcaption>Opcional</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre com rótulo, mesmo que o placeholder pareça bastar.</li><li>Marque o que é opcional, não o que é obrigatório: quase tudo é obrigatório.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Placeholder no lugar do rótulo: ele some quando a pessoa começa a digitar.</li><li>Erro só com borda vermelha: escreva o que fazer.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;descricao&quot;&gt;Descrição&lt;/label&gt;
+  &lt;p class=&quot;campo__ajuda&quot; id=&quot;descricao-ajuda&quot;&gt;Aparece no extrato do mês.&lt;/p&gt;
+  &lt;input type=&quot;text&quot; class=&quot;controle&quot; id=&quot;descricao&quot; aria-describedby=&quot;descricao-ajuda&quot;&gt;
+&lt;/div&gt;
+
+&lt;!-- Com erro: aria-invalid no controle e a mensagem ligada pelo aria-describedby --&gt;
+&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;desc2&quot;&gt;Descrição&lt;/label&gt;
+  &lt;input type=&quot;text&quot; class=&quot;controle&quot; id=&quot;desc2&quot; aria-invalid=&quot;true&quot; aria-describedby=&quot;desc2-erro&quot;&gt;
+  &lt;p class=&quot;campo__erro&quot; id=&quot;desc2-erro&quot;&gt;&lt;svg …ícone…&gt;&lt;/svg&gt;Escreva uma descrição.&lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Valor em reais</h3>
+<p class="vt-nota">O "R$" fica dentro do campo, e os números se alinham à direita, como num extrato.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-8">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-8"></span></div><figcaption>Vazio</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-9">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-9" value="1.250,00"></span></div><figcaption>Preenchido</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-10">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-10" aria-describedby="c-10-erro" aria-invalid="true" value="12,5,0"></span><p class="campo__erro" id="c-10-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Use só números e vírgula: 12,50.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-11">Valor</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-11" disabled value="300,00"></span></div><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para qualquer valor em dinheiro.</li><li>Com o teclado numérico no celular (inputmode="decimal").</li></ul></div><div><h4>Quando não usar</h4><ul><li>Com o "R$" escrito pela pessoa: ele já está no campo.</li><li>Para números que não são dinheiro.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;valor&quot;&gt;Valor&lt;/label&gt;
+  &lt;span class=&quot;controle-prefixo&quot;&gt;
+    &lt;span class=&quot;controle-prefixo__sinal&quot; aria-hidden=&quot;true&quot;&gt;R$&lt;/span&gt;
+    &lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;controle&quot; id=&quot;valor&quot;&gt;
+  &lt;/span&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Seleção</h3>
+<p class="vt-nota">Para escolher uma opção numa lista de mais de 4 itens.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-12">Categoria</label><span class="controle-selecao"><select class="controle" id="c-12"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-13">Categoria</label><span class="controle-selecao"><select class="controle demo-foco" id="c-13"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Foco</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-14">Categoria</label><span class="controle-selecao"><select class="controle" id="c-14" aria-describedby="c-14-erro" aria-invalid="true"><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span><p class="campo__erro" id="c-14-erro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>Escolha uma categoria.</p></div><figcaption>Erro</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 260px; max-width: 100%"><label class="campo__rotulo" for="c-15">Categoria</label><span class="controle-selecao"><select class="controle" id="c-15" disabled><option>Escolha uma categoria</option><option>Mercado</option><option>Transporte</option><option>Casa</option><option>Lazer</option></select></span></div><figcaption>Desabilitado</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Listas longas ou que podem crescer.</li><li>Com uma primeira opção que diz o que fazer.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para 2 ou 3 opções: mostre todas de uma vez (Alternador).</li><li>Para sim ou não: use a caixa de marcar.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;categoria&quot;&gt;Categoria&lt;/label&gt;
+  &lt;span class=&quot;controle-selecao&quot;&gt;
+    &lt;select class=&quot;controle&quot; id=&quot;categoria&quot;&gt;
+      &lt;option&gt;Escolha uma categoria&lt;/option&gt;
+      &lt;option&gt;Mercado&lt;/option&gt;
+    &lt;/select&gt;
+  &lt;/span&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Área de texto</h3>
+<p class="vt-nota">Para textos longos, como uma anotação. Cresce para baixo quando a pessoa puxa o canto.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 340px; max-width: 100%"><label class="campo__rotulo" for="c-16">Anotação <span class="campo__opcional">(opcional)</span></label><textarea class="controle" id="c-16" placeholder="Escreva o que quiser lembrar" rows="3"></textarea></div><figcaption>Normal</figcaption></figure><figure class="vt-estado"><div class="campo" style="width: 340px; max-width: 100%"><label class="campo__rotulo" for="c-17">Anotação <span class="campo__opcional">(opcional)</span></label><p class="campo__ajuda" id="c-17-ajuda">Só você vê.</p><textarea class="controle" id="c-17" aria-describedby="c-17-ajuda" rows="3">Conferir a fatura antes do vencimento.</textarea></div><figcaption>Preenchida</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando o texto pode passar de uma linha.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para dados curtos como nomes e valores.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;anotacao&quot;&gt;Anotação &lt;span class=&quot;campo__opcional&quot;&gt;(opcional)&lt;/span&gt;&lt;/label&gt;
+  &lt;textarea class=&quot;controle&quot; id=&quot;anotacao&quot; rows=&quot;3&quot;&gt;&lt;/textarea&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Campo com sugestão</h3>
+<p class="vt-nota">O campo começa vazio e a sugestão aparece embaixo, tracejada. Ela só entra no campo quando a pessoa toca em "Usar". Os valores do exemplo são inventados.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="campo" style="width: 300px; max-width: 100%"><label class="campo__rotulo" for="c-18">Salário</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-18" aria-describedby="c-18-sug"></span><p class="campo__sugestao" id="c-18-sug"><span>Sugestão: R$ 1.000,00</span><button type="button" class="link-botao">Usar</button></p></div><figcaption>Com sugestão</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Quando existe um valor provável, mas ainda não confirmado.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para preencher o campo sozinho: um valor sugerido nunca vira comprovante sem a pessoa decidir.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;campo&quot;&gt;
+  &lt;label class=&quot;campo__rotulo&quot; for=&quot;salario&quot;&gt;Salário&lt;/label&gt;
+  &lt;span class=&quot;controle-prefixo&quot;&gt;
+    &lt;span class=&quot;controle-prefixo__sinal&quot; aria-hidden=&quot;true&quot;&gt;R$&lt;/span&gt;
+    &lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; class=&quot;controle&quot; id=&quot;salario&quot; aria-describedby=&quot;salario-sug&quot;&gt;
+  &lt;/span&gt;
+  &lt;p class=&quot;campo__sugestao&quot; id=&quot;salario-sug&quot;&gt;
+    &lt;span&gt;Sugestão: R$ 1.000,00&lt;/span&gt;
+    &lt;button type=&quot;button&quot; class=&quot;link-botao&quot;&gt;Usar&lt;/button&gt;
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Caixa de marcar</h3>
+<p class="vt-nota">Para ligar ou desligar uma coisa. A linha inteira é clicável.</p>
+<div class="vt-demo"><figure class="vt-estado"><label class="marcar"><input type="checkbox">Já paguei</label><figcaption>Desmarcada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" checked>Já paguei</label><figcaption>Marcada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" class="demo-foco">Já paguei</label><figcaption>Foco</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" disabled>Já paguei</label><figcaption>Desabilitada</figcaption></figure><figure class="vt-estado"><label class="marcar"><input type="checkbox" checked disabled>Já paguei</label><figcaption>Marcada e desabilitada</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sim ou não, que vale assim que marca.</li><li>Várias opções independentes numa lista.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para uma ação que precisa de confirmação: use um botão.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;label class=&quot;marcar&quot;&gt;&lt;input type=&quot;checkbox&quot;&gt; Já paguei&lt;/label&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Grupo de campos</h3>
+<p class="vt-nota">Junta campos do mesmo assunto, com um título e um contador de quantos já foram preenchidos.</p>
+<div class="vt-demo"><figure class="vt-estado"><fieldset class="grupo-campos" style="width: 560px; max-width: 100%"><legend class="grupo-campos__legenda">Entradas do mês <span class="grupo-campos__contador">1 de 2 preenchidos</span></legend><div class="campo" style="width: 500px; max-width: 100%"><label class="campo__rotulo" for="c-21">Salário</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-21" value="1.000,00"></span></div><div class="campo" style="width: 500px; max-width: 100%"><label class="campo__rotulo" for="c-22">Bolsa</label><p class="campo__ajuda" id="c-22-ajuda">Deixe em branco se ainda não caiu.</p><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="c-22" aria-describedby="c-22-ajuda"></span></div></fieldset><figcaption>Grupo</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Formulários com mais de 4 campos: os grupos dividem em partes.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para um campo só.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;fieldset class=&quot;grupo-campos&quot;&gt;
+  &lt;legend class=&quot;grupo-campos__legenda&quot;&gt;Entradas do mês &lt;span class=&quot;grupo-campos__contador&quot;&gt;1 de 2 preenchidos&lt;/span&gt;&lt;/legend&gt;
+  &lt;div class=&quot;campo&quot;&gt;…&lt;/div&gt;
+  &lt;div class=&quot;campo&quot;&gt;…&lt;/div&gt;
+&lt;/fieldset&gt;</code></pre></details>
+</div>
+</section>
 <section class="vt-secao" id="avisos" aria-labelledby="t-avisos"><h2 id="t-avisos">Avisos e selos</h2><p class="vt-em-breve">Em construção.</p></section>
 <section class="vt-secao" id="cartao" aria-labelledby="t-cartao"><h2 id="t-cartao">Cartão e navegação</h2><p class="vt-em-breve">Em construção.</p></section>
 </main>

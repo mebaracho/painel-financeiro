@@ -125,3 +125,76 @@
 }
 .link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+
+/* ===================================================================
+   CAMPO
+   Um campo é sempre: rótulo, (ajuda), controle e (erro).
+   O rótulo fica acima e nunca some; o placeholder não substitui o rótulo.
+   O erro tem ícone e texto, para não depender só da cor.
+   =================================================================== */
+.campo { display: grid; gap: var(--espaco-1); max-width: 100%; }
+.campo__rotulo { font-size: var(--fonte-m); font-weight: var(--peso-medio); color: var(--texto); }
+.campo__opcional { font-weight: var(--peso-normal); color: var(--texto-suave); }
+.campo__ajuda { margin: 0; font-size: var(--fonte-p); color: var(--texto-suave); }
+.campo__erro { display: flex; align-items: flex-start; gap: var(--espaco-1); margin: 0; font-size: var(--fonte-p); font-weight: var(--peso-medio); color: var(--perigo-texto); }
+.campo__erro svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+/* O controle: caixa de texto, número, seleção e área de texto. */
+.controle {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  padding: 0 var(--espaco-3);
+  border: var(--borda-largura) solid var(--borda-forte);
+  border-radius: var(--raio-m);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--fonte-m); /* 16px: o celular não dá zoom ao tocar */
+  transition: border-color .15s;
+}
+.controle::placeholder { color: var(--texto-suave); opacity: 1; }
+.controle:hover { border-color: var(--borda-hover); }
+.controle:focus { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; border-color: var(--acao); }
+.controle[aria-invalid="true"] { border-color: var(--perigo-acao); }
+.controle:disabled { background: var(--superficie-2); color: var(--texto-suave); border-style: dashed; cursor: not-allowed; }
+textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); resize: vertical; line-height: var(--altura-linha); }
+
+/* Valor em reais: o "R$" fica dentro da borda, à esquerda. */
+.controle-prefixo { position: relative; display: block; }
+.controle-prefixo__sinal { position: absolute; left: var(--espaco-3); top: 50%; transform: translateY(-50%); color: var(--texto-suave); font-weight: var(--peso-medio); pointer-events: none; }
+.controle-prefixo .controle { padding-left: calc(var(--espaco-3) + 2.2em); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Seleção: a seta é desenhada com a cor do texto, sem imagem. */
+.controle-selecao { position: relative; display: block; }
+.controle-selecao .controle { appearance: none; padding-right: calc(var(--espaco-3) + 24px); cursor: pointer; }
+.controle-selecao::after { content: ""; position: absolute; right: calc(var(--espaco-3) + 4px); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.controle-selecao:has(.controle:disabled)::after { border-color: var(--texto-suave); }
+
+/* Campo com sugestão: o valor sugerido aparece ao lado, nunca dentro do campo. */
+.campo__sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); padding: 0 0 0 var(--espaco-3); border: var(--borda-largura) dashed var(--info-borda); border-radius: var(--raio-m); background: var(--info-fundo); color: var(--info-texto); font-size: var(--fonte-p); }
+.campo__sugestao .link-botao { color: var(--info-texto); font-weight: var(--peso-forte); }
+
+/* ===================================================================
+   CAIXA DE MARCAR
+   A linha inteira (caixa + texto) é clicável e tem 44px de altura.
+   =================================================================== */
+.marcar { display: inline-flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); cursor: pointer; font-size: var(--fonte-m); color: var(--texto); }
+.marcar input { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-p); background: var(--superficie); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.marcar:hover input { border-color: var(--borda-hover); }
+.marcar input:checked { background: var(--acao); border-color: var(--acao); }
+.marcar input:checked::after { content: ""; position: absolute; left: 7px; top: 2px; width: 6px; height: 12px; border-right: 2.5px solid var(--texto-sobre-acao); border-bottom: 2.5px solid var(--texto-sobre-acao); transform: rotate(45deg); }
+.marcar input:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.marcar input:disabled { background: var(--superficie-2); border-style: dashed; cursor: not-allowed; }
+.marcar input:checked:disabled { background: var(--texto-suave); border-color: var(--texto-suave); border-style: solid; }
+.marcar:has(input:disabled) { color: var(--texto-suave); cursor: not-allowed; }
+
+/* ===================================================================
+   GRUPO DE CAMPOS
+   Junta campos do mesmo assunto, com um título (legenda) e um contador.
+   =================================================================== */
+.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); margin: 0; padding: var(--espaco-4) var(--espaco-5) var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); min-width: 0; }
+.grupo-campos__legenda { display: flex; align-items: baseline; gap: var(--espaco-2); padding: 0 var(--espaco-1); font-size: var(--fonte-g); font-weight: var(--peso-forte); color: var(--texto); }
+.grupo-campos__contador { font-size: var(--fonte-p); font-weight: var(--peso-normal); color: var(--texto-suave); }
+
+@media (prefers-reduced-motion: reduce) { .controle, .marcar input { transition: none; } }
