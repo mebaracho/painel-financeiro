@@ -198,7 +198,7 @@ const today=new Date();const curKey=today.getFullYear()+"-"+String(today.getMont
 const addM=(k,d)=>{let[y,m]=k.split("-").map(Number);m+=d;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return y+"-"+String(m).padStart(2,"0")};
 const mesDe=x=>{if(x.mes)return x.mes;const d=String(x.data||"");if(!/^\d{4}-\d{2}-\d{2}/.test(d))return "";const k=d.slice(0,7),day=+d.slice(8,10);if(x.meio==="Cartão Santander")return addM(k,day<=29?1:2);if(x.meio==="Cartão Inter")return addM(k,day<=18?0:1);return k};
 const lab=k=>{const[y,m]=k.split("-").map(Number);return MES[m-1]+" "+y};
-const short=k=>{const[y,m]=k.split("-").map(Number);return MES[m-1].slice(0,3)+"/"+String(y).slice(2)};
+const short=k=>{if(!/^\d{4}-\d{2}$/.test(String(k||"")))return "";const[y,m]=k.split("-").map(Number);return MES[m-1].slice(0,3)+"/"+String(y).slice(2)};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const S={meses:{},lanc:[],metas:null,comp:null,ready:false,cur:null,db:null};
 const metas=()=>Object.assign({},DEF,S.metas||{},{grupos:Object.assign({},DEF.grupos,(S.metas||{}).grupos||{}),caju:Object.assign({},DEF.caju,(S.metas||{}).caju||{})});
@@ -235,7 +235,7 @@ const res=f&&typeof f.reserva==="number"?f.reserva:null;const sf=f&&typeof f.sal
 const sum=(fn)=>L.filter(fn).reduce((a,x)=>a+n(x.valor),0);
 const fora=c=>sum(x=>x.cat===c&&x.meio!=="Caju");const caju=c=>sum(x=>x.cat===c&&x.meio==="Caju");
 const ap=(m.aportes||DEF.aportes).filter(a=>a.de<=k).sort((a,b)=>a.de<b.de?-1:1).pop();const apMeta=ap?n(ap.valor):0;const apFeito=fora("Reserva/Investimento")+caju("Reserva/Investimento");
-$("metlist").innerHTML=meter("Teto fatura Santander",n(f?.santander),m.tetoSantander)+meter("Teto fatura Inter",f&&has(f,"interCartao")?n(f.interCartao):n(f?.inter),m.tetoInter)+meter("Aporte na reserva",apFeito,apMeta,{color:"var(--o)",tag:apFeito>=apMeta?tag("ok","feito"):tag("low","faltam "+brl(apMeta-apFeito))})+meter("Reserva até "+short(m.reservaPrazo),res||0,m.reservaMeta,{color:"var(--o)",tag:tag(res>=m.reservaMeta?"ok":"low",Math.round((res||0)/m.reservaMeta*100)+"%")});
+$("metlist").innerHTML=meter("Teto fatura Santander",n(f?.santander),m.tetoSantander)+meter("Teto fatura Inter",f&&has(f,"interCartao")?n(f.interCartao):n(f?.inter),m.tetoInter)+meter("Aporte na reserva",apFeito,apMeta,{color:"var(--o)",tag:apFeito>=apMeta?tag("ok","feito"):tag("low","faltam "+brl(apMeta-apFeito))})+meter(m.reservaPrazo?"Reserva até "+short(m.reservaPrazo):"Reserva",res||0,m.reservaMeta,{color:"var(--o)",tag:tag(res>=m.reservaMeta?"ok":"low",Math.round((res||0)/m.reservaMeta*100)+"%")});
 $("mpend").hidden=!!m.aceitas;const cj=m.caju;$("cajuh").textContent="Caju · "+brl0(Object.values(cj).reduce((a,b)=>a+n(b),0));const cajuC={"Saúde":["Saúde"],"Mobilidade":["Mobilidade"],"Alimentação (necessidade)":["Alimentação (necessidade)"],"Alimentação (desejo)":["Alimentação (desejo)"],"Cultura e assinaturas":["Assinaturas","Cultura e lazer"]};const temC=c=>L.some(x=>x.meio==="Caju"&&(cajuC[c]||[c]).includes(x.cat));
 const cajuV={"Saúde":caju("Saúde"),"Mobilidade":caju("Mobilidade"),"Alimentação (necessidade)":caju("Alimentação (necessidade)"),"Alimentação (desejo)":caju("Alimentação (desejo)"),"Cultura e assinaturas":caju("Assinaturas")+caju("Cultura e lazer")};
 const semC=!L.some(x=>x.meio==="Caju"),semF=!L.some(x=>x.meio!=="Caju");
@@ -295,7 +295,7 @@ S.cur=curKey;$("mlabel").textContent=cap(lab(S.cur));
 const live=()=>S.db&&S.ready;
 // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
 function mkdb(sb,uid){let cache={},loaded=false;const subs=[];
-const fire=()=>{if(loaded)subs.forEach(f=>f())};
+const fire=()=>{if(loaded)subs.forEach(f=>{try{f()}catch(e){console.error("Erro ao desenhar o painel:",e)}})};
 const load=async()=>{const {data,error}=await sb.from("docs").select("path,data");if(error)throw error;cache={};data.forEach(r=>cache[r.path]=r.data);loaded=true;fire()};
 const put=async(path,d)=>{const {error}=await sb.from("docs").upsert({user_id:uid,path,data:d,updated_at:new Date().toISOString()});if(error)throw error;cache[path]=d;fire()};
 const del=async path=>{const {error}=await sb.from("docs").delete().eq("path",path);if(error)throw error;delete cache[path];fire()};
@@ -312,7 +312,7 @@ async function importar(file){if(!live()){$("bmsg").textContent="Seus dados aind
 const docs=j&&j.app==="painel-financeiro"&&j.docs;if(!docs||typeof docs!=="object"){$("bmsg").textContent="Esse arquivo não é um backup do painel.";return}
 const ks=Object.keys(docs).filter(k=>/^(meses|lancamentos|config)\/[\w-]+$/.test(k));const novos=ks.filter(k=>!(k in S.db.all())).length;
 if(!confirm(`Importar ${ks.length} registros? ${ks.length-novos} já existem e serão substituídos pelos do arquivo.`))return;
-$("bmsg").textContent="Importando…";try{for(const k of ks)await S.db.put(k,docs[k]);$("bmsg").textContent=`Importados ${ks.length} registros.`}catch(e){$("bmsg").textContent="A importação parou no meio. Tente de novo: o que já entrou não duplica."}}
+$("bmsg").textContent="Importando…";try{for(const k of ks)await S.db.put(k,docs[k]);$("bmsg").textContent=`Importados ${ks.length} registros.`}catch(e){console.error("Importação:",e);$("bmsg").textContent="A importação parou no meio"+(e&&e.message?" ("+e.message+")":"")+". Tente de novo: o que já entrou não duplica."}}
 
 function undoMsg(id,t,fn){const el=$(id);el.textContent=t+" ";const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Desfazer";b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){el.textContent="Não deu para desfazer agora."}};el.appendChild(b);clearTimeout(el._t);el._t=setTimeout(()=>{if(b.isConnected)b.remove()},10000)}
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea,select")||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==="ArrowLeft"){$("prev").click()}else if(e.key==="ArrowRight"){$("next").click()}});
