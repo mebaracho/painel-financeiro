@@ -115,6 +115,7 @@ describe("importação de backup", () => {
   it("grava todos os registros do arquivo e avisa quantos foram", () =>
     comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario(backupInventado()));
+      await page.click("#bok"); // o resumo na tela pede o ok antes de gravar
       await page.waitForFunction(() => /Importados/.test(document.getElementById("bmsg").textContent));
       assert.match(await page.textContent("#bmsg"), /Importados 3 registros/);
       assert.deepEqual(gravados.sort(), ["config/renda", "meses/2026-03", "meses/2026-04"]);
