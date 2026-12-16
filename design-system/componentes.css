@@ -613,23 +613,30 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    valor e as ações (editar, apagar) como botões só com ícone.
    =================================================================== */
 .lancamentos { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--borda); }
-.lancamento { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--espaco-1) var(--espaco-3); padding: var(--espaco-2) var(--espaco-1) var(--espaco-2) var(--espaco-2); border-bottom: 1px solid var(--borda); }
+/* Três linhas, sempre no mesmo lugar:
+   1. descrição ............ valor
+   2. data · banco
+   3. categoria ............ editar e apagar */
+.lancamento {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "marca descricao valor" ". meta meta" ". categoria acoes";
+  align-items: center; column-gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-1) var(--espaco-2) var(--espaco-2); border-bottom: 1px solid var(--borda);
+}
 .lancamento:hover { background: var(--superficie-2); }
-.lancamento__texto { display: grid; gap: var(--espaco-fio); min-width: 0; }
-.lancamento__descricao { font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lancamento__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
-.lancamento__categoria { display: flex; margin-top: var(--espaco-1); }
-.lancamento > .marca-banco { align-self: start; margin-top: calc((var(--tipo-corpo-linha) - 14px) / 2); }
-.lancamento__valor { font-weight: var(--peso-forte); text-align: right; }
-.lancamento__acoes { display: flex; gap: 0; }
+.lancamento > span:empty:not(.marca-banco) { display: none; }
+.lancamento__texto { display: contents; }
+.lancamento > .marca-banco { grid-area: marca; align-self: start; margin-top: calc((var(--tipo-corpo-linha) - 14px) / 2); }
+.lancamento__descricao { grid-area: descricao; min-width: 0; font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lancamento__valor { grid-area: valor; align-self: start; font-weight: var(--peso-forte); text-align: right; white-space: nowrap; }
+.lancamento__meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); margin-top: var(--espaco-fio); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.lancamento__categoria { grid-area: categoria; display: flex; margin-top: var(--espaco-2); }
+.lancamento__acoes { grid-area: acoes; display: flex; gap: 0; margin-top: var(--espaco-1); margin-right: calc(var(--espaco-1) * -1); }
 .lancamento__acoes .botao--icone { --b-texto: var(--texto-suave); }
 @media (max-width: 600px) {
-  /* No celular: a descrição ganha a linha toda; valor e ações vão para a linha de baixo. */
-  .lancamento { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .lancamento__texto { grid-column: 2 / -1; }
+  /* No celular: as mesmas três linhas; a descrição pode quebrar em duas. */
   .lancamento__descricao { white-space: normal; }
-  .lancamento__valor { grid-column: 2; grid-row: 2; text-align: left; }
-  .lancamento__acoes { grid-column: 3; grid-row: 2; justify-content: flex-end; }
 }
 
 /* ===================================================================
