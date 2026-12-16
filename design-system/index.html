@@ -541,7 +541,86 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
      O mês aberto: aria-current=&quot;true&quot;. Previsto: coluna--previsto. Sem dados: coluna--sem-dados. --&gt;</code></pre></details>
 </div>
 </section>
-<section class="vt-secao" id="listas" aria-labelledby="t-listas"><h2 id="t-listas">Listas e tabelas</h2><p class="vt-em-breve">Em construção.</p></section>
+<section class="vt-secao" id="listas" aria-labelledby="t-listas">
+<h2 id="t-listas">Listas e tabelas</h2>
+<p>Listas e tabelas mostram os dados em detalhe. Os valores em reais ficam à direita, o banco aparece com a marca e o nome, e o que não tem dado aparece como "Sem extrato" ou "Sem lançamentos". Os dados são inventados.</p>
+<div class="vt-comp">
+<h3>Linha com detalhes</h3>
+<p class="vt-nota">Um resumo numa linha que abre para mostrar os detalhes. Serve, por exemplo, para os próximos 6 meses: quanto já está comprometido em cada um.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="linhas" style="width: 680px; max-width: 100%"><details class="linha-detalhe" open><summary><span class="linha-detalhe__titulo">Julho</span><span class="medidor__trilho" aria-hidden="true"><span class="medidor__barra" style="--pct: 29%"></span></span><span class="linha-detalhe__resumo"><b class="valor">R$ 1.450,00</b> · 29% da renda</span></summary><div class="linha-detalhe__corpo"><ul class="lancamentos"><li class="lancamento"><span class="marca-banco banco--santander" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Notebook (parcela 4 de 10)</span><span class="lancamento__meta">Santander · cartão</span></span><span class="lancamento__valor valor">R$ 450,00</span><span></span></li><li class="lancamento"><span class="marca-banco banco--inter" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Curso (parcela 2 de 6)</span><span class="lancamento__meta">Inter · cartão</span></span><span class="lancamento__valor valor">R$ 300,00</span><span></span></li><li class="lancamento"><span class="marca-banco banco--bb" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Aluguel</span><span class="lancamento__meta">Banco do Brasil · conta</span></span><span class="lancamento__valor valor">R$ 700,00</span><span></span></li></ul></div></details><details class="linha-detalhe medidor--aviso"><summary><span class="linha-detalhe__titulo">Agosto</span><span class="medidor__trilho" aria-hidden="true"><span class="medidor__barra" style="--pct: 46%"></span></span><span class="linha-detalhe__resumo"><b class="valor">R$ 2.300,00</b> · 46% da renda</span></summary><div class="linha-detalhe__corpo"><ul class="lancamentos"><li class="lancamento"><span class="marca-banco banco--santander" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Notebook (parcela 5 de 10)</span><span class="lancamento__meta">Santander · cartão</span></span><span class="lancamento__valor valor">R$ 450,00</span><span></span></li></ul></div></details><details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">Setembro</span><span class="medidor__trilho" aria-hidden="true"><span class="medidor__barra" style="--pct: 15%"></span></span><span class="linha-detalhe__resumo"><b class="valor">R$ 750,00</b> · 15% da renda</span></summary><div class="linha-detalhe__corpo"><ul class="lancamentos"><li class="lancamento"><span class="marca-banco banco--santander" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Notebook (parcela 6 de 10)</span><span class="lancamento__meta">Santander · cartão</span></span><span class="lancamento__valor valor">R$ 450,00</span><span></span></li></ul></div></details></div><figcaption>Três meses, o primeiro aberto</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para listas de resumos em que os detalhes só importam às vezes.</li><li>Com o número principal sempre visível, mesmo fechada.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para esconder um aviso ou algo que a pessoa precisa ver.</li><li>Uma linha dentro da outra.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;linhas&quot;&gt;
+  &lt;details class=&quot;linha-detalhe&quot;&gt;
+    &lt;summary&gt;
+      &lt;span class=&quot;linha-detalhe__titulo&quot;&gt;Julho&lt;/span&gt;
+      &lt;span class=&quot;medidor__trilho&quot; aria-hidden=&quot;true&quot;&gt;&lt;span class=&quot;medidor__barra&quot; style=&quot;--pct: 29%&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=&quot;linha-detalhe__resumo&quot;&gt;&lt;b class=&quot;valor&quot;&gt;R$ 1.450,00&lt;/b&gt; · 29% da renda&lt;/span&gt;
+    &lt;/summary&gt;
+    &lt;div class=&quot;linha-detalhe__corpo&quot;&gt;…&lt;/div&gt;
+  &lt;/details&gt;
+&lt;/div&gt;
+&lt;!-- A cor da barra segue o medidor: linha-detalhe medidor--aviso ou medidor--perigo --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Tabela</h3>
+<p class="vt-nota">Números à direita, com algarismos de mesma largura e o total embaixo. No celular, cada linha vira um bloco e cada valor mostra o nome da coluna. Diminua a janela para ver.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="tabela-rolagem" style="width: 620px; max-width: 100%"><table class="tabela tabela--empilha"><caption>Por banco, em abril</caption><thead><tr><th scope="col">Banco</th><th scope="col" class="tabela__num">Entradas</th><th scope="col" class="tabela__num">Saídas</th></tr></thead><tbody><tr><td data-rotulo="Banco"><span class="tabela__banco banco--santander"><span class="marca-banco" aria-hidden="true"></span>Santander</span></td><td class="tabela__num" data-rotulo="Entradas"><span class="valor">R$ 3.000,00</span></td><td class="tabela__num" data-rotulo="Saídas">R$ 1.500,00</td></tr><tr><td data-rotulo="Banco"><span class="tabela__banco banco--inter"><span class="marca-banco" aria-hidden="true"></span>Inter</span></td><td class="tabela__num" data-rotulo="Entradas"><span class="valor valor--sem-dados">Sem extrato</span></td><td class="tabela__num" data-rotulo="Saídas">R$ 900,00</td></tr><tr><td data-rotulo="Banco"><span class="tabela__banco banco--bb"><span class="marca-banco" aria-hidden="true"></span>Banco do Brasil</span></td><td class="tabela__num" data-rotulo="Entradas"><span class="valor">R$ 2.000,00</span></td><td class="tabela__num" data-rotulo="Saídas">R$ 700,00</td></tr><tr><td data-rotulo="Banco"><span class="tabela__banco banco--caju"><span class="marca-banco" aria-hidden="true"></span>Caju</span></td><td class="tabela__num" data-rotulo="Entradas"><span class="valor valor--sem-dados">Sem extrato</span></td><td class="tabela__num" data-rotulo="Saídas">R$ 660,00</td></tr></tbody><tfoot><tr><td data-rotulo="">Total</td><td class="tabela__num" data-rotulo="Entradas">R$ 5.000,00</td><td class="tabela__num" data-rotulo="Saídas">R$ 3.760,00</td></tr></tfoot></table></div><figcaption>Com total</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para comparar vários valores lado a lado.</li><li>Com a legenda (caption) dizendo do que é a tabela.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para um ou dois números: use os números de apoio.</li><li>Com "0,00" onde não há extrato.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;tabela-rolagem&quot;&gt;
+  &lt;table class=&quot;tabela tabela--empilha&quot;&gt;
+    &lt;caption&gt;Por banco, em abril&lt;/caption&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Banco&lt;/th&gt;&lt;th scope=&quot;col&quot; class=&quot;tabela__num&quot;&gt;Entradas&lt;/th&gt;…&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;
+        &lt;td data-rotulo=&quot;Banco&quot;&gt;&lt;span class=&quot;tabela__banco banco--inter&quot;&gt;&lt;span class=&quot;marca-banco&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Inter&lt;/span&gt;&lt;/td&gt;
+        &lt;td class=&quot;tabela__num&quot; data-rotulo=&quot;Entradas&quot;&gt;&lt;span class=&quot;valor valor--sem-dados&quot;&gt;Sem extrato&lt;/span&gt;&lt;/td&gt;
+        …
+      &lt;/tr&gt;
+    &lt;/tbody&gt;
+    &lt;tfoot&gt;…&lt;/tfoot&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Lista de lançamentos</h3>
+<p class="vt-nota">Cada lançamento numa linha: a marca do banco, a descrição, a data, o banco e a categoria, o valor e as ações. As ações são botões só com ícone, com o nome escrito para leitor de tela.</p>
+<div class="vt-demo"><figure class="vt-estado"><ul class="lancamentos" style="width: 620px; max-width: 100%"><li class="lancamento"><span class="marca-banco banco--santander" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Mercado do bairro</span><span class="lancamento__meta">12 abr · Santander, cartão <span class="selo selo--amarelo">Mercado</span></span></span><span class="lancamento__valor valor valor--negativo">−R$ 184,90</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" aria-label="Editar Mercado do bairro" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><button type="button" class="botao botao--discreto botao--icone" aria-label="Apagar Mercado do bairro" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span></li><li class="lancamento"><span class="marca-banco banco--inter" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Aplicativo de transporte</span><span class="lancamento__meta">10 abr · Inter, cartão <span class="selo selo--verde">Transporte</span></span></span><span class="lancamento__valor valor valor--negativo">−R$ 32,50</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" aria-label="Editar Aplicativo de transporte" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><button type="button" class="botao botao--discreto botao--icone" aria-label="Apagar Aplicativo de transporte" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span></li><li class="lancamento"><span class="marca-banco marca-banco--conta banco--bb" aria-hidden="true"></span><span class="lancamento__texto"><span class="lancamento__descricao">Salário</span><span class="lancamento__meta">05 abr · Banco do Brasil, conta <span class="selo selo--neutro">Entrada</span></span></span><span class="lancamento__valor valor">R$ 3.000,00</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" aria-label="Editar Salário" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><button type="button" class="botao botao--discreto botao--icone" aria-label="Apagar Salário" title="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span></li></ul><figcaption>Com lançamentos</figcaption></figure><figure class="vt-estado"><div class="vazio" style="width: 620px; max-width: 100%"><p class="vazio__titulo">Sem lançamentos em maio</p><p class="vazio__texto">Ainda não chegou nenhum extrato deste mês.</p><a class="link-botao" href="#listas">Atualizar dados</a></div><figcaption>Vazia</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para mostrar e corrigir os lançamentos de um mês.</li><li>Com o estado vazio dizendo o que falta e levando até onde resolver.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para resumos: use a tabela ou os números.</li><li>Apagar sem a barra de desfazer logo depois.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;ul class=&quot;lancamentos&quot;&gt;
+  &lt;li class=&quot;lancamento&quot;&gt;
+    &lt;span class=&quot;marca-banco banco--santander&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+    &lt;span class=&quot;lancamento__texto&quot;&gt;
+      &lt;span class=&quot;lancamento__descricao&quot;&gt;Mercado do bairro&lt;/span&gt;
+      &lt;span class=&quot;lancamento__meta&quot;&gt;12 abr · Santander, cartão &lt;span class=&quot;selo selo--amarelo&quot;&gt;Mercado&lt;/span&gt;&lt;/span&gt;
+    &lt;/span&gt;
+    &lt;span class=&quot;lancamento__valor valor valor--negativo&quot;&gt;−R$ 184,90&lt;/span&gt;
+    &lt;span class=&quot;lancamento__acoes&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;botao botao--discreto botao--icone&quot; aria-label=&quot;Editar Mercado do bairro&quot; title=&quot;Editar&quot;&gt;…&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;botao botao--discreto botao--icone&quot; aria-label=&quot;Apagar Mercado do bairro&quot; title=&quot;Apagar&quot;&gt;…&lt;/button&gt;
+    &lt;/span&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- Vazio --&gt;
+&lt;div class=&quot;vazio&quot;&gt;
+  &lt;p class=&quot;vazio__titulo&quot;&gt;Sem lançamentos em maio&lt;/p&gt;
+  &lt;p class=&quot;vazio__texto&quot;&gt;Ainda não chegou nenhum extrato deste mês.&lt;/p&gt;
+  &lt;a class=&quot;link-botao&quot; href=&quot;#/atualizar&quot;&gt;Atualizar dados&lt;/a&gt;
+&lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Barra de desfazer</h3>
+<p class="vt-nota">Aparece logo depois de apagar, importar ou salvar, com o botão "Desfazer". Some sozinha depois de alguns segundos. No celular, pode ficar presa embaixo da tela.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="desfazer" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/></svg><span>Lançamento “Mercado do bairro” apagado.</span><button type="button" class="botao botao--discreto">Desfazer</button></div><figcaption>Depois de apagar</figcaption></figure><figure class="vt-estado"><div class="desfazer" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.2 9.5"/></svg><span>Importados 42 lançamentos.</span><button type="button" class="botao botao--discreto demo-foco">Desfazer</button></div><figcaption>Com foco no Desfazer</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Depois de toda ação que muda dados: apagar, importar, salvar.</li><li>Com a mensagem dizendo exatamente o que aconteceu.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para avisos que precisam ficar na tela: use o aviso.</li><li>Para pedir confirmação antes: desfazer depois é melhor que perguntar antes.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;desfazer&quot; role=&quot;status&quot;&gt;
+  &lt;svg …círculo com visto…&gt;&lt;/svg&gt;
+  &lt;span&gt;Lançamento “Mercado do bairro” apagado.&lt;/span&gt;
+  &lt;button type=&quot;button&quot; class=&quot;botao botao--discreto&quot;&gt;Desfazer&lt;/button&gt;
+&lt;/div&gt;
+&lt;!-- Presa embaixo da tela: class=&quot;desfazer desfazer--flutuante&quot; --&gt;</code></pre></details>
+</div>
+</section>
 <section class="vt-secao" id="telas" aria-labelledby="t-telas"><h2 id="t-telas">Telas</h2><p class="vt-em-breve">Em construção.</p></section>
 </main>
 </div>

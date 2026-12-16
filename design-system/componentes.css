@@ -513,3 +513,104 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   .coluna__valor, .coluna--negativa .coluna__valor, .coluna--sem-dados .coluna__valor { position: static; grid-column: 3; text-align: right; }
   .coluna__mes { position: static; grid-column: 1; grid-row: 1; text-align: left; }
 }
+
+/* ===================================================================
+   LINHA COM DETALHES
+   Um resumo numa linha (ex.: um mês dos próximos 6) que abre para
+   mostrar os detalhes. Funciona sem JavaScript (é um <details>).
+   =================================================================== */
+.linhas { display: grid; border-top: 1px solid var(--borda); }
+.linha-detalhe { border-bottom: 1px solid var(--borda); }
+.linha-detalhe > summary { display: grid; grid-template-columns: minmax(96px, 0.8fr) minmax(80px, 1fr) auto; align-items: center; gap: var(--espaco-2) var(--espaco-4); min-height: var(--alvo-minimo); padding: var(--espaco-2) var(--espaco-2); border-radius: var(--raio-m); cursor: pointer; list-style: none; }
+.linha-detalhe > summary::-webkit-details-marker { display: none; }
+.linha-detalhe > summary:hover { background: var(--superficie-2); }
+.linha-detalhe > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.linha-detalhe__titulo { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: var(--peso-forte); }
+.linha-detalhe__titulo::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: rotate(-45deg); transition: transform .15s; }
+.linha-detalhe[open] .linha-detalhe__titulo::before { transform: rotate(45deg); }
+.linha-detalhe__resumo { text-align: right; color: var(--texto-suave); font-size: var(--fonte-p); }
+.linha-detalhe__resumo b { color: var(--texto); font-size: var(--fonte-m); }
+.linha-detalhe__corpo { padding: 0 var(--espaco-2) var(--espaco-3) calc(var(--espaco-2) + 7px + var(--espaco-2)); }
+.linha-detalhe .medidor__trilho { height: 10px; }
+@media (max-width: 600px) {
+  .linha-detalhe > summary { grid-template-columns: auto minmax(0, 1fr); }
+  .linha-detalhe__resumo { min-width: 0; }
+  .linha-detalhe > summary .medidor__trilho { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ===================================================================
+   TABELA
+   Números à direita e com algarismos de mesma largura.
+   tabela--empilha: no celular, cada linha vira um bloco e cada célula
+   mostra o nome da coluna (vem de data-rotulo).
+   =================================================================== */
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: var(--fonte-m); }
+.tabela caption { text-align: left; padding-bottom: var(--espaco-2); font-weight: var(--peso-forte); }
+.tabela th, .tabela td { padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }
+.tabela th { font-size: var(--fonte-p); font-weight: var(--peso-medio); color: var(--texto-suave); border-bottom: var(--borda-largura) solid var(--borda-forte); }
+.tabela tfoot td, .tabela tfoot th { font-weight: var(--peso-forte); color: var(--texto); border-bottom: 0; border-top: var(--borda-largura) solid var(--borda-forte); }
+.tabela .tabela__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabela tbody tr:hover { background: var(--superficie-2); }
+.tabela__banco { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+@media (max-width: 600px) {
+  .tabela--empilha thead { display: none; }
+  .tabela--empilha tr { display: grid; padding: var(--espaco-2) 0; border-bottom: 1px solid var(--borda); }
+  .tabela--empilha td, .tabela--empilha tfoot th { display: flex; justify-content: space-between; gap: var(--espaco-3); padding: 2px 0; border: 0; }
+  .tabela--empilha td::before { content: attr(data-rotulo); color: var(--texto-suave); font-size: var(--fonte-p); font-weight: var(--peso-normal); }
+  .tabela--empilha .tabela__num { text-align: right; }
+  .tabela--empilha tfoot tr { border-top: var(--borda-largura) solid var(--borda-forte); border-bottom: 0; }
+}
+
+/* ===================================================================
+   LISTA DE LANÇAMENTOS
+   Cada lançamento numa linha: banco, descrição, data e categoria,
+   valor e as ações (editar, apagar) como botões só com ícone.
+   =================================================================== */
+.lancamentos { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--borda); }
+.lancamento { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--espaco-1) var(--espaco-3); padding: var(--espaco-2) var(--espaco-1) var(--espaco-2) var(--espaco-2); border-bottom: 1px solid var(--borda); }
+.lancamento:hover { background: var(--superficie-2); }
+.lancamento__texto { display: grid; gap: 2px; min-width: 0; }
+.lancamento__descricao { font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lancamento__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); font-size: var(--fonte-p); color: var(--texto-suave); }
+.lancamento__valor { font-weight: var(--peso-forte); text-align: right; }
+.lancamento__acoes { display: flex; gap: 0; }
+.lancamento__acoes .botao--icone { --b-texto: var(--texto-suave); }
+@media (max-width: 600px) {
+  /* No celular: a descrição ganha a linha toda; valor e ações vão para a linha de baixo. */
+  .lancamento { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .lancamento__texto { grid-column: 2 / -1; }
+  .lancamento__descricao { white-space: normal; }
+  .lancamento__valor { grid-column: 2; grid-row: 2; text-align: left; }
+  .lancamento__acoes { grid-column: 3; grid-row: 2; justify-content: flex-end; }
+}
+
+/* ===================================================================
+   VAZIO
+   O que aparece quando não há dados: diz o que falta e o que fazer.
+   Tracejado, como tudo que ainda não tem comprovante.
+   =================================================================== */
+.vazio { box-sizing: border-box; display: grid; justify-items: start; gap: var(--espaco-1); padding: var(--espaco-4) var(--espaco-5); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-g); color: var(--texto-suave); }
+.vazio__titulo { margin: 0; font-weight: var(--peso-forte); color: var(--texto); }
+.vazio__texto { margin: 0; font-size: var(--fonte-p); }
+
+/* ===================================================================
+   BARRA DE DESFAZER
+   Aparece logo depois de apagar ou salvar, com o botão "Desfazer".
+   role="status": quem usa leitor de tela ouve a mensagem.
+   desfazer--flutuante: presa embaixo da tela (bom no celular).
+   =================================================================== */
+.desfazer { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--espaco-2) var(--espaco-3); max-width: 100%; padding: var(--espaco-1) var(--espaco-1) var(--espaco-1) var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); font-size: var(--fonte-m); }
+.desfazer svg { flex: none; width: 20px; height: 20px; }
+.desfazer > span { flex: 1 1 auto; min-width: 0; }
+.desfazer .botao { flex: none; }
+/* No celular: ícone e mensagem em cima, o botão embaixo da mensagem. */
+@media (max-width: 600px) {
+  .desfazer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--espaco-2); padding: var(--espaco-2) var(--espaco-2) var(--espaco-1) var(--espaco-4); border-radius: var(--raio-g); }
+  .desfazer .botao { grid-column: 2; justify-self: start; margin-left: calc(var(--espaco-3) * -1); }
+}
+.desfazer .botao--discreto { --b-texto: var(--texto-inverso); --b-hover: var(--superficie-inversa-hover); text-decoration: underline; text-underline-offset: 0.15em; }
+.desfazer .botao:focus-visible { outline-color: var(--foco-inverso); }
+.desfazer--flutuante { position: fixed; left: 50%; bottom: var(--espaco-4); transform: translateX(-50%); z-index: 10; width: max-content; max-width: calc(100% - var(--espaco-6)); }
+
+@media (prefers-reduced-motion: reduce) { .linha-detalhe__titulo::before { transition: none; } }

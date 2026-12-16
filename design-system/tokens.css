@@ -114,6 +114,8 @@
   --borda: var(--neutro-200);         /* divisórias e bordas suaves */
   --borda-forte: var(--neutro-500);   /* bordas de campos e controles (3:1) */
   --borda-hover: var(--neutro-700);     /* borda de campo com o mouse em cima */
+  --superficie-inversa: var(--neutro-900);       /* barra escura (desfazer) */
+  --superficie-inversa-hover: var(--neutro-800);
 
   /* Texto */
   --texto: var(--neutro-900);         /* texto principal */
@@ -130,6 +132,7 @@
   --acao-hover: var(--rosa-800);      /* botão principal com o mouse em cima */
   --acao-suave: var(--rosa-100);      /* fundo suave ligado à ação principal */
   --foco: var(--rosa-600);            /* anel do foco do teclado */
+  --foco-inverso: var(--rosa-300);         /* anel de foco sobre a superfície inversa */
   --selecionado: var(--lilas-800);         /* item escolhido no alternador e na navegação */
   --selecionado-suave: var(--lilas-100);
 
