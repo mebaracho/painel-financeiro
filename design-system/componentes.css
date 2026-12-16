@@ -637,21 +637,36 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 
 /* ===================================================================
    BARRA DE DESFAZER
-   Aparece logo depois de apagar ou salvar, com o botão "Desfazer".
+   Aparece logo depois de apagar, importar ou salvar. Diz o que aconteceu
+   (título e detalhe), tem o botão "Desfazer" e o "x" para fechar.
+   A linha rosa embaixo mostra o tempo até a barra sumir (--duracao); ela
+   para quando o mouse ou o teclado estão na barra.
    role="status": quem usa leitor de tela ouve a mensagem.
    desfazer--flutuante: presa embaixo da tela (bom no celular).
+   desfazer--parado: a linha do tempo fica parada em --resta (0 a 1).
    =================================================================== */
-.desfazer { box-sizing: border-box; display: inline-flex; align-items: center; gap: var(--espaco-2) var(--espaco-3); max-width: 100%; padding: var(--espaco-1) var(--espaco-1) var(--espaco-1) var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
-.desfazer svg { flex: none; width: 20px; height: 20px; }
-.desfazer > span { flex: 1 1 auto; min-width: 0; }
-.desfazer .botao { flex: none; }
-/* No celular: ícone e mensagem em cima, o botão embaixo da mensagem. */
-@media (max-width: 600px) {
-  .desfazer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--espaco-2); padding: var(--espaco-2) var(--espaco-2) var(--espaco-1) var(--espaco-4); border-radius: var(--raio-g); }
-  .desfazer .botao { grid-column: 2; justify-self: start; margin-left: calc(var(--espaco-3) * -1); }
-}
-.desfazer .botao--discreto { --b-texto: var(--texto-inverso); --b-hover: var(--superficie-inversa-hover); text-decoration: underline; text-underline-offset: 0.15em; }
+.desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-3); overflow: hidden; border-radius: var(--raio-g); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); }
+.desfazer__icone { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--raio-pilula); background: var(--fill-verde); color: var(--fill-verde-texto); }
+.desfazer__icone svg { width: 20px; height: 20px; }
+.desfazer__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.desfazer__titulo { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-forte); }
+.desfazer__detalhe { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-inverso-suave); overflow-wrap: anywhere; }
+.desfazer__acao { flex: none; margin-left: var(--espaco-2); }
+.desfazer__fechar { flex: none; --b-fundo: transparent; --b-borda: transparent; --b-texto: var(--texto-inverso); --b-hover: var(--superficie-inversa-hover); }
 .desfazer .botao:focus-visible { outline-color: var(--foco-inverso); }
-.desfazer--flutuante { position: fixed; left: 50%; bottom: var(--espaco-4); transform: translateX(-50%); z-index: 10; width: max-content; max-width: calc(100% - var(--espaco-6)); }
+.desfazer__tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--superficie-inversa-destaque); transform-origin: left center; animation: desfazer-tempo var(--duracao) linear forwards; }
+.desfazer:hover .desfazer__tempo, .desfazer:focus-within .desfazer__tempo { animation-play-state: paused; }
+.desfazer--parado .desfazer__tempo { animation: none; transform: scaleX(var(--resta, 1)); }
+@keyframes desfazer-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* No celular: ícone, texto e "x" em cima; o botão "Desfazer" embaixo do texto. */
+@media (max-width: 600px) {
+  .desfazer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--espaco-2) var(--espaco-3); align-items: start; padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-3); }
+  .desfazer__icone { grid-column: 1; grid-row: 1; }
+  .desfazer__texto { grid-column: 2; grid-row: 1; align-self: center; }
+  .desfazer__fechar { grid-column: 3; grid-row: 1; }
+  .desfazer__acao { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; }
+}
+.desfazer--flutuante { position: fixed; left: 50%; bottom: var(--espaco-4); transform: translateX(-50%); z-index: 10; width: min(580px, calc(100% - var(--espaco-6))); }
+@media (prefers-reduced-motion: reduce) { .desfazer__tempo { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { .linha-detalhe__titulo::before { transition: none; } }

@@ -119,11 +119,13 @@
   --borda-hover: var(--neutro-700);     /* borda de campo com o mouse em cima */
   --superficie-inversa: var(--neutro-900);       /* barra escura (desfazer) */
   --superficie-inversa-hover: var(--neutro-800);
+  --superficie-inversa-destaque: var(--rosa-300);  /* linha do tempo na barra de desfazer */
 
   /* Texto */
   --texto: var(--neutro-900);         /* texto principal */
   --texto-suave: var(--neutro-700);   /* legendas e apoio */
   --texto-inverso: var(--neutro-50);  /* texto sobre fundos escuros */
+  --texto-inverso-suave: var(--neutro-300);  /* texto secundário sobre fundos escuros */
   --texto-sobre-acao: var(--branco);  /* texto dentro do botão principal */
   --link: var(--rosa-700);            /* links no meio do texto */
 
