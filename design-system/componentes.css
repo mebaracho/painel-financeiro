@@ -614,6 +614,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .lancamento__texto { display: grid; gap: 2px; min-width: 0; }
 .lancamento__descricao { font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lancamento__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.lancamento__categoria { display: flex; margin-top: var(--espaco-1); }
+.lancamento > .marca-banco { align-self: start; margin-top: calc((var(--tipo-corpo-linha) - 14px) / 2); }
 .lancamento__valor { font-weight: var(--peso-forte); text-align: right; }
 .lancamento__acoes { display: flex; gap: 0; }
 .lancamento__acoes .botao--icone { --b-texto: var(--texto-suave); }
