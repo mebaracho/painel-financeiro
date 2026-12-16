@@ -35,10 +35,10 @@
    - .tipo-suave: texto de apoio, na cor suave (não muda o tamanho).
    - .tipo-medida: limita a largura do parágrafo para a leitura não cansar.
    ===================================================================== */
-.tipo-destaque { font-size: var(--tipo-destaque); line-height: var(--tipo-destaque-linha); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); font-variant-numeric: tabular-nums; }
-.tipo-titulo-1 { font-size: var(--tipo-titulo-1); line-height: var(--tipo-titulo-1-linha); font-weight: var(--tipo-titulo-1-peso); letter-spacing: var(--tipo-titulo-1-espaco); }
-.tipo-titulo-2 { font-size: var(--tipo-titulo-2); line-height: var(--tipo-titulo-2-linha); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); }
-.tipo-titulo-3 { font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); letter-spacing: var(--tipo-titulo-3-espaco); }
+.tipo-destaque { font-family: var(--tipo-destaque-fonte); font-size: var(--tipo-destaque); line-height: var(--tipo-destaque-linha); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); font-variant-numeric: tabular-nums; }
+.tipo-titulo-1 { font-family: var(--tipo-titulo-1-fonte); font-size: var(--tipo-titulo-1); line-height: var(--tipo-titulo-1-linha); font-weight: var(--tipo-titulo-1-peso); letter-spacing: var(--tipo-titulo-1-espaco); }
+.tipo-titulo-2 { font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); line-height: var(--tipo-titulo-2-linha); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); }
+.tipo-titulo-3 { font-family: var(--tipo-titulo-3-fonte); font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); letter-spacing: var(--tipo-titulo-3-espaco); }
 .tipo-grande { font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); font-weight: var(--peso-normal); }
 .tipo-corpo { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-normal); }
 .tipo-pequeno { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-normal); }
@@ -335,7 +335,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    =================================================================== */
 .cartao { display: grid; gap: var(--espaco-4); padding: var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); background: var(--superficie); min-width: 0; }
 .cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
-.cartao__titulo { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); }
+.cartao__titulo { margin: 0; font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); }
 .cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
 .cartao__corpo > p { margin: 0; }
 
@@ -373,7 +373,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    aria-current="page": fica lilás, em negrito e com um traço.
    =================================================================== */
 .navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); }
-.navegacao__marca { padding: 0 var(--espaco-3); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); color: var(--texto); }
+.navegacao__marca { padding: 0 var(--espaco-3); font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); color: var(--texto); }
 .navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
 .navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-m); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
 .navegacao__item svg { flex: none; width: 22px; height: 22px; }
@@ -433,8 +433,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    =================================================================== */
 .destaque { display: grid; justify-items: start; gap: var(--espaco-1); margin: 0; }
 .destaque__rotulo { margin: 0; font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); font-weight: var(--peso-medio); color: var(--texto-suave); }
-.destaque__valor { margin: 0; font-size: var(--tipo-destaque); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); line-height: var(--tipo-destaque-linha); }
-.destaque__valor.valor--sem-dados { font-size: var(--tipo-titulo-2); letter-spacing: 0; line-height: var(--tipo-titulo-2-linha); padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-m); }
+.destaque__valor { margin: 0; font-family: var(--tipo-destaque-fonte); font-size: var(--tipo-destaque); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); line-height: var(--tipo-destaque-linha); }
+.destaque__valor.valor--sem-dados { font-family: var(--fonte-texto); font-weight: var(--peso-forte); font-size: var(--tipo-titulo-2); letter-spacing: 0; line-height: var(--tipo-titulo-2-linha); padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-m); }
 .destaque__nota { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); color: var(--texto-suave); }
 
 /* ===================================================================

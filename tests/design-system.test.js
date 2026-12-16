@@ -46,13 +46,20 @@ for (const [largura, altura] of [[1280, 900], [390, 800]]) {
       }
     });
 
-    it("cabe na largura da tela e carrega a fonte Figtree", async () => {
+    it("cabe na largura da tela e carrega as fontes de título e de texto", async () => {
       const { page } = await abrirVitrine(largura, altura);
       try {
         const largo = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.ok(largo <= largura, `a página passa da largura da tela: ${largo}px`);
-        const fonte = await page.evaluate(() => document.fonts.check("16px Figtree"));
-        assert.ok(fonte, "a fonte Figtree não carregou");
+        // Confere que o arquivo de cada fonte chegou de verdade (status "loaded"),
+        // e não só que o nome existe.
+        const carregadas = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+        });
+        for (const nome of ["Bricolage Grotesque", "Nunito"]) {
+          assert.ok(carregadas.includes(nome), `a fonte ${nome} não carregou`);
+        }
       } finally {
         await page.close();
       }

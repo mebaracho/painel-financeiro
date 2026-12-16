@@ -64,17 +64,17 @@ Funciona em dois níveis, como as cores.
 
 **Estilos.** O nome do trabalho de cada texto. É o que os componentes usam:
 
-| Estilo | Tamanho / entrelinha | Peso | Para quê |
-|---|---|---|---|
-| `--tipo-destaque` | 48 a 80px / 1 | 700 | O número mais importante da tela |
-| `--tipo-titulo-1` | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
-| `--tipo-titulo-2` | 24 / 32px | 600 | Título de cartão (h2) |
-| `--tipo-titulo-3` | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
-| `--tipo-grande` | 20 / 28px | 400 | Texto de abertura |
-| `--tipo-corpo` | 16 / 24px | 400 | Texto corrido, campos e botões |
-| `--tipo-pequeno` | 14 / 20px | 400 | Notas, legendas, selos e datas |
+| Estilo | Fonte | Tamanho / entrelinha | Peso | Para quê |
+|---|---|---|---|---|
+| `--tipo-destaque` | Bricolage Grotesque | 48 a 80px / 1,05 | 700 | O número mais importante da tela |
+| `--tipo-titulo-1` | Bricolage Grotesque | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
+| `--tipo-titulo-2` | Bricolage Grotesque | 24 / 32px | 700 | Título de cartão (h2) e o nome "grana" |
+| `--tipo-titulo-3` | Nunito | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
+| `--tipo-grande` | Nunito | 20 / 28px | 400 | Texto de abertura |
+| `--tipo-corpo` | Nunito | 16 / 24px | 400 | Texto corrido, campos e botões |
+| `--tipo-pequeno` | Nunito | 14 / 20px | 400 | Notas, legendas, selos e datas |
 
-Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
 
 ### 5. Ícones
 Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
@@ -93,13 +93,21 @@ Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os
 - Quem liga "reduzir movimento" no aparelho não vê animações.
 - Só existe tema claro, de propósito.
 
-## Como trocar a fonte
+## Fontes
 
-A fonte fica num token só. Troque a linha `--fonte` em `tokens.css` e, se a fonte nova for um arquivo, o `@font-face` logo acima dela:
+São duas, as duas gratuitas e com licença livre (SIL Open Font License). Os arquivos ficam em `../fonts/`, com a licença de cada uma:
+
+- **Bricolage Grotesque** nos títulos: o título da tela, os títulos de cartão, o número em destaque e o nome "grana".
+- **Nunito** em todo o resto: texto, botões, campos, selos e valores. Ela tem algarismos de mesma largura, então os valores em reais se alinham nas listas.
+
+Cada estilo de texto diz qual fonte usa (`--tipo-titulo-2-fonte`, por exemplo). Para trocar uma fonte, mude a linha dela em `tokens.css` e, se for um arquivo novo, o `@font-face` no começo do arquivo:
 
 ```css
---fonte: Figtree, system-ui, sans-serif;
+--fonte-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+--fonte-texto: Nunito, system-ui, sans-serif;
 ```
+
+Uma fonte de texto nova precisa ter algarismos de mesma largura e licença que permita uso em site, porque o repositório é público.
 
 ## O que o painel usa hoje e o que muda
 
