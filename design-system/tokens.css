@@ -136,8 +136,8 @@
   --acao-suave: var(--rosa-100);      /* fundo suave ligado à ação principal */
   --foco: var(--rosa-600);            /* anel do foco do teclado */
   --foco-inverso: var(--rosa-300);         /* anel de foco sobre a superfície inversa */
-  --selecionado: var(--lilas-800);         /* item escolhido no alternador e na navegação */
-  --selecionado-suave: var(--lilas-100);
+  --selecionado: var(--rosa-800);           /* item escolhido no alternador e na navegação */
+  --selecionado-suave: var(--rosa-100);
 
   /* Preenchimentos (fills): qualquer matiz pode preencher botões, selos e cartões.
      A cor é livre; o significado (perigo, aviso, sucesso, info) vem sempre do ícone e da palavra.

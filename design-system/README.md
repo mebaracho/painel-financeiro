@@ -29,8 +29,8 @@ Na pasta do projeto, rode `python3 -m http.server` e abra `localhost:8000/design
 São 7 matizes, cada uma com 10 passos, do 50 (quase branco) ao 900 (quase preto):
 
 - **neutro:** fundo, superfícies, texto e bordas;
-- **rosa:** a marca e a ação principal;
-- **lilás:** a segunda cor da marca, usada no que está selecionado;
+- **rosa:** a marca, a ação principal e o que está selecionado;
+- **lilás:** a segunda cor da marca, para destaques e ilustrações;
 - **coral:** perigo;
 - **amarelo:** aviso;
 - **verde:** sucesso;
