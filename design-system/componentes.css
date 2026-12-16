@@ -422,7 +422,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .valor--negativo { color: var(--perigo-texto); }
 .valor--previsto::after { content: "*"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
-.valor--sem-dados { color: var(--texto-suave); font-weight: var(--peso-medio); font-variant-numeric: normal; }
+/* Sem dados: uma pílula tracejada e menor, para nunca parecer um valor. */
+.valor--sem-dados { display: inline-block; box-sizing: border-box; padding: 1px var(--espaco-3); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-pilula); color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); font-variant-numeric: normal; }
 .nota-previsto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .nota-previsto::before { content: "* "; color: var(--info-texto); font-weight: var(--peso-forte); }
 
@@ -446,11 +447,14 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .numeros__item { display: grid; align-content: start; gap: 2px; padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
 .numeros__rotulo { font-size: var(--tipo-pequeno); color: var(--texto-suave); line-height: var(--tipo-pequeno-linha); }
 .numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
+/* Sem dados: a pílula tracejada no tamanho do texto, centrada na altura do número. */
+.numeros__valor.valor--sem-dados { justify-self: start; align-self: center; margin: var(--espaco-1) 0; padding: var(--espaco-1) var(--espaco-3); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); letter-spacing: 0; }
 .numeros__nota { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 @media (max-width: 600px) {
   .numeros { grid-template-columns: minmax(0, 1fr); gap: var(--espaco-2); }
   .numeros__item { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--espaco-3); }
   .numeros__valor { text-align: right; font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); }
+  .numeros__valor.valor--sem-dados { justify-self: end; margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
   .numeros__nota { grid-column: 1 / -1; }
 }
 
