@@ -4,6 +4,7 @@ Esta pasta reúne as cores, a fonte, os espaços e os componentes do painel, num
 
 | Arquivo | O que tem |
 |---|---|
+| `icones/` | Os ícones Lucide usados, um arquivo SVG por ícone, e a licença. |
 | `tokens.css` | As escalas de cor, os papéis de cada cor, a escala tipográfica e os estilos de texto, os espaços, os raios e as medidas fixas. |
 | `componentes.css` | Os componentes: botões, links, campos, avisos, selos, cartão, navegação, seletor de período e alternador. |
 | `index.html` | A vitrine, que mostra cada componente em todas as variações e estados, com "quando usar", "quando não usar" e o código para copiar. |
@@ -74,6 +75,14 @@ Funciona em dois níveis, como as cores.
 | `--tipo-pequeno` | 14 / 20px | 400 | Notas, legendas, selos e datas |
 
 Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+
+### 5. Ícones
+Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
+
+- **No HTML:** copie o `<svg>` do arquivo, sem `width` e `height`, com `aria-hidden="true"` e `data-icone="<nome>"`. Botão só com ícone leva o nome em `aria-label`.
+- **Tamanho:** 16px em selos, 20px em botões e campos, 24px em avisos e no menu. O traço é sempre 2, e a cor vem do texto (`currentColor`).
+- **No CSS:** setas e vistos que não estão no HTML (seleção, caixa de marcar, linhas que abrem, ajuda) usam o mesmo ícone como máscara: `--icone-chevron-baixo`, `--icone-chevron-direita`, `--icone-visto` e `--icone-ajuda`, no começo de `componentes.css`.
+- **Ícone novo:** baixe o SVG do site da Lucide para `icones/`. Nunca desenhe à mão. O teste confere que todo ícone da vitrine é um arquivo dessa pasta, sem mudanças.
 
 ### Regras que todo componente segue
 - Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.

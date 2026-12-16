@@ -5,6 +5,25 @@
    e estado desabilitado com contraste. */
 
 /* =====================================================================
+   ÍCONES
+   Todos os ícones vêm da Lucide (lucide.dev, licença ISC, ver icones/LICENSE).
+   Os arquivos originais dos ícones usados ficam em design-system/icones/.
+   - No HTML: copie o <svg> do arquivo, sem width e height, com
+     aria-hidden="true" quando há texto ao lado. Botão só com ícone
+     precisa de aria-label. A cor vem do texto (currentColor).
+   - Tamanhos: 16px em selos, 20px em botões, 24px em avisos e no menu.
+   - Traço sempre 2 (o padrão da Lucide). Não desenhe ícone à mão.
+   Os ícones abaixo são usados dentro do CSS (como máscara, pintados com
+   a cor do token), para setas e vistos que não estão no HTML.
+   ===================================================================== */
+:root {
+  --icone-chevron-baixo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icone-chevron-direita: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  --icone-visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --icone-ajuda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+
+/* =====================================================================
    TIPOGRAFIA
    Uma classe para cada estilo de texto de tokens.css. Use no elemento
    certo para a hierarquia (h1, h2, h3, p) e a classe para o visual:
@@ -190,8 +209,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 /* Seleção: a seta é desenhada com a cor do texto, sem imagem. */
 .controle-selecao { position: relative; display: block; }
 .controle-selecao .controle { appearance: none; padding-right: calc(var(--espaco-3) + 24px); cursor: pointer; }
-.controle-selecao::after { content: ""; position: absolute; right: calc(var(--espaco-3) + 4px); top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-.controle-selecao:has(.controle:disabled)::after { border-color: var(--texto-suave); }
+.controle-selecao::after { content: ""; position: absolute; right: var(--espaco-3); top: 50%; width: 20px; height: 20px; background: var(--texto); -webkit-mask: var(--icone-chevron-baixo) center / contain no-repeat; mask: var(--icone-chevron-baixo) center / contain no-repeat; transform: translateY(-50%); pointer-events: none; }
+.controle-selecao:has(.controle:disabled)::after { background: var(--texto-suave); }
 
 /* Campo com sugestão: o valor sugerido aparece ao lado, nunca dentro do campo. */
 .campo__sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); padding: 0 0 0 var(--espaco-3); border: var(--borda-largura) dashed var(--info-borda); border-radius: var(--raio-m); background: var(--info-fundo); color: var(--info-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
@@ -205,7 +224,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .marcar input { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-p); background: var(--superficie); cursor: pointer; transition: background-color .15s, border-color .15s; }
 .marcar:hover input { border-color: var(--borda-hover); }
 .marcar input:checked { background: var(--acao); border-color: var(--acao); }
-.marcar input:checked::after { content: ""; position: absolute; left: 7px; top: 2px; width: 6px; height: 12px; border-right: 2.5px solid var(--texto-sobre-acao); border-bottom: 2.5px solid var(--texto-sobre-acao); transform: rotate(45deg); }
+.marcar input:checked::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: var(--texto-sobre-acao); -webkit-mask: var(--icone-visto) center / contain no-repeat; mask: var(--icone-visto) center / contain no-repeat; }
 .marcar input:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .marcar input:disabled { background: var(--superficie-2); border-style: dashed; cursor: not-allowed; }
 .marcar input:checked:disabled { background: var(--texto-suave); border-color: var(--texto-suave); border-style: solid; }
@@ -267,8 +286,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .avisos-mais { border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
 .avisos-mais__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-minimo); padding: var(--espaco-1) var(--espaco-4); border-radius: var(--raio-g); cursor: pointer; font-weight: var(--peso-forte); list-style: none; }
 .avisos-mais__resumo::-webkit-details-marker { display: none; }
-.avisos-mais__resumo::before { content: ""; flex: none; width: 7px; height: 7px; margin-right: var(--espaco-1); border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: rotate(-45deg); transition: transform .15s; }
-.avisos-mais[open] > .avisos-mais__resumo::before { transform: rotate(45deg); }
+.avisos-mais__resumo::before { content: ""; flex: none; width: 20px; height: 20px; margin-right: var(--espaco-1); background: var(--texto); -webkit-mask: var(--icone-chevron-direita) center / contain no-repeat; mask: var(--icone-chevron-direita) center / contain no-repeat; transition: transform .15s; }
+.avisos-mais[open] > .avisos-mais__resumo::before { transform: rotate(90deg); }
 .avisos-mais__resumo:hover { background: var(--superficie-2); }
 .avisos-mais__resumo:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .avisos-mais__lista { display: grid; gap: var(--espaco-2); padding: 0 var(--espaco-3) var(--espaco-3); }
@@ -328,7 +347,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .ajuda { position: relative; flex: none; }
 .ajuda > summary { display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-minimo); height: var(--alvo-minimo); border-radius: 50%; cursor: pointer; list-style: none; color: var(--texto-suave); transition: background-color .15s; }
 .ajuda > summary::-webkit-details-marker { display: none; }
-.ajuda > summary::before { content: "?"; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: var(--borda-largura) solid var(--borda-forte); border-radius: 50%; font-size: var(--tipo-pequeno); font-weight: var(--peso-forte); line-height: 1; }
+.ajuda > summary::before { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--icone-ajuda) center / contain no-repeat; mask: var(--icone-ajuda) center / contain no-repeat; }
 .ajuda > summary:hover { background: var(--superficie-2); }
 .ajuda > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .ajuda[open] > summary { color: var(--texto); background: var(--superficie-2); }
@@ -467,7 +486,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .medidor__valor { font-weight: var(--peso-forte); }
 .medidor__de { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-normal); color: var(--texto-suave); }
 .medidor__trilho { height: 12px; border-radius: var(--raio-pilula); background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--borda); overflow: hidden; }
-.medidor__barra { --pct: 0%; display: block; width: min(var(--pct), 100%); height: 100%; border-radius: var(--raio-pilula); background: var(--c); }
+.medidor__barra { --pct: 0%; display: block; width: min(var(--pct), 100%); height: 100%; border-radius: var(--raio-pilula); background: var(--c, var(--sucesso-borda)); }  /* sem .medidor em volta (ex.: linha com detalhes), fica verde */
 .medidor__pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--espaco-2); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .medidor--sem-dados .medidor__trilho { background: transparent; box-shadow: none; border: var(--borda-largura) dashed var(--borda-forte); box-sizing: border-box; }
 
@@ -548,11 +567,11 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .linha-detalhe > summary:hover { background: var(--superficie-2); }
 .linha-detalhe > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .linha-detalhe__titulo { display: inline-flex; align-items: center; gap: var(--espaco-2); font-weight: var(--peso-forte); }
-.linha-detalhe__titulo::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--texto); border-bottom: 2px solid var(--texto); transform: rotate(-45deg); transition: transform .15s; }
-.linha-detalhe[open] .linha-detalhe__titulo::before { transform: rotate(45deg); }
+.linha-detalhe__titulo::before { content: ""; flex: none; width: 20px; height: 20px; background: var(--texto); -webkit-mask: var(--icone-chevron-direita) center / contain no-repeat; mask: var(--icone-chevron-direita) center / contain no-repeat; transition: transform .15s; }
+.linha-detalhe[open] .linha-detalhe__titulo::before { transform: rotate(90deg); }
 .linha-detalhe__resumo { text-align: right; color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 .linha-detalhe__resumo b { color: var(--texto); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
-.linha-detalhe__corpo { padding: 0 var(--espaco-2) var(--espaco-3) calc(var(--espaco-2) + 7px + var(--espaco-2)); }
+.linha-detalhe__corpo { padding: 0 var(--espaco-2) var(--espaco-3) calc(var(--espaco-2) + 20px + var(--espaco-2)); }
 .linha-detalhe .medidor__trilho { height: 10px; }
 @media (max-width: 600px) {
   .linha-detalhe > summary { grid-template-columns: auto minmax(0, 1fr); }

@@ -84,3 +84,32 @@ describe("tokens do design system", () => {
     assert.deepEqual(soltas, [], "cor escrita direto no componentes.css");
   });
 });
+
+describe("ícones do design system (Lucide)", () => {
+  const vitrine = fs.readFileSync(path.join(PASTA, "index.html"), "utf8");
+  const pastaIcones = path.join(PASTA, "icones");
+  // O desenho de um arquivo da Lucide, sem espaços entre as tags, para comparar com o que está na vitrine.
+  const desenho = (svg) => svg.replace(/^[\s\S]*?<svg\b[^>]*>|<\/svg>[\s\S]*$/g, "").replace(/>\s+</g, "><").replace(/\s*\/>/g, "/>").trim();
+  const arquivos = Object.fromEntries(
+    fs.readdirSync(pastaIcones).filter((f) => f.endsWith(".svg"))
+      .map((f) => [f.replace(/\.svg$/, ""), desenho(fs.readFileSync(path.join(pastaIcones, f), "utf8"))])
+  );
+
+  it("a pasta de ícones tem a licença da Lucide", () => {
+    assert.ok(fs.existsSync(path.join(pastaIcones, "LICENSE")), "falta design-system/icones/LICENSE");
+  });
+
+  it("todo ícone da vitrine é um arquivo Lucide da pasta icones, sem mudanças no desenho", () => {
+    const svgs = [...vitrine.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/g)].map((m) => m[0]);
+    assert.ok(svgs.length > 0);
+    const problemas = [];
+    for (const svg of svgs) {
+      const nome = (svg.match(/data-icone="([^"]+)"/) || [])[1];
+      if (!nome) { problemas.push("ícone sem data-icone: " + svg.slice(0, 80)); continue; }
+      if (!(nome in arquivos)) { problemas.push("ícone fora da pasta icones: " + nome); continue; }
+      if (desenho(svg) !== arquivos[nome]) problemas.push("desenho diferente do arquivo: " + nome);
+      if (!/stroke-width="2"/.test(svg)) problemas.push("traço diferente de 2: " + nome);
+    }
+    assert.deepEqual(problemas, []);
+  });
+});
