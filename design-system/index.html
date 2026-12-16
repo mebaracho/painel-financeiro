@@ -20,17 +20,17 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 .vt-sumario a { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie); border: var(--borda-largura) solid var(--borda); color: var(--texto); text-decoration: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); }
 .vt-sumario a:hover { border-color: var(--borda-forte); }
 .vt-sumario a:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
-.vt-secao { background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); padding: var(--espaco-5); margin-bottom: var(--espaco-5); scroll-margin-top: var(--espaco-4); }
+.vt-secao { background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); padding: var(--espaco-5); margin-bottom: var(--espaco-5); scroll-margin-top: var(--espaco-4); }
 .vt-secao > p { margin: 0 0 var(--espaco-4); color: var(--texto-suave); max-width: 72ch; }
 .vt-escalas { display: grid; gap: var(--espaco-2); overflow-x: auto; }
 .vt-escala { display: grid; grid-template-columns: 80px repeat(10, minmax(52px, 1fr)); gap: var(--espaco-1); align-items: center; }
 .vt-escala-nome { font-weight: var(--peso-forte); }
-.vt-amostra { height: 52px; border-radius: var(--raio-p); display: flex; align-items: flex-end; padding: var(--espaco-1) var(--espaco-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--neutro-900); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); }
+.vt-amostra { height: 52px; border-radius: var(--raio-detalhe); display: flex; align-items: flex-end; padding: var(--espaco-1) var(--espaco-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--neutro-900); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); }
 .vt-tinta-clara { color: var(--branco); }
 .vt-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espaco-5); }
 .vt-papeis { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
 .vt-papel { display: flex; gap: var(--espaco-3); align-items: center; }
-.vt-papel-cor { flex: none; width: 40px; height: 32px; border-radius: var(--raio-p); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+.vt-papel-cor { flex: none; width: 40px; height: 32px; border-radius: var(--raio-detalhe); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
 .vt-papel code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-forte); }
 .vt-fontes { display: grid; gap: var(--espaco-4); }
 .vt-fonte { display: grid; gap: var(--espaco-1); }
@@ -38,12 +38,12 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 .vt-sub { margin-top: var(--espaco-6) !important; }
 .vt-sub-nota { margin: 0 0 var(--espaco-3); max-width: 72ch; }
 .vt-fills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--espaco-3); }
-.vt-fill { display: grid; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-g); border: var(--borda-largura) solid; }
+.vt-fill { display: grid; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-bloco); border: var(--borda-largura) solid; }
 .vt-fill code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 .vt-comp { border-top: var(--borda-largura) solid var(--borda); padding-top: var(--espaco-5); margin-top: var(--espaco-5); }
 .vt-comp > h3 { margin-bottom: var(--espaco-1); }
 .vt-comp > .vt-nota { margin: 0 0 var(--espaco-4); max-width: 72ch; }
-.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
+.vt-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-bloco); background: var(--fundo); }
 .vt-estado { max-width: 100%; min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
 .vt-estado figcaption { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .vt-frase { margin: 0; max-width: 34ch; }
@@ -51,12 +51,12 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 .vt-regras h4 { margin: 0 0 var(--espaco-1); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
 .vt-regras ul { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); display: grid; gap: var(--espaco-1); }
 .vt-codigo { margin-top: var(--espaco-3); }
-.vt-codigo summary { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); cursor: pointer; font-weight: var(--peso-medio); border-radius: var(--raio-p); }
+.vt-codigo summary { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); cursor: pointer; font-weight: var(--peso-medio); border-radius: var(--raio-detalhe); }
 .vt-codigo summary::before { content: "▸"; display: inline-block; width: 20px; transition: transform 0.15s; }
 .vt-codigo[open] summary::before { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .vt-codigo summary::before { transition: none; } }
 .vt-codigo summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
-.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-m); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); overflow-x: auto; }
+.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-controle); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); overflow-x: auto; }
 /* Estados parados, só para mostrar na vitrine: usam as mesmas variáveis do componente. */
 .botao.demo-hover { background: var(--b-hover); }
 .demo-foco { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
@@ -82,12 +82,25 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 }
 .vt-icones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--espaco-3); width: 100%; }
 .vt-icone { display: grid; justify-items: center; gap: var(--espaco-1); text-align: center; }
-.vt-icone__caixa { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--raio-m); background: var(--superficie); border: 1px solid var(--borda); }
+.vt-icone__caixa { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--raio-controle); background: var(--superficie); border: 1px solid var(--borda); }
 .vt-icone__caixa svg { width: 24px; height: 24px; }
 .vt-icone code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-forte); }
-.vt-icone-tam { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--raio-m); background: var(--superficie); border: 1px solid var(--borda); }
+.vt-icone-tam { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--raio-controle); background: var(--superficie); border: 1px solid var(--borda); }
 .vt-icone-tam svg { width: var(--t); height: var(--t); }
 .vt-em-breve { color: var(--texto-suave); font-style: italic; margin: 0; }
+.vt-esp-escala { display: grid; gap: var(--espaco-2); margin: 0; padding: 0; list-style: none; }
+.vt-esp-passo { display: grid; grid-template-columns: 120px 56px 1fr; align-items: center; gap: var(--espaco-3); }
+.vt-esp-barra { height: 16px; border-radius: var(--raio-marca); background: var(--rosa-300); }
+.vt-raios { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--espaco-5) var(--espaco-4); margin: 0; padding: 0; list-style: none; }
+.vt-raio { display: grid; justify-items: start; align-content: start; gap: var(--espaco-2); }
+.vt-raio__forma { width: 100%; max-width: 96px; height: 72px; border: 2px solid var(--rosa-600); border-radius: var(--r); background: var(--rosa-100); }
+.vt-aninhado { display: inline-block; padding: var(--espaco-4); border-radius: var(--raio-cartao); background: var(--lilas-200); }
+.vt-aninhado__dentro { display: block; width: 220px; height: 64px; border-radius: var(--raio-2); background: var(--superficie); }
+.vt-proximidade { display: grid; gap: var(--respiro-secao); }
+.vt-papeis-esp { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--espaco-4) var(--espaco-5); margin: 0; padding: 0; list-style: none; }
+.vt-papeis-esp li { display: grid; gap: var(--espaco-fio); padding-top: var(--espaco-3); border-top: var(--borda-largura) solid var(--borda); }
+.vt-papeis-esp, .vt-raios { align-self: stretch; }
+.vt-papeis-esp__valor { font-weight: var(--peso-forte); }
 </style>
 </head>
 <body>
@@ -100,7 +113,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 <ol>
 <li><a href="#escalas">Escalas</a></li>
 <li><a href="#papeis">Papéis</a></li>
-<li><a href="#tipografia">Tipografia</a></li>
+<li><a href="#tipografia">Tipografia</a></li><li><a href="#espacos">Espaços e raios</a></li>
 <li><a href="#icones">Ícones</a></li>
 <li><a href="#botoes">Botões e links</a></li>
 <li><a href="#campos">Campos</a></li>
@@ -189,6 +202,33 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 </div>
 </section>
 
+<section class="vt-secao" id="espacos" aria-labelledby="t-espacos">
+<h2 id="t-espacos">Espaços e raios</h2>
+<p>Seguem a mesma ideia das cores: uma <strong>escala</strong> de 4 em 4px e <strong>papéis</strong> com o nome do trabalho. Nenhum componente tem raio ou distância entre itens escrito direto: o teste confere.</p>
+<div class="vt-comp">
+<h3>Escala de espaço</h3>
+<p class="vt-nota">Todo padding, margin e gap sai daqui. O <code>--espaco-fio</code> (2px) é só para partes de gráfico e linhas de texto coladas.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><ol class="vt-esp-escala"><li class="vt-esp-passo"><code>--espaco-fio</code><span class="tipo-pequeno tipo-suave">2px</span><span class="vt-esp-barra" style="width: var(--espaco-fio)"></span></li><li class="vt-esp-passo"><code>--espaco-1</code><span class="tipo-pequeno tipo-suave">4px</span><span class="vt-esp-barra" style="width: var(--espaco-1)"></span></li><li class="vt-esp-passo"><code>--espaco-2</code><span class="tipo-pequeno tipo-suave">8px</span><span class="vt-esp-barra" style="width: var(--espaco-2)"></span></li><li class="vt-esp-passo"><code>--espaco-3</code><span class="tipo-pequeno tipo-suave">12px</span><span class="vt-esp-barra" style="width: var(--espaco-3)"></span></li><li class="vt-esp-passo"><code>--espaco-4</code><span class="tipo-pequeno tipo-suave">16px</span><span class="vt-esp-barra" style="width: var(--espaco-4)"></span></li><li class="vt-esp-passo"><code>--espaco-5</code><span class="tipo-pequeno tipo-suave">24px</span><span class="vt-esp-barra" style="width: var(--espaco-5)"></span></li><li class="vt-esp-passo"><code>--espaco-6</code><span class="tipo-pequeno tipo-suave">32px</span><span class="vt-esp-barra" style="width: var(--espaco-6)"></span></li><li class="vt-esp-passo"><code>--espaco-7</code><span class="tipo-pequeno tipo-suave">48px</span><span class="vt-esp-barra" style="width: var(--espaco-7)"></span></li><li class="vt-esp-passo"><code>--espaco-8</code><span class="tipo-pequeno tipo-suave">64px</span><span class="vt-esp-barra" style="width: var(--espaco-8)"></span></li></ol></figure></div>
+</div>
+<div class="vt-comp">
+<h3>Papéis de espaço</h3>
+<p class="vt-nota">Regra: quanto mais ligadas duas coisas, menor o espaço entre elas. Os três maiores encolhem no celular; os pequenos ficam iguais.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><ul class="vt-papeis-esp"><li><span><code>--respiro-junto</code> <span class="vt-papeis-esp__valor">4px</span></span><span class="tipo-pequeno tipo-suave">ícone e texto, rótulo e ajuda</span></li><li><span><code>--respiro-grupo</code> <span class="vt-papeis-esp__valor">8px</span></span><span class="tipo-pequeno tipo-suave">itens de um grupo: botões lado a lado, selos</span></li><li><span><code>--respiro-interno</code> <span class="vt-papeis-esp__valor">12px</span></span><span class="tipo-pequeno tipo-suave">por dentro de peças pequenas: aviso, item de lista</span></li><li><span><code>--respiro-bloco</code> <span class="vt-papeis-esp__valor">16px</span></span><span class="tipo-pequeno tipo-suave">entre as partes de dentro de um cartão</span></li><li><span><code>--respiro-cartao</code> <span class="vt-papeis-esp__valor">24px · 16px no celular</span></span><span class="tipo-pequeno tipo-suave">por dentro do cartão</span></li><li><span><code>--respiro-secao</code> <span class="vt-papeis-esp__valor">32px · 24px no celular</span></span><span class="tipo-pequeno tipo-suave">entre cartões e seções</span></li><li><span><code>--respiro-tela</code> <span class="vt-papeis-esp__valor">48px · 16px no celular</span></span><span class="tipo-pequeno tipo-suave">borda da tela e topo da página</span></li></ul></figure></div>
+<h3 class="vt-sub">Na prática</h3>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><div class="vt-proximidade">
+<div class="cartao"><h3 class="tipo-titulo-2" style="margin:0">Cartão</h3><p style="margin:0">Por dentro: <code>--respiro-cartao</code>. Entre o título e este texto: <code>--respiro-bloco</code>.</p><div style="display:flex; flex-wrap:wrap; gap: var(--respiro-grupo)"><button class="botao" type="button">Salvar</button><button class="botao botao--neutro" type="button">Cancelar</button></div></div>
+<div class="cartao"><p style="margin:0">Entre um cartão e outro: <code>--respiro-secao</code>. Entre os dois botões acima: <code>--respiro-grupo</code>.</p></div>
+</div></figure></div>
+</div>
+<div class="vt-comp">
+<h3>Raios</h3>
+<p class="vt-nota">Escala de 4 em 4px (<code>--raio-1</code> a <code>--raio-5</code>: 4, 8, 12, 16 e 24px) e a pílula. Os componentes usam os papéis.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><ul class="vt-raios"><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-marca)"></span><code>--raio-marca</code><span class="tipo-pequeno tipo-suave">4px · pontas de barras e amostras de gráfico</span></li><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-detalhe)"></span><code>--raio-detalhe</code><span class="tipo-pequeno tipo-suave">8px · caixa de marcar, esqueleto de texto</span></li><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-controle)"></span><code>--raio-controle</code><span class="tipo-pequeno tipo-suave">12px · campos, colunas, blocos de esqueleto</span></li><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-bloco)"></span><code>--raio-bloco</code><span class="tipo-pequeno tipo-suave">16px · avisos, números, lista vazia, navegação</span></li><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-cartao)"></span><code>--raio-cartao</code><span class="tipo-pequeno tipo-suave">24px · cartões</span></li><li class="vt-raio"><span class="vt-raio__forma" style="--r: var(--raio-pilula)"></span><code>--raio-pilula</code><span class="tipo-pequeno tipo-suave">redondo · botões, selos, alternadores e medidores</span></li></ul></figure></div>
+<h3 class="vt-sub">Raio aninhado</h3>
+<p class="vt-nota">Quando uma peça fica perto da borda de outra (até 16px de distância): raio de dentro = raio de fora − espaço entre as duas, nunca menos que 4px. Aqui: 24px − 16px = 8px. Assim as duas curvas ficam paralelas. Exemplo nos componentes: a barra de navegação do celular tem raio 16px e 4px de respiro, então o item escolhido tem 12px.</p>
+<div class="vt-demo"><figure class="vt-estado"><span class="vt-aninhado"><span class="vt-aninhado__dentro"></span></span><figcaption>fora 24px · espaço 16px · dentro 8px</figcaption></figure></div>
+</div>
+</section>
 <section class="vt-secao" id="icones" aria-labelledby="t-icones">
 <h2 id="t-icones">Ícones</h2>
 <p>Todos os ícones vêm da <strong>Lucide</strong> (lucide.dev), gratuita e com licença livre (ISC). Só os ícones usados entram no projeto, como arquivos SVG na pasta <code>design-system/icones/</code>, sem depender de site externo. O traço é sempre 2 e a cor vem do texto ao redor. Para um ícone novo, baixe o arquivo da Lucide para essa pasta; nunca desenhe à mão.</p>

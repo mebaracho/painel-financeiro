@@ -90,6 +90,15 @@ describe("tokens do design system", () => {
     const soltas = semComentarios.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g) || [];
     assert.deepEqual(soltas, [], "cor escrita direto no componentes.css");
   });
+
+  it("os componentes não têm raio nem distância entre itens soltos: vêm da escala", () => {
+    const semComentarios = componentes.replace(/\/\*[\s\S]*?\*\//g, "");
+    const regras = [...semComentarios.matchAll(/(border-radius|gap|row-gap|column-gap)\s*:\s*([^;}]+)/g)];
+    const soltas = regras
+      .filter(([, , valor]) => /\d+(\.\d+)?(px|rem|em)\b/.test(valor.replace(/var\([^)]*\)/g, "")))
+      .map(([regra]) => regra.trim());
+    assert.deepEqual(soltas, [], "raio ou gap escrito direto no componentes.css: use --raio-* ou --espaco-*");
+  });
 });
 
 describe("ícones do design system (Lucide)", () => {

@@ -274,7 +274,10 @@
   --tipo-pequeno: var(--fonte-14);  /* notas, legendas, selos, datas (o menor permitido) */
   --tipo-pequeno-linha: var(--entrelinha-14);
 
-  /* ---------- 4. Espaços ---------- */
+  /* ---------- 4. Espaços ----------
+     Escala de 4 em 4px. Todo espaço (padding, margin, gap) sai daqui.
+     Quanto mais ligadas duas coisas, menor o espaço entre elas. */
+  --espaco-fio: 2px;  /* só entre partes de um gráfico e linhas de texto coladas */
   --espaco-1: 4px;
   --espaco-2: 8px;
   --espaco-3: 12px;
@@ -282,17 +285,48 @@
   --espaco-5: 24px;
   --espaco-6: 32px;
   --espaco-7: 48px;
+  --espaco-8: 64px;
 
-  /* ---------- 5. Raios ---------- */
-  --raio-p: 8px;        /* detalhes pequenos */
-  --raio-m: 14px;       /* campos */
-  --raio-g: 20px;       /* avisos e blocos internos */
-  --raio-xg: 28px;      /* cartões */
-  --raio-pilula: 999px; /* botões, selos e alternadores */
+  /* Papéis de espaço: o nome do trabalho. Use estes na montagem das telas. */
+  --respiro-junto: var(--espaco-1);   /* ícone e texto, rótulo e ajuda */
+  --respiro-grupo: var(--espaco-2);   /* itens de um mesmo grupo: botões lado a lado, selos */
+  --respiro-interno: var(--espaco-3); /* por dentro de peças pequenas: aviso, item de lista */
+  --respiro-bloco: var(--espaco-4);   /* entre as partes de dentro de um cartão */
+  --respiro-cartao: var(--espaco-5);  /* por dentro do cartão (16px no celular) */
+  --respiro-secao: var(--espaco-6);   /* entre cartões e seções (24px no celular) */
+  --respiro-tela: var(--espaco-7);    /* borda da tela e topo da página (16px no celular) */
+
+  /* ---------- 5. Raios ----------
+     Escala de 4 em 4px, mais a pílula.
+     Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px),
+     raio de dentro = raio de fora - espaço entre as duas (nunca menos que 4px). */
+  --raio-1: 4px;
+  --raio-2: 8px;
+  --raio-3: 12px;
+  --raio-4: 16px;
+  --raio-5: 24px;
+  --raio-pilula: 999px;
+
+  /* Papéis de raio */
+  --raio-marca: var(--raio-1);    /* pontas de barras e amostras de gráfico */
+  --raio-detalhe: var(--raio-2);  /* caixa de marcar, esqueleto de texto */
+  --raio-controle: var(--raio-3); /* campos, colunas, blocos de esqueleto */
+  --raio-bloco: var(--raio-4);    /* avisos, números, lista vazia, navegação */
+  --raio-cartao: var(--raio-5);   /* cartões */
+  /* --raio-pilula também é papel: botões, selos, alternadores e medidores */
 
   /* ---------- 6. Medidas fixas ---------- */
   --alvo-minimo: 44px;  /* nenhum alvo de toque menor que isto */
   --anel-foco: 3px;
   --borda-largura: 1.5px;
   --sombra-flutuante: 0 8px 24px rgb(44 33 30 / 0.1);
+}
+
+/* No celular os espaços grandes encolhem; os pequenos ficam iguais. */
+@media (max-width: 600px) {
+  :root {
+    --respiro-cartao: var(--espaco-4);
+    --respiro-secao: var(--espaco-5);
+    --respiro-tela: var(--espaco-4);
+  }
 }

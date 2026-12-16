@@ -76,7 +76,40 @@ Funciona em dois níveis, como as cores.
 
 Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
 
-### 5. Ícones
+### 5. Espaços e raios
+Os dois seguem a mesma ideia das cores: uma **escala** de 4 em 4px e **papéis** com o nome do trabalho.
+
+| Escala de espaço | Valor |
+|---|---|
+| `--espaco-fio` | 2px (só entre partes de gráfico e linhas de texto coladas) |
+| `--espaco-1` a `--espaco-8` | 4, 8, 12, 16, 24, 32, 48 e 64px |
+
+| Papel de espaço | Passo | Para quê |
+|---|---|---|
+| `--respiro-junto` | 4px | ícone e texto, rótulo e ajuda |
+| `--respiro-grupo` | 8px | itens de um mesmo grupo: botões lado a lado, selos |
+| `--respiro-interno` | 12px | por dentro de peças pequenas: aviso, item de lista |
+| `--respiro-bloco` | 16px | entre as partes de dentro de um cartão |
+| `--respiro-cartao` | 24px (16px no celular) | por dentro do cartão |
+| `--respiro-secao` | 32px (24px no celular) | entre cartões e seções |
+| `--respiro-tela` | 48px (16px no celular) | borda da tela e topo da página |
+
+Regra: quanto mais ligadas duas coisas, menor o espaço entre elas.
+
+| Papel de raio | Valor | Para quê |
+|---|---|---|
+| `--raio-marca` | 4px | pontas de barras e amostras de gráfico |
+| `--raio-detalhe` | 8px | caixa de marcar, esqueleto de texto |
+| `--raio-controle` | 12px | campos, colunas, blocos de esqueleto |
+| `--raio-bloco` | 16px | avisos, números, lista vazia, navegação |
+| `--raio-cartao` | 24px | cartões |
+| `--raio-pilula` | redondo | botões, selos, alternadores e medidores |
+
+Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px), raio de dentro = raio de fora − espaço entre as duas, nunca menos que 4px. Assim as curvas ficam paralelas. Exemplo: a barra de navegação do celular tem raio 16px e 4px de respiro, então o item escolhido tem 12px.
+
+O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
+
+### 6. Ícones
 Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
 
 - **No HTML:** copie o `<svg>` do arquivo, sem `width` e `height`, com `aria-hidden="true"` e `data-icone="<nome>"`. Botão só com ícone leva o nome em `aria-label`.

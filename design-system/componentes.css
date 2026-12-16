@@ -141,7 +141,7 @@
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.15em;
-  border-radius: var(--raio-p);
+  border-radius: var(--raio-detalhe);
 }
 .link:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .link:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
@@ -154,7 +154,7 @@
   min-width: var(--alvo-minimo);
   padding: 0 var(--espaco-1);
   border: 0;
-  border-radius: var(--raio-p);
+  border-radius: var(--raio-detalhe);
   background: none;
   color: var(--link);
   font: inherit;
@@ -187,7 +187,7 @@
   min-height: var(--alvo-minimo);
   padding: 0 var(--espaco-3);
   border: var(--borda-largura) solid var(--borda-forte);
-  border-radius: var(--raio-m);
+  border-radius: var(--raio-controle);
   background: var(--superficie);
   color: var(--texto);
   font: inherit;
@@ -213,7 +213,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .controle-selecao:has(.controle:disabled)::after { background: var(--texto-suave); }
 
 /* Campo com sugestão: o valor sugerido aparece ao lado, nunca dentro do campo. */
-.campo__sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); padding: 0 0 0 var(--espaco-3); border: var(--borda-largura) dashed var(--info-borda); border-radius: var(--raio-m); background: var(--info-fundo); color: var(--info-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
+.campo__sugestao { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-2); padding: 0 0 0 var(--espaco-3); border: var(--borda-largura) dashed var(--info-borda); border-radius: var(--raio-controle); background: var(--info-fundo); color: var(--info-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 .campo__sugestao .link-botao { color: var(--info-texto); font-weight: var(--peso-forte); }
 
 /* ===================================================================
@@ -221,7 +221,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    A linha inteira (caixa + texto) é clicável e tem 44px de altura.
    =================================================================== */
 .marcar { display: inline-flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); cursor: pointer; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); color: var(--texto); }
-.marcar input { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-p); background: var(--superficie); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.marcar input { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-detalhe); background: var(--superficie); cursor: pointer; transition: background-color .15s, border-color .15s; }
 .marcar:hover input { border-color: var(--borda-hover); }
 .marcar input:checked { background: var(--acao); border-color: var(--acao); }
 .marcar input:checked::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: var(--texto-sobre-acao); -webkit-mask: var(--icone-visto) center / contain no-repeat; mask: var(--icone-visto) center / contain no-repeat; }
@@ -234,7 +234,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    GRUPO DE CAMPOS
    Junta campos do mesmo assunto, com um título (legenda) e um contador.
    =================================================================== */
-.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); margin: 0; padding: var(--espaco-4) var(--espaco-5) var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); min-width: 0; }
+.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); margin: 0; padding: var(--espaco-4) var(--espaco-5) var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); min-width: 0; }
 .grupo-campos__legenda { display: flex; align-items: baseline; gap: var(--espaco-2); padding: 0 var(--espaco-1); font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); color: var(--texto); }
 .grupo-campos__contador { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-normal); color: var(--texto-suave); }
 
@@ -253,7 +253,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   display: flex; align-items: flex-start; gap: var(--espaco-3);
   padding: var(--espaco-3) var(--espaco-4);
   border: var(--borda-largura) solid var(--a-borda);
-  border-radius: var(--raio-g);
+  border-radius: var(--raio-bloco);
   background: var(--a-fundo); color: var(--a-texto);
   font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha);
 }
@@ -262,7 +262,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .aviso--sucesso { --a-fundo: var(--sucesso-fundo); --a-borda: var(--sucesso-borda); --a-texto: var(--sucesso-texto); --a-acao: var(--sucesso-acao); --a-acao-hover: var(--sucesso-acao-hover); --a-hover: var(--fill-verde-hover); }
 .aviso--info    { --a-fundo: var(--info-fundo);    --a-borda: var(--info-borda);    --a-texto: var(--info-texto);    --a-acao: var(--info-acao);    --a-acao-hover: var(--info-acao-hover);    --a-hover: var(--fill-azul-hover); }
 .aviso__icone { flex: none; width: 24px; height: 24px; }
-.aviso__corpo { display: grid; justify-items: start; gap: 2px; min-width: 0; padding-top: 1px; }
+.aviso__corpo { display: grid; justify-items: start; gap: var(--espaco-fio); min-width: 0; padding-top: 1px; }
 .aviso__titulo { margin: 0; font-weight: var(--peso-forte); line-height: var(--tipo-corpo-linha); }
 .aviso__nivel { font-weight: var(--peso-forte); }
 .aviso__texto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
@@ -283,8 +283,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 /* Lista de avisos e o agrupador "Mais N avisos".
    Só o grave aparece inteiro; o resto fica guardado no agrupador. */
 .avisos { display: grid; gap: var(--espaco-2); }
-.avisos-mais { border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
-.avisos-mais__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-minimo); padding: var(--espaco-1) var(--espaco-4); border-radius: var(--raio-g); cursor: pointer; font-weight: var(--peso-forte); list-style: none; }
+.avisos-mais { border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); }
+.avisos-mais__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); min-height: var(--alvo-minimo); padding: var(--espaco-1) var(--espaco-4); border-radius: var(--raio-bloco); cursor: pointer; font-weight: var(--peso-forte); list-style: none; }
 .avisos-mais__resumo::-webkit-details-marker { display: none; }
 .avisos-mais__resumo::before { content: ""; flex: none; width: 20px; height: 20px; margin-right: var(--espaco-1); background: var(--texto); -webkit-mask: var(--icone-chevron-direita) center / contain no-repeat; mask: var(--icone-chevron-direita) center / contain no-repeat; transition: transform .15s; }
 .avisos-mais[open] > .avisos-mais__resumo::before { transform: rotate(90deg); }
@@ -301,8 +301,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    =================================================================== */
 .selo {
   --s-fundo: var(--fill-neutro); --s-borda: var(--fill-neutro-borda); --s-texto: var(--fill-neutro-texto);
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px var(--espaco-3);
+  display: inline-flex; align-items: center; gap: var(--respiro-junto);
+  padding: var(--espaco-1) var(--espaco-3);
   border: var(--borda-largura) solid var(--s-borda);
   border-radius: var(--raio-pilula);
   background: var(--s-fundo); color: var(--s-texto);
@@ -310,7 +310,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   white-space: nowrap;
 }
 .selo svg { flex: none; width: 16px; height: 16px; margin-left: -2px; }
-.selo--grande { padding: 6px var(--espaco-4); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
+.selo--grande { padding: var(--espaco-2) var(--espaco-4); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
 .selo--grande svg { width: 18px; height: 18px; }
 .selo--perigo  { --s-fundo: var(--perigo-fundo);  --s-borda: var(--perigo-borda);  --s-texto: var(--perigo-texto); }
 .selo--aviso   { --s-fundo: var(--aviso-fundo);   --s-borda: var(--aviso-borda);   --s-texto: var(--aviso-texto); }
@@ -333,7 +333,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    Se os dados não chegarem, o cartão mostra o erro dentro dele, com
    "Tentar de novo"; enquanto chegam, mostra o esqueleto.
    =================================================================== */
-.cartao { display: grid; gap: var(--espaco-4); padding: var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); background: var(--superficie); min-width: 0; }
+.cartao { display: grid; gap: var(--respiro-bloco); padding: var(--respiro-cartao); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); background: var(--superficie); min-width: 0; }
 .cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
 .cartao__titulo { margin: 0; font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); }
 .cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
@@ -351,7 +351,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .ajuda > summary:hover { background: var(--superficie-2); }
 .ajuda > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .ajuda[open] > summary { color: var(--texto); background: var(--superficie-2); }
-.ajuda__balao { position: absolute; right: 0; top: calc(100% + var(--espaco-1)); z-index: 2; width: min(320px, 80vw); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-m); background: var(--superficie); box-shadow: var(--sombra-flutuante); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
+.ajuda__balao { position: absolute; right: 0; top: calc(100% + var(--espaco-1)); z-index: 2; width: min(320px, 80vw); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-controle); background: var(--superficie); box-shadow: var(--sombra-flutuante); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
 .ajuda__balao p { margin: 0; }
 
 /* ===================================================================
@@ -359,11 +359,11 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    Formas cinza no lugar do conteúdo enquanto ele carrega.
    Quem tem "reduzir movimento" ligado vê as formas paradas.
    =================================================================== */
-.esqueleto { display: block; height: 1em; border-radius: var(--raio-p); background: linear-gradient(90deg, var(--superficie-2) 0%, var(--borda) 50%, var(--superficie-2) 100%) 0 0 / 200% 100%; animation: esqueleto-brilho 1.4s ease-in-out infinite; }
+.esqueleto { display: block; height: 1em; border-radius: var(--raio-detalhe); background: linear-gradient(90deg, var(--superficie-2) 0%, var(--borda) 50%, var(--superficie-2) 100%) 0 0 / 200% 100%; animation: esqueleto-brilho 1.4s ease-in-out infinite; }
 .esqueleto--titulo { width: 40%; height: 28px; }
 .esqueleto--linha { width: 100%; height: 16px; }
 .esqueleto--curta { width: 60%; }
-.esqueleto--bloco { width: 100%; height: 120px; border-radius: var(--raio-m); }
+.esqueleto--bloco { width: 100%; height: 120px; border-radius: var(--raio-controle); }
 @keyframes esqueleto-brilho { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* ===================================================================
@@ -372,19 +372,19 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    no celular vira uma barra embaixo (--barra). A tela atual tem
    aria-current="page": fica lilás, em negrito e com um traço.
    =================================================================== */
-.navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); }
+.navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); }
 .navegacao__marca { padding: 0 var(--espaco-3); font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); color: var(--texto); }
 .navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
-.navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-m); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
+.navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-controle); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
 .navegacao__item svg { flex: none; width: 22px; height: 22px; }
 .navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
 .navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
 .navegacao__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: var(--raio-pilula); background: var(--selecionado); }
-.navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-g); }
+.navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-bloco); }
 .navegacao--barra .navegacao__marca { display: none; }
 .navegacao--barra .navegacao__lista { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
-.navegacao--barra .navegacao__item { flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: var(--espaco-1); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); text-align: center; }
+.navegacao--barra .navegacao__item { flex-direction: column; justify-content: center; gap: var(--espaco-fio); min-height: 56px; padding: var(--espaco-1); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); text-align: center; }
 .navegacao--barra .navegacao__item[aria-current="page"]::before { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 4px; }
 
 /* ===================================================================
@@ -435,7 +435,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .destaque { display: grid; justify-items: start; gap: var(--espaco-1); margin: 0; }
 .destaque__rotulo { margin: 0; font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); font-weight: var(--peso-medio); color: var(--texto-suave); }
 .destaque__valor { margin: 0; font-family: var(--tipo-destaque-fonte); font-size: var(--tipo-destaque); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); line-height: var(--tipo-destaque-linha); }
-.destaque__valor.valor--sem-dados { font-family: var(--fonte-texto); font-weight: var(--peso-forte); font-size: var(--tipo-titulo-2); letter-spacing: 0; line-height: var(--tipo-titulo-2-linha); padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-m); }
+.destaque__valor.valor--sem-dados { font-family: var(--fonte-texto); font-weight: var(--peso-forte); font-size: var(--tipo-titulo-2); letter-spacing: 0; line-height: var(--tipo-titulo-2-linha); padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-controle); }
 .destaque__nota { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); color: var(--texto-suave); }
 
 /* ===================================================================
@@ -444,7 +444,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    No celular, cada um vira uma linha: rótulo à esquerda, valor à direita.
    =================================================================== */
 .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--espaco-3); margin: 0; }
-.numeros__item { display: grid; align-content: start; gap: 2px; padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-g); background: var(--superficie); }
+.numeros__item { display: grid; align-content: start; gap: var(--espaco-fio); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); }
 .numeros__rotulo { font-size: var(--tipo-pequeno); color: var(--texto-suave); line-height: var(--tipo-pequeno-linha); }
 .numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
 /* Sem dados: a pílula tracejada no tamanho do texto, centrada na altura do número. */
@@ -467,7 +467,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .banco--inter     { --banco: var(--banco-inter); }
 .banco--bb        { --banco: var(--banco-bb); }
 .banco--caju      { --banco: var(--banco-caju); }
-.marca-banco { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--banco); }
+.marca-banco { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--banco); }
 .marca-banco--conta, .listrado-conta { background: repeating-linear-gradient(45deg, var(--banco) 0 2.5px, color-mix(in srgb, var(--banco) 25%, transparent) 2.5px 5.5px); box-shadow: inset 0 0 0 1.5px var(--banco); }
 .legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: 0; padding: 0; list-style: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
 .legenda__item { display: inline-flex; align-items: center; gap: var(--espaco-2); }
@@ -505,17 +505,17 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .fluxo__linha { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--espaco-3); }
 .fluxo__rotulo { font-weight: var(--peso-medio); }
 .fluxo__total { font-weight: var(--peso-forte); text-align: right; }
-.fluxo__trilho { display: flex; gap: 2px; height: 28px; }
+.fluxo__trilho { display: flex; gap: var(--espaco-fio); height: 28px; }
 .fluxo__parte { --tam: 0%; flex: 0 1 var(--tam); min-width: 4px; }
 :where(.fluxo__parte) { background: var(--banco); } /* :where deixa as listras (conta e previsto) ganharem */
-.fluxo__parte:first-child { border-radius: 8px 0 0 8px; }
-.fluxo__parte:last-child { border-radius: 0 8px 8px 0; }
-.fluxo__parte:only-child { border-radius: 8px; }
+.fluxo__parte:first-child { border-radius: var(--raio-marca) 0 0 var(--raio-marca); }
+.fluxo__parte:last-child { border-radius: 0 var(--raio-marca) var(--raio-marca) 0; }
+.fluxo__parte:only-child { border-radius: var(--raio-marca); }
 .fluxo__parte--sobrou { --c: var(--grafico-positivo); background: var(--c); }
 /* Faltou: um espaço vazio com borda tracejada, porque é dinheiro que não existe. */
 .fluxo__parte--faltou { --c: var(--perigo-acao); background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
 .fluxo__diferenca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
-.fluxo__amostra { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.fluxo__amostra { flex: none; width: 14px; height: 14px; border-radius: var(--raio-marca); }
 @media (max-width: 600px) {
   .fluxo__linha { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--espaco-1); }
   .fluxo__trilho { grid-column: 1 / -1; grid-row: 2; }
@@ -535,12 +535,12 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .colunas__linha { --y: 0; position: absolute; left: 0; right: 0; bottom: calc(var(--y) * 100%); border-top: 1px dashed var(--grafico-grade); }
 .colunas__linha--zero { border-top: 1.5px solid var(--grafico-zero); }
 .colunas__lista { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.coluna { --v: 0; position: relative; display: block; height: calc(var(--altura) + var(--espaco-6) + var(--espaco-7)); border-radius: var(--raio-m); color: var(--texto); text-decoration: none; }
+.coluna { --v: 0; position: relative; display: block; height: calc(var(--altura) + var(--espaco-6) + var(--espaco-7)); border-radius: var(--raio-controle); color: var(--texto); text-decoration: none; }
 .coluna:hover { background: var(--superficie-2); }
 .coluna:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .coluna__area { position: absolute; left: 0; right: 0; top: var(--espaco-6); height: var(--altura); }
-.coluna__barra { --c: var(--grafico-positivo); position: absolute; left: 50%; width: min(60%, 40px); transform: translateX(-50%); bottom: calc(var(--zero) * 100%); height: max(calc(var(--v) * 100%), 3px); border-radius: 6px 6px 0 0; background: var(--c); }
-.coluna--negativa .coluna__barra { --c: var(--grafico-negativo); bottom: calc((var(--zero) - var(--v)) * 100%); border-radius: 0 0 6px 6px; }
+.coluna__barra { --c: var(--grafico-positivo); position: absolute; left: 50%; width: min(60%, 40px); transform: translateX(-50%); bottom: calc(var(--zero) * 100%); height: max(calc(var(--v) * 100%), 3px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
+.coluna--negativa .coluna__barra { --c: var(--grafico-negativo); bottom: calc((var(--zero) - var(--v)) * 100%); border-radius: 0 0 var(--raio-marca) var(--raio-marca); }
 .coluna--previsto .coluna__barra { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
 .coluna__valor { position: absolute; left: -4px; right: -4px; text-align: center; font-size: var(--tipo-pequeno); font-weight: var(--peso-medio); line-height: var(--tipo-pequeno-linha); bottom: calc(var(--espaco-7) + (var(--zero) + var(--v)) * var(--altura) + 4px); }
 .coluna--negativa .coluna__valor { bottom: calc(var(--espaco-7) + (var(--zero) - var(--v)) * var(--altura) - 24px); }
@@ -566,7 +566,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    =================================================================== */
 .linhas { display: grid; border-top: 1px solid var(--borda); }
 .linha-detalhe { border-bottom: 1px solid var(--borda); }
-.linha-detalhe > summary { display: grid; grid-template-columns: minmax(96px, 0.8fr) minmax(80px, 1fr) auto; align-items: center; gap: var(--espaco-2) var(--espaco-4); min-height: var(--alvo-minimo); padding: var(--espaco-2) var(--espaco-2); border-radius: var(--raio-m); cursor: pointer; list-style: none; }
+.linha-detalhe > summary { display: grid; grid-template-columns: minmax(96px, 0.8fr) minmax(80px, 1fr) auto; align-items: center; gap: var(--espaco-2) var(--espaco-4); min-height: var(--alvo-minimo); padding: var(--espaco-2) var(--espaco-2); border-radius: var(--raio-controle); cursor: pointer; list-style: none; }
 .linha-detalhe > summary::-webkit-details-marker { display: none; }
 .linha-detalhe > summary:hover { background: var(--superficie-2); }
 .linha-detalhe > summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
@@ -615,7 +615,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .lancamentos { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--borda); }
 .lancamento { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--espaco-1) var(--espaco-3); padding: var(--espaco-2) var(--espaco-1) var(--espaco-2) var(--espaco-2); border-bottom: 1px solid var(--borda); }
 .lancamento:hover { background: var(--superficie-2); }
-.lancamento__texto { display: grid; gap: 2px; min-width: 0; }
+.lancamento__texto { display: grid; gap: var(--espaco-fio); min-width: 0; }
 .lancamento__descricao { font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lancamento__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .lancamento__categoria { display: flex; margin-top: var(--espaco-1); }
@@ -637,7 +637,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    O que aparece quando não há dados: diz o que falta e o que fazer.
    Tracejado, como tudo que ainda não tem comprovante.
    =================================================================== */
-.vazio { box-sizing: border-box; display: grid; justify-items: start; gap: var(--espaco-1); padding: var(--espaco-4) var(--espaco-5); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-g); color: var(--texto-suave); }
+.vazio { box-sizing: border-box; display: grid; justify-items: start; gap: var(--espaco-1); padding: var(--espaco-4) var(--espaco-5); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-bloco); color: var(--texto-suave); }
 .vazio__titulo { margin: 0; font-weight: var(--peso-forte); color: var(--texto); }
 .vazio__texto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 
@@ -651,7 +651,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    desfazer--flutuante: presa embaixo da tela (bom no celular).
    desfazer--parado: a linha do tempo fica parada em --resta (0 a 1).
    =================================================================== */
-.desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-3); overflow: hidden; border-radius: var(--raio-g); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); }
+.desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-3); overflow: hidden; border-radius: var(--raio-bloco); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); }
 .desfazer__icone { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--raio-pilula); background: var(--fill-verde); color: var(--fill-verde-texto); }
 .desfazer__icone svg { width: 20px; height: 20px; }
 .desfazer__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
