@@ -4,7 +4,7 @@ Esta pasta reúne as cores, a fonte, os espaços e os componentes do painel, num
 
 | Arquivo | O que tem |
 |---|---|
-| `tokens.css` | As escalas de cor, os papéis de cada cor, a fonte, os espaços, os raios e as medidas fixas. |
+| `tokens.css` | As escalas de cor, os papéis de cada cor, a escala tipográfica e os estilos de texto, os espaços, os raios e as medidas fixas. |
 | `componentes.css` | Os componentes: botões, links, campos, avisos, selos, cartão, navegação, seletor de período e alternador. |
 | `index.html` | A vitrine, que mostra cada componente em todas as variações e estados, com "quando usar", "quando não usar" e o código para copiar. |
 
@@ -56,9 +56,28 @@ Há três tipos de papel:
 ### 3. A cor nunca trabalha sozinha
 Perigo, aviso, sucesso e informação sempre vêm com uma palavra e um ícone de forma diferente: octógono, triângulo, círculo com visto e círculo com "i".
 
+### 4. Tipografia
+Funciona em dois níveis, como as cores.
+
+**Escala.** São os 9 únicos tamanhos de letra: `--fonte-14`, `16`, `20`, `24`, `32`, `40`, `48`, `64` e `80` (o número é o tamanho em px). Cada passo cresce mais ou menos 1,25 vez, arredondado para múltiplos de 4px. Cada tamanho tem a sua entrelinha (`--entrelinha-14` = 20px, `--entrelinha-16` = 24px e assim por diante). Os pesos são `--peso-normal` (400), `--peso-medio` (500), `--peso-forte` (600) e `--peso-extra` (700).
+
+**Estilos.** O nome do trabalho de cada texto. É o que os componentes usam:
+
+| Estilo | Tamanho / entrelinha | Peso | Para quê |
+|---|---|---|---|
+| `--tipo-destaque` | 48 a 80px / 1 | 700 | O número mais importante da tela |
+| `--tipo-titulo-1` | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
+| `--tipo-titulo-2` | 24 / 32px | 600 | Título de cartão (h2) |
+| `--tipo-titulo-3` | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
+| `--tipo-grande` | 20 / 28px | 400 | Texto de abertura |
+| `--tipo-corpo` | 16 / 24px | 400 | Texto corrido, campos e botões |
+| `--tipo-pequeno` | 14 / 20px | 400 | Notas, legendas, selos e datas |
+
+Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+
 ### Regras que todo componente segue
 - Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.
-- Fonte de 14px ou mais. Dentro dos campos, 16px, para o celular não dar zoom.
+- Texto só com os estilos de tipografia, nunca um tamanho solto. Nada abaixo de 14px. Dentro dos campos, 16px, para o celular não dar zoom.
 - Tudo que se clica tem pelo menos 44 × 44px.
 - O foco do teclado sempre aparece, como um anel rosa (`--foco`).
 - O estado desabilitado fica tracejado e continua legível, nunca só mais apagado.

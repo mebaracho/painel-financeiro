@@ -9,15 +9,15 @@
 <link rel="stylesheet" href="componentes.css">
 <style>
 /* Estilos só da vitrine (prefixo vt-). Não fazem parte do design system. */
-body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fonte-m)/var(--altura-linha) var(--fonte); }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tipo-corpo)/var(--tipo-corpo-linha) var(--fonte); }
 .vt-pagina { max-width: 1200px; margin: 0 auto; padding: var(--espaco-6) var(--espaco-5) var(--espaco-7); }
-.vt-pagina h1 { font-size: var(--fonte-titulo-1); line-height: 1.05; letter-spacing: -0.025em; font-weight: var(--peso-forte); margin: 0 0 var(--espaco-3); }
-.vt-pagina h2 { font-size: var(--fonte-titulo-2); font-weight: var(--peso-forte); margin: 0 0 var(--espaco-2); }
-.vt-pagina h3 { font-size: var(--fonte-g); font-weight: var(--peso-forte); margin: 0 0 var(--espaco-3); }
+.vt-pagina h1 { font-size: var(--tipo-titulo-1); line-height: var(--tipo-titulo-1-linha); letter-spacing: var(--tipo-titulo-1-espaco); font-weight: var(--tipo-titulo-1-peso); margin: 0 0 var(--espaco-3); }
+.vt-pagina h2 { font-size: var(--tipo-titulo-2); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); font-weight: var(--tipo-titulo-2-peso); margin: 0 0 var(--espaco-2); }
+.vt-pagina h3 { font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); margin: 0 0 var(--espaco-3); }
 .vt-intro { color: var(--texto-suave); max-width: 68ch; margin: 0 0 var(--espaco-5); }
-.vt-nota { color: var(--texto-suave); font-size: var(--fonte-p); }
+.vt-nota { color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 .vt-sumario ol { display: flex; flex-wrap: wrap; gap: var(--espaco-2); list-style: none; margin: 0 0 var(--espaco-6); padding: 0; }
-.vt-sumario a { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie); border: var(--borda-largura) solid var(--borda); color: var(--texto); text-decoration: none; font-size: var(--fonte-p); font-weight: var(--peso-medio); }
+.vt-sumario a { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-pilula); background: var(--superficie); border: var(--borda-largura) solid var(--borda); color: var(--texto); text-decoration: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); }
 .vt-sumario a:hover { border-color: var(--borda-forte); }
 .vt-sumario a:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .vt-secao { background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-xg); padding: var(--espaco-5); margin-bottom: var(--espaco-5); scroll-margin-top: var(--espaco-4); }
@@ -25,41 +25,58 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 .vt-escalas { display: grid; gap: var(--espaco-2); overflow-x: auto; }
 .vt-escala { display: grid; grid-template-columns: 80px repeat(10, minmax(52px, 1fr)); gap: var(--espaco-1); align-items: center; }
 .vt-escala-nome { font-weight: var(--peso-forte); }
-.vt-amostra { height: 52px; border-radius: var(--raio-p); display: flex; align-items: flex-end; padding: var(--espaco-1) var(--espaco-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--neutro-900); font-size: var(--fonte-p); font-weight: var(--peso-medio); }
+.vt-amostra { height: 52px; border-radius: var(--raio-p); display: flex; align-items: flex-end; padding: var(--espaco-1) var(--espaco-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); color: var(--neutro-900); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); }
 .vt-tinta-clara { color: var(--branco); }
 .vt-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espaco-5); }
 .vt-papeis { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-2); }
 .vt-papel { display: flex; gap: var(--espaco-3); align-items: center; }
 .vt-papel-cor { flex: none; width: 40px; height: 32px; border-radius: var(--raio-p); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
-.vt-papel code { font-size: var(--fonte-p); font-weight: var(--peso-forte); }
+.vt-papel code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-forte); }
 .vt-sub { margin-top: var(--espaco-6) !important; }
 .vt-sub-nota { margin: 0 0 var(--espaco-3); max-width: 72ch; }
 .vt-fills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--espaco-3); }
 .vt-fill { display: grid; gap: var(--espaco-1); padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-g); border: var(--borda-largura) solid; }
-.vt-fill code { font-size: var(--fonte-p); }
+.vt-fill code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 .vt-comp { border-top: var(--borda-largura) solid var(--borda); padding-top: var(--espaco-5); margin-top: var(--espaco-5); }
 .vt-comp > h3 { margin-bottom: var(--espaco-1); }
 .vt-comp > .vt-nota { margin: 0 0 var(--espaco-4); max-width: 72ch; }
 .vt-demo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--espaco-4) var(--espaco-5); padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--fundo); }
 .vt-estado { max-width: 100%; min-width: 0; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--espaco-2); }
-.vt-estado figcaption { font-size: var(--fonte-p); color: var(--texto-suave); }
+.vt-estado figcaption { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .vt-frase { margin: 0; max-width: 34ch; }
 .vt-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espaco-4); margin-top: var(--espaco-4); }
-.vt-regras h4 { margin: 0 0 var(--espaco-1); font-size: var(--fonte-m); }
-.vt-regras ul { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: var(--fonte-p); display: grid; gap: var(--espaco-1); }
+.vt-regras h4 { margin: 0 0 var(--espaco-1); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
+.vt-regras ul { margin: 0; padding-left: 20px; color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); display: grid; gap: var(--espaco-1); }
 .vt-codigo { margin-top: var(--espaco-3); }
 .vt-codigo summary { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); cursor: pointer; font-weight: var(--peso-medio); border-radius: var(--raio-p); }
 .vt-codigo summary::before { content: "▸"; display: inline-block; width: 20px; transition: transform 0.15s; }
 .vt-codigo[open] summary::before { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .vt-codigo summary::before { transition: none; } }
 .vt-codigo summary:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
-.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-m); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--fonte-p); overflow-x: auto; }
+.vt-codigo pre { margin: var(--espaco-2) 0 0; padding: var(--espaco-4); border-radius: var(--raio-m); background: var(--neutro-900); color: var(--neutro-50); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); overflow-x: auto; }
 /* Estados parados, só para mostrar na vitrine: usam as mesmas variáveis do componente. */
 .botao.demo-hover { background: var(--b-hover); }
 .demo-foco { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .link.demo-hover-link { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .controle.demo-hover-campo { border-color: var(--borda-hover); }
 .controle.demo-foco { border-color: var(--acao); }
+.vt-largo { width: 100%; }
+.vt-tipo-escala, .vt-tipo-pesos { list-style: none; margin: 0; padding: 0; display: grid; width: 100%; }
+.vt-tipo-passo { display: grid; grid-template-columns: 110px 170px minmax(0, 1fr); align-items: baseline; gap: var(--espaco-3); padding: var(--espaco-2) 0; border-bottom: 1px solid var(--borda); }
+.vt-tipo-passo code { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-forte); }
+.vt-tipo-medida { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.vt-tipo-amostra { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--peso-forte); }
+.vt-tipo-pesos { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--espaco-4); }
+.vt-tipo-peso { display: flex; align-items: center; gap: var(--espaco-3); }
+.vt-tipo-tabela td { vertical-align: baseline; }
+.vt-tipo-tabela td:nth-child(-n+2) { white-space: nowrap; }
+.vt-tipo-tabela td:last-child { color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
+.vt-tipo-tela { max-width: 640px; }
+@media (max-width: 600px) {
+  .vt-tipo-passo { grid-template-columns: minmax(0, 1fr) auto; }
+  .vt-tipo-amostra { grid-column: 1 / -1; white-space: normal; }
+  .vt-tipo-tabela td:nth-child(-n+2) { white-space: normal; }
+}
 .vt-em-breve { color: var(--texto-suave); font-style: italic; margin: 0; }
 </style>
 </head>
@@ -73,6 +90,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 <ol>
 <li><a href="#escalas">Escalas</a></li>
 <li><a href="#papeis">Papéis</a></li>
+<li><a href="#tipografia">Tipografia</a></li>
 <li><a href="#botoes">Botões e links</a></li>
 <li><a href="#campos">Campos</a></li>
 <li><a href="#avisos">Avisos e selos</a></li>
@@ -118,6 +136,48 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--fon
 <li class="vt-fill" style="background: var(--fill-azul); color: var(--fill-azul-texto); border-color: var(--fill-azul-borda)"><strong>Azul</strong><code>--fill-azul</code></li>
 </ul>
 </section>
+<section class="vt-secao" id="tipografia" aria-labelledby="t-tipografia">
+<h2 id="t-tipografia">Tipografia</h2>
+<p>Dois níveis, como nas cores. A <strong>escala</strong> tem os 9 únicos tamanhos de letra do sistema, cada um com a sua entrelinha. Os <strong>estilos</strong> dão nome ao trabalho de cada texto (título, corpo, nota) e escolhem um tamanho da escala. Os componentes usam só os estilos. A fonte é a Figtree; para trocar, mude uma linha em tokens.css.</p>
+<div class="vt-comp">
+<h3>Escala</h3>
+<p class="vt-nota">Cresce mais ou menos 1,25 vez a cada passo (a razão "terça maior"), arredondado para múltiplos de 4px, como os espaços. Quanto maior a letra, mais justa a entrelinha. Nada abaixo de 14px.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><ol class="vt-tipo-escala"><li class="vt-tipo-passo"><code>--fonte-80</code><span class="vt-tipo-medida">80px · entrelinha 84px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-80); line-height: var(--entrelinha-80)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-64</code><span class="vt-tipo-medida">64px · entrelinha 68px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-64); line-height: var(--entrelinha-64)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-48</code><span class="vt-tipo-medida">48px · entrelinha 52px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-48); line-height: var(--entrelinha-48)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-40</code><span class="vt-tipo-medida">40px · entrelinha 48px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-40); line-height: var(--entrelinha-40)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-32</code><span class="vt-tipo-medida">32px · entrelinha 40px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-32); line-height: var(--entrelinha-32)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-24</code><span class="vt-tipo-medida">24px · entrelinha 32px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-24); line-height: var(--entrelinha-24)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-20</code><span class="vt-tipo-medida">20px · entrelinha 28px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-20); line-height: var(--entrelinha-20)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-16</code><span class="vt-tipo-medida">16px · entrelinha 24px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-16); line-height: var(--entrelinha-16)">R$ 1.240</span></li><li class="vt-tipo-passo"><code>--fonte-14</code><span class="vt-tipo-medida">14px · entrelinha 20px</span><span class="vt-tipo-amostra" style="font-size: var(--fonte-14); line-height: var(--entrelinha-14)">R$ 1.240</span></li></ol><figcaption>Os 9 tamanhos, do maior para o menor</figcaption></figure></div>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><ul class="vt-tipo-pesos"><li class="vt-tipo-peso"><span style="font-weight: var(--peso-normal); font-size: var(--fonte-24); line-height: var(--entrelinha-24)">Aa</span><span><code>--peso-normal</code> · 400<br><span class="tipo-pequeno tipo-suave">texto corrido</span></span></li><li class="vt-tipo-peso"><span style="font-weight: var(--peso-medio); font-size: var(--fonte-24); line-height: var(--entrelinha-24)">Aa</span><span><code>--peso-medio</code> · 500<br><span class="tipo-pequeno tipo-suave">rótulos e botões</span></span></li><li class="vt-tipo-peso"><span style="font-weight: var(--peso-forte); font-size: var(--fonte-24); line-height: var(--entrelinha-24)">Aa</span><span><code>--peso-forte</code> · 600<br><span class="tipo-pequeno tipo-suave">títulos de cartão e valores</span></span></li><li class="vt-tipo-peso"><span style="font-weight: var(--peso-extra); font-size: var(--fonte-24); line-height: var(--entrelinha-24)">Aa</span><span><code>--peso-extra</code> · 700<br><span class="tipo-pequeno tipo-suave">título da tela e destaque</span></span></li></ul><figcaption>Os 4 pesos da Figtree</figcaption></figure></div>
+</div>
+<div class="vt-comp">
+<h3>Estilos de texto</h3>
+<p class="vt-nota">São 7. O destaque e o título 1 encolhem sozinhos no celular. Para mudar um estilo no sistema todo, mude o token dele.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><div class="tabela-rolagem"><table class="tabela tabela--empilha vt-tipo-tabela"><thead><tr><th scope="col">Estilo</th><th scope="col">Exemplo</th><th scope="col" class="tabela__num">Tamanho</th><th scope="col" class="tabela__num">Entrelinha</th><th scope="col" class="tabela__num">Peso</th><th scope="col" class="tabela__num">Letras</th><th scope="col">Uso</th></tr></thead><tbody><tr><td data-rotulo="Estilo"><code>.tipo-destaque</code></td><td data-rotulo="Exemplo"><span class="tipo-destaque">R$ 1.240</span></td><td data-rotulo="Tamanho" class="tabela__num">48 a 80px</td><td data-rotulo="Entrelinha" class="tabela__num">1</td><td data-rotulo="Peso" class="tabela__num">700</td><td data-rotulo="Letras" class="tabela__num">−0,03em</td><td data-rotulo="Uso">O número mais importante da tela. Um por tela.</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-titulo-1</code></td><td data-rotulo="Exemplo"><span class="tipo-titulo-1">Visão geral</span></td><td data-rotulo="Tamanho" class="tabela__num">32 a 48px</td><td data-rotulo="Entrelinha" class="tabela__num">1,1</td><td data-rotulo="Peso" class="tabela__num">700</td><td data-rotulo="Letras" class="tabela__num">−0,02em</td><td data-rotulo="Uso">O título da tela (h1). Um por tela.</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-titulo-2</code></td><td data-rotulo="Exemplo"><span class="tipo-titulo-2">Para onde foi o dinheiro</span></td><td data-rotulo="Tamanho" class="tabela__num">24px</td><td data-rotulo="Entrelinha" class="tabela__num">32px</td><td data-rotulo="Peso" class="tabela__num">600</td><td data-rotulo="Letras" class="tabela__num">−0,01em</td><td data-rotulo="Uso">Título de cartão (h2).</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-titulo-3</code></td><td data-rotulo="Exemplo"><span class="tipo-titulo-3">Cartões de crédito</span></td><td data-rotulo="Tamanho" class="tabela__num">20px</td><td data-rotulo="Entrelinha" class="tabela__num">28px</td><td data-rotulo="Peso" class="tabela__num">600</td><td data-rotulo="Letras" class="tabela__num">0</td><td data-rotulo="Uso">Subtítulo dentro do cartão (h3) e legenda de grupo de campos.</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-grande</code></td><td data-rotulo="Exemplo"><span class="tipo-grande">Resultado de abril</span></td><td data-rotulo="Tamanho" class="tabela__num">20px</td><td data-rotulo="Entrelinha" class="tabela__num">28px</td><td data-rotulo="Peso" class="tabela__num">400</td><td data-rotulo="Letras" class="tabela__num">0</td><td data-rotulo="Uso">Texto de abertura e rótulo do número em destaque.</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-corpo</code></td><td data-rotulo="Exemplo"><span class="tipo-corpo">Os valores vêm do extrato de cada banco.</span></td><td data-rotulo="Tamanho" class="tabela__num">16px</td><td data-rotulo="Entrelinha" class="tabela__num">24px</td><td data-rotulo="Peso" class="tabela__num">400</td><td data-rotulo="Letras" class="tabela__num">0</td><td data-rotulo="Uso">Texto corrido, campos e botões (o padrão).</td></tr><tr><td data-rotulo="Estilo"><code>.tipo-pequeno</code></td><td data-rotulo="Exemplo"><span class="tipo-pequeno">12 abr · Santander, cartão</span></td><td data-rotulo="Tamanho" class="tabela__num">14px</td><td data-rotulo="Entrelinha" class="tabela__num">20px</td><td data-rotulo="Peso" class="tabela__num">400</td><td data-rotulo="Letras" class="tabela__num">0</td><td data-rotulo="Uso">Notas, legendas, selos e datas. O menor tamanho permitido.</td></tr></tbody></table></div><figcaption>"Letras" é o espaçamento entre letras: títulos grandes ficam um pouco mais juntos.</figcaption></figure></div>
+</div>
+<div class="vt-comp">
+<h3>Hierarquia na prática</h3>
+<p class="vt-nota">O começo de uma tela, só com os estilos. O olho lê na ordem: título, número, título do cartão, texto.</p>
+<div class="vt-demo"><figure class="vt-estado vt-largo"><div class="vt-tipo-tela">
+<p class="tipo-titulo-1" style="margin: 0">Visão geral</p>
+<p class="tipo-grande tipo-suave" style="margin: var(--espaco-4) 0 0">Resultado de abril</p>
+<p class="tipo-destaque" style="margin: 0">R$ 1.240,00</p>
+<p class="tipo-pequeno tipo-suave" style="margin: var(--espaco-1) 0 var(--espaco-5)">Sobrou: entradas menos saídas dos três bancos.</p>
+<article class="cartao"><header class="cartao__cabeca"><h3 class="cartao__titulo">Para onde foi o dinheiro</h3></header>
+<div class="cartao__corpo"><p class="tipo-titulo-3" style="margin: 0 0 var(--espaco-1)">Cartões de crédito</p>
+<p class="tipo-corpo tipo-medida" style="margin: 0 0 var(--espaco-2)">Mercado e transporte foram os maiores gastos do mês. Os valores vêm do extrato de cada banco.</p>
+<p class="tipo-pequeno tipo-suave" style="margin: 0">Atualizado em 30 abr</p></div></article>
+</div><figcaption>Título 1 → destaque → título 2 → título 3 → corpo → pequeno</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Sempre um estilo, nunca um tamanho solto.</li><li>Um título 1 por tela; os títulos não pulam nível.</li><li>Texto de apoio em pequeno e na cor suave.</li><li>Parágrafos com no máximo uns 68 caracteres por linha.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Tamanhos fora da escala, ou menores que 14px.</li><li>O peso extra (700) fora do título da tela e do destaque.</li><li>Frases inteiras em caixa alta: ficam difíceis de ler.</li><li>Negrito ou cor para destacar tudo: se tudo é destaque, nada é.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;h1 class=&quot;tipo-titulo-1&quot;&gt;Visão geral&lt;/h1&gt;
+&lt;p class=&quot;tipo-grande tipo-suave&quot;&gt;Resultado de abril&lt;/p&gt;
+&lt;p class=&quot;tipo-destaque&quot;&gt;R$ 1.240,00&lt;/p&gt;
+
+&lt;!-- Dentro do componente, use os tokens do estilo: --&gt;
+.meu-titulo {
+  font-size: var(--tipo-titulo-2);
+  line-height: var(--tipo-titulo-2-linha);
+  font-weight: var(--tipo-titulo-2-peso);
+  letter-spacing: var(--tipo-titulo-2-espaco);
+}</code></pre></details>
+</div>
+</section>
+
 <section class="vt-secao" id="botoes" aria-labelledby="t-botoes">
 <h2 id="t-botoes">Botões e links</h2>
 <p>Um botão faz uma ação; um link leva a outro lugar. Todos têm pelo menos 44px de altura e um anel rosa quando recebem o foco do teclado. Passe o mouse e use a tecla Tab nos exemplos da coluna Normal para ver os estados de verdade.</p>

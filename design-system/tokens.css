@@ -205,18 +205,62 @@
   --grafico-positivo: var(--verde-500);
   --grafico-negativo: var(--coral-500);
 
-  /* ---------- 3. Fonte ---------- */
+  /* ---------- 3. Tipografia ---------- */
+  /* 3a. Escala: os únicos tamanhos de letra do sistema.
+     Cresce na razão de mais ou menos 1,25 (terça maior), arredondada para múltiplos de 4px.
+     Cada tamanho tem a sua entrelinha, também múltipla de 4: quanto maior a letra, mais justa a entrelinha.
+     O número no nome é o tamanho em px. Nada abaixo de 14px. */
   --fonte: Figtree, system-ui, sans-serif;
-  --fonte-p: 14px;      /* menor tamanho permitido: legendas, selos, notas */
-  --fonte-m: 16px;      /* texto corrido e campos */
-  --fonte-g: 18px;      /* texto de destaque */
-  --fonte-titulo-2: 22px;
-  --fonte-titulo-1: clamp(32px, 4.2vw, 50px);
-  --fonte-destaque: clamp(44px, 7vw, 84px);  /* o número mais importante da tela */
+  --fonte-14: 14px;  --entrelinha-14: 20px;
+  --fonte-16: 16px;  --entrelinha-16: 24px;
+  --fonte-20: 20px;  --entrelinha-20: 28px;
+  --fonte-24: 24px;  --entrelinha-24: 32px;
+  --fonte-32: 32px;  --entrelinha-32: 40px;
+  --fonte-40: 40px;  --entrelinha-40: 48px;
+  --fonte-48: 48px;  --entrelinha-48: 52px;
+  --fonte-64: 64px;  --entrelinha-64: 68px;
+  --fonte-80: 80px;  --entrelinha-80: 84px;
+
+  /* Pesos: a Figtree vai de 400 a 700. */
   --peso-normal: 400;
-  --peso-medio: 500;
-  --peso-forte: 600;
-  --altura-linha: 1.5;
+  --peso-medio: 500;   /* rótulos, botões, descrições */
+  --peso-forte: 600;   /* títulos de cartão, valores */
+  --peso-extra: 700;   /* só o título da tela e o número em destaque */
+
+  /* Largura máxima de um parágrafo: linhas mais longas cansam a leitura. */
+  --medida-texto: 68ch;
+
+  /* 3b. Estilos de texto: o nome do trabalho. É o que os componentes usam.
+     Cada estilo tem tamanho, entrelinha, peso e espaçamento entre letras.
+     Os dois maiores encolhem sozinhos no celular (de 48 para 32 e de 80 para 48). */
+  --tipo-destaque: clamp(var(--fonte-48), 5vw + 28px, var(--fonte-80));  /* o número mais importante da tela */
+  --tipo-destaque-linha: 1;
+  --tipo-destaque-peso: var(--peso-extra);
+  --tipo-destaque-espaco: -0.03em;
+
+  --tipo-titulo-1: clamp(var(--fonte-32), 2.5vw + 22px, var(--fonte-48));  /* o título da tela (h1) */
+  --tipo-titulo-1-linha: 1.1;
+  --tipo-titulo-1-peso: var(--peso-extra);
+  --tipo-titulo-1-espaco: -0.02em;
+
+  --tipo-titulo-2: var(--fonte-24);  /* título de cartão (h2) */
+  --tipo-titulo-2-linha: var(--entrelinha-24);
+  --tipo-titulo-2-peso: var(--peso-forte);
+  --tipo-titulo-2-espaco: -0.01em;
+
+  --tipo-titulo-3: var(--fonte-20);  /* subtítulo dentro do cartão (h3), legenda de grupo */
+  --tipo-titulo-3-linha: var(--entrelinha-20);
+  --tipo-titulo-3-peso: var(--peso-forte);
+  --tipo-titulo-3-espaco: 0;
+
+  --tipo-grande: var(--fonte-20);  /* texto de abertura, rótulo do destaque */
+  --tipo-grande-linha: var(--entrelinha-20);
+
+  --tipo-corpo: var(--fonte-16);  /* texto corrido, campos, botões */
+  --tipo-corpo-linha: var(--entrelinha-16);
+
+  --tipo-pequeno: var(--fonte-14);  /* notas, legendas, selos, datas (o menor permitido) */
+  --tipo-pequeno-linha: var(--entrelinha-14);
 
   /* ---------- 4. Espaços ---------- */
   --espaco-1: 4px;
