@@ -152,7 +152,7 @@ Esta lista compara o `style.css` atual com o design system e serve de guia para 
 | Hoje | Vira | Veredito e por quê |
 |---|---|---|
 | `.pill` | `.botao` | Mudar: a pílula preta vira o botão principal rosa. |
-| `.ghost` | `.botao--neutro` (ou outra cor) | Mudar: os secundários podem usar qualquer preenchimento. |
+| `.ghost` | `.botao--secundario` (rosa suave) | Mudar: o secundário padrão é rosa suave, para não parecer desativado. Outras cores servem para separar grupos. |
 | `.tentar` | `.botao` | Juntar: é uma cópia da `.pill` com outro tamanho. |
 | `.undo` | `.botao--discreto` | Juntar e mudar: hoje tem cerca de 29px de altura, abaixo dos 44px. |
 | `.x` | `.botao--icone` | Mudar: hoje tem 36px. |

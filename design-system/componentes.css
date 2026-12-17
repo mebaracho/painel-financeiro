@@ -49,8 +49,10 @@
    BOTÃO
    Um botão faz uma ação. Para ir a outra página ou seção, use um link.
    - .botao: o principal (rosa). Um só por tela ou por bloco.
-   - .botao--neutro, --rosa, --lilas, --coral, --amarelo, --verde, --azul:
-     secundários, com qualquer preenchimento. A cor não quer dizer nada.
+   - .botao--secundario: o secundário padrão, em rosa suave (fundo rosa claro,
+     texto rosa escuro). Fica bem diferente do desativado, que é bege e tracejado.
+   - .botao--rosa, --lilas, --coral, --amarelo, --verde, --azul, --neutro:
+     outros preenchimentos, para separar grupos de ações. A cor não quer dizer nada.
    - .botao--perigo: ações que apagam ou não têm volta. Sempre com palavra clara.
    - .botao--discreto: sem fundo, para "Cancelar" e ações de pouco peso.
    - .botao--icone: só ícone, quadrado. Precisa de aria-label.
@@ -88,9 +90,9 @@
 .botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .botao svg { flex: none; width: 20px; height: 20px; }
 
-/* Secundários: um para cada matiz. .botao--secundario é o mesmo que .botao--neutro. */
-.botao--secundario,
+/* Secundários: um para cada matiz. .botao--secundario (o padrão) é o mesmo que .botao--rosa. */
 .botao--neutro  { --b-fundo: var(--fill-neutro);  --b-hover: var(--fill-neutro-hover);  --b-texto: var(--fill-neutro-texto);  --b-borda: var(--fill-neutro-borda); }
+.botao--secundario,
 .botao--rosa    { --b-fundo: var(--fill-rosa);    --b-hover: var(--fill-rosa-hover);    --b-texto: var(--fill-rosa-texto);    --b-borda: var(--fill-rosa-borda); }
 .botao--lilas   { --b-fundo: var(--fill-lilas);   --b-hover: var(--fill-lilas-hover);   --b-texto: var(--fill-lilas-texto);   --b-borda: var(--fill-lilas-borda); }
 .botao--coral   { --b-fundo: var(--fill-coral);   --b-hover: var(--fill-coral-hover);   --b-texto: var(--fill-coral-texto);   --b-borda: var(--fill-coral-borda); }
