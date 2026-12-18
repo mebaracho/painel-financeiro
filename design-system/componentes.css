@@ -518,7 +518,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .fluxo__parte--sobrou { --c: var(--grafico-positivo); background: var(--c); }
 /* Faltou: um espaço vazio com borda tracejada, porque é dinheiro que não existe. */
 .fluxo__parte--faltou { --c: var(--perigo-acao); background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
-.fluxo__diferenca { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
+.fluxo__diferenca { display: flex; align-items: flex-start; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
+/* A amostra fica sempre ao lado da primeira linha do texto, mesmo quando ele quebra no celular. */
+.fluxo__diferenca > .fluxo__amostra { margin-top: calc((var(--tipo-corpo-linha) - 14px) / 2); }
 .fluxo__amostra { flex: none; width: 14px; height: 14px; border-radius: var(--raio-marca); }
 @media (max-width: 600px) {
   .fluxo__linha { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--espaco-1); }
