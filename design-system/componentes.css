@@ -236,9 +236,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    GRUPO DE CAMPOS
    Junta campos do mesmo assunto, com um título (legenda) e um contador.
    =================================================================== */
-.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); margin: 0; padding: var(--espaco-4) var(--espaco-5) var(--espaco-5); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); min-width: 0; }
-.grupo-campos__legenda { display: flex; align-items: baseline; gap: var(--espaco-2); padding: 0 var(--espaco-1); font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); color: var(--texto); }
-.grupo-campos__contador { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-normal); color: var(--texto-suave); }
+.grupo-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--respiro-bloco); margin: 0; padding: var(--respiro-cartao); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); min-width: 0; }
+/* A legenda fica dentro do grupo (float tira ela da borda), com o mesmo espaço dos campos. */
+.grupo-campos__legenda { float: left; width: 100%; margin: 0; padding: 0; font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); color: var(--texto); }
 
 @media (prefers-reduced-motion: reduce) { .controle, .marcar input { transition: none; } }
 
