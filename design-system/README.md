@@ -117,6 +117,10 @@ Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os
 - **No CSS:** setas e vistos que não estão no HTML (seleção, caixa de marcar, linhas que abrem, ajuda) usam o mesmo ícone como máscara: `--icone-chevron-baixo`, `--icone-chevron-direita`, `--icone-visto` e `--icone-ajuda`, no começo de `componentes.css`.
 - **Ícone novo:** baixe o SVG do site da Lucide para `icones/`. Nunca desenhe à mão. O teste confere que todo ícone da vitrine é um arquivo dessa pasta, sem mudanças.
 
+### 7. A Pepita
+- **Desenhos:** as 5 expressões ficam em `../pepita/`: `neutra`, `feliz`, `surpresa`, `triste` e `apaixonada`. A brava não se usa.
+- **Fala da Pepita** (`.fala`): o desenho com um balão lilás e uma frase. A expressão segue a situação (feliz no azul, surpresa na atenção, triste no grave, neutra sem dados, apaixonada numa conquista), mas a frase sempre diz tudo sozinha: o desenho tem `alt` vazio.
+
 ### Regras que todo componente segue
 - Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.
 - Texto só com os estilos de tipografia, nunca um tamanho solto. Nada abaixo de 14px. Dentro dos campos, 16px, para o celular não dar zoom.

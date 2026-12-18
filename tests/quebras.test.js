@@ -87,17 +87,17 @@ for (const largura of LARGURAS_CELULAR) {
 
 describe("balões do ? (qualquer tela)", () => {
   it("fecham com Esc e ao clicar fora, e só um fica aberto", () =>
-    comPagina({ docs, largura: 1280 }, async ({ page }) => {
-      const resumos = page.locator("[data-view]:not([hidden]) details.help summary");
+    comPagina({ docs, largura: 1280, rota: "#/ano" }, async ({ page }) => {
+      const resumos = page.locator("[data-view]:not([hidden]) :is(details.help, details.ajuda) summary");
       assert.ok((await resumos.count()) >= 2);
       await resumos.nth(0).click();
       await resumos.nth(1).click();
-      assert.equal(await page.locator("details.help[open]").count(), 1, "dois abertos ao mesmo tempo");
+      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 1, "dois abertos ao mesmo tempo");
       await page.keyboard.press("Escape");
-      assert.equal(await page.locator("details.help[open]").count(), 0, "Esc não fechou");
+      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 0, "Esc não fechou");
       await resumos.nth(0).click();
       await page.mouse.click(5, 5);
-      assert.equal(await page.locator("details.help[open]").count(), 0, "clique fora não fechou");
+      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 0, "clique fora não fechou");
     }));
 });
 
