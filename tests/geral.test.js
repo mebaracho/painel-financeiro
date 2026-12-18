@@ -230,7 +230,7 @@ describe("tela Ano: resultado de cada mês", () => {
     noAno({ docs, largura: 1280 }, async ({ page }) => {
       await page.click('#ares .coluna[data-k="2026-05"]');
       await page.waitForFunction(() => document.querySelector('[data-view="mes"]').offsetParent);
-      assert.match(await texto(page, "#mlabel"), /Maio 2026/);
+      assert.match(await texto(page, "#mlabel"), /Maio de 2026/);
     }));
 
   it("mês em andamento é listrado e explica", () =>
@@ -300,7 +300,8 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
     noAno({ docs: comRendaPrevista() }, async ({ page }) => {
       await page.click('#ares .coluna[data-k="2026-06"]');
       await page.waitForFunction(() => document.querySelector('[data-view="mes"]').offsetParent);
-      assert.match(await texto(page, "#mstat"), /renda prevista/);
+      assert.match(await texto(page, "#mcomo .nota-previsto"), /salário de junho ainda não tem extrato/);
+      assert.ok((await page.locator("#mcomo .valor--previsto").count()) > 0, "o valor previsto deveria aparecer marcado");
     }));
 
   it("sem nada previsto, não aparece aviso de renda prevista", () =>

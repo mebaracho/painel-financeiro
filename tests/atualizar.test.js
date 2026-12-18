@@ -99,9 +99,9 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
       await page.waitForTimeout(400);
       assert.equal(await page.inputValue("#f_reembolso"), "123");
       // trocar de mês e voltar também mantém
-      await page.click("#prev");
+      await page.click('#v-atualizar [data-passo="-1"]');
       assert.equal(await page.inputValue("#f_reembolso"), "");
-      await page.click("#next");
+      await page.click('#v-atualizar [data-passo="1"]');
       assert.equal(await page.inputValue("#f_reembolso"), "123");
     }));
 

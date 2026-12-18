@@ -85,10 +85,14 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
         assert.match(await page.textContent("#mlabel"), /2028/);
       }, "#/mes"));
 
-    it("a tela Atualizar dados esconde o atalho 'Fechar o mês'", () =>
+    it("a tela Atualizar dados tem o seu seletor de mês, que anda junto com o do Mês", () =>
       abrir(async ({ page }) => {
         assert.deepEqual(await telasVisiveis(page), ["atualizar"]);
-        assert.equal(await page.$eval("#goclose", (e) => e.hidden), true);
+        const nome = page.locator("#v-atualizar [data-mes-nome]");
+        assert.equal(await nome.textContent(), "Dezembro de 2026");
+        await page.click('#v-atualizar [data-passo="-1"]');
+        assert.equal(await nome.textContent(), "Novembro de 2026");
+        assert.equal(await page.textContent("#mlabel"), "Novembro de 2026");
       }, "#/atualizar"));
   });
 }

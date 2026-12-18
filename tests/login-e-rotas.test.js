@@ -85,7 +85,7 @@ describe("rotas por endereço", () => {
 
   it("um aviso que leva a outra parte da tela não troca de tela", () =>
     comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
-      await page.locator("#malerts a.al").first().click();
+      await page.locator("#malerts .aviso a").first().click();
       assert.deepEqual(await telaAtual(page), ["mes"]);
       assert.equal(await page.evaluate(() => location.hash), "#/mes");
     }));

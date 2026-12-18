@@ -1,4 +1,4 @@
-// Testes da Fase 4: tela Mês (resumo sob o título, avisos por gravidade, barra do celular, esqueleto de carregamento).
+// Tela Mês: como está o mês, avisos, extratos e faturas, Fechar o mês, para onde foi, combinados, lançamentos, Caju e notas.
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
@@ -15,7 +15,7 @@ after(async () => {
 });
 
 async function comPagina(opcoes, teste) {
-  const ctx = await abrirPagina(navegador, url, opcoes);
+  const ctx = await abrirPagina(navegador, url, { rota: "#/mes", ...opcoes });
   try {
     await teste(ctx);
     assert.deepEqual(ctx.erros, [], "o console da página mostrou erros");
@@ -23,100 +23,254 @@ async function comPagina(opcoes, teste) {
     await ctx.page.close();
   }
 }
+// O texto como aparece na tela (sem o que está escondido, como o balão de ajuda fechado).
+const visivel = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\s+/g, " ").trim());
+const comMes = (k, extra) => ({ ...docs, [`meses/${k}`]: { ...docs[`meses/${k}`], ...extra } });
 
-describe("resumo do mês logo abaixo do título (U12)", () => {
-  it("título, situação e explicação vêm nessa ordem, antes dos avisos", () =>
-    comPagina({ docs: comLancamentos(), rota: "#/mes" }, async ({ page }) => {
-      const y = (sel) => page.locator(sel).evaluate((e) => e.getBoundingClientRect().top);
-      const [titulo, situacao, explicacao, avisos] = [await y("#title"), await y("#mstat"), await y("#subt"), await y("#malerts")];
-      assert.ok(titulo < situacao && situacao < explicacao && explicacao < avisos, `ordem errada: ${[titulo, situacao, explicacao, avisos]}`);
-      assert.match(await page.locator("#mstat").innerText(), /Incompleto/);
+describe("topo e como está o mês", () => {
+  it("o título é Mês, com o mês escolhido, a situação e o Registrar gasto", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await page.textContent("#v-mes h1"), "Mês");
+      assert.equal(await visivel(page, "#mlabel"), "Dezembro de 2026");
+      assert.match(await visivel(page, "#mstat"), /Em aberto · até hoje, dia 11/);
+      assert.equal(await page.isVisible('#v-mes .tela__topo a[href="#addf"]'), true);
+    }));
+
+  it("a Pepita diz o que falta, e os números mostram entrou, saiu e o resultado previsto", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await visivel(page, "#mes-como-t"), "Como está dezembro");
+      const como = await visivel(page, "#mcomo");
+      assert.match(como, /Dezembro está no azul até agora, mas ainda faltam contas da casa e fatura do BB/);
+      assert.match(como, /Entrou R\$\s?3\.000,00/);
+      assert.match(como, /Saiu R\$\s?2\.510,00 Sem contas da casa e fatura do BB/);
+      assert.match(como, /Resultado: sobrou R\$\s?490,00/);
+      assert.equal(await page.locator("#mcomo img[src*='surpresa']").count(), 1);
+      assert.equal(await page.locator("#mcomo .valor--previsto").count(), 1);
+    }));
+
+  it("mês fechado: a Pepita fica feliz e o selo diz Fechado", () =>
+    comPagina({ docs: comMes("2026-11", { saldoSantander: 300, juros: 0, santander: 900, interCartao: 300 }) }, async ({ page }) => {
+      await page.click("#prev");
+      assert.match(await visivel(page, "#mstat"), /Fechado/);
+      assert.match(await visivel(page, "#mcomo"), /Novembro fechou no azul/);
+      assert.equal(await page.locator("#mcomo img[src*='feliz']").count(), 1);
+    }));
+
+  it("mês sem números: nada vira zero, as notas ficam travadas e o Fechar leva a preencher", () =>
+    comPagina({ docs }, async ({ page }) => {
+      await page.click("#next");
+      await page.click("#next");
+      assert.equal(await visivel(page, "#mlabel"), "Fevereiro de 2027");
+      assert.match(await visivel(page, "#mstat"), /Sem números/);
+      assert.match(await visivel(page, "#mcomo"), /Fevereiro ainda não começou/);
+      assert.doesNotMatch(await visivel(page, "#v-mes"), /R\$\s?0,00/);
+      assert.equal(await page.locator("#mcomo .valor--sem-dados").count(), 3);
+      assert.equal(await page.isDisabled("#mnota"), true);
+      assert.equal(await page.locator('#mfechar-caixa a[href="#fechar"]').count(), 1);
     }));
 });
 
-describe("avisos por gravidade (U11)", () => {
+describe("avisos do mês", () => {
   it("o grave aparece inteiro e o resto vira 'Mais N avisos'", () =>
-    comPagina({ docs: comLancamentos(), rota: "#/mes" }, async ({ page }) => {
-      const visiveis = page.locator("#malerts > .al");
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const visiveis = page.locator("#malerts .avisos > .aviso");
       assert.equal(await visiveis.count(), 1);
-      assert.ok(await visiveis.first().evaluate((e) => e.classList.contains("hi")), "o aviso à vista deveria ser o grave");
-      const mais = page.locator("#malerts details.maisav");
-      assert.equal(await mais.count(), 1);
-      assert.match(await mais.locator("summary").innerText(), /^Mais \d+ avisos$/);
-      assert.equal(await mais.locator(".al").count(), 6);
+      assert.ok(await visiveis.first().evaluate((e) => e.classList.contains("aviso--perigo")), "o aviso à vista deveria ser o grave");
+      const mais = page.locator("#malerts details.avisos-mais");
+      assert.match(await mais.locator("summary").innerText(), /^Mais \d+ avisos/);
       assert.equal(await mais.evaluate((e) => e.open), false, "a lista começa fechada");
-      assert.equal(await mais.locator("summary").evaluate((e) => e.getBoundingClientRect().height >= 44), true, "alvo de toque abaixo de 44px");
+      assert.ok((await mais.locator("summary").boundingBox()).height >= 44, "alvo de toque abaixo de 44px");
       await mais.locator("summary").click();
-      assert.equal(await mais.locator(".al").first().isVisible(), true);
+      assert.equal(await mais.locator(".aviso").first().isVisible(), true);
     }));
 
-  it("um aviso que leva a outra parte da tela continua funcionando dentro da lista", () =>
-    comPagina({ docs: comLancamentos(), rota: "#/mes" }, async ({ page }) => {
-      await page.locator("#malerts details.maisav summary").click();
-      await page.locator("#malerts details.maisav a.al", { hasText: "Juros e IOF" }).click();
+  it("a regra do Caju vira aviso quando é quebrada", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      await page.locator("#malerts details.avisos-mais summary").click();
+      assert.match(await visivel(page, "#malerts"), /Comida ou transporte fora do Caju/);
+    }));
+
+  it("um aviso leva à seção certa sem trocar o mês", () =>
+    comPagina({ docs }, async ({ page }) => {
+      await page.click("#prev");
+      await page.locator("#malerts details.avisos-mais summary").click();
+      await page.locator("#malerts .link-botao", { hasText: "Ver o Santander" }).first().click();
       assert.equal(await page.locator("#bancos-santander").isVisible(), true);
+      assert.equal(await visivel(page, "#mlabel"), "Novembro de 2026");
     }));
 
-  it("sem nada grave, só o primeiro aviso fica à vista", () => {
-    // Novembro sem cheque especial, mas com juros pagos e dinheiro tirado da reserva: dois avisos de atenção.
-    const semGrave = { ...docs, "meses/2026-11": { ...docs["meses/2026-11"], saldoSantander: 300, santander: 900, interCartao: 300, resgate: 500 } };
-    return comPagina({ docs: semGrave, rota: "#/mes" }, async ({ page }) => {
+  it("sem nada grave, só o primeiro aviso fica à vista", () =>
+    comPagina({ docs: comMes("2026-11", { saldoSantander: 300, santander: 900, interCartao: 300, resgate: 500 }) }, async ({ page }) => {
       await page.click("#prev");
-      assert.match(await page.locator("#mlabel").innerText(), /Novembro/);
-      assert.equal(await page.locator("#malerts > .al.hi").count(), 0);
-      assert.equal(await page.locator("#malerts > .al").count(), 1);
-      assert.equal(await page.locator("#malerts > .al.md").count(), 1);
-      assert.equal(await page.locator("#malerts .maisav summary").innerText(), "Mais 1 aviso");
-    });
-  });
+      assert.equal(await page.locator("#malerts .aviso--perigo").count(), 0);
+      assert.equal(await page.locator("#malerts .avisos > .aviso").count(), 1);
+      assert.equal(await page.locator("#malerts .avisos > .aviso--aviso").count(), 1);
+    }));
 
-  it("sem aviso extra, não aparece a lista 'Mais'", () => {
-    const tranquilo = { ...docs, "meses/2026-11": { ...docs["meses/2026-11"], saldoSantander: 300, santander: 900, interCartao: 300, juros: 0 } };
-    return comPagina({ docs: tranquilo, rota: "#/mes" }, async ({ page }) => {
+  it("sem nada fora do lugar, aparece só o aviso de tudo certo", () =>
+    comPagina({ docs: comMes("2026-11", { saldoSantander: 300, santander: 900, interCartao: 300, juros: 0 }) }, async ({ page }) => {
       await page.click("#prev");
-      assert.equal(await page.locator("#malerts > .al.ok").count(), 1);
-      assert.equal(await page.locator("#malerts .maisav").count(), 0);
-    });
-  });
+      assert.equal(await page.locator("#malerts .avisos > .aviso--sucesso").count(), 1);
+      assert.equal(await page.locator("#malerts .avisos-mais").count(), 0);
+    }));
 });
 
-describe("barra do mês no celular (U13)", () => {
-  for (const largura of [360, 390, 430]) {
-    it(`seletor e "Fechar o mês" na mesma linha em ${largura}px, sem rolagem lateral`, () =>
-      comPagina({ docs: comLancamentos(), rota: "#/mes", largura }, async ({ page }) => {
-        const [mon, botao] = await Promise.all(["#top .mon", "#goclose"].map((s) => page.locator(s).evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right }; })));
-        assert.ok(botao.top < mon.bottom && mon.top < botao.bottom, "o botão caiu para outra linha");
-        assert.ok(botao.right <= largura, "o botão passou da largura da tela");
+describe("extratos e faturas", () => {
+  it("uma linha por banco, com a fatura do mês, o vencimento e o saldo", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await page.locator("#mbancos tr").count(), 3);
+      const santander = await visivel(page, "#bancos-santander");
+      assert.match(santander, /R\$\s?405,00/); // saiu da conta: casa + pix + juros
+      assert.match(santander, /R\$\s?1\.380,00 venceu dia 5 · Fechada/);
+      assert.match(santander, /−\u2060?R\$\s?50,00/);
+      assert.match(await visivel(page, "#bancos-inter"), /vence dia 25 · Em aberto/);
+      assert.equal(await visivel(page, "#mfatura-col"), "Fatura de dezembro");
+      assert.equal(await visivel(page, "#msaldo-col"), "Saldo hoje");
+    }));
+
+  it("sem banco escolhido, as entradas aparecem como sem extrato e o site diz o que fazer", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await page.locator('#mbancos td[data-rotulo="Entrou na conta"] .valor--sem-dados').count(), 3);
+      assert.match(await visivel(page, "#mentradas"), /Sem banco escolhido: o salário \(R\$\s?2\.000,00\)/);
+      assert.equal(await page.locator('#mentradas a[href="#fechar"]').count(), 1);
+    }));
+
+  it("com o banco de cada entrada escolhido, cada banco mostra quanto entrou", () =>
+    comPagina({ docs: comMes("2026-12", { bancos: { salario: "santander", bolsa: "bb", outras: "inter" } }) }, async ({ page }) => {
+      const entrou = (b) => visivel(page, `#bancos-${b} td[data-rotulo="Entrou na conta"]`);
+      assert.match(await entrou("santander"), /R\$\s?2\.000,00/);
+      assert.match(await entrou("inter"), /R\$\s?100,00/);
+      assert.match(await entrou("bb"), /R\$\s?900,00/);
+      assert.equal(await visivel(page, "#mentradas").catch(() => ""), "");
+    }));
+
+  it("o Fechar o mês fica travado e diz o que falta", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.match(await visivel(page, "#mfechar-texto"), /Dá para fechar quando o mês acabar e chegarem contas da casa e fatura do BB/);
+      assert.equal(await page.locator("#mfechar-caixa button[disabled]").count(), 1);
+    }));
+
+  it("um mês que acabou sem nada faltando pode ser fechado, e dá para desfazer", () =>
+    comPagina({ docs: comMes("2026-11", { previsto: true }) }, async ({ page, valoresGravados }) => {
+      await page.click("#prev");
+      assert.match(await visivel(page, "#mstat"), /Em aberto/);
+      await page.click("#mfechar");
+      await page.waitForFunction(() => /fechado/.test(document.getElementById("mfmsg")?.textContent || ""));
+      assert.equal(valoresGravados["meses/2026-11"].previsto, false);
+      assert.equal(valoresGravados["meses/2026-11"].santander, docs["meses/2026-11"].santander, "os números continuam os mesmos");
+      await page.click("#mfmsg .undo");
+      await page.waitForFunction(() => /em aberto/.test(document.getElementById("mfmsg")?.textContent || ""));
+      assert.equal(valoresGravados["meses/2026-11"].previsto, true);
+    }));
+});
+
+describe("para onde foi e combinados", () => {
+  it("os grupos do 50/30/20 abrem com as categorias, e o que não tem lançamento é sem categoria", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      assert.equal(await page.locator("#grplist details.linha-detalhe").count(), 3);
+      const nec = page.locator("#grplist details.linha-detalhe").first();
+      assert.match(await nec.locator("summary").innerText(), /Necessidades/);
+      await nec.locator("summary").click();
+      assert.match(await visivel(page, "#grplist details[open]"), /Mobilidade R\$\s?30,00/);
+      assert.doesNotMatch(await visivel(page, "#grplist details[open]"), /Alimentação/, "o que foi pago com o Caju fica de fora");
+      assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem categoria R\$\s?2\.480,00/);
+    }));
+
+  it("os combinados mostram o teto dos cartões, os do Caju e o quanto guardar", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const comb = await visivel(page, "#metlist");
+      assert.match(comb, /Cartão Santander R\$\s?1\.380,00 de R\$\s?1\.200,00/);
+      assert.match(comb, /Saúde no Caju combinado de R\$\s?200,00 sem lançamentos/);
+      assert.match(comb, /Guardar na reserva R\$\s?100,00 de R\$\s?50,00/);
+      assert.match(await visivel(page, "#grplist"), /Futuro R\$\s?100,00/, "o guardado é o mesmo no Para onde foi");
+    }));
+});
+
+describe("lançamentos", () => {
+  it("do mais novo para o mais antigo, com o banco, a data e a categoria", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const descricoes = await page.$$eval("#mlanc .lancamento__descricao", (e) => e.map((x) => x.textContent));
+      assert.deepEqual(descricoes, ["Aporte", "Corrida de carro", "Mercado"]);
+      assert.match(await visivel(page, "#mlanc .lancamento >> nth=1"), /Corrida de carro 4 dez · Inter, cartão −\u2060?R\$\s?30,00 Mobilidade/);
+      assert.match(await visivel(page, "#mlanc .lancamento >> nth=2"), /Caju, vale não informado/);
+    }));
+
+  it("apagar um lançamento pede confirmação pelo Desfazer", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page, apagados }) => {
+      await page.click('#mlanc [data-del="a2"]');
+      await page.waitForFunction(() => /apagado/.test(document.getElementById("mlmsg").textContent));
+      assert.deepEqual(apagados, ["lancamentos/a2"]);
+      assert.equal(await page.locator("#mlmsg .undo").count(), 1);
+    }));
+
+  it("um nome antigo de categoria aparece com o nome novo", () =>
+    comPagina({ docs: { ...comLancamentos(), "lancamentos/a3": { data: "2026-11-28", desc: "Camiseta", cat: "Roupa de trabalho", meio: "Pix/débito", valor: 80 } } }, async ({ page }) => {
+      await page.click("#prev");
+      assert.match(await visivel(page, "#mlanc"), /Camiseta .* Vestimenta/);
+    }));
+
+  it("mês sem lançamentos diz o que fazer", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.match(await visivel(page, "#mlanc"), /Nenhum lançamento em dezembro/);
+    }));
+});
+
+describe("Caju", () => {
+  it("cada vale mostra o saldo e quanto saiu dele no mês", () =>
+    comPagina({ docs: { ...comMes("2026-12", { cajuVA: 310 }), "lancamentos/v1": { data: "2026-12-02", desc: "Almoço", cat: "Alimentação (necessidade)", meio: "Caju VR", valor: 42 } } }, async ({ page }) => {
+      assert.equal(await page.locator("#cajulist .numeros__item").count(), 6);
+      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=0"), /VA R\$\s?310,00 nada lançado em dezembro/);
+      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=1"), /VR sem extrato gastou R\$\s?42,00 em dezembro/);
+    }));
+});
+
+describe("notas do mês", () => {
+  it("os itens [CONFIRMAR] aparecem em A confirmar, e confirmar tira a marca", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page, valoresGravados }) => {
+      assert.equal(await page.inputValue("#mnota"), "Nota inventada. [CONFIRMAR] um valor.");
+      assert.match(await visivel(page, "#mconfirmar"), /Nota inventada\. um valor\./);
+      await page.check("#mconfirmar input");
+      await page.waitForFunction(() => /confirmado/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(valoresGravados["meses/2026-12"].obs, "Nota inventada. um valor.");
+      assert.equal(valoresGravados["meses/2026-12"].santander, docs["meses/2026-12"].santander, "os números continuam os mesmos");
+    }));
+
+  it("salvar as notas guarda o texto do mês", () =>
+    comPagina({ docs }, async ({ page, valoresGravados }) => {
+      await page.fill("#mnota", "Uma nota inventada.");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => /salvas/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(valoresGravados["meses/2026-12"].obs, "Uma nota inventada.");
+    }));
+});
+
+describe("no celular", () => {
+  for (const largura of [320, 390]) {
+    it(`em ${largura}px, nada passa da largura da tela`, () =>
+      comPagina({ docs: comLancamentos(), largura }, async ({ page }) => {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem lateral");
+        assert.ok((await page.locator("#next").boundingBox()).x + 44 <= largura, "a seta do próximo mês saiu da tela");
       }));
   }
-  it("o chip de situação não fica mais na barra", () =>
-    comPagina({ docs: comLancamentos(), rota: "#/mes" }, async ({ page }) => {
-      assert.equal(await page.locator("#top #mstat").count(), 0);
-    }));
 });
 
 describe("esqueleto de carregamento (U18)", () => {
   it("some quando os dados chegam", () =>
-    comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
+    comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.evaluate(() => document.body.classList.contains("carregando")), false);
     }));
 
   it("aparece no lugar dos blocos vazios enquanto carrega", () =>
-    comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
-      // volta ao estado de antes dos dados: classe ligada e blocos vazios
-      await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("banklist").innerHTML = ""; });
-      const altura = await page.locator("#banklist").evaluate((e) => getComputedStyle(e, "::before").minHeight);
-      assert.equal(altura, "88px");
-      const anim = await page.locator("#banklist").evaluate((e) => getComputedStyle(e, "::before").animationName);
-      assert.equal(anim, "brilho");
+    comPagina({ docs }, async ({ page }) => {
+      await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("mcomo").innerHTML = ""; });
+      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").minHeight), "88px");
+      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "brilho");
     }));
 
   it("respeita quem pede menos movimento", () =>
-    comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
+    comPagina({ docs }, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("banklist").innerHTML = ""; });
-      const anim = await page.locator("#banklist").evaluate((e) => getComputedStyle(e, "::before").animationName);
-      assert.equal(anim, "none");
+      await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("mcomo").innerHTML = ""; });
+      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "none");
     }));
 });
