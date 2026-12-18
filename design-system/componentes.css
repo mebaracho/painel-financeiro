@@ -375,7 +375,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    aria-current="page": fica lilás, em negrito e com um traço.
    =================================================================== */
 .navegacao { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-4); background: var(--superficie); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); }
-.navegacao__marca { padding: 0 var(--espaco-3); font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); color: var(--texto); }
+/* A marca é a Pepita (desenho em ../pepita/neutra.svg) com o nome ao lado, em rosa. */
+.navegacao__marca { display: flex; align-items: center; gap: var(--espaco-2); padding: 0 var(--espaco-1); font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); color: var(--rosa-700); }
+.navegacao__marca img, .navegacao__marca svg { flex: none; }
 .navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
 .navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-detalhe); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
 .navegacao__item svg { flex: none; width: 22px; height: 22px; }
