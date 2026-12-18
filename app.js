@@ -173,6 +173,7 @@
     objetivos: null, // config/objetivos
     movs: [], // movimentos da reserva (reserva/<id>)
     objEditando: null, // o objetivo com o formulário aberto: {id, campos, erros}
+    resForm: null, // Guardar, Resgatar ou Dividir aberto: {tipo, campos, erros}
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -604,6 +605,7 @@
       '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
     house:
       '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    "arrow-up-right": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
     "trash-2":
       '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   };
@@ -1004,6 +1006,15 @@
     const resgatados = doAno.filter((x) => n(S.meses[x].resgate) > 0);
     const resgatado = doAno.reduce((a, x) => a + n(S.meses[x].resgate), 0);
     const qtos = lista.length;
+    // De quais objetivos saíram os resgates desses meses (pelos registros de Resgatar).
+    const deQuem = (ks) => [
+      ...new Set(
+        S.movs
+          .filter((m) => n(m.valor) < 0 && ks.includes(String(m.data || "").slice(0, 7)))
+          .map((m) => (objetivos().find((o) => o.id === m.objetivo) || {}).nome)
+          .filter(Boolean),
+      ),
+    ];
     $("rsaldo").innerHTML =
       fala(expressao, frase) +
       `<div class="res__saldo"><div class="destaque"><p class="destaque__rotulo">${qtos ? `Na reserva, ${qtos === 1 ? "em 1 objetivo" : `nos ${qtos} objetivos`}` : "Na reserva"}</p>${total ? `<p class="destaque__valor valor">${esc(brl(total.valor))}</p><p class="destaque__nota">saldo de ${esc(lab(total.k))}</p>` : semExtrato(" destaque__valor")}</div>` +
@@ -1016,7 +1027,11 @@
       numero(
         "Resgatado em " + Y,
         doAno.length ? valorEm(resgatado) : semExtrato(),
-        resgatados.length ? "em " + listar(resgatados.map(nomeDoMes)) : "",
+        resgatados.length
+          ? "em " +
+              listar(resgatados.map(nomeDoMes)) +
+              (deQuem(resgatados).length ? ", de " + listar(deQuem(resgatados)) : "")
+          : "",
       ) +
       (sem !== null && Math.abs(sem) > 0.005 && qtos
         ? numero(
@@ -1025,7 +1040,10 @@
             sem < 0 ? "os objetivos passam do extrato" : "ainda não dividido entre os objetivos",
           )
         : "") +
-      `</dl></div>`;
+      `</dl></div>` +
+      (sem !== null && sem > 0.005 && qtos && !(S.resForm && S.resForm.tipo === "dividir")
+        ? `<p class="res__dividir"><button type="button" class="link-botao" data-reserva-form="dividir">Dividir entre os objetivos ${icone("arrow-right")}</button></p>`
+        : "");
   }
 
   function cartaoDoObjetivo(s, media) {
@@ -1075,6 +1093,7 @@
       `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
       `<div class="cartao__corpo"><div class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__valor"><span class="valor res__obj-saldo">${esc(brl(saldo))}</span> <span class="medidor__de">de ${valorMeta}</span></span>${selo}</div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% guardado"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${meta === null ? "" : pct + "% guardado · "}${esc(porMes)}</span></div></div>` +
       (notas.length ? `<p class="res__obj-nota">${esc(notas.join(" "))}</p>` : "") +
+      movimentosDoObjetivo(o) +
       (aberto ? formDoObjetivo(o) : "") +
       `</div></article>`
     );
@@ -1169,8 +1188,107 @@
         : "");
   }
 
+  /* Guardar, Resgatar e Dividir: registram para qual objetivo foi o dinheiro (decidido pela Madu).
+   O total do mês continua vindo do extrato, no Fechar o mês. Cada registro vira reserva/<id>. */
+  const NOMES_DO_MOVIMENTO = { guardar: "Guardado", resgatar: "Resgatado", dividir: "Dividido" };
+  const diaPorExtenso = (d) => {
+    const [y, m, dd] = String(d).split("-");
+    return `${+dd} ${MES[+m - 1].slice(0, 3)} ${y}`;
+  };
+  // O que já entrou e saiu de um objetivo, do mais novo para o mais antigo, com apagar (e desfazer).
+  function movimentosDoObjetivo(o) {
+    const L = S.movs
+      .filter((m) => m.objetivo === o.id)
+      .sort((a, b) => (String(a.data) < String(b.data) ? 1 : -1));
+    if (!L.length) return "";
+    const item = (m) => {
+      const v = n(m.valor),
+        nome = NOMES_DO_MOVIMENTO[m.tipo] || (v < 0 ? "Resgatado" : "Guardado");
+      return `<li class="lancamento"><span class="lancamento__texto"><span class="lancamento__descricao">${esc(nome)}</span><span class="lancamento__meta">${esc(m.data ? diaPorExtenso(m.data) : "sem data")}</span></span><span class="lancamento__valor valor">${esc(brl(v))}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-apagar-mov="${esc(m.id)}" aria-label="Apagar o registro de ${esc(brl(Math.abs(v)))} em ${esc(o.nome)}">${icone("trash-2")}</button></span></li>`;
+    };
+    return `<details class="res__movs"><summary class="link-botao">${L.length === 1 ? "Ver o registro" : `Ver os ${L.length} registros`}</summary><ul class="lancamentos">${L.map(item).join("")}</ul></details>`;
+  }
+  // O que está sem objetivo: o total do extrato menos o que os objetivos já têm.
+  function semObjetivo() {
+    const total = totalDaReserva();
+    if (!total) return null;
+    return total.valor - objetivos().reduce((a, o) => a + saldoDoObjetivo(o), 0);
+  }
+  const TITULOS_DA_RESERVA = {
+    guardar: ["Guardar na reserva", "Guardar"],
+    resgatar: ["Resgatar da reserva", "Resgatar"],
+    dividir: ["Dividir entre os objetivos", "Dividir"],
+  };
+  function reservaForm() {
+    for (const b of document.querySelectorAll("#racoes [data-reserva-form]"))
+      b.setAttribute(
+        "aria-expanded",
+        String(!!(S.resForm && S.resForm.tipo === b.dataset.reservaForm)),
+      );
+    const F = S.resForm;
+    if (!F) {
+      $("rform").innerHTML = "";
+      return;
+    }
+    const [titulo, acao] = TITULOS_DA_RESERVA[F.tipo],
+      objs = objetivos(),
+      c = F.campos;
+    const cartao = (corpo) =>
+      `<article class="cartao" aria-labelledby="rform-t"><header class="cartao__cabeca"><h2 class="cartao__titulo" id="rform-t">${esc(titulo)}</h2></header><div class="cartao__corpo">${corpo}</div></article>`;
+    if (!objs.length) {
+      $("rform").innerHTML = cartao(
+        semDados(
+          "Crie um objetivo primeiro",
+          "Guardar e resgatar dizem para qual objetivo foi o dinheiro.",
+        ) +
+          `<div class="mes__acoes"><button type="button" class="botao" data-editar-objetivo="novo">${icone("plus")}Novo objetivo</button><button type="button" class="botao botao--secundario" data-cancelar-reserva>Cancelar</button></div>`,
+      );
+      return;
+    }
+    const erro = (campo) =>
+      F.erros[campo]
+        ? `<p class="campo__erro" id="rf-${campo}-erro">${icone("circle-alert")}${esc(F.erros[campo])}</p>`
+        : "";
+    const desc = (campo, ajuda) => {
+      const ids = [ajuda, F.erros[campo] ? `rf-${campo}-erro` : ""].filter(Boolean).join(" ");
+      return (
+        (ids ? ` aria-describedby="${ids}"` : "") + (F.erros[campo] ? ' aria-invalid="true"' : "")
+      );
+    };
+    const reais = (id, rotulo, valor, campo, ajuda = "") =>
+      `<div class="campo"><label class="campo__rotulo" for="${id}">${esc(rotulo)}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="${id}" value="${esc(valor || "")}"${desc(campo, ajuda)}></span>${erro(campo)}</div>`;
+    let corpo;
+    if (F.tipo === "dividir") {
+      const sem = semObjetivo() || 0;
+      const resto =
+        sem - Object.values(c.partes).reduce((a, v) => a + (parse(v) > 0 ? parse(v) : 0), 0);
+      corpo =
+        `<p class="mes__texto">Estão sem objetivo <b class="valor">${esc(brl(sem))}</b>. Escreva quanto vai para cada objetivo. O total da reserva não muda.</p>` +
+        objs.map((o) => reais("rf-p-" + o.id, o.nome, c.partes[o.id], "p-" + o.id)).join("") +
+        `<p class="mes__texto" id="rf-resto" role="status">${esc(textoDoResto(resto))}</p>` +
+        erro("geral");
+    } else {
+      const resgatar = F.tipo === "resgatar";
+      corpo =
+        reais("rf-valor", "Quanto", c.valor, "valor") +
+        `<div class="campo"><label class="campo__rotulo" for="rf-objetivo">${resgatar ? "De qual objetivo" : "Para qual objetivo"}</label><span class="controle-selecao"><select class="controle" id="rf-objetivo">${objs.map((o) => `<option value="${esc(o.id)}"${c.objetivo === o.id ? " selected" : ""}>${esc(resgatar ? `${o.nome} (tem ${brl(saldoDoObjetivo(o))})` : o.nome)}</option>`).join("")}</select></span></div>` +
+        `<div class="campo"><label class="campo__rotulo" for="rf-data">Quando</label><input type="date" class="controle" id="rf-data" value="${esc(c.data)}" min="${MIN}-01" max="${hojeISO()}"${desc("data")}>${erro("data")}</div>` +
+        `<p class="campo__ajuda">Isto diz para qual objetivo foi o dinheiro. O total do mês continua vindo do extrato, no Fechar o mês.</p>`;
+    }
+    $("rform").innerHTML = cartao(
+      `<form class="mes__comb-form res__form" data-form-reserva novalidate>${corpo}<div class="mes__acoes"><button type="submit" class="botao">${esc(acao)}</button><button type="button" class="botao botao--secundario" data-cancelar-reserva>Cancelar</button></div></form>`,
+    );
+  }
+  const textoDoResto = (resto) =>
+    resto > 0.005
+      ? `Falta dividir ${brl(resto)}.`
+      : resto < -0.005
+        ? `Passou ${brl(-resto)} do que está sem objetivo.`
+        : "Tudo dividido.";
+
   function renderReserva() {
     bloco("período de hoje", "rperiodo", () => reservaTopo(), "Período indisponível");
+    bloco("guardar e resgatar", "rform", () => reservaForm());
     bloco("quanto você tem guardado", "rsaldo", () => reservaSaldo());
     bloco("objetivos", "robjs", () => reservaObjetivos());
     bloco("guardado e resgatado", "rhist", () => reservaHistorico());
@@ -2763,6 +2881,171 @@
     $("fmsg").textContent = "Voltou ao que está salvo.";
     render();
   });
+  /* Guardar, Resgatar e Dividir: o formulário abre no alto da Reserva. */
+  let voltarPara = null; // o botão que abriu o formulário, para devolver o foco ao fechar
+  function abreReserva(tipo, origem) {
+    const objs = objetivos();
+    const primeiro =
+      tipo === "resgatar"
+        ? (objs.find((o) => saldoDoObjetivo(o) > 0) || objs[0] || {}).id
+        : (objs[0] || {}).id;
+    S.resForm = {
+      tipo,
+      erros: {},
+      campos: { valor: "", objetivo: primeiro || "", data: hojeISO(), partes: {} },
+    };
+    voltarPara = origem;
+    render();
+    const el = document.querySelector("#rform input, #rform button");
+    if (el) el.focus();
+    $("rform").scrollIntoView({ block: "nearest" });
+  }
+  function fechaReserva() {
+    S.resForm = null;
+    render();
+    const alvo =
+      voltarPara && voltarPara.isConnected
+        ? voltarPara
+        : document.querySelector('#racoes [data-reserva-form="guardar"]');
+    if (alvo) alvo.focus();
+  }
+  function lerCamposDaReserva() {
+    const c = S.resForm.campos,
+      v = (id) => ($(id) ? $(id).value : undefined);
+    if (v("rf-valor") !== undefined) c.valor = v("rf-valor");
+    if (v("rf-objetivo") !== undefined) c.objetivo = v("rf-objetivo");
+    if (v("rf-data") !== undefined) c.data = v("rf-data");
+    for (const o of objetivos())
+      if (v("rf-p-" + o.id) !== undefined) c.partes[o.id] = v("rf-p-" + o.id);
+    return c;
+  }
+  const novoId = () =>
+    crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  async function gravaMovimentos(movs, texto) {
+    const ids = movs.map(() => novoId());
+    try {
+      await Promise.all(movs.map((m, i) => S.db.doc("reserva/" + ids[i]).set(m)));
+      S.resForm = null;
+      render();
+      undoMsg("rmsg", texto, async () => {
+        await Promise.all(ids.map((id) => S.db.doc("reserva/" + id).delete()));
+      });
+      const alvo =
+        voltarPara && voltarPara.isConnected
+          ? voltarPara
+          : document.querySelector('#racoes [data-reserva-form="guardar"]');
+      if (alvo) alvo.focus();
+    } catch (e) {
+      S.resForm.erros = {
+        geral: "Não deu para salvar agora. Tente de novo.",
+        valor: "Não deu para salvar agora. Tente de novo.",
+      };
+      render();
+    }
+  }
+  document.addEventListener("click", async (e) => {
+    const abrir = e.target.closest("[data-reserva-form]");
+    if (abrir) {
+      if (S.resForm && S.resForm.tipo === abrir.dataset.reservaForm) return fechaReserva();
+      return abreReserva(abrir.dataset.reservaForm, abrir);
+    }
+    if (e.target.closest("[data-cancelar-reserva]")) return fechaReserva();
+    const apagar = e.target.closest("[data-apagar-mov]");
+    if (apagar && live()) {
+      const m = S.movs.find((x) => x.id === apagar.dataset.apagarMov);
+      if (!m) return;
+      const { id, ...dados } = m;
+      const o = objetivos().find((x) => x.id === m.objetivo) || { nome: "o objetivo" };
+      try {
+        await S.db.doc("reserva/" + id).delete();
+        undoMsg(
+          "romsg",
+          `Registro de ${brl(Math.abs(n(m.valor)))} em ${o.nome} apagado.`,
+          async () => {
+            await S.db.doc("reserva/" + id).set(dados);
+          },
+        );
+      } catch (err) {
+        $("romsg").textContent = "Não deu para apagar agora. Tente de novo.";
+      }
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (!S.resForm || !e.target.closest("[data-form-reserva]")) return;
+    const c = lerCamposDaReserva();
+    if (S.resForm.tipo === "dividir" && $("rf-resto")) {
+      const sem = semObjetivo() || 0;
+      const resto =
+        sem - Object.values(c.partes).reduce((a, v) => a + (parse(v) > 0 ? parse(v) : 0), 0);
+      $("rf-resto").textContent = textoDoResto(resto);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && S.resForm && e.target.closest("[data-form-reserva]")) {
+      e.preventDefault();
+      fechaReserva();
+    }
+  });
+  document.addEventListener("submit", async (e) => {
+    if (!e.target.closest("[data-form-reserva]") || !S.resForm) return;
+    e.preventDefault();
+    if (!live()) return;
+    const F = S.resForm,
+      c = lerCamposDaReserva(),
+      erros = {};
+    const mostra = (primeiro) => {
+      F.erros = erros;
+      render();
+      const el = $(primeiro);
+      if (el) el.focus();
+    };
+    if (F.tipo === "dividir") {
+      const sem = semObjetivo() || 0,
+        movs = [];
+      let soma = 0,
+        ruim = null;
+      for (const o of objetivos()) {
+        const t = String(c.partes[o.id] || "").trim();
+        if (!t) continue;
+        const v = parse(t);
+        if (!(v >= 0)) {
+          erros["p-" + o.id] = "Escreva um valor, como 250,00, ou deixe em branco.";
+          ruim = ruim || "rf-p-" + o.id;
+          continue;
+        }
+        if (v > 0) {
+          soma += v;
+          movs.push({ data: hojeISO(), objetivo: o.id, valor: v, tipo: "dividir" });
+        }
+      }
+      if (ruim) return mostra(ruim);
+      if (!movs.length) erros.geral = "Escreva quanto vai para pelo menos um objetivo.";
+      else if (soma > sem + 0.005)
+        erros.geral = `Isso passa ${brl(soma - sem)} do que está sem objetivo (${brl(sem)}).`;
+      if (erros.geral) return mostra("rf-p-" + objetivos()[0].id);
+      return gravaMovimentos(
+        movs,
+        `${brl(soma)} ${movs.length === 1 ? `foram para ${objetivos().find((o) => o.id === movs[0].objetivo).nome}` : `divididos entre ${movs.length} objetivos`}.`,
+      );
+    }
+    const v = parse(c.valor),
+      o = objetivos().find((x) => x.id === c.objetivo);
+    if (!(v > 0)) erros.valor = "Escreva quanto, como 100,00.";
+    else if (F.tipo === "resgatar" && o && v > saldoDoObjetivo(o) + 0.005)
+      erros.valor = `${o.nome} tem ${brl(saldoDoObjetivo(o))}. Resgate até esse valor.`;
+    if (!c.data) erros.data = "Escolha o dia.";
+    else if (c.data > hojeISO()) erros.data = "Escolha hoje ou um dia que já passou.";
+    else if (c.data < MIN + "-01") erros.data = `Os dados começam em ${porExtenso(MIN)}.`;
+    if (Object.keys(erros).length) return mostra(erros.valor ? "rf-valor" : "rf-data");
+    const resgatar = F.tipo === "resgatar";
+    return gravaMovimentos(
+      [{ data: c.data, objetivo: o.id, valor: resgatar ? -v : v, tipo: F.tipo }],
+      resgatar ? `${brl(v)} resgatados de ${o.nome}.` : `${brl(v)} guardados em ${o.nome}.`,
+    );
+  });
+
   /* Objetivos da reserva: o lápis e o Novo objetivo abrem o formulário no próprio cartão. */
   function abreObjetivo(id) {
     const o = objetivos().find((x) => x.id === id);
