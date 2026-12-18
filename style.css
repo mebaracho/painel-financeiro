@@ -46,7 +46,6 @@ td{padding:10px;border-top:1px solid var(--rule);vertical-align:middle}
 td.num{text-align:right}
 .x{border:0;background:transparent;cursor:pointer;width:36px;height:36px;border-radius:50%;color:var(--mute);font-size:18px}
 .x:hover{background:var(--card);color:var(--neg)}
-form.add{display:grid;grid-template-columns:130px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) 110px auto;gap:8px;margin-bottom:12px}
 input,select,textarea{font-size:var(--tipo-corpo);min-height:var(--alvo-minimo);border-radius:var(--raio-controle);border:var(--borda-largura) solid var(--borda-forte);background:var(--superficie);padding:0 var(--espaco-3);width:100%}
 textarea{padding:10px 12px;min-height:70px}
 input:focus,select:focus,textarea:focus{outline:var(--anel-foco) solid var(--foco);outline-offset:2px;border-color:var(--acao)}
@@ -58,7 +57,6 @@ input:focus,select:focus,textarea:focus{outline:var(--anel-foco) solid var(--foc
 .msg{font-size:14px;color:var(--mute);margin-top:10px;min-height:1.5em}
 .note{font-size:14px;color:var(--mute);margin:14px 0 0}
 section{scroll-margin-top:20px}
-.mp{display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.mp .dot{width:10px;height:10px}
 fieldset.fg{border:0;margin:0;padding:10px 0 8px;display:grid;gap:10px}fieldset.fg legend{font-weight:600;font-size:16px;padding:8px 0 4px;float:left;width:100%}fieldset.fg legend+*{clear:both}fieldset.fg textarea{width:100%}
 details.help{position:relative;flex:none;margin-top:2px}details.help summary{list-style:none;position:relative;width:44px;height:44px;margin:-10px;color:var(--mute);display:grid;place-items:center;font-size:14px;font-weight:700;cursor:pointer;border-radius:50%}details.help summary::before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor}details.help summary::-webkit-details-marker{display:none}details.help[open] summary,details.help summary:hover{color:var(--ink)}details.help summary:focus-visible{outline:var(--anel-foco) solid var(--foco);outline-offset:-4px}
 details.help .hp{visibility:hidden;position:absolute;z-index:5;top:40px;left:-8px;width:min(340px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:var(--sombra-flutuante)}
@@ -72,7 +70,6 @@ body.out [data-view],body.out .navegacao{display:none}
 .lateral__pe{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espaco-1) var(--espaco-3);padding:0}
 .lateral__marca{display:flex;align-items:center;gap:var(--espaco-2);margin-right:auto;font-family:var(--tipo-titulo-2-fonte);font-size:var(--tipo-titulo-3);font-weight:var(--tipo-titulo-2-peso);color:var(--rosa-700)}
 .navegacao--barra{display:flex;position:fixed;left:var(--espaco-2);right:var(--espaco-2);bottom:var(--espaco-2);z-index:20;box-shadow:var(--sombra-flutuante)}}
-@media(max-width:700px){form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .w{grid-column:1/-1}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
 [data-view] :is(h1,h2)[tabindex="-1"]:focus{outline:none}
 details.help .hp.pronto{visibility:visible}
@@ -94,8 +91,6 @@ label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px;min-he
 
 /* ================= Atualizar dados ================= */
 /* Lançamento: cada campo com o nome visível, alinhados pela base */
-form.add{align-items:end}
-form.add label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 /* Fechar o mês: cada grupo é um cartão com título, bolinha do banco e quantos campos já têm valor */
 .fields{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
 .fields label{align-content:end}
@@ -291,6 +286,35 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .res__tabela tbody th .selo{margin-left:var(--espaco-2)}
 .res__tabela tr[aria-current="true"]{background:var(--selecionado-suave)}
 .res__todos{display:none}
+/* Registrar gasto: painel à direita no computador, tela inteira no celular */
+.reg{display:contents}
+.reg__valor .controle{font-size:var(--tipo-titulo-2);font-weight:var(--peso-forte);min-height:56px}
+.reg__valor .controle-prefixo__sinal{font-size:var(--tipo-grande)}
+.reg__cartao{display:grid;gap:var(--espaco-2);padding:var(--espaco-3) var(--espaco-4)}
+.reg__resumo{display:grid;margin:0}
+.reg__resumo>div{display:flex;justify-content:space-between;align-items:center;gap:var(--espaco-3);padding:var(--espaco-2) 0;border-top:var(--borda-largura) solid var(--borda)}
+.reg__resumo>div:first-child{border-top:0}
+.reg__resumo dt{color:var(--texto-suave);font-size:var(--tipo-pequeno);line-height:var(--tipo-pequeno-linha)}
+.reg__resumo dd{margin:0;text-align:right;font-weight:var(--peso-medio)}
+.reg__rotulo{margin:0;color:var(--texto-suave);font-size:var(--tipo-pequeno);line-height:var(--tipo-pequeno-linha)}
+.reg__antes-depois{display:flex;align-items:center;flex-wrap:wrap;gap:var(--espaco-3);margin:0;font-size:var(--tipo-grande)}
+.reg__antes-depois svg{width:20px;height:20px;color:var(--texto-suave)}
+.reg__antes{color:var(--texto-suave);text-decoration:line-through}
+.reg__depois{font-weight:var(--peso-forte);font-size:var(--tipo-titulo-3)}
+.reg__lembra{display:flex;align-items:center;gap:var(--espaco-2);margin:0;font-size:var(--tipo-pequeno);line-height:var(--tipo-pequeno-linha);color:var(--texto-suave)}
+.reg__lembra svg{flex:none;width:16px;height:16px}
+.reg .campo__ajuda svg{width:16px;height:16px;vertical-align:-3px;margin-right:var(--espaco-1)}
+.reg .campo__ajuda:empty{display:none}
+.mes__escolher{display:block;margin-top:var(--espaco-2)}
+@media(min-width:1101px){
+ body.com-painel .app{margin-right:440px}
+ /* com o painel aberto, a tela de trás fica estreita: os dois números do Início vão um embaixo do outro */
+ body.com-painel .inicio__destaques{grid-template-columns:minmax(0,1fr);gap:var(--espaco-4)}
+ body.com-painel .inicio__destaques .destaque+.destaque{padding:var(--espaco-4) 0 0;border-left:0;border-top:var(--borda-largura) solid var(--borda)}
+}
+/* no celular, a barra de desfazer fica acima do menu de baixo */
+@media(max-width:900px){#regmsg .desfazer--flutuante{bottom:calc(56px + var(--espaco-2) * 4)}}
+@media(max-width:600px){body.com-painel{overflow:hidden}}
 .res__acoes{display:flex;gap:var(--espaco-3);flex-wrap:wrap}
 #rform:empty,#rmsg:empty{display:none}
 .res__dividir{margin:0}

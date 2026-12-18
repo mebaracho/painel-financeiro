@@ -43,14 +43,6 @@
     ["Cultura", "cajuCultura"],
     ["Educação", "cajuEducacao"],
   ];
-  const MEIOS = [
-    "Cartão Santander",
-    "Cartão Inter",
-    "Cartão BB",
-    "Pix/débito",
-    "Dinheiro",
-    ...VALES.map(([v]) => "Caju " + v),
-  ];
   // "Caju" sozinho é dos gastos antigos, antes de cada vale ter o seu nome.
   const isCaju = (meio) => /^Caju( |$)/.test(meio || "");
   const CAMPOS_DE_ENTRADA = ["salario", "bolsa", "reembolso", "outras"];
@@ -174,6 +166,7 @@
     movs: [], // movimentos da reserva (reserva/<id>)
     objEditando: null, // o objetivo com o formulário aberto: {id, campos, erros}
     resForm: null, // Guardar, Resgatar ou Dividir aberto: {tipo, campos, erros}
+    reg: null, // Registrar gasto aberto: {passo, campos, erros, voltarPara, catTocada}
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -606,6 +599,12 @@
     house:
       '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "arrow-up-right": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    "undo-2":
+      '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
     "trash-2":
       '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   };
@@ -633,8 +632,9 @@
 
   /* Livre para gastar (decidido pela Madu): entradas do mês − o que já saiu − contas fixas que ainda vão
    sair este mês, pelo dia cadastrado − o que falta guardar do aporte do mês. Sempre é previsão.
-   As contas fixas no cartão não entram: caem numa fatura que vence depois. */
-  function livreParaGastar({ k, m, f, t, C }) {
+   As contas fixas no cartão não entram: caem numa fatura que vence depois.
+   Os gastos registrados depois do último Fechar o mês também descontam: o extrato ainda não tem. */
+  function livreParaGastar({ k, m, f, t, C, L = [] }) {
     const dia = today.getDate();
     const fixos = (C.fixos || [])
       .filter(
@@ -643,8 +643,22 @@
       )
       .reduce((a, x) => a + n(x.valor), 0);
     const guardar = Math.max(0, aporteDoMes(m, k) - n(f.aplicado));
-    return { entrou: t.e, saiu: t.s, fixos, guardar, livre: t.e - t.s - fixos - guardar };
+    const registrados = L.filter((x) => !isCaju(x.meio) && aindaSemExtrato(x, f)).reduce(
+      (a, x) => a + n(x.valor),
+      0,
+    );
+    return {
+      entrou: t.e,
+      saiu: t.s,
+      fixos,
+      guardar,
+      registrados,
+      livre: t.e - t.s - fixos - guardar - registrados,
+    };
   }
+  // Um gasto registrado à mão depois do último Fechar o mês: o extrato ainda não tem (decidido pela Madu).
+  const aindaSemExtrato = (x, f) =>
+    !!x.registradoEm && !!f && (!f.atualizadoEm || x.registradoEm > f.atualizadoEm);
 
   /* Os combinados que já dá para medir no mês: o teto de cada cartão e os grupos com gastos lançados.
    Sem extrato ou sem lançamentos, o combinado fica de fora (não dá para saber se está apertado). */
@@ -730,12 +744,13 @@
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas fixas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)}).`;
+    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas fixas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
     if (f.previsto) porque.push("o mês ainda está em andamento");
     porque.push("o Livre para gastar conta com as contas que ainda vão sair");
+    if (L.registrados > 0) porque.push("há gastos registrados que o extrato ainda não tem");
     $("imes").innerHTML =
       fala(expressao, frase) +
       `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${valor(t.l, previsto)}</div>` +
@@ -1286,6 +1301,260 @@
         ? `Passou ${brl(-resto)} do que está sem objetivo.`
         : "Tudo dividido.";
 
+  /* ================= Registrar gasto =================
+   Painel à direita no computador e tela inteira no celular, em 3 passos: quanto e o quê, como pagou e
+   conferir. Nada é gravado antes do último passo. */
+  const BANCOS_DO_REGISTRO = [
+    // [id, nome, meio no cartão, meio na conta]
+    ["santander", "Santander", "Cartão Santander", "Conta Santander"],
+    ["inter", "Inter", "Cartão Inter", "Conta Inter"],
+    ["bb", "Banco do Brasil", "Cartão BB", "Conta BB"],
+    ["caju", "Caju"],
+  ];
+  // Em qual fatura cai uma compra no cartão (a mesma conta do mesDe). O cartão BB ainda não tem os dias no painel.
+  const FATURA_DO_CARTAO = {
+    "Cartão Santander": { banco: "Santander", fecha: 29, vence: 5 },
+    "Cartão Inter": { banco: "Inter", fecha: 18, vence: 25 },
+  };
+  const semAcento = (t) =>
+    String(t || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  const diaISO = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const ontemISO = () => {
+    const d = new Date(today);
+    d.setDate(d.getDate() - 1);
+    return diaISO(d);
+  };
+  const quandoDoMes = (k) => (k.slice(0, 4) === curKey.slice(0, 4) ? nomeDoMes(k) : porExtenso(k));
+  // A categoria da última vez em que a mesma descrição (ou a mesma primeira palavra) apareceu.
+  function sugereCategoria(desc) {
+    const d = semAcento(desc);
+    if (d.length < 3) return null;
+    const primeira = d.split(/\s+/)[0];
+    const quando = (x) => x.registradoEm || x.data || "";
+    const recentes = S.lanc.filter((x) => x.cat).sort((a, b) => (quando(a) < quando(b) ? 1 : -1));
+    const achou =
+      recentes.find((x) => semAcento(x.desc) === d) ||
+      (primeira.length >= 3 &&
+        recentes.find((x) => semAcento(x.desc).split(/\s+/)[0] === primeira));
+    return achou ? { cat: achou.cat, desc: achou.desc } : null;
+  }
+  // O último banco usado num gasto registrado, para o painel começar nele.
+  function ultimoBanco() {
+    const ult = S.lanc
+      .filter((x) => x.registradoEm)
+      .sort((a, b) => (a.registradoEm < b.registradoEm ? 1 : -1))[0];
+    if (!ult) return null;
+    if (isCaju(ult.meio))
+      return { banco: "caju", forma: "cartao", vale: ult.meio.slice(5) || "VA" };
+    const b = BANCOS_DO_REGISTRO.find((x) => x[2] === ult.meio || x[3] === ult.meio);
+    return b ? { banco: b[0], forma: ult.meio === b[3] ? "conta" : "cartao" } : null;
+  }
+  const meioDoRegistro = (c) => {
+    if (c.banco === "caju") return "Caju " + c.vale;
+    const b = BANCOS_DO_REGISTRO.find((x) => x[0] === c.banco);
+    return b ? b[c.forma === "conta" ? 3 : 2] : "";
+  };
+  const dataDoRegistro = (c) =>
+    c.quando === "hoje" ? hojeISO() : c.quando === "ontem" ? ontemISO() : c.data;
+  const gastoDoRegistro = (c) => ({
+    data: dataDoRegistro(c),
+    desc: c.desc.trim(),
+    cat: c.cat,
+    meio: meioDoRegistro(c),
+    valor: parse(c.valor),
+    registradoEm: new Date().toISOString(),
+  });
+  // Para onde vai a compra: a fatura do cartão, a conta ou o vale do Caju.
+  function ondeCai(c) {
+    const data = dataDoRegistro(c),
+      meio = meioDoRegistro(c);
+    if (c.banco === "caju")
+      return [`Sai do vale ${c.vale} do Caju.`, "O Caju fica fora do resultado do mês."];
+    const F = FATURA_DO_CARTAO[meio];
+    if (F) {
+      const k = mesDe({ data, meio }),
+        dia = +data.slice(8, 10);
+      return [
+        `Cai na fatura do ${F.banco} que vence em ${F.vence} de ${quandoDoMes(k)}.`,
+        dia > F.fecha
+          ? `O ${F.banco} fecha dia ${F.fecha}. Como a compra foi depois disso, ela vai para essa fatura.`
+          : `O ${F.banco} fecha dia ${F.fecha}. Compras a partir do dia ${F.fecha + 1} vão para a fatura de ${quandoDoMes(addM(k, 1))}.`,
+      ];
+    }
+    if (meio === "Cartão BB")
+      return [
+        "Ainda não sei em qual fatura do Banco do Brasil isso cai.",
+        `Os dias de fechamento e vencimento do cartão BB ainda não estão no painel. Por enquanto, a compra entra em ${quandoDoMes(data.slice(0, 7))}.`,
+      ];
+    const b = BANCOS_DO_REGISTRO.find((x) => x[0] === c.banco);
+    return [`Sai da conta do ${b ? b[1] : "banco"} em ${quandoDoMes(data.slice(0, 7))}.`, ""];
+  }
+  const TITULOS_DO_REGISTRO = ["Registrar gasto", "Como pagou", "Conferir"];
+  const ajudaDaCategoria = (R) =>
+    R.sugestao && R.campos.cat === R.sugestao.cat
+      ? `${icone("info")}Sugerida porque da última vez “${esc(R.sugestao.desc)}” foi ${esc(R.sugestao.cat)}.`
+      : R.campos.cat
+        ? ""
+        : "Sem categoria, o gasto aparece nas Pendências para você escolher depois.";
+  function registrarPainel() {
+    const R = S.reg,
+      el = $("registrar");
+    for (const b of document.querySelectorAll("[data-registrar]"))
+      b.setAttribute("aria-expanded", String(!!R && R.voltarPara === b));
+    document.body.classList.toggle("com-painel", !!R);
+    $("app").inert = !!R && matchMedia("(max-width: 600px)").matches;
+    if (!R) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    const c = R.campos,
+      E = R.erros;
+    const erro = (campo) =>
+      E[campo]
+        ? `<p class="campo__erro" id="g-${campo}-erro">${icone("circle-alert")}${esc(E[campo])}</p>`
+        : "";
+    const desc = (campo, ajuda = "") => {
+      const ids = [ajuda, E[campo] ? `g-${campo}-erro` : ""].filter(Boolean).join(" ");
+      return (ids ? ` aria-describedby="${ids}"` : "") + (E[campo] ? ' aria-invalid="true"' : "");
+    };
+    const alternador = (rotulo, id, campo, opcoes) =>
+      `<div class="campo"><span class="campo__rotulo" id="${id}">${esc(rotulo)}</span><div class="alternador" role="group" aria-labelledby="${id}">${opcoes.map(([v, t]) => `<button type="button" class="alternador__opcao" data-reg-campo="${campo}" data-valor="${v}" aria-pressed="${c[campo] === v}">${esc(t)}</button>`).join("")}</div></div>`;
+    const aviso = (tipo, ic, titulo, texto, nivel = "") =>
+      `<div class="aviso aviso--${tipo}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo">${nivel ? `<span class="aviso__nivel">${nivel}</span> ` : ""}${esc(titulo)}</p>${texto ? `<p class="aviso__texto">${esc(texto)}</p>` : ""}</div></div>`;
+    const n3 = TITULOS_DO_REGISTRO.length;
+    const progresso = `<div class="progresso"><span class="progresso__texto">Passo ${R.passo} de ${n3}</span><span class="progresso__pontos" aria-hidden="true">${TITULOS_DO_REGISTRO.map((_, i) => `<span class="progresso__ponto${i + 1 < R.passo ? " progresso__ponto--feito" : ""}${i + 1 === R.passo ? " progresso__ponto--agora" : ""}"></span>`).join("")}</span></div>`;
+    let corpo = "",
+      pe = "";
+    if (R.passo === 1) {
+      const ajudaCat = `<p class="campo__ajuda" id="g-cat-ajuda" aria-live="polite">${ajudaDaCategoria(R)}</p>`;
+      const opcoes = (g) =>
+        `<optgroup label="${g}">${CATS.filter((x) => x[1] === g)
+          .map((x) => `<option${c.cat === x[0] ? " selected" : ""}>${esc(x[0])}</option>`)
+          .join("")}</optgroup>`;
+      corpo =
+        `<div class="campo"><label class="campo__rotulo" for="g-valor">Quanto foi</label><span class="controle-prefixo reg__valor"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" class="controle" id="g-valor" data-reg-texto="valor" value="${esc(c.valor)}"${desc("valor")}></span>${erro("valor")}</div>` +
+        `<div class="campo"><label class="campo__rotulo" for="g-desc">Com o quê</label><input type="text" autocomplete="off" class="controle" id="g-desc" data-reg-texto="desc" value="${esc(c.desc)}"${desc("desc")}>${erro("desc")}</div>` +
+        `<div class="campo"><label class="campo__rotulo" for="g-cat">Categoria</label><span class="controle-selecao"><select class="controle" id="g-cat" data-reg-texto="cat" aria-describedby="g-cat-ajuda"><option value=""${c.cat ? "" : " selected"}>Sem categoria</option>${opcoes("Necessidades")}${opcoes("Desejos")}</select></span>${ajudaCat}</div>` +
+        alternador("Quando", "g-quando", "quando", [
+          ["hoje", "Hoje"],
+          ["ontem", "Ontem"],
+          ["outro", "Outro dia"],
+        ]) +
+        (c.quando === "outro"
+          ? `<div class="campo"><label class="campo__rotulo" for="g-data">Dia da compra</label><input type="date" class="controle" id="g-data" data-reg-texto="data" value="${esc(c.data)}" min="${MIN}-01" max="${hojeISO()}"${desc("data")}>${erro("data")}</div>`
+          : "");
+      pe = `<button type="submit" class="botao">Como pagou${icone("arrow-right")}</button>`;
+    } else if (R.passo === 2) {
+      const opcao = ([id, nome]) =>
+        `<label class="opcao"><input type="radio" name="g-banco" value="${id}" data-reg-campo="banco"${c.banco === id ? " checked" : ""}><span class="marca-banco banco--${id}" aria-hidden="true"></span><span>${esc(nome)}</span></label>`;
+      const [titulo, texto] = ondeCai(c);
+      corpo =
+        `<fieldset class="grupo-campos opcoes reg__bancos"><legend class="grupo-campos__legenda">Banco</legend>${BANCOS_DO_REGISTRO.map(opcao).join("")}</fieldset>` +
+        (c.banco === "caju"
+          ? `<div class="campo"><label class="campo__rotulo" for="g-vale">Qual vale</label><span class="controle-selecao"><select class="controle" id="g-vale" data-reg-texto="vale">${VALES.map(([v]) => `<option${c.vale === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></span></div>`
+          : alternador("Pagou com", "g-forma", "forma", [
+              ["cartao", "Cartão"],
+              ["conta", "Conta (Pix ou débito)"],
+            ])) +
+        aviso("info", "info", titulo, texto) +
+        (R.doUltimo
+          ? `<p class="reg__lembra">${icone("clock")}Começa no último banco que você usou.</p>`
+          : "");
+      pe = `<button type="button" class="botao botao--secundario" data-reg-voltar>Voltar</button><button type="submit" class="botao">Conferir${icone("arrow-right")}</button>`;
+    } else {
+      const g = gastoDoRegistro(c),
+        k = mesDe(g),
+        caju = isCaju(g.meio);
+      const quando = c.quando === "hoje" ? "Hoje" : c.quando === "ontem" ? "Ontem" : "";
+      const dia = `${quando ? quando + ", " : ""}${+g.data.slice(8, 10)} de ${nomeDoMes(g.data.slice(0, 7))}`;
+      const b = BANCOS_DO_REGISTRO.find((x) => x[0] === c.banco);
+      const comoPagou = caju
+        ? `Caju, vale ${c.vale}`
+        : `${b[1]}, ${c.forma === "conta" ? "conta" : "cartão"}, à vista`;
+      const linha = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+      corpo =
+        `<div class="cartao reg__cartao"><dl class="reg__resumo">` +
+        linha("Quanto", `<span class="valor">${esc(brl(g.valor))}</span>`) +
+        linha("Com o quê", esc(g.desc)) +
+        linha(
+          "Categoria",
+          g.cat
+            ? `<span class="categoria">${icone("tag")}${esc(g.cat)}</span>`
+            : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>`,
+        ) +
+        linha("Quando", esc(dia)) +
+        linha(
+          "Como pagou",
+          `<span class="tabela__banco banco--${c.banco}"><span class="marca-banco${c.forma === "conta" && !caju ? " marca-banco--conta" : ""}" aria-hidden="true"></span>${esc(comoPagou)}</span>`,
+        ) +
+        `</dl></div>`;
+      if (!caju && g.cat) {
+        // O combinado mais próximo da categoria: o dela, se houver, ou o do grupo dela.
+        const antes = combinadosDoMes(contextoDoMes(k)),
+          depois = combinadosDoMes(contextoDoMes(k, [g])),
+          grupo = (CATS.find((x) => x[0] === g.cat) || [])[1];
+        const d = depois.find((x) => x.nome === g.cat) || depois.find((x) => x.nome === grupo);
+        if (d) {
+          const a = antes.find((x) => x.nome === d.nome);
+          const fica = `Fica em ${brl(d.gasto)} de ${brl(d.de)} em ${quandoDoMes(k)}.`;
+          if (d.nivel === "perigo")
+            corpo += aviso(
+              "aviso",
+              "triangle-alert",
+              a && a.nivel === "perigo"
+                ? `${d.nome} já tinha passado do combinado.`
+                : `${d.nome} vai passar do combinado.`,
+              `${fica} Dá para registrar mesmo assim: o aviso é só para você saber.`,
+              "Atenção:",
+            );
+          else if (d.nivel === "aviso")
+            corpo += aviso(
+              "aviso",
+              "triangle-alert",
+              `${d.nome} vai ficar perto do combinado.`,
+              `${fica} Dá para registrar mesmo assim.`,
+              "Atenção:",
+            );
+          else
+            corpo += `<p class="mes__texto">Combinado de ${esc(d.nome)}: ${esc(fica.replace(/^Fica/, "fica"))}</p>`;
+        }
+      }
+      if (caju) {
+        const f = S.meses[curKey],
+          campo = (VALES.find(([v]) => v === c.vale) || [])[1];
+        if (f && has(f, campo)) {
+          const ja = S.lanc
+            .filter((x) => x.meio === g.meio && aindaSemExtrato(x, f))
+            .reduce((a, x) => a + n(x.valor), 0);
+          const antes = n(f[campo]) - ja;
+          corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Saldo do vale ${esc(c.vale)}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois">${esc(brl(antes - g.valor))}</span></p></div>`;
+        }
+      } else if (k === curKey && S.meses[curKey]) {
+        const antes = livreParaGastar(contextoDoMes(curKey)).livre,
+          depois = livreParaGastar(contextoDoMes(curKey, [g])).livre;
+        corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Livre para gastar em ${esc(nomeDoMes(curKey))}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois${depois < 0 ? " valor--negativo" : ""}">${esc(brl(depois))}</span></p></div>`;
+      } else if (k > curKey)
+        corpo += `<p class="mes__texto">Cai em ${esc(quandoDoMes(k))}: o Livre para gastar de ${esc(nomeDoMes(curKey))} não muda.</p>`;
+      corpo += erro("geral");
+      pe = `<button type="button" class="botao botao--secundario" data-reg-voltar>Voltar</button><button type="submit" class="botao">${icone("check")}<span>Registrar ${esc(brl(g.valor))}</span></button>`;
+    }
+    const voltar =
+      R.passo > 1
+        ? `<button type="button" class="botao botao--secundario botao--icone" data-reg-voltar aria-label="Voltar ao passo anterior">${icone("arrow-left")}</button>`
+        : "";
+    el.innerHTML =
+      `<form class="reg" data-form-registrar novalidate>` +
+      `<div class="painel__cab">${voltar}<h2 class="painel__titulo" id="registrar-t" tabindex="-1">${TITULOS_DO_REGISTRO[R.passo - 1]}</h2><button type="button" class="botao botao--discreto botao--icone" data-reg-fechar aria-label="Fechar sem registrar" title="Fechar sem registrar">${icone("x")}</button></div>` +
+      `<div class="painel__corpo">${progresso}${corpo}</div>` +
+      `<div class="painel__pe">${pe}</div></form>`;
+    el.hidden = false;
+  }
+
   function renderReserva() {
     bloco("período de hoje", "rperiodo", () => reservaTopo(), "Período indisponível");
     bloco("guardar e resgatar", "rform", () => reservaForm());
@@ -1327,10 +1596,10 @@
     }
   }
   // Tudo o que mais de um bloco precisa saber sobre o mês aberto.
-  function contextoDoMes(k) {
+  function contextoDoMes(k, extra = []) {
     const m = metasDoMes(k),
       f = S.meses[k],
-      L = S.lanc.filter((x) => mesDe(x) === k);
+      L = S.lanc.concat(extra).filter((x) => mesDe(x) === k);
     const t = f ? tot(f) : { e: 0, s: 0, l: 0 };
     const sum = (fn) => L.filter(fn).reduce((a, x) => a + n(x.valor), 0);
     return {
@@ -1854,6 +2123,9 @@
     "Cartão Santander": ["santander", "Santander, cartão"],
     "Cartão Inter": ["inter", "Inter, cartão"],
     "Cartão BB": ["bb", "Banco do Brasil, cartão"],
+    "Conta Santander": ["santander", "Santander, conta"],
+    "Conta Inter": ["inter", "Inter, conta"],
+    "Conta BB": ["bb", "Banco do Brasil, conta"],
   };
   const nomeDoMeio = (meio) =>
     meio === "Caju"
@@ -1877,11 +2149,21 @@
       const marca = isCaju(x.meio)
         ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
         : BANCO_DO_MEIO[x.meio]
-          ? `<span class="marca-banco banco--${BANCO_DO_MEIO[x.meio][0]}" aria-hidden="true"></span>`
+          ? `<span class="marca-banco banco--${BANCO_DO_MEIO[x.meio][0]}${/^Conta /.test(x.meio) ? " marca-banco--conta" : ""}" aria-hidden="true"></span>`
           : `<span class="marca-banco" aria-hidden="true"></span>`;
       const categoria = x.cat
         ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
-        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>`;
+        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher"><select class="controle" data-cat-de="${esc(x.id)}" aria-label="Escolher a categoria de ${esc(x.desc)}"><option value="">Escolher categoria</option>${[
+            "Necessidades",
+            "Desejos",
+          ]
+            .map(
+              (g) =>
+                `<optgroup label="${g}">${CATS.filter((c) => c[1] === g)
+                  .map((c) => `<option>${esc(c[0])}</option>`)
+                  .join("")}</optgroup>`,
+            )
+            .join("")}</select></span>`;
       return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio)].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
     };
     const aVista = ordem.slice(0, 5),
@@ -1899,17 +2181,29 @@
     $("mcaju-texto").textContent =
       `Saldo de cada vale ${emAndamento(f) || !f ? "hoje" : "no fim do mês"}. Fica fora do resultado do mês.`;
     const gasto = (meio) => L.filter((x) => x.meio === meio).reduce((a, x) => a + n(x.valor), 0);
+    let algumPendente = false;
     const vales = VALES.map(([v, campo]) => {
       const g = gasto("Caju " + v);
+      // Gastos registrados depois do último Fechar o mês ainda não estão no saldo copiado do app do Caju.
+      const pendente = L.filter((x) => x.meio === "Caju " + v && aindaSemExtrato(x, f)).reduce(
+        (a, x) => a + n(x.valor),
+        0,
+      );
+      if (has(f, campo) && pendente > 0) algumPendente = true;
       return numero(
         esc(v),
-        has(f, campo) ? valorEm(f[campo]) : semExtrato(),
+        has(f, campo)
+          ? valorEm(n(f[campo]) - pendente, pendente > 0 ? " valor--previsto" : "")
+          : semExtrato(),
         g > 0 ? `gastou ${brl(g)} em ${mes}` : `nada lançado em ${mes}`,
       );
     }).join("");
     const semVale = gasto("Caju");
     $("cajulist").innerHTML =
       `<dl class="numeros mes__vales">${vales}</dl>` +
+      (algumPendente
+        ? `<p class="nota-previsto">Previsto: o saldo já desconta os gastos registrados que o Caju ainda não mostrava no último Fechar o mês.</p>`
+        : "") +
       (semVale > 0
         ? `<p class="mes__texto">${esc(brl(semVale))} lançados no Caju sem o vale informado.</p>`
         : "");
@@ -2013,7 +2307,7 @@
   }
   /* Os avisos de um mês: hi (grave), md (atenção), ok (tudo certo) e in (para saber), nesta ordem.
    Cada um diz o que fazer (acao) e leva até a seção certa (h). Usados pelo Mês e pelas Pendências do Início. */
-  function avisosDoMes({ k, m, f, ob, fora }) {
+  function avisosDoMes({ k, m, f, ob, fora, L = [] }) {
     const A = [],
       add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
     if (!f && k <= curKey)
@@ -2122,6 +2416,16 @@
           "#lancamentos",
           "Ver os lançamentos",
         );
+      const semCat = L.filter((x) => !x.cat).length;
+      if (semCat)
+        add(
+          "md",
+          semCat === 1 ? "1 gasto sem categoria" : `${semCat} gastos sem categoria`,
+          "Escolha a categoria na lista de lançamentos para saber para onde foi o dinheiro.",
+          "",
+          "#lancamentos",
+          "Ver os lançamentos",
+        );
       const nk = addM(k, 1);
       if (S.compFn && k >= curKey) {
         const it = S.compFn(nk),
@@ -2170,24 +2474,6 @@
     return A.sort((x, y) => ORDEM_DOS_AVISOS[x.lv] - ORDEM_DOS_AVISOS[y.lv]);
   }
   const ORDEM_DOS_AVISOS = { hi: 0, md: 1, ok: 2, in: 3 };
-  const COR_DO_MEIO = {
-    Caju: "var(--cj)",
-    ...Object.fromEntries(VALES.map(([v]) => ["Caju " + v, "var(--cj)"])),
-    "Cartão Santander": "var(--bs)",
-    "Cartão Inter": "var(--bi)",
-    "Cartão BB": "var(--bb)",
-  };
-  function mesLancamentos({ k, L }) {
-    $("ltb").innerHTML = L.length
-      ? L.slice()
-          .sort((a, b) => (a.data < b.data ? -1 : 1))
-          .map((x) => {
-            const d = String(x.data || "");
-            return `<tr><td data-l="Compra">${esc(d.slice(8, 10) + "/" + d.slice(5, 7))}</td><td data-l="Descrição">${esc(x.desc)}</td><td data-l="Categoria">${esc(x.cat)}</td><td data-l="Meio"><span class="mp" style="--bc:${COR_DO_MEIO[x.meio] || "var(--mute)"}"><span class="dot kc"></span>${esc(x.meio || "")}</span></td><td data-l="Valor" class="num">${brl(x.valor)}</td><td><button class="x" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">×</button></td></tr>`;
-          })
-          .join("")
-      : `<tr><td colspan="6" style="color:var(--mute)">Nenhum lançamento em ${esc(lab(k))}.</td></tr>`;
-  }
   /* ---- Formulário "Fechar o mês" ----
    O que a Madu digitou e ainda não salvou fica guardado em rascunhos[mês]. Assim, nada se perde quando a tela
    é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). */
@@ -2306,11 +2592,8 @@
     renderInicio();
     renderAno(k);
     renderReserva();
-    bloco("lançamentos", "ltb", () => mesLancamentos(c));
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
-  $("lcat").innerHTML = CATS.map((c) => `<option>${esc(c[0])}</option>`).join("");
-  $("lmeio").innerHTML = MEIOS.map((c) => `<option>${esc(c)}</option>`).join("");
   // Os seletores de mês (no Mês e no Atualizar dados) andam juntos: os dois mostram S.cur.
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-passo]");
@@ -2715,11 +2998,11 @@
       );
     if (seta) seta.click();
   });
-  // Apagar um lançamento, na lista do Mês ou na tabela do Atualizar dados. A mensagem aparece ao lado da lista.
+  // Apagar um lançamento na lista do Mês. A mensagem aparece ao lado da lista.
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-del]");
     if (!b || !live()) return;
-    const msg = b.closest("#mlanc") ? "mlmsg" : "lmsg";
+    const msg = "mlmsg";
     const old = S.lanc.find((x) => x.id === b.dataset.del);
     try {
       await S.db.doc("lancamentos/" + b.dataset.del).delete();
@@ -2784,33 +3067,6 @@
     linhas[+i] = linhas[+i].replace(MARCA_DE_CONFIRMAR, " ").trim();
     salvaNota(linhas.join("\n"), "Item confirmado.");
   });
-  $("addf").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!live()) {
-      $("lmsg").textContent = "Seus dados ainda não carregaram.";
-      return;
-    }
-    const v = parse($("lval").value);
-    if (!v || isNaN(v)) {
-      $("lmsg").textContent = "Confira o valor.";
-      return;
-    }
-    try {
-      await S.db.collection("lancamentos").add({
-        data: $("ld").value,
-        desc: $("ldesc").value.trim(),
-        cat: $("lcat").value,
-        meio: $("lmeio").value,
-        valor: v,
-      });
-      const mk = mesDe({ data: $("ld").value, meio: $("lmeio").value });
-      $("ldesc").value = "";
-      $("lval").value = "";
-      $("lmsg").textContent = "Adicionado em " + lab(mk) + ".";
-    } catch (err) {
-      $("lmsg").textContent = "Não deu para salvar agora.";
-    }
-  });
   $("ff").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!live()) {
@@ -2838,6 +3094,7 @@
     if (Object.keys(bancos).length) o.bancos = bancos;
     o.previsto = $("f_prev").checked;
     o.obs = $("f_obs").value.trim();
+    o.atualizadoEm = new Date().toISOString(); // gastos registrados depois disso ainda não estão no extrato
     const fa = $("f_falt")
       .value.split("\n")
       .map((x) => x.trim())
@@ -3044,6 +3301,195 @@
       [{ data: c.data, objetivo: o.id, valor: resgatar ? -v : v, tipo: F.tipo }],
       resgatar ? `${brl(v)} resgatados de ${o.nome}.` : `${brl(v)} guardados em ${o.nome}.`,
     );
+  });
+
+  /* Registrar gasto: abrir, andar entre os passos, conferir e gravar. Esc e o x fecham sem gravar. */
+  function abreRegistro(origem) {
+    const ult = ultimoBanco();
+    S.reg = {
+      passo: 1,
+      erros: {},
+      voltarPara: origem,
+      catTocada: false,
+      sugestao: null,
+      doUltimo: !!ult,
+      campos: {
+        valor: "",
+        desc: "",
+        cat: "",
+        quando: "hoje",
+        data: hojeISO(),
+        banco: ult ? ult.banco : "santander",
+        forma: ult ? ult.forma : "cartao",
+        vale: (ult && ult.vale) || "VA",
+      },
+    };
+    registrarPainel();
+    $("g-valor").focus();
+  }
+  function fechaRegistro() {
+    const origem = S.reg && S.reg.voltarPara;
+    S.reg = null;
+    registrarPainel();
+    if (origem && origem.isConnected) origem.focus();
+  }
+  function vaiParaPasso(passo) {
+    S.reg.passo = passo;
+    S.reg.erros = {};
+    registrarPainel();
+    $("registrar-t").focus();
+  }
+  let tempoDoDesfazer = null;
+  function mostraDesfazer(titulo, detalhe, fn) {
+    const el = $("regmsg");
+    clearTimeout(tempoDoDesfazer);
+    el.innerHTML =
+      `<div class="desfazer desfazer--flutuante" style="--duracao: 10s"><span class="desfazer__icone">${icone("circle-check")}</span><span class="desfazer__texto"><span class="desfazer__titulo">${esc(titulo)}</span><span class="desfazer__detalhe">${esc(detalhe)}</span></span>` +
+      (fn
+        ? `<button type="button" class="botao desfazer__acao" data-reg-desfazer>${icone("undo-2")}Desfazer</button><button type="button" class="botao botao--icone desfazer__fechar" data-reg-fechar-aviso aria-label="Fechar" title="Fechar">${icone("x")}</button><span class="desfazer__tempo" aria-hidden="true"></span>`
+        : "") +
+      `</div>`;
+    el.desfazer = fn;
+    const some = () => {
+      if (el.matches(":hover, :focus-within")) tempoDoDesfazer = setTimeout(some, 2000);
+      else el.innerHTML = "";
+    };
+    tempoDoDesfazer = setTimeout(some, fn ? 10000 : 4000);
+  }
+  document.addEventListener("click", async (e) => {
+    const abrir = e.target.closest("[data-registrar]");
+    if (abrir) {
+      if (S.reg && S.reg.voltarPara === abrir) return fechaRegistro();
+      return abreRegistro(abrir);
+    }
+    if (e.target.closest("[data-reg-desfazer]")) {
+      const el = $("regmsg"),
+        fn = el.desfazer;
+      el.desfazer = null;
+      try {
+        await fn();
+        mostraDesfazer("Registro desfeito", "O gasto saiu dos lançamentos.");
+      } catch (err) {
+        mostraDesfazer(
+          "Não deu para desfazer agora",
+          "Tente apagar o gasto na lista de lançamentos.",
+        );
+      }
+      return;
+    }
+    if (e.target.closest("[data-reg-fechar-aviso]")) {
+      clearTimeout(tempoDoDesfazer);
+      $("regmsg").innerHTML = "";
+      return;
+    }
+    if (!S.reg) return;
+    if (e.target.closest("[data-reg-fechar]")) return fechaRegistro();
+    if (e.target.closest("[data-reg-voltar]")) return vaiParaPasso(S.reg.passo - 1);
+    const op = e.target.closest("button[data-reg-campo]");
+    if (op) {
+      S.reg.campos[op.dataset.regCampo] = op.dataset.valor;
+      registrarPainel();
+      const mesmo = document.querySelector(
+        `#registrar [data-reg-campo="${op.dataset.regCampo}"][data-valor="${op.dataset.valor}"]`,
+      );
+      if (op.dataset.regCampo === "quando" && op.dataset.valor === "outro" && $("g-data"))
+        $("g-data").focus();
+      else if (mesmo) mesmo.focus();
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const campo = e.target.dataset && e.target.dataset.regTexto;
+    if (!S.reg || !campo) return;
+    const R = S.reg;
+    R.campos[campo] = e.target.value;
+    if (campo === "cat") R.catTocada = true;
+    if (campo === "desc" && !R.catTocada) {
+      // Sugere a categoria enquanto a descrição é escrita, sem tirar o foco do campo.
+      R.sugestao = sugereCategoria(e.target.value);
+      R.campos.cat = R.sugestao ? R.sugestao.cat : "";
+      $("g-cat").value = R.campos.cat;
+    }
+    if (campo === "desc" || campo === "cat") $("g-cat-ajuda").innerHTML = ajudaDaCategoria(R);
+  });
+  document.addEventListener("change", (e) => {
+    if (!S.reg || !e.target.closest("#registrar")) return;
+    const campo = e.target.dataset.regCampo || e.target.dataset.regTexto;
+    if (campo !== "banco" && campo !== "vale") return;
+    S.reg.campos[campo] = e.target.value;
+    S.reg.doUltimo = false;
+    registrarPainel();
+    const el =
+      campo === "banco"
+        ? document.querySelector("#registrar input[name=g-banco]:checked")
+        : $("g-vale");
+    if (el) el.focus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && S.reg && e.target.closest("#registrar")) {
+      e.preventDefault();
+      fechaRegistro();
+    }
+  });
+  document.addEventListener("submit", async (e) => {
+    if (!e.target.closest("[data-form-registrar]") || !S.reg) return;
+    e.preventDefault();
+    const R = S.reg,
+      c = R.campos,
+      erros = {};
+    if (R.passo === 1) {
+      if (!(parse(c.valor) > 0)) erros.valor = "Escreva quanto foi, como 64,00.";
+      if (!c.desc.trim()) erros.desc = "Escreva com o quê, como Jantar com amigos.";
+      if (c.quando === "outro") {
+        if (!c.data) erros.data = "Escolha o dia da compra.";
+        else if (c.data > hojeISO()) erros.data = "Escolha hoje ou um dia que já passou.";
+        else if (c.data < MIN + "-01") erros.data = `Os dados começam em ${porExtenso(MIN)}.`;
+      }
+      if (Object.keys(erros).length) {
+        R.erros = erros;
+        registrarPainel();
+        $(erros.valor ? "g-valor" : erros.desc ? "g-desc" : "g-data").focus();
+        return;
+      }
+      return vaiParaPasso(2);
+    }
+    if (R.passo === 2) return vaiParaPasso(3);
+    if (!live()) {
+      R.erros = { geral: "Seus dados ainda não carregaram. Tente de novo em instantes." };
+      return registrarPainel();
+    }
+    const g = gastoDoRegistro(c),
+      id = novoId();
+    try {
+      await S.db.doc("lancamentos/" + id).set(g);
+    } catch (err) {
+      R.erros = { geral: "Não deu para registrar agora. Tente de novo." };
+      registrarPainel();
+      return;
+    }
+    fechaRegistro();
+    mostraDesfazer(
+      "Gasto registrado",
+      `${g.desc} · ${brl(g.valor)} · entra em ${quandoDoMes(mesDe(g))}`,
+      async () => {
+        await S.db.doc("lancamentos/" + id).delete();
+      },
+    );
+  });
+  // Lançamento sem categoria: escolher a categoria na lista do Mês.
+  document.addEventListener("change", async (e) => {
+    const id = e.target.dataset && e.target.dataset.catDe;
+    if (!id || !e.target.value || !live()) return;
+    const x = S.lanc.find((l) => l.id === id);
+    if (!x) return;
+    const { id: _, ...dados } = x;
+    try {
+      await S.db.doc("lancamentos/" + id).set({ ...dados, cat: e.target.value });
+      undoMsg("mlmsg", `“${x.desc}” agora é ${e.target.value}.`, async () => {
+        await S.db.doc("lancamentos/" + id).set(dados);
+      });
+    } catch (err) {
+      $("mlmsg").textContent = "Não deu para salvar agora. Tente de novo.";
+    }
   });
 
   /* Objetivos da reserva: o lápis e o Novo objetivo abrem o formulário no próprio cartão. */
@@ -3330,13 +3776,6 @@
     if (f) importar(f);
     e.target.value = "";
   });
-  const d0 = new Date();
-  $("ld").value =
-    d0.getFullYear() +
-    "-" +
-    String(d0.getMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(d0.getDate()).padStart(2, "0");
   (async () => {
     const C = window.PAINEL_CONFIG || {};
     if (!C.supabaseUrl || !C.supabaseKey || !window.supabase) {
