@@ -663,6 +663,26 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .vazio__texto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
 
 /* ===================================================================
+   FALA DA PEPITA
+   A Pepita diz, numa frase, o que a pessoa precisa saber da tela.
+   A expressão segue a situação: feliz (no azul), surpresa (atenção),
+   triste (grave), neutra (sem dados) e apaixonada (conquista).
+   Os desenhos ficam em ../pepita/<expressão>.svg. A frase é o que conta:
+   o desenho é enfeite (alt vazio), então a cor e a expressão nunca são
+   o único jeito de saber a situação.
+   =================================================================== */
+.fala { display: flex; align-items: center; gap: var(--espaco-4); }
+.fala__pepita { flex: none; width: 96px; height: 96px; }
+.fala__balao { position: relative; margin: 0; max-width: 60ch; padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-bloco); background: var(--destaque); color: var(--texto); font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); font-weight: var(--peso-forte); }
+.fala__balao::before { content: ""; position: absolute; left: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: var(--raio-1); background: inherit; transform: rotate(45deg); }
+.fala--pequena .fala__pepita { width: 64px; height: 64px; }
+.fala--pequena .fala__balao { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); }
+@media (max-width: 600px) {
+  .fala { gap: var(--espaco-3); }
+  .fala__pepita { width: 64px; height: 64px; }
+}
+
+/* ===================================================================
    BARRA DE DESFAZER
    Aparece logo depois de apagar, importar ou salvar. Usa o preenchimento rosa,
    como avisos e selos (fundo 200, borda 500, texto 800). Diz o que aconteceu

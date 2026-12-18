@@ -122,6 +122,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 <li><a href="#numeros">Números</a></li>
 <li><a href="#graficos">Gráficos</a></li>
 <li><a href="#listas">Listas e tabelas</a></li>
+<li><a href="#pepita">Pepita</a></li>
 <li><a href="#telas">Telas</a></li>
 </ol>
 </nav>
@@ -779,6 +780,20 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 &lt;/div&gt;
 &lt;!-- Presa embaixo da tela: class=&quot;desfazer desfazer--flutuante&quot;.
      Tempo até sumir: style=&quot;--duracao: 8s&quot; (o padrão é 6s). --&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="pepita" aria-labelledby="t-pepita">
+<h2 id="t-pepita">Pepita</h2>
+<p>A mascote aparece em toda tela e diz, numa frase, o que importa. A expressão segue a situação, mas a frase sempre diz tudo sozinha.</p>
+<div class="vt-comp">
+<h3>Fala da Pepita</h3>
+<p class="vt-nota">O desenho com um balão lilás. Grande no topo de um bloco; pequena dentro de um passo. No celular, a Pepita fica com 64px.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="fala" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/feliz.svg" alt="" width="96" height="96"><p class="fala__balao">Sobrou dinheiro em 9 dos 10 meses. Julho foi o melhor.</p></div><figcaption>No azul (feliz)</figcaption></figure><figure class="vt-estado"><div class="fala" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/surpresa.svg" alt="" width="96" height="96"><p class="fala__balao">Sobrou no ano, mas maio fechou no vermelho.</p></div><figcaption>Atenção (surpresa)</figcaption></figure><figure class="vt-estado"><div class="fala" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/triste.svg" alt="" width="96" height="96"><p class="fala__balao">Faltou dinheiro no ano: as saídas passaram as entradas.</p></div><figcaption>Grave (triste)</figcaption></figure><figure class="vt-estado"><div class="fala" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/neutra.svg" alt="" width="96" height="96"><p class="fala__balao">Sem meses fechados em 2027 ainda.</p></div><figcaption>Sem dados (neutra)</figcaption></figure><figure class="vt-estado"><div class="fala" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/apaixonada.svg" alt="" width="96" height="96"><p class="fala__balao">A CNH chegou na meta!</p></div><figcaption>Conquista (apaixonada)</figcaption></figure><figure class="vt-estado"><div class="fala fala--pequena" style="width: 520px; max-width: 100%"><img class="fala__pepita" src="../pepita/neutra.svg" alt="" width="64" height="64"><p class="fala__balao">Antes de olhar os números, vamos ver se novembro está completo.</p></div><figcaption>Pequena (dentro de um passo)</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Uma vez por bloco, para a frase que resume o bloco.</li><li>Com a expressão que combina com a frase: feliz, surpresa, triste, neutra ou apaixonada.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para um aviso que pede ação: use o Aviso, que leva até a seção certa.</li><li>Com a brava: ela não se usa.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;fala&quot;&gt;
+  &lt;img class=&quot;fala__pepita&quot; src=&quot;pepita/feliz.svg&quot; alt=&quot;&quot; width=&quot;96&quot; height=&quot;96&quot;&gt;
+  &lt;p class=&quot;fala__balao&quot;&gt;Sobrou dinheiro em 9 dos 10 meses. Julho foi o melhor.&lt;/p&gt;
+&lt;/div&gt;</code></pre></details>
 </div>
 </section>
 <section class="vt-secao" id="telas" aria-labelledby="t-telas"><h2 id="t-telas">Telas</h2><p class="vt-em-breve">Em construção.</p></section>
