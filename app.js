@@ -15,23 +15,45 @@
   ];
   const CATS = [
     ["Contas da casa", "Necessidades"],
+    ["Casa", "Necessidades"],
     ["Assinaturas", "Necessidades"],
     ["Saúde", "Necessidades"],
     ["Mobilidade", "Necessidades"],
     ["Alimentação (necessidade)", "Necessidades"],
     ["Pet", "Necessidades"],
+    ["Educação", "Necessidades"],
     ["Dívidas", "Necessidades"],
     ["Alimentação (desejo)", "Desejos"],
-    ["Roupa de trabalho", "Desejos"],
+    ["Vestimenta", "Desejos"],
     ["E-commerce", "Desejos"],
     ["Estética e cosméticos", "Desejos"],
     ["Cultura e lazer", "Desejos"],
     ["Formatura", "Desejos"],
-    ["Outros", "Desejos"],
     ["Viagem", "Desejos"],
-    ["Reserva/Investimento", "Futuro"],
+    ["Outros", "Desejos"],
   ];
-  const MEIOS = ["Caju", "Cartão Santander", "Cartão Inter", "Cartão BB", "Pix/débito", "Dinheiro"];
+  // Nomes antigos de categoria que mudaram (quadro Categorias do canvas). Valem só na leitura: o banco não muda.
+  const NOME_NOVO_DA_CATEGORIA = { "Roupa de trabalho": "Vestimenta" };
+  // Os vales do Caju e o campo do saldo de cada um no "Fechar o mês".
+  const VALES = [
+    ["VA", "cajuVA"],
+    ["VR", "cajuVR"],
+    ["VT", "cajuVT"],
+    ["Saúde", "cajuSaude"],
+    ["Cultura", "cajuCultura"],
+    ["Educação", "cajuEducacao"],
+  ];
+  const MEIOS = [
+    "Cartão Santander",
+    "Cartão Inter",
+    "Cartão BB",
+    "Pix/débito",
+    "Dinheiro",
+    ...VALES.map(([v]) => "Caju " + v),
+  ];
+  // "Caju" sozinho é dos gastos antigos, antes de cada vale ter o seu nome.
+  const isCaju = (meio) => /^Caju( |$)/.test(meio || "");
+  const CAMPOS_DE_ENTRADA = ["salario", "bolsa", "reembolso", "outras"];
   const FIELDS = [
     ["salario", "Entradas", "Salário"],
     ["bolsa", "Entradas", "Bolsa"],
@@ -50,6 +72,7 @@
     ["bbCartao", "Banco do Brasil", "Fatura do cartão que vence no mês"],
     ["bbConta", "Banco do Brasil", "Conta: tarifas e débitos"],
     ["saldoBB", "Banco do Brasil", "Saldo no fim"],
+    ...VALES.map(([v, campo]) => [campo, "Caju", "Saldo do vale " + v]),
     ["resgate", "Reserva", "Tirado no mês"],
     ["aplicado", "Reserva", "Guardado no mês"],
     ["reserva", "Reserva", "Saldo"],
@@ -177,32 +200,8 @@
       s = ((b) => b.sc + b.so + n(b.ic) + n(b.io) + b.ix + n(b.bc) + n(b.bo) + b.bx)(bank(f));
     return { e, s, l: e - s, ep };
   };
-  const tag = (cls, t) => `<span class="tag ${cls}">${esc(t)}</span>`;
-  const vazio = (label, lim, right) =>
-    `<div class="row"><span class="lb">${esc(label)}</span>${tag("none", "sem lançamentos")}<div class="bar"></div><div class="vl"><span class="num">—</span><span class="num">${lim > 0 ? "de " + brl(lim) : right || ""}</span></div></div>`;
-  /* Cada cor de status tem um contorno mais escuro (--x-l) para a barra ter contraste 3:1 contra o fundo. */
-  const linha = (c) => c.replace(/^var\(--(ok|p|y|b|pe|g)\)$/, "var(--$1-l)");
-  const meter = (label, v, lim, opt = {}) => {
-    const over = lim > 0 ? v > lim : v > 0;
-    const pct = lim > 0 ? Math.min(v / lim, 1) * 100 : v > 0 ? 100 : 0;
-    const col = opt.color || (over ? "var(--p)" : "var(--ok)");
-    const status = opt.tag || (over ? tag("over", "passou " + brl(v - lim)) : tag("ok", "ok"));
-    return `<div class="row"><span class="lb">${esc(label)}</span>${status}<div class="bar"><i style="width:${pct}%;--c:${col};--cl:${linha(col)}"></i></div><div class="vl"><span class="num">${brl(v)}</span><span class="num">${lim > 0 ? "de " + brl(lim) : opt.right || ""}</span></div></div>`;
-  };
-  const entSub = (f) => {
-    const prev = RF.salario + RF.bolsa;
-    if (!f || f.aberto)
-      return "Previsto: salário " + brl0(RF.salario) + " + bolsa " + brl0(RF.bolsa);
-    const dif = [];
-    if (typeof f.salario === "number" && f.salario !== RF.salario)
-      dif.push("salário " + brl0(f.salario));
-    if (typeof f.bolsa === "number" && f.bolsa !== RF.bolsa) dif.push("bolsa " + brl0(f.bolsa));
-    return dif.length
-      ? "Previsto " + brl0(prev) + ". Caiu: " + dif.join(", ")
-      : "Salário + bolsa " + brl0(prev) + (n(f.reembolso) + n(f.outras) ? " + extras" : "");
-  };
-  /* ================= Visão geral ================= */
   const nomeDoMes = (x) => MES[+x.slice(5) - 1];
+  const mesPorExtenso = (x) => `${cap(nomeDoMes(x))} de ${x.slice(0, 4)}`;
   const listar = (a) =>
     a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0] || "";
 
@@ -549,14 +548,19 @@
     "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    "trash-2":
+      '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   };
   const icone = (nome, classe = "") =>
     `<svg${classe ? ` class="${classe}"` : ""} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE[nome]}</svg>`;
   const ajuda = (rotulo, texto) =>
     `<details class="ajuda"><summary aria-label="Ajuda: ${esc(rotulo)}"></summary><div class="ajuda__balao"><p>${esc(texto)}</p></div></details>`;
-  // Um link com seta. Para uma seção ("#dinheiro"), abre o Mês no mês de hoje; para outra tela ("#/ano"), só troca de tela.
-  const irPara = (texto, alvo) =>
-    `<a class="link-botao" href="${alvo}"${alvo.startsWith("#/") ? "" : ` data-go="${alvo}" data-hoje`}>${esc(texto)} ${icone("arrow-right")}</a>`;
+  // Um link com seta. Para uma seção ("#dinheiro"), leva até ela; com hoje, abre antes o mês de hoje (links do Início).
+  // Para outra tela ("#/ano"), só troca de tela.
+  const irPara = (texto, alvo, hoje = true) =>
+    `<a class="link-botao" href="${alvo}"${alvo.startsWith("#/") ? "" : ` data-go="${alvo}"${hoje ? " data-hoje" : ""}`}>${esc(texto)} ${icone("arrow-right")}</a>`;
   const semExtrato = (classe = "") =>
     `<span class="valor valor--sem-dados${classe}">sem extrato</span>`;
 
@@ -595,7 +599,7 @@
     if (inter !== null && m.tetoInter > 0) lista.push(["Cartão Inter", inter, m.tetoInter]);
     for (const g of ["Necessidades", "Desejos"]) {
       const cats = CATS.filter((c) => c[1] === g).map((c) => c[0]);
-      if (m.grupos[g] > 0 && L.some((x) => x.meio !== "Caju" && cats.includes(x.cat)))
+      if (m.grupos[g] > 0 && L.some((x) => !isCaju(x.meio) && cats.includes(x.cat)))
         lista.push([g, cats.reduce((a, c) => a + fora(c), 0), m.grupos[g]]);
     }
     return lista
@@ -697,9 +701,9 @@
     in: ["info", "Para saber", "info"],
     ok: ["sucesso", "Tudo certo", "circle-check"],
   };
-  const avisoDS = (a) => {
+  const avisoDS = (a, hoje = true) => {
     const [classe, palavra, ic] = NIVEL[a.lv];
-    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h) : ""}</div></div>`;
+    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}</div></div>`;
   };
   function inicioPendencias(c) {
     const A = avisosDoMes(c),
@@ -720,23 +724,9 @@
               : `Tem ${atencao.length} coisas pedindo atenção.`,
           ]
         : ["feliz", "Nada grave para resolver."];
-    const aVista = graves.length ? graves : A.slice(0, 1),
-      resto = A.filter((a) => !aVista.includes(a));
-    const selos = ["hi", "md", "in", "ok"]
-      .map((lv) => [lv, resto.filter((a) => a.lv === lv).length])
-      .filter(([, q]) => q)
-      .map(([lv, q]) => {
-        const [classe, palavra, ic] = NIVEL[lv];
-        return `<span class="selo selo--${classe}">${icone(ic)}${q} ${palavra.toLowerCase()}</span>`;
-      })
-      .join("");
     $("ipend").innerHTML =
       `<div class="fala fala--pequena"><img class="fala__pepita" src="pepita/${expressao}.svg" alt="" width="64" height="64"><p class="fala__balao">${esc(frase)}</p></div>` +
-      `<div class="avisos">${aVista.map(avisoDS).join("")}${
-        resto.length
-          ? `<details class="avisos-mais"><summary class="avisos-mais__resumo">${resto.length === 1 ? "Mais 1 aviso" : `Mais ${resto.length} avisos`} ${selos}</summary><div class="avisos-mais__lista">${resto.map(avisoDS).join("")}</div></details>`
-          : ""
-      }</div>`;
+      listaDeAvisos(A, true);
   }
 
   /* Panorama do ano: os totais do ano (repetidos no Ano, a pedido da Madu), entradas e saídas de cada mês e a reserva. */
@@ -756,9 +746,7 @@
       .filter((x) => x >= MIN && x <= curKey && has(S.meses[x], "reserva"))
       .sort()
       .pop();
-    const numero = (rotulo, valor, nota = "") =>
-      `<div class="numeros__item"><dt class="numeros__rotulo">${rotulo}</dt><dd class="numeros__valor">${valor}</dd>${nota ? `<dd class="numeros__nota">${esc(nota)}</dd>` : ""}</div>`;
-    const v = (x, classe = "") => `<span class="valor${classe}">${esc(brl(x))}</span>`;
+    const v = valorEm;
     const numeros =
       numero("Entrou", v(A.e, A.ep > 0 ? " valor--previsto" : "")) +
       numero("Saiu", v(saiu)) +
@@ -864,8 +852,8 @@
       f,
       L,
       t,
-      fora: (c) => sum((x) => x.cat === c && x.meio !== "Caju"), // gasto de uma categoria fora do Caju
-      caju: (c) => sum((x) => x.cat === c && x.meio === "Caju"), // gasto de uma categoria no Caju
+      fora: (c) => sum((x) => x.cat === c && !isCaju(x.meio)), // gasto de uma categoria fora do Caju
+      caju: (c) => sum((x) => x.cat === c && isCaju(x.meio)), // gasto de uma categoria no Caju
       ob: f && f.obs ? String(f.obs) : "",
       C: S.comp || { parcelas: [], fixos: [] },
     };
@@ -883,117 +871,499 @@
       S.year = ys.includes(curKey.slice(0, 4)) ? curKey.slice(0, 4) : ys[ys.length - 1];
     S.years = ys;
   }
-  function mesStatus({ f }) {
-    const fl = f && Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
-    const st = !f
-      ? ["Sem dados", "var(--g)"]
-      : f.aberto
-        ? ["Em aberto · fatura ainda pode mudar", "var(--y)"]
-        : f.previsto && fl.length
-          ? [
-              "Incompleto · faltam " + fl.length + (fl.length === 1 ? " valor" : " valores"),
-              "var(--y)",
-            ]
-          : f.previsto
-            ? ["Previsão · mês em andamento", "var(--y)"]
-            : tot(f).ep > 0
-              ? ["Fechado, mas inclui " + brl0(tot(f).ep) + " de renda prevista", "var(--b)"]
-              : ["Fechado · conferido com extrato", "var(--ok)"];
-    $("mstat").textContent = st[0];
-    $("mstat").style.background = st[1];
+  /* ================= Tela Mês ================= */
+  // Cada banco, com o campo da fatura, os campos da conta e o saldo no "Fechar o mês".
+  // Santander fecha dia 29 e vence dia 5; Inter fecha dia 18 e vence dia 25; o BB ainda não tem os dias cadastrados.
+  const BANCOS_DO_MES = [
+    {
+      id: "santander",
+      nome: "Santander",
+      fatura: "santander",
+      conta: ["casa", "pix", "juros", "outros"],
+      saldo: "saldoSantander",
+      fecha: 29,
+      vence: 5,
+    },
+    {
+      id: "inter",
+      nome: "Inter",
+      fatura: "interCartao",
+      conta: ["interConta"],
+      junto: "inter",
+      saldo: "saldoInter",
+      fecha: 18,
+      vence: 25,
+    },
+    {
+      id: "bb",
+      nome: "Banco do Brasil",
+      fatura: "bbCartao",
+      conta: ["bbConta"],
+      junto: "bb",
+      saldo: "saldoBB",
+    },
+  ];
+  const NOME_DA_ENTRADA = {
+    salario: "o salário",
+    bolsa: "a bolsa",
+    reembolso: "o reembolso",
+    outras: "as outras entradas",
+  };
+  const pad2 = (x) => String(x).padStart(2, "0");
+  const hojeISO = () => curKey + "-" + pad2(today.getDate());
+  const emAndamento = (f) => !!(f && (f.previsto || f.aberto));
+  const faltamDo = (f) => (f && Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : []);
+  const numero = (rotulo, valor, nota = "") =>
+    `<div class="numeros__item"><dt class="numeros__rotulo">${rotulo}</dt><dd class="numeros__valor">${valor}</dd>${nota ? `<dd class="numeros__nota">${esc(nota)}</dd>` : ""}</div>`;
+  const valorEm = (x, classe = "") => `<span class="valor${classe}">${esc(brl(x))}</span>`;
+
+  /* O valor de uma entrada do mês. Salário e bolsa sem extrato usam a renda base, sempre como previsão. */
+  const valorDaEntrada = (f, id) =>
+    has(f, id)
+      ? { v: f[id], prev: false }
+      : (id === "salario" || id === "bolsa") && RF[id] > 0
+        ? { v: RF[id], prev: true }
+        : null;
+
+  /* Quanto entrou em cada banco, pelo banco que a Madu escolheu para cada entrada no "Fechar o mês". */
+  function entradasPorBanco(f) {
+    const por = {},
+      sem = [];
+    for (const id of CAMPOS_DE_ENTRADA) {
+      const e = valorDaEntrada(f, id);
+      if (!e || !e.v) continue;
+      const b = (f.bancos || {})[id];
+      if (!BANCOS_DO_MES.some((x) => x.id === b)) {
+        sem.push({ id, ...e });
+        continue;
+      }
+      por[b] = por[b] || { v: 0, prev: false };
+      por[b].v += e.v;
+      por[b].prev = por[b].prev || e.prev;
+    }
+    return { por, sem };
   }
-  function mesTitulo({ k, f, t }) {
-    const nm = cap(MES[+k.slice(5) - 1]);
+
+  /* O que foi guardado na reserva no mês: o campo "Guardado no mês" do extrato. Antes dele existir, vinha dos
+   lançamentos da antiga categoria "Reserva/Investimento". Sem nenhum dos dois, não dá para saber (null). */
+  function guardadoNoMes({ f, L }) {
+    if (has(f, "aplicado")) return f.aplicado;
+    const antigos = L.filter((x) => x.cat === "Reserva/Investimento");
+    return antigos.length ? antigos.reduce((a, x) => a + n(x.valor), 0) : null;
+  }
+
+  /* O topo: o mês escolhido e a situação dele num selo. */
+  function mesTopo({ k, f }) {
+    const andamento = emAndamento(f);
+    const selo = !f
+      ? `<span class="selo selo--sem-dados">Sem números</span>`
+      : andamento && k === curKey
+        ? `<span class="selo selo--info">${icone("info")}Em aberto · até hoje, dia ${today.getDate()}</span>`
+        : andamento
+          ? `<span class="selo selo--info">${icone("info")}Em aberto</span>`
+          : `<span class="selo selo--sucesso">${icone("circle-check")}Fechado</span>`;
+    $("mstat").innerHTML = selo;
+  }
+
+  /* "Como está o mês": a frase da Pepita, o que entrou, o que saiu, o resultado e os avisos do mês. */
+  function mesComo(c) {
+    const { k, f, t } = c,
+      mes = nomeDoMes(k);
+    $("mes-como-t").textContent = "Como está " + mes;
     if (!f) {
-      $("title").textContent = nm + " ainda não foi fechado";
-      $("subt").textContent =
-        "Lance os números do mês em “Fechar o mês”, ou mande os prints para o Claude.";
+      $("mcomo").innerHTML =
+        fala(
+          "neutra",
+          k > curKey
+            ? `${cap(mes)} ainda não começou. Os números aparecem quando você preencher o mês.`
+            : `Ainda não há números de ${mes}. Quando você preencher o mês, eu conto como ele está.`,
+        ) +
+        `<dl class="numeros">${numero("Entrou", semExtrato())}${numero("Saiu", semExtrato())}${numero("Resultado", semExtrato())}</dl>`;
       return;
     }
-    if (f.aberto) {
-      $("title").textContent = nm + " ainda em aberto";
-      $("subt").textContent =
-        `Até agora: fatura Santander ${brl(f.santander)}${f.inter ? ", fatura Inter " + brl(f.inter) : ""}. O saldo só sai quando o mês fechar.`;
-      return;
-    }
-    const fl = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
-    const sf0 = typeof f.saldoSantander === "number" ? f.saldoSantander : null;
-    const ini =
-      typeof f.saldoSantanderIni === "number"
-        ? f.saldoSantanderIni
-        : sf0 !== null
-          ? sf0 - t.l
-          : null;
-    const rv = n(f.resgate) - n(f.aplicado);
-    const resv =
-      rv > 0
-        ? ` Além disso, ${brl(rv)} saíram da reserva.`
-        : rv < 0
-          ? ` Além disso, ${brl(-rv)} foram guardados na reserva.`
-          : "";
-    if (f.previsto) {
-      $("title").textContent = fl.length
-        ? t.l < 0
-          ? `${nm}: pelo menos ${brl(-t.l)} no vermelho`
-          : `${nm}: sobra no máximo ${brl(t.l)}`
-        : t.l < 0
-          ? `Previsão: ${nm} fecha ${brl(-t.l)} no vermelho`
-          : `Previsão: ${nm} sobra ${brl(t.l)}`;
-      $("subt").textContent =
-        (fl.length
-          ? `Conta só o que já tem comprovante ou data marcada. Ainda faltam: ${fl.join(", ")}.`
-          : `Conta o que já tem comprovante e o que tem data marcada até o fim do mês.`) +
-        (sf0 !== null ? ` Hoje a conta Santander está em ${brl(sf0)}.` : "") +
-        resv;
-      return;
-    }
-    $("title").textContent =
-      sf0 !== null
-        ? `${nm} fechou com a conta em ${brl(sf0)}${sf0 < 0 ? " (no vermelho)" : ""}`
-        : t.l < 0
-          ? `${nm} fechou ${brl(-t.l)} no vermelho`
-          : `${nm} sobrou ${brl(t.l)}`;
-    $("subt").textContent =
-      (t.l < 0
-        ? `Saiu ${brl(-t.l)} a mais do que entrou, somando os 3 bancos.`
-        : `Entrou ${brl(t.l)} a mais do que saiu, somando os 3 bancos.`) +
-      (sf0 !== null && ini !== null && ini < 0 && sf0 < 0
-        ? sf0 >= ini
-          ? ` A dívida do cheque especial caiu de ${brl(-ini)} para ${brl(-sf0)}.`
-          : ` A dívida do cheque especial subiu de ${brl(-ini)} para ${brl(-sf0)}.`
+    const andamento = emAndamento(f),
+      faltam = faltamDo(f),
+      passou = combinadosDoMes(c).find((x) => x.nivel === "perigo"),
+      nome = (x) => x.nome.replace(/^Cartão /, "o cartão ");
+    const base = andamento
+      ? `${cap(mes)} está ${t.l < 0 ? "no vermelho" : "no azul"} até agora`
+      : t.l < 0
+        ? `${cap(mes)} fechou ${brl(-t.l)} no vermelho`
+        : `${cap(mes)} fechou no azul`;
+    const [expressao, frase] =
+      t.l < 0
+        ? ["triste", base + "."]
+        : faltam.length
+          ? [
+              "surpresa",
+              `${base}, mas ainda ${faltam.length > 1 ? "faltam" : "falta"} ${listar(faltam)}.`,
+            ]
+          : passou
+            ? ["surpresa", `${base}, mas ${nome(passou)} passou do combinado.`]
+            : ["feliz", base + "."];
+    const previsto = t.ep > 0 || andamento;
+    const porque = [];
+    if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
+    if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
+    if (andamento) porque.push("o mês ainda está em andamento");
+    $("mcomo").innerHTML =
+      fala(expressao, frase) +
+      `<dl class="numeros">` +
+      numero("Entrou", valorEm(t.e, t.ep > 0 ? " valor--previsto" : "")) +
+      numero("Saiu", valorEm(t.s), faltam.length ? "Sem " + listar(faltam) : "") +
+      numero(
+        "Resultado: " + (t.l < 0 ? "faltou" : "sobrou"),
+        valorEm(
+          Math.abs(t.l),
+          (previsto ? " valor--previsto" : "") + (t.l < 0 ? " valor--negativo" : ""),
+        ),
+      ) +
+      `</dl>` +
+      (previsto && porque.length
+        ? `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`
+        : "");
+  }
+
+  /* Os avisos do mês, do mesmo jeito que nas Pendências do Início: o grave inteiro, o resto em "Mais N avisos". */
+  function listaDeAvisos(A, hoje) {
+    const aVista = A.filter((a) => a.lv === "hi").length
+        ? A.filter((a) => a.lv === "hi")
+        : A.slice(0, 1),
+      resto = A.filter((a) => !aVista.includes(a));
+    const selos = ["hi", "md", "in", "ok"]
+      .map((lv) => [lv, resto.filter((a) => a.lv === lv).length])
+      .filter(([, q]) => q)
+      .map(([lv, q]) => {
+        const [classe, palavra, ic] = NIVEL[lv];
+        return `<span class="selo selo--${classe}">${icone(ic)}${q} ${palavra.toLowerCase()}</span>`;
+      })
+      .join("");
+    const aviso = (a) => avisoDS(a, hoje);
+    return (
+      `<div class="avisos">${aVista.map(aviso).join("")}` +
+      (resto.length
+        ? `<details class="avisos-mais"><summary class="avisos-mais__resumo">${resto.length === 1 ? "Mais 1 aviso" : `Mais ${resto.length} avisos`} ${selos}</summary><div class="avisos-mais__lista">${resto.map(aviso).join("")}</div></details>`
         : "") +
-      resv;
+      `</div>`
+    );
   }
-  // Entrou x Saiu do mês, com a saída repartida por banco (cartão em cor cheia, conta listrada).
-  function mesFluxo({ k, f, t }) {
-    const B = bank(f) || { sc: 0, so: 0, ic: 0, io: 0, ix: 0, bc: 0, bo: 0, bx: 0 };
-    const segs = [
-      { k: "Santander · cartão", v: B.sc, c: "var(--bs)" },
-      { k: "Santander · conta", v: B.so, c: "var(--bs)", a: 0.45 },
-      { k: "Inter · cartão", v: n(B.ic), c: "var(--bi)" },
-      { k: "Inter · conta", v: n(B.io), c: "var(--bi)", a: 0.45 },
-      { k: "Inter · conta e cartão (sem extrato)", v: B.ix, c: "var(--bi)" },
-      { k: "BB · cartão", v: n(B.bc), c: "var(--bb)" },
-      { k: "BB · conta", v: n(B.bo), c: "var(--bb)", a: 0.45 },
-      { k: "BB · conta e cartão", v: B.bx, c: "var(--bb)" },
-    ];
-    const fech = f && !f.aberto,
-      tt = Math.max(t.e, t.s, 1),
-      sv = segs.filter((x) => x.v > 0);
-    $("flow").innerHTML = !f
-      ? `<p class="note">Sem números para ${esc(lab(k))} ainda.</p>`
-      : `<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${brl(t.e)}"><i class="kc" style="--bc:var(--ink);width:${(t.e / tt) * 100}%"></i></div><span class="num">${brl(t.e)}</span></div>` +
-        `<div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${brl(t.s)}">${sv.map((x) => `<i class="${x.a ? "ka" : "kc"}" title="${esc(x.k)}: ${brl(x.v)}" style="--bc:${x.c};width:${(x.v / tt) * 100}%"></i>`).join("")}</div><span class="num">${brl(t.s)}</span></div>` +
-        (n(f.resgate) > 0
-          ? `<p class="note" style="margin:0">Além disso, ${brl(f.resgate)} foram tirados da reserva.</p>`
-          : "") +
-        (n(f.aplicado) > 0
-          ? `<p class="note" style="margin:0">Além disso, ${brl(f.aplicado)} foram guardados na reserva.</p>`
-          : "") +
-        (!fech
-          ? `<p class="note" style="margin:0">Mês em aberto: as saídas ainda podem crescer.</p>`
-          : "");
+  function mesAvisos(c) {
+    $("malerts").innerHTML = c.f ? listaDeAvisos(avisosDoMes(c), false) : "";
   }
+
+  /* Extratos e faturas: uma linha por banco, com o que entrou e saiu da conta, a fatura do mês e o saldo. */
+  function mesExtratos(c) {
+    const { k, f } = c;
+    const andamento = emAndamento(f);
+    $("mfatura-col").textContent = "Fatura de " + nomeDoMes(k);
+    $("msaldo-col").textContent = andamento ? "Saldo hoje" : "Saldo no fim";
+    if (!f) {
+      $("mbancos").innerHTML = BANCOS_DO_MES.map(
+        (b) =>
+          `<tr id="bancos-${b.id}"><td data-rotulo="Banco"><span class="tabela__banco banco--${b.id}"><span class="marca-banco" aria-hidden="true"></span>${esc(b.nome)}</span></td>${["Entrou na conta", "Saiu da conta", "Fatura de " + nomeDoMes(k), "Saldo"].map((r) => `<td class="tabela__num" data-rotulo="${esc(r)}">${semExtrato()}</td>`).join("")}</tr>`,
+      ).join("");
+      $("mentradas").innerHTML = "";
+      return;
+    }
+    const { por, sem } = entradasPorBanco(f);
+    const celula = (conteudo, meta = "") =>
+      meta
+        ? `<span class="mes__celula">${conteudo}<span class="mes__meta">${meta}</span></span>`
+        : conteudo;
+    const linhas = BANCOS_DO_MES.map((b) => {
+      const entrou = por[b.id]
+        ? valorEm(por[b.id].v, por[b.id].prev ? " valor--previsto" : "")
+        : sem.length
+          ? semExtrato()
+          : valorEm(0);
+      const juntos =
+        b.junto && has(f, b.junto) && !has(f, b.fatura) && !b.conta.some((x) => has(f, x));
+      const saiu = b.conta.some((x) => has(f, x))
+        ? valorEm(b.conta.reduce((a, x) => a + n(f[x]), 0))
+        : juntos
+          ? `<span class="mes__meta">junto com a fatura</span>`
+          : semExtrato();
+      let fatura;
+      if (has(f, b.fatura) || juntos) {
+        const v = juntos ? f[b.junto] : f[b.fatura];
+        const partes = [];
+        if (juntos) partes.push("conta e cartão juntos");
+        else if (b.vence) {
+          const vencimento = k + "-" + pad2(b.vence);
+          partes.push((vencimento < hojeISO() ? "venceu dia " : "vence dia ") + b.vence);
+          const fechamento = (b.fecha >= b.vence ? addM(k, -1) : k) + "-" + pad2(b.fecha);
+          partes.push(
+            fechamento < hojeISO() && !f.aberto
+              ? `<span class="selo selo--sucesso">Fechada</span>`
+              : `<span class="selo selo--info">Em aberto</span>`,
+          );
+        }
+        fatura = celula(valorEm(v), partes.join(" · "));
+      } else fatura = celula(semExtrato(), irPara("Preencher", "#fechar", false));
+      const saldo = has(f, b.saldo)
+        ? valorEm(f[b.saldo], f[b.saldo] < 0 ? " valor--negativo" : "")
+        : semExtrato();
+      return `<tr id="bancos-${b.id}"><td data-rotulo="Banco"><span class="tabela__banco banco--${b.id}"><span class="marca-banco" aria-hidden="true"></span>${esc(b.nome)}</span></td><td class="tabela__num" data-rotulo="Entrou na conta">${entrou}</td><td class="tabela__num" data-rotulo="Saiu da conta">${saiu}</td><td class="tabela__num" data-rotulo="Fatura de ${esc(nomeDoMes(k))}">${fatura}</td><td class="tabela__num" data-rotulo="${andamento ? "Saldo hoje" : "Saldo no fim"}">${saldo}</td></tr>`;
+    });
+    $("mbancos").innerHTML = linhas.join("");
+    $("mentradas").innerHTML = sem.length
+      ? `<p class="mes__texto">Sem banco escolhido: ${esc(listar(sem.map((e) => `${NOME_DA_ENTRADA[e.id]} (${brl(e.v)}${e.prev ? ", previsto" : ""})`)))}.</p>${irPara("Escolher o banco", "#fechar", false)}`
+      : "";
+  }
+
+  /* Fechar o mês: só dá quando o mês acabou e não falta nenhum extrato. Travado, diz o que falta. */
+  function mesFechar(c) {
+    const { k, f } = c,
+      mes = nomeDoMes(k);
+    let titulo, texto, acao;
+    if (!f) {
+      titulo = "Fechar " + mes;
+      texto = `Ainda não há números de ${mes}. Preencha os extratos e as faturas.`;
+      acao = `<a class="botao botao--secundario" href="#fechar" data-go="#fechar">Preencher o mês</a>`;
+    } else if (!emAndamento(f)) {
+      titulo = cap(mes) + " está fechado";
+      texto = "Os números foram conferidos com os extratos e as faturas.";
+      acao = `<a class="botao botao--secundario" href="#fechar" data-go="#fechar">Corrigir valores</a>`;
+    } else {
+      const falta = [];
+      if (k >= curKey) falta.push("o mês acabar");
+      const faltam = faltamDo(f);
+      if (faltam.length) falta.push(`chegar${faltam.length > 1 ? "em" : ""} ${listar(faltam)}`);
+      if (f.aberto) falta.push("a fatura fechar");
+      titulo = "Fechar " + mes;
+      texto = falta.length
+        ? `Dá para fechar quando ${listar(falta)}.`
+        : `${cap(mes)} acabou e não falta nenhum extrato. Feche para marcar os números como conferidos.`;
+      acao = falta.length
+        ? `<button type="button" class="botao botao--secundario" disabled aria-describedby="mfechar-texto">${icone("lock")}<span>Fechar o mês</span></button>`
+        : `<button type="button" class="botao" id="mfechar">${icone("circle-check")}<span>Fechar o mês</span></button>`;
+    }
+    $("mfechar-caixa").innerHTML =
+      `<div><p class="mes__fechar-titulo">${esc(titulo)}</p><p class="mes__fechar-texto" id="mfechar-texto">${esc(texto)}</p><p class="msg" id="mfmsg" role="status"></p></div>${acao}`;
+  }
+
+  /* Para onde foi: os grupos do 50/30/20 com as categorias de cada um. Só o que saiu dos bancos (o Caju fica fora). */
+  function mesGrupos(c) {
+    const { k, m, f, L, t, fora } = c,
+      mes = nomeDoMes(k);
+    const grupo = (g) => {
+      const cats = CATS.filter((x) => x[1] === g).map((x) => x[0]);
+      const itens = cats.map((x) => [x, fora(x)]).filter(([, v]) => v > 0);
+      const gasto = itens.reduce((a, [, v]) => a + v, 0),
+        de = m.grupos[g];
+      return { g, itens, gasto, de };
+    };
+    const linha = ({ g, itens, gasto, de }, corpo, vazio) => {
+      const pct = de > 0 ? Math.round((gasto / de) * 100) : 0;
+      const nivel = !itens.length
+        ? "sem-dados"
+        : g === "Futuro"
+          ? ""
+          : pct >= 100
+            ? "perigo"
+            : pct >= 80
+              ? "aviso"
+              : "";
+      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></span></span>`;
+      const resumo = itens.length
+        ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
+        : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
+      return `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">${esc(g)}</span>${trilho}<span class="linha-detalhe__resumo">${resumo}</span></summary><div class="linha-detalhe__corpo">${corpo}</div></details>`;
+    };
+    const lista = (itens) =>
+      `<ul class="mes__cats">${itens.map(([x, v]) => `<li class="mes__cat"><span>${esc(x)}</span><span class="valor">${esc(brl(v))}</span></li>`).join("")}</ul>`;
+    const nec = grupo("Necessidades"),
+      des = grupo("Desejos");
+    const guardado = n(guardadoNoMes(c));
+    const fut = {
+      g: "Futuro",
+      itens: guardado > 0 ? [["Guardado na reserva", guardado]] : [],
+      gasto: guardado,
+      de: m.grupos.Futuro,
+    };
+    const semLanc = `Nada lançado em ${mes}.`;
+    let html =
+      linha(
+        nec,
+        nec.itens.length ? lista(nec.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        "sem lançamentos",
+      ) +
+      linha(
+        des,
+        des.itens.length ? lista(des.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        "sem lançamentos",
+      ) +
+      linha(
+        fut,
+        fut.itens.length
+          ? lista(fut.itens)
+          : `<p class="mes__texto">Nada guardado na reserva em ${esc(mes)}.</p>`,
+        "nada guardado ainda",
+      );
+    // O que saiu do extrato e da fatura e ainda não tem lançamento.
+    const explicado = L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
+      (a, x) => a + n(x.valor),
+      0,
+    );
+    const semCat = f ? t.s - explicado : 0;
+    if (f && semCat > 0.005)
+      html += `<div class="mes__semcat"><span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="valor">${esc(brl(semCat))}</span><span class="mes__texto">saíram e ainda não têm lançamento.</span>${irPara("Registrar gasto", "#addf", false)}</div>`;
+    $("grplist").innerHTML = `<div class="linhas">${html}</div>`;
+  }
+
+  /* Combinados (por enquanto só para ver): o teto de cada cartão, os combinados do Caju e o quanto guardar. */
+  function mesCombinados(c) {
+    const { k, m, f, L, caju } = c;
+    const itens = [];
+    const fatura = (campos) => {
+      for (const x of campos) if (f && has(f, x)) return f[x];
+      return null;
+    };
+    if (m.tetoSantander > 0)
+      itens.push(["Cartão Santander", fatura(["santander"]), m.tetoSantander, "sem extrato"]);
+    if (m.tetoInter > 0)
+      itens.push(["Cartão Inter", fatura(["interCartao", "inter"]), m.tetoInter, "sem extrato"]);
+    const DO_CAJU = {
+      Saúde: ["Saúde"],
+      Mobilidade: ["Mobilidade"],
+      "Alimentação (necessidade)": ["Alimentação (necessidade)"],
+      "Alimentação (desejo)": ["Alimentação (desejo)"],
+      "Cultura e assinaturas": ["Assinaturas", "Cultura e lazer"],
+    };
+    for (const [nome, de] of Object.entries(m.caju)) {
+      if (!(n(de) > 0)) continue;
+      const cats = DO_CAJU[nome] || [nome];
+      const tem = L.some((x) => isCaju(x.meio) && cats.includes(x.cat));
+      itens.push([
+        nome + " no Caju",
+        tem ? cats.reduce((a, x) => a + caju(x), 0) : null,
+        n(de),
+        "sem lançamentos",
+      ]);
+    }
+    const ap = aporteDoMes(m, k);
+    if (ap > 0) {
+      const guardado = guardadoNoMes(c);
+      itens.push(["Guardar na reserva", guardado, ap, "sem extrato", true]);
+    }
+    const medidorVazio = (nome, de, vazio) =>
+      `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
+    $("metlist").innerHTML = itens.length
+      ? `<div class="mes__combs">${itens
+          .map(([nome, gasto, de, vazio, guardar]) => {
+            if (gasto === null) return medidorVazio(nome, de, vazio);
+            const pct = Math.round((gasto / de) * 100);
+            if (guardar) {
+              const feito = gasto >= de;
+              return `<div class="medidor"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado" : "Faltam " + esc(brl(de - gasto))}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
+            }
+            return medidor({
+              nome,
+              gasto,
+              de,
+              pct,
+              nivel: pct >= 100 ? "perigo" : pct >= 80 ? "aviso" : "",
+            });
+          })
+          .join("")}</div>`
+      : semDados(
+          "Nenhum combinado ainda",
+          "Os combinados aparecem aqui quando tiverem um valor. Use Editar combinados.",
+        );
+    $("mpend").hidden = !!m.aceitas;
+  }
+
+  /* Lançamentos do mês, do mais novo para o mais antigo. Os 5 primeiros à vista, o resto ao abrir. */
+  const BANCO_DO_MEIO = {
+    "Cartão Santander": ["santander", "Santander, cartão"],
+    "Cartão Inter": ["inter", "Inter, cartão"],
+    "Cartão BB": ["bb", "Banco do Brasil, cartão"],
+  };
+  const nomeDoMeio = (meio) =>
+    meio === "Caju"
+      ? "Caju, vale não informado"
+      : BANCO_DO_MEIO[meio]
+        ? BANCO_DO_MEIO[meio][1]
+        : meio || "";
+  function mesListaDeLancamentos({ k, L }) {
+    const mes = nomeDoMes(k);
+    if (!L.length) {
+      $("mlanc").innerHTML = semDados(
+        "Nenhum lançamento em " + mes,
+        "Use Registrar gasto para explicar para onde foi o dinheiro.",
+      );
+      return;
+    }
+    const ordem = L.slice().sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+    const item = (x) => {
+      const d = String(x.data || ""),
+        dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
+      const marca = isCaju(x.meio)
+        ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
+        : BANCO_DO_MEIO[x.meio]
+          ? `<span class="marca-banco banco--${BANCO_DO_MEIO[x.meio][0]}" aria-hidden="true"></span>`
+          : `<span class="marca-banco" aria-hidden="true"></span>`;
+      const categoria = x.cat
+        ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
+        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>`;
+      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio)].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
+    };
+    const aVista = ordem.slice(0, 5),
+      resto = ordem.slice(5);
+    $("mlanc").innerHTML =
+      `<ul class="lancamentos">${aVista.map(item).join("")}</ul>` +
+      (resto.length
+        ? `<details class="mes__mais"><summary class="link-botao">Ver ${resto.length === 1 ? "o outro lançamento" : `os outros ${resto.length} lançamentos`}</summary><ul class="lancamentos">${resto.map(item).join("")}</ul></details>`
+        : "");
+  }
+
+  /* Caju: o saldo de cada vale (copiado do app do Caju no "Fechar o mês") e quanto saiu de cada um no mês. */
+  function mesCaju({ k, f, L }) {
+    const mes = nomeDoMes(k);
+    $("mcaju-texto").textContent =
+      `Saldo de cada vale ${emAndamento(f) || !f ? "hoje" : "no fim do mês"}. Fica fora do resultado do mês.`;
+    const gasto = (meio) => L.filter((x) => x.meio === meio).reduce((a, x) => a + n(x.valor), 0);
+    const vales = VALES.map(([v, campo]) => {
+      const g = gasto("Caju " + v);
+      return numero(
+        esc(v),
+        has(f, campo) ? valorEm(f[campo]) : semExtrato(),
+        g > 0 ? `gastou ${brl(g)} em ${mes}` : `nada lançado em ${mes}`,
+      );
+    }).join("");
+    const semVale = gasto("Caju");
+    $("cajulist").innerHTML =
+      `<dl class="numeros mes__vales">${vales}</dl>` +
+      (semVale > 0
+        ? `<p class="mes__texto">${esc(brl(semVale))} lançados no Caju sem o vale informado.</p>`
+        : "");
+  }
+
+  /* Notas do mês: o texto livre e os itens marcados [CONFIRMAR] ou [A DEFINIR], que não são fatos. */
+  const MARCA_DE_CONFIRMAR = /\s*\[(CONFIRMAR|A DEFINIR)\]\s*/;
+  function mesNotas({ k, f, ob }) {
+    const campo = $("mnota"),
+      podeEditar = !!f;
+    if (document.activeElement !== campo && !rascunhoDaNota[k]) campo.value = ob;
+    campo.disabled = !podeEditar;
+    $("mnota-salvar").disabled = !podeEditar;
+    $("mnota-ajuda").textContent = podeEditar
+      ? "Escreva [CONFIRMAR] numa linha para ela aparecer em A confirmar."
+      : "As notas ficam disponíveis quando o mês tiver números.";
+    const itens = ob
+      .split("\n")
+      .map((linha, i) => [linha, i])
+      .filter(([linha]) => MARCA_DE_CONFIRMAR.test(linha));
+    $("mconfirmar").innerHTML = itens.length
+      ? itens
+          .map(
+            ([linha, i]) =>
+              `<label class="marcar"><input type="checkbox" data-confirmar="${i}"><span>${esc(linha.replace(MARCA_DE_CONFIRMAR, " ").trim())}</span></label>`,
+          )
+          .join("")
+      : `<p class="mes__texto">Nada a confirmar em ${esc(nomeDoMes(k))}.</p>`;
+  }
+  const rascunhoDaNota = {};
   function mesAportes({ m }) {
     const L = (m.aportes || []).slice().sort((x, y) => (x.de < y.de ? -1 : 1));
     $("aportes").hidden = !L.length;
@@ -1004,112 +1374,6 @@
         ).join(", ") +
         ". Para mudar, peça ao Claude."
       : "";
-  }
-  function mesMetas({ k, m, f, fora, caju }) {
-    const res = f && typeof f.reserva === "number" ? f.reserva : null;
-    const apMeta = aporteDoMes(m, k),
-      apFeito = fora("Reserva/Investimento") + caju("Reserva/Investimento");
-    $("metlist").innerHTML =
-      meter("Teto fatura Santander", n(f?.santander), m.tetoSantander) +
-      meter(
-        "Teto fatura Inter",
-        f && has(f, "interCartao") ? n(f.interCartao) : n(f?.inter),
-        m.tetoInter,
-      ) +
-      meter("Aporte na reserva", apFeito, apMeta, {
-        color: "var(--ok)",
-        tag: apFeito >= apMeta ? tag("ok", "feito") : tag("low", "faltam " + brl(apMeta - apFeito)),
-      }) +
-      meter(
-        m.reservaPrazo ? "Reserva até " + short(m.reservaPrazo) : "Reserva",
-        res || 0,
-        m.reservaMeta,
-        {
-          color: "var(--ok)",
-          tag: tag(
-            res >= m.reservaMeta ? "ok" : "low",
-            Math.round(((res || 0) / m.reservaMeta) * 100) + "%",
-          ),
-        },
-      );
-    $("mpend").hidden = !!m.aceitas;
-  }
-  function mesCaju({ k, m, L, caju }) {
-    const cj = m.caju;
-    $("cajuh").textContent = "Caju · " + brl0(Object.values(cj).reduce((a, b) => a + n(b), 0));
-    const cajuC = {
-      Saúde: ["Saúde"],
-      Mobilidade: ["Mobilidade"],
-      "Alimentação (necessidade)": ["Alimentação (necessidade)"],
-      "Alimentação (desejo)": ["Alimentação (desejo)"],
-      "Cultura e assinaturas": ["Assinaturas", "Cultura e lazer"],
-    };
-    const temC = (c) => L.some((x) => x.meio === "Caju" && (cajuC[c] || [c]).includes(x.cat));
-    const cajuV = {
-      Saúde: caju("Saúde"),
-      Mobilidade: caju("Mobilidade"),
-      "Alimentação (necessidade)": caju("Alimentação (necessidade)"),
-      "Alimentação (desejo)": caju("Alimentação (desejo)"),
-      "Cultura e assinaturas": caju("Assinaturas") + caju("Cultura e lazer"),
-    };
-    const semC = !L.some((x) => x.meio === "Caju");
-    $("cajulist").innerHTML = semC
-      ? `<p class="note">Nenhum gasto do Caju lançado em ${esc(lab(k))}. Sem lançamentos, não dá para saber se ficou dentro do limite.</p>`
-      : Object.keys(cj)
-          .map((c) => {
-            const lb =
-              c === "Alimentação (necessidade)"
-                ? "Mercado e marmitas"
-                : c === "Alimentação (desejo)"
-                  ? "Lazer de comida"
-                  : c;
-            return temC(c) ? meter(lb, cajuV[c] || 0, n(cj[c])) : vazio(lb, n(cj[c]));
-          })
-          .join("");
-  }
-  function mesGrupos({ k, m, L, fora }) {
-    const temG = (g) =>
-      L.some((x) => x.meio !== "Caju" && CATS.some((c) => c[0] === x.cat && c[1] === g));
-    const grp = (g) => CATS.filter((c) => c[1] === g).reduce((a, c) => a + fora(c[0]), 0);
-    const semF = !L.some((x) => x.meio !== "Caju");
-    $("grplist").innerHTML = semF
-      ? `<p class="note">Nenhum gasto lançado fora do Caju em ${esc(lab(k))}.</p>`
-      : ["Necessidades", "Desejos", "Futuro"]
-          .map((g) =>
-            !temG(g)
-              ? vazio(g, m.grupos[g])
-              : g === "Futuro"
-                ? meter(g, grp(g), m.grupos[g], {
-                    color: "var(--b)",
-                    tag:
-                      grp(g) >= m.grupos[g]
-                        ? tag("ok", "meta batida")
-                        : tag("low", "abaixo da meta"),
-                  })
-                : meter(g, grp(g), m.grupos[g]),
-          )
-          .join("");
-  }
-  function mesRegras({ f, t, fora }) {
-    const rota = ["Mobilidade", "Alimentação (necessidade)", "Alimentação (desejo)"].reduce(
-        (a, c) => a + fora(c),
-        0,
-      ),
-      roupa = fora("Roupa de trabalho");
-    $("alerts").innerHTML =
-      (rota > 0
-        ? meter("Comida ou Uber fora do Caju", rota, 0, {
-            tag: tag("over", "erro de rota"),
-            right: "deve ser zero",
-          })
-        : vazio("Comida ou Uber fora do Caju", 0, "deve ser zero")) +
-      (roupa <= 0
-        ? vazio("Roupa de trabalho", 0, "só com a sobra do salário")
-        : meter("Roupa de trabalho", roupa, 0, {
-            color: "var(--pe)",
-            tag: roupa > 0 && f && t.l < 0 ? tag("over", "comprou sem sobra") : tag("ok", "ok"),
-            right: "só com a sobra do salário",
-          }));
   }
   // Define S.compFn(mês): o que já está comprometido num mês (faturas, parcelas e contas fixas). Usada pelos avisos e pela Visão geral.
   function mesCompromissos({ C }) {
@@ -1182,80 +1446,9 @@
       return it;
     };
   }
-  function mesBancos({ f }) {
-    const b = bank(f);
-    const r = (l, v, d) =>
-      `<div class="row"><span class="lb ${/^Cart/.test(l) ? "kc" : /^Conta ·/.test(l) ? "ka" : ""}">${esc(l)}</span><span class="num" style="font-weight:600">${v === null ? '<span class="na">sem extrato</span>' : brl(v)}</span>${d ? `<div class="vl"><span>${esc(d)}</span></div>` : ""}</div>`;
-    const sv = (kk) => (f && has(f, kk) ? f[kk] : null),
-      parts = (a) =>
-        a
-          .filter((x) => x[1] > 0)
-          .map((x) => x[0] + " " + brl(x[1]))
-          .join(" · ");
-    $("banklist").innerHTML = !b
-      ? `<p class="note">Sem dados deste mês.</p>`
-      : [
-          [
-            "Santander",
-            "var(--bs)",
-            "santander",
-            r("Cartão · fatura do mês", has(f, "santander") ? b.sc : null) +
-              r(
-                "Conta · saiu",
-                ["casa", "pix", "juros", "outros"].some((x) => has(f, x)) ? b.so : null,
-                parts([
-                  ["Casa", n(f.casa)],
-                  ["Pix e débito", n(f.pix)],
-                  ["Juros", n(f.juros)],
-                  ["Outros", n(f.outros)],
-                ]),
-              ) +
-              r(f.previsto ? "Conta · saldo hoje" : "Conta · saldo no fim", sv("saldoSantander")),
-          ],
-          [
-            "Inter",
-            "var(--bi)",
-            "inter",
-            r("Cartão · fatura do mês", b.ic) +
-              r(
-                "Conta · saiu",
-                b.io,
-                b.ic === null && b.ix > 0
-                  ? `Sem extrato separado: ${brl(b.ix)} foram do Santander e do BB para o Inter`
-                  : "",
-              ) +
-              r(f.previsto ? "Conta · saldo hoje" : "Conta · saldo no fim", sv("saldoInter")),
-          ],
-          [
-            "Banco do Brasil",
-            "var(--bb)",
-            "bb",
-            r("Cartão · fatura do mês", b.bc) +
-              r(
-                "Conta · saiu",
-                b.bo,
-                b.bc === null && b.bx > 0
-                  ? `Sem extrato separado: ${brl(b.bx)} entre conta e cartão`
-                  : b.bo
-                    ? "Tarifas"
-                    : "",
-              ) +
-              r(f.previsto ? "Conta · saldo hoje" : "Conta · saldo no fim", sv("saldoBB")),
-          ],
-        ]
-          .map(
-            (x) =>
-              `<div class="bk" id="bancos-${x[2]}" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[3]}</div>`,
-          )
-          .join("");
-  }
-  function mesNotas({ ob }) {
-    $("mnotes").hidden = !ob;
-    $("mobs").textContent = ob;
-  }
   /* Os avisos de um mês: hi (grave), md (atenção), ok (tudo certo) e in (para saber), nesta ordem.
    Cada um diz o que fazer (acao) e leva até a seção certa (h). Usados pelo Mês e pelas Pendências do Início. */
-  function avisosDoMes({ k, m, f, ob }) {
+  function avisosDoMes({ k, m, f, ob, fora }) {
     const A = [],
       add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
     if (!f && k <= curKey)
@@ -1309,7 +1502,7 @@
           "Fatura Santander acima do teto",
           `Passou ${brl(fs - m.tetoSantander)} do teto proposto.`,
           "",
-          "#metas",
+          "#combinados",
           "Ver os combinados",
         );
       if (fi > m.tetoInter)
@@ -1318,7 +1511,7 @@
           "Fatura Inter acima do teto",
           `Passou ${brl(fi - m.tetoInter)} do teto proposto.`,
           "",
-          "#metas",
+          "#combinados",
           "Ver os combinados",
         );
       if (n(f.resgate) > 1)
@@ -1327,7 +1520,7 @@
           "Tirou dinheiro da reserva",
           `${brl(n(f.resgate))} saíram. Não é gasto, mas a reserva diminuiu.`,
           "",
-          "#metas",
+          "#combinados",
           "Ver os combinados",
         );
       const cf = (ob.match(/\[CONFIRMAR\]/g) || []).length;
@@ -1337,8 +1530,32 @@
           cf === 1 ? "1 valor a confirmar" : cf + " valores a confirmar",
           "Estão marcados na nota do mês.",
           "",
-          "#mnotes",
-          "Ver a nota",
+          "#notas",
+          "Ver as notas",
+        );
+      // As regras da Madu: comida e transporte saem do Caju; roupa só com a sobra do salário.
+      const rota = ["Mobilidade", "Alimentação (necessidade)", "Alimentação (desejo)"].reduce(
+        (a, x) => a + fora(x),
+        0,
+      );
+      if (rota > 0)
+        add(
+          "md",
+          "Comida ou transporte fora do Caju",
+          `${brl(rota)} em Mobilidade e Alimentação saíram dos bancos, e não do Caju.`,
+          "",
+          "#lancamentos",
+          "Ver os lançamentos",
+        );
+      const roupa = fora("Vestimenta");
+      if (roupa > 0 && t2.l < 0)
+        add(
+          "md",
+          "Vestimenta num mês sem sobra",
+          `${brl(roupa)} em Vestimenta, mas o mês está no vermelho. Roupa só com a sobra do salário.`,
+          "",
+          "#lancamentos",
+          "Ver os lançamentos",
         );
       const nk = addM(k, 1);
       if (S.compFn && k >= curKey) {
@@ -1388,27 +1605,9 @@
     return A.sort((x, y) => ORDEM_DOS_AVISOS[x.lv] - ORDEM_DOS_AVISOS[y.lv]);
   }
   const ORDEM_DOS_AVISOS = { hi: 0, md: 1, ok: 2, in: 3 };
-  function mesAvisos(c) {
-    const A = avisosDoMes(c);
-    const IC = { hi: "!", md: "!", ok: "✓", in: "i" };
-    const cartao = (a) => {
-      const inner = `<span class="ic" aria-hidden="true">${IC[a.lv]}</span><div><b>${esc(a.t)}</b>${a.d ? `<span class="d">${esc(a.d)}</span>` : ""}</div>`;
-      return a.h
-        ? `<a class="al ${a.lv}" href="${a.h}" data-go="${a.h}">${inner}<span class="v" aria-hidden="true">Ver →</span></a>`
-        : `<div class="al ${a.lv}">${inner}<span class="v"></span></div>`;
-    };
-    // Só o que é grave aparece inteiro. Sem nada grave, aparece o primeiro aviso. O resto fica numa lista curta.
-    const graves = A.filter((a) => a.lv === "hi"),
-      aVista = graves.length ? graves : A.slice(0, 1),
-      resto = A.filter((a) => !aVista.includes(a));
-    $("malerts").innerHTML =
-      aVista.map(cartao).join("") +
-      (resto.length
-        ? `<details class="maisav"><summary>${resto.length === 1 ? "Mais 1 aviso" : "Mais " + resto.length + " avisos"}</summary><div class="alr">${resto.map(cartao).join("")}</div></details>`
-        : "");
-  }
   const COR_DO_MEIO = {
     Caju: "var(--cj)",
+    ...Object.fromEntries(VALES.map(([v]) => ["Caju " + v, "var(--cj)"])),
     "Cartão Santander": "var(--bs)",
     "Cartão Inter": "var(--bi)",
     "Cartão BB": "var(--bb)",
@@ -1429,7 +1628,7 @@
    é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). */
   const rascunhos = {};
   const COR_DO_BANCO = { Santander: "--bs", Inter: "--bi", "Banco do Brasil": "--bb" };
-  const camposDoFormulario = () => [...$("ffields").querySelectorAll("input,textarea")];
+  const camposDoFormulario = () => [...$("ffields").querySelectorAll("input,textarea,select")];
   function guardaRascunho(k) {
     const r = {};
     camposDoFormulario().forEach((el) => {
@@ -1451,7 +1650,7 @@
     $("ffields")
       .querySelectorAll("fieldset[data-grupo]")
       .forEach((g) => {
-        const campos = [...g.querySelectorAll("input")];
+        const campos = [...g.querySelectorAll("input")]; // os bancos das entradas não contam: não são valores
         g.querySelector(".cont").textContent =
           campos.filter((c) => c.value.trim() !== "").length +
           " de " +
@@ -1478,9 +1677,23 @@
       const entrada = `<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id] === "number" ? f[id] : null))}"></label>`;
       const sugestao =
         (id === "salario" || id === "bolsa") && typeof f?.[id] !== "number" && RF[id] > 0;
-      return sugestao
+      const comSugestao = sugestao
         ? `<div class="campo-sug">${entrada}<button type="button" class="sugestao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}">Renda base: ${esc(brl(RF[id]))} · usar</button></div>`
         : entrada;
+      return CAMPOS_DE_ENTRADA.includes(id) ? comSugestao + bancoDaEntrada(id) : comSugestao;
+    };
+    // Em qual banco cada entrada cai. Sem escolha neste mês, vem a do último mês que tem uma (a Madu confere ao salvar).
+    const bancoAnterior = (id) => {
+      const antes = Object.keys(S.meses)
+        .filter((x) => x < k && S.meses[x].bancos && S.meses[x].bancos[id])
+        .sort()
+        .pop();
+      return antes ? S.meses[antes].bancos[id] : "";
+    };
+    const bancoDaEntrada = (id) => {
+      const atual = (f && f.bancos && f.bancos[id]) || bancoAnterior(id);
+      const nome = (FIELDS.find((x) => x[0] === id) || [])[2] || id;
+      return `<label>Banco: ${esc(nome.toLowerCase())}<select id="fb_${id}"><option value="">Escolher</option>${BANCOS_DO_MES.map((b) => `<option value="${b.id}"${b.id === atual ? " selected" : ""}>${esc(b.nome)}</option>`).join("")}</select></label>`;
     };
     const grupo = (g) =>
       `<fieldset class="fg" data-grupo="${esc(g)}"><legend>${COR_DO_BANCO[g] ? `<span class="dot kc" style="--bc:var(${COR_DO_BANCO[g]})"></span>` : ""}${esc(g)}<span class="cont"></span></legend><div class="fields">${FIELDS.filter(
@@ -1519,25 +1732,26 @@
   }
   function render() {
     const k = S.cur;
-    $("mlabel").textContent = cap(lab(k));
+    for (const el of document.querySelectorAll("[data-mes-nome]"))
+      el.textContent = mesPorExtenso(k);
+    for (const el of document.querySelectorAll('[data-passo="-1"]')) el.disabled = k <= MIN;
     $("ftitle").textContent = "Fechar " + lab(k);
-    $("prev").disabled = k <= MIN;
     ajustaAnos();
     if (!S.ready) return;
     document.body.classList.remove("carregando");
     const c = contextoDoMes(k);
-    bloco("situação do mês", "mstat", () => mesStatus(c), "Situação indisponível");
-    bloco("título do mês", "subt", () => mesTitulo(c));
-    bloco("entrou e saiu", "flow", () => mesFluxo(c));
-    bloco("cronograma de aportes", "aportes", () => mesAportes(c));
-    bloco("metas do mês", "metlist", () => mesMetas(c));
-    bloco("Caju", "cajulist", () => mesCaju(c));
-    bloco("grupos 50/30/20", "grplist", () => mesGrupos(c));
-    bloco("regras", "alerts", () => mesRegras(c));
-    bloco("compromissos", "acomp", () => mesCompromissos(c));
-    bloco("bancos", "banklist", () => mesBancos(c));
-    bloco("notas do mês", "mobs", () => mesNotas(c));
+    mesCompromissos(c);
+    bloco("situação do mês", "mstat", () => mesTopo(c), "Situação indisponível");
+    bloco("como está o mês", "mcomo", () => mesComo(c));
     bloco("avisos", "malerts", () => mesAvisos(c));
+    bloco("extratos e faturas", "mbancos", () => mesExtratos(c));
+    bloco("fechar o mês", "mfechar-caixa", () => mesFechar(c));
+    bloco("para onde foi", "grplist", () => mesGrupos(c));
+    bloco("combinados", "metlist", () => mesCombinados(c));
+    bloco("cronograma de aportes", "aportes", () => mesAportes(c));
+    bloco("lançamentos do mês", "mlanc", () => mesListaDeLancamentos(c));
+    bloco("Caju", "cajulist", () => mesCaju(c));
+    bloco("notas do mês", "mconfirmar", () => mesNotas(c));
     renderInicio();
     renderAno(k);
     bloco("lançamentos", "ltb", () => mesLancamentos(c));
@@ -1545,15 +1759,15 @@
   }
   $("lcat").innerHTML = CATS.map((c) => `<option>${esc(c[0])}</option>`).join("");
   $("lmeio").innerHTML = MEIOS.map((c) => `<option>${esc(c)}</option>`).join("");
-  $("prev").onclick = () => {
-    if (S.cur <= MIN) return;
-    S.cur = addM(S.cur, -1);
+  // Os seletores de mês (no Mês e no Atualizar dados) andam juntos: os dois mostram S.cur.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-passo]");
+    if (!b) return;
+    const passo = +b.dataset.passo;
+    if (passo < 0 && S.cur <= MIN) return;
+    S.cur = addM(S.cur, passo);
     render();
-  };
-  $("next").onclick = () => {
-    S.cur = addM(S.cur, 1);
-    render();
-  };
+  });
   const trocaAno = (e) => {
     const b = e.target.closest("[data-y]");
     if (b) {
@@ -1571,7 +1785,8 @@
     }
   });
   S.cur = curKey;
-  $("mlabel").textContent = cap(lab(S.cur));
+  for (const el of document.querySelectorAll("[data-mes-nome]"))
+    el.textContent = mesPorExtenso(S.cur);
   const live = () => S.db && S.ready;
   // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
   function mkdb(sb, uid) {
@@ -1891,35 +2106,94 @@
   }
   document.addEventListener("keydown", (e) => {
     if (
-      $("top").hidden ||
+      (e.key !== "ArrowLeft" && e.key !== "ArrowRight") ||
       e.target.closest("input,textarea,select") ||
       e.metaKey ||
       e.ctrlKey ||
       e.altKey
     )
       return;
-    if (e.key === "ArrowLeft") {
-      $("prev").click();
-    } else if (e.key === "ArrowRight") {
-      $("next").click();
-    }
+    // A seta do teclado usa o seletor da tela que está aberta.
+    const tela = document.querySelector("[data-view]:not([hidden])");
+    const seta =
+      tela &&
+      tela.querySelector(
+        e.key === "ArrowLeft"
+          ? '[data-passo="-1"]'
+          : e.key === "ArrowRight"
+            ? '[data-passo="1"]'
+            : null,
+      );
+    if (seta) seta.click();
   });
-  $("ltb").addEventListener("click", async (e) => {
+  // Apagar um lançamento, na lista do Mês ou na tabela do Atualizar dados. A mensagem aparece ao lado da lista.
+  document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-del]");
     if (!b || !live()) return;
+    const msg = b.closest("#mlanc") ? "mlmsg" : "lmsg";
     const old = S.lanc.find((x) => x.id === b.dataset.del);
     try {
       await S.db.doc("lancamentos/" + b.dataset.del).delete();
-      undoMsg("lmsg", "Lançamento “" + (old?.desc || "") + "” apagado.", async () => {
+      undoMsg(msg, "Lançamento “" + (old?.desc || "") + "” apagado.", async () => {
         if (!old) return;
         const c = Object.assign({}, old);
         delete c.id;
         await S.db.collection("lancamentos").add(c);
-        $("lmsg").textContent = "Lançamento de volta.";
+        $(msg).textContent = "Lançamento de volta.";
       });
     } catch (err) {
-      $("lmsg").textContent = "Não deu para apagar agora.";
+      $(msg).textContent = "Não deu para apagar agora.";
     }
+  });
+  // Fechar o mês: marca os números como conferidos. Dá para desfazer.
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest("#mfechar") || !live()) return;
+    const key = S.cur,
+      antes = S.meses[key];
+    if (!antes) return;
+    const depois = Object.assign({}, antes, { previsto: false });
+    delete depois.faltam;
+    delete depois.aberto;
+    try {
+      await S.db.doc("meses/" + key).set(depois);
+      undoMsg("mfmsg", cap(lab(key)) + " fechado.", async () => {
+        await S.db.doc("meses/" + key).set(antes);
+        $("mfmsg").textContent = "Voltou a ficar em aberto.";
+      });
+    } catch (err) {
+      $("mfmsg").textContent = "Não deu para fechar agora. Tente de novo.";
+    }
+  });
+  // Notas do mês: salvar o texto e confirmar um item (tira a marca [CONFIRMAR] daquela linha).
+  async function salvaNota(texto, mensagem) {
+    const key = S.cur,
+      antes = S.meses[key];
+    if (!antes || !live()) return;
+    try {
+      await S.db.doc("meses/" + key).set(Object.assign({}, antes, { obs: texto }));
+      delete rascunhoDaNota[key];
+      undoMsg("mnmsg", mensagem, async () => {
+        await S.db.doc("meses/" + key).set(antes);
+        $("mnmsg").textContent = "Voltou ao que era antes.";
+      });
+    } catch (err) {
+      $("mnmsg").textContent = "Não deu para salvar agora. O que você escreveu continua na tela.";
+    }
+  }
+  $("mnota").addEventListener("input", () => {
+    rascunhoDaNota[S.cur] = true;
+    $("mnmsg").textContent = "Você tem alterações que ainda não foram salvas.";
+  });
+  $("mnota-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    salvaNota($("mnota").value.trim(), "Notas salvas.");
+  });
+  $("mconfirmar").addEventListener("change", (e) => {
+    const i = e.target.dataset && e.target.dataset.confirmar;
+    if (i === undefined) return;
+    const linhas = String(S.meses[S.cur]?.obs || "").split("\n");
+    linhas[+i] = linhas[+i].replace(MARCA_DE_CONFIRMAR, " ").trim();
+    salvaNota(linhas.join("\n"), "Item confirmado.");
   });
   $("addf").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1967,6 +2241,12 @@
       }
       if (v !== null) o[id] = v;
     }
+    const bancos = {};
+    for (const id of CAMPOS_DE_ENTRADA) {
+      const b = $("fb_" + id).value;
+      if (b) bancos[id] = b;
+    }
+    if (Object.keys(bancos).length) o.bancos = bancos;
     o.previsto = $("f_prev").checked;
     o.obs = $("f_obs").value.trim();
     const fa = $("f_falt")
@@ -2121,10 +2401,10 @@
       document.body.classList.remove("carregando");
       $("sync").textContent = "Os dados estão demorando. Podem estar desatualizados.";
       if (!S.ready) {
-        $("title").textContent = "Seus dados ainda não chegaram";
-        $("subt").textContent = "Verifique a conexão e recarregue a página.";
-        $("iperiodo").textContent = $("aperiodo").textContent =
-          "Seus dados ainda não chegaram. Verifique a conexão e recarregue a página.";
+        $("mcomo").textContent =
+          $("iperiodo").textContent =
+          $("aperiodo").textContent =
+            "Seus dados ainda não chegaram. Verifique a conexão e recarregue a página.";
       }
     }, 10000);
     let got = { m: false, l: false, a: false, c: false, r: false };
@@ -2151,7 +2431,11 @@
       done("m");
     }, err);
     db.collection("lancamentos").onSnapshot((s) => {
-      S.lanc = s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      S.lanc = s.docs.map((d) => {
+        const x = Object.assign({ id: d.id }, d.data());
+        if (NOME_NOVO_DA_CATEGORIA[x.cat]) x.cat = NOME_NOVO_DA_CATEGORIA[x.cat];
+        return x;
+      });
       done("l");
     }, err);
     db.doc("config/metas").onSnapshot((s) => {
@@ -2190,8 +2474,6 @@
     if (!VIEWS.includes(v)) v = "inicio";
     document.title = TITULOS[v] + " · " + NOME;
     views.forEach((el) => (el.hidden = el.dataset.view !== v));
-    document.getElementById("top").hidden = v === "inicio" || v === "ano";
-    document.getElementById("goclose").hidden = v === "atualizar";
     document.querySelectorAll(".navegacao__item").forEach((a) => {
       const on = a.getAttribute("href") === "#/" + v;
       if (on) a.setAttribute("aria-current", "page");

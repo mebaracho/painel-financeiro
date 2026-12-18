@@ -27,8 +27,8 @@ describe("erro por bloco", () => {
       assert.equal(await aviso.getByRole("button", { name: "Tentar de novo" }).count(), 1, "falta a saída (Tentar de novo)");
       // o resto da tela segue desenhado
       assert.match(await page.locator("#title").innerText(), /\S/);
-      assert.ok((await page.locator("#banklist .bk").count()) === 3, "os bancos deveriam continuar na tela");
-      assert.ok((await page.locator("#metlist .row, #metlist > *").count()) > 0, "as metas deveriam continuar na tela");
+      assert.equal(await page.locator("#mbancos tr").count(), 3, "os bancos deveriam continuar na tela");
+      assert.ok((await page.locator("#metlist > *").count()) > 0, "os combinados deveriam continuar na tela");
       // o erro técnico vai para o console (para quem for investigar), não some em silêncio
       assert.ok(erros.some((e) => /Erro no bloco/.test(e)), "o erro deveria ser registrado no console");
       // o botão tem o tamanho mínimo de toque
