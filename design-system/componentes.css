@@ -595,7 +595,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .tabela { width: 100%; border-collapse: collapse; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
 .tabela caption { text-align: left; padding-bottom: var(--espaco-2); font-weight: var(--peso-forte); }
 .tabela th, .tabela td { padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }
-.tabela th { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); color: var(--texto-suave); border-bottom: var(--borda-largura) solid var(--borda-forte); }
+.tabela thead th { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); color: var(--texto-suave); border-bottom: var(--borda-largura) solid var(--borda-forte); }
+.tabela tbody th { font-weight: var(--peso-medio); color: var(--texto); }
 .tabela tfoot td, .tabela tfoot th { font-weight: var(--peso-forte); color: var(--texto); border-bottom: 0; border-top: var(--borda-largura) solid var(--borda-forte); }
 .tabela .tabela__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tabela tbody tr:hover { background: var(--superficie-2); }
