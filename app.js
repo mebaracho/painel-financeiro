@@ -169,12 +169,47 @@
     ready: false,
     cur: null,
     db: null,
+    editando: null, // o combinado com o formulário aberto: {k, chave, valor, alvo, erro}
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
       grupos: Object.assign({}, DEF.grupos, (S.metas || {}).grupos || {}),
       caju: Object.assign({}, DEF.caju, (S.metas || {}).caju || {}),
     });
+  /* Um combinado pode mudar de valor com o tempo. O valor novo vale do mês seguinte ao que está na tela
+   (decidido pela Madu). config/metas.combinados guarda, para cada combinado, as mudanças {de: AAAA-MM, valor};
+   valor null quer dizer "tirado". O valor de um mês é o da última mudança até ele. Sem mudança, vale o valor
+   de antes (tetoSantander, tetoInter, grupos e caju). */
+  const ultimaAte = (lista, k) =>
+    (lista || [])
+      .filter((x) => x.de <= k)
+      .sort((a, b) => (a.de < b.de ? -1 : 1))
+      .pop();
+  function metasDoMes(k) {
+    const m = metas(),
+      mud = (S.metas || {}).combinados || {};
+    const valor = (chave, antes) => {
+      const u = ultimaAte(mud[chave], k);
+      return u ? (u.valor === null ? 0 : n(u.valor)) : n(antes);
+    };
+    const chaves = (prefixo) =>
+      Object.keys(mud)
+        .filter((ch) => ch.startsWith(prefixo))
+        .map((ch) => ch.slice(prefixo.length));
+    m.tetoSantander = valor("cartao:Santander", m.tetoSantander);
+    m.tetoInter = valor("cartao:Inter", m.tetoInter);
+    m.grupos = Object.fromEntries(
+      Object.entries(m.grupos).map(([g, v]) => [g, valor("grupo:" + g, v)]),
+    );
+    const caju = Object.assign(Object.fromEntries(chaves("caju:").map((c) => [c, 0])), m.caju);
+    m.caju = Object.fromEntries(Object.entries(caju).map(([c, v]) => [c, valor("caju:" + c, v)]));
+    m.categorias = {};
+    for (const c of chaves("categoria:")) {
+      const v = valor("categoria:" + c, 0);
+      if (v > 0) m.categorias[c] = v;
+    }
+    return m;
+  }
   const RF = { salario: 0, bolsa: 0 };
   const fx = (f, k) => (typeof f[k] === "number" ? f[k] : RF[k]);
   const has = (f, k) => typeof f?.[k] === "number";
@@ -550,6 +585,11 @@
     "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    pencil:
+      '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    "circle-alert":
+      '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
     "trash-2":
       '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   };
@@ -602,6 +642,8 @@
       if (m.grupos[g] > 0 && L.some((x) => !isCaju(x.meio) && cats.includes(x.cat)))
         lista.push([g, cats.reduce((a, c) => a + fora(c), 0), m.grupos[g]]);
     }
+    for (const [cat, de] of Object.entries(m.categorias || {}))
+      if (L.some((x) => !isCaju(x.meio) && x.cat === cat)) lista.push([cat, fora(cat), de]);
     return lista
       .map(([nome, gasto, de]) => {
         const pct = Math.round((gasto / de) * 100);
@@ -841,7 +883,7 @@
   }
   // Tudo o que mais de um bloco precisa saber sobre o mês aberto.
   function contextoDoMes(k) {
-    const m = metas(),
+    const m = metasDoMes(k),
       f = S.meses[k],
       L = S.lanc.filter((x) => mesDe(x) === k);
     const t = f ? tot(f) : { e: 0, s: 0, l: 0 };
@@ -1168,7 +1210,11 @@
       const resumo = itens.length
         ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
         : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
-      return `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">${esc(g)}</span>${trilho}<span class="linha-detalhe__resumo">${resumo}</span></summary><div class="linha-detalhe__corpo">${corpo}</div></details>`;
+      const chave = "grupo:" + g;
+      const mudar = editando(chave)
+        ? formDoCombinado(c, chave, de)
+        : `<button type="button" class="link-botao" data-editar="${esc(chave)}" aria-expanded="false">${icone("pencil")}Mudar o combinado de ${esc(g)}</button>`;
+      return `<details class="linha-detalhe"${editando(chave) ? " open" : ""}><summary><span class="linha-detalhe__titulo">${esc(g)}</span>${trilho}<span class="linha-detalhe__resumo">${resumo}</span></summary><div class="linha-detalhe__corpo">${corpo}${mudar}</div></details>`;
     };
     const lista = (itens) =>
       `<ul class="mes__cats">${itens.map(([x, v]) => `<li class="mes__cat"><span>${esc(x)}</span><span class="valor">${esc(brl(v))}</span></li>`).join("")}</ul>`;
@@ -1212,64 +1258,149 @@
   }
 
   /* Combinados (por enquanto só para ver): o teto de cada cartão, os combinados do Caju e o quanto guardar. */
+  /* Combinados do Caju: o nome que aparece e as categorias que contam para cada um. */
+  const DO_CAJU = {
+    Saúde: ["Saúde"],
+    Mobilidade: ["Mobilidade"],
+    "Alimentação (necessidade)": ["Alimentação (necessidade)"],
+    "Alimentação (desejo)": ["Alimentação (desejo)"],
+    "Cultura e assinaturas": ["Assinaturas", "Cultura e lazer"],
+  };
+  // O nome de um combinado a partir da chave guardada no banco ("cartao:Inter", "categoria:Vestimenta"...).
+  const nomeDoCombinado = (chave) => {
+    const [tipo, alvo] = [chave.slice(0, chave.indexOf(":")), chave.slice(chave.indexOf(":") + 1)];
+    if (chave === "guardar") return "Guardar na reserva";
+    if (tipo === "cartao") return "Cartão " + alvo;
+    if (tipo === "caju") return alvo + " no Caju";
+    return alvo;
+  };
+  const proximoMes = (k) => {
+    const p = addM(k, 1);
+    return `${nomeDoMes(p)} de ${p.slice(0, 4)}`;
+  };
+  /* O formulário que abre no lápis (mudar ou tirar um combinado) e no "Novo combinado". Só um fica aberto
+   de cada vez (S.editando). O valor novo vale do mês seguinte ao da tela; o mês da tela não muda. */
+  function formDoCombinado(c, chave, atual) {
+    const novo = chave === "novo",
+      mes = nomeDoMes(c.k),
+      quando = `vale a partir de ${proximoMes(c.k)}; ${mes} não muda.`;
+    const opcoes = novo ? opcoesDoNovoCombinado(c) : "";
+    const erro = S.editando.erro || "";
+    return (
+      `<form class="mes__comb-form" data-form-combinado="${esc(chave)}" novalidate>` +
+      (novo
+        ? `<div class="campo"><label class="campo__rotulo" for="cb-alvo">Para o quê</label><span class="controle-selecao"><select class="controle" id="cb-alvo">${opcoes}</select></span></div>`
+        : "") +
+      `<div class="campo"><label class="campo__rotulo" for="cb-valor">${novo ? "Quanto por mês" : `Novo combinado para ${esc(nomeDoMes(addM(c.k, 1)))}`}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="cb-valor" value="${esc(S.editando.valor || "")}" aria-describedby="cb-ajuda${erro ? " cb-erro" : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
+      `<p class="campo__ajuda" id="cb-ajuda">${esc(novo ? cap(quando) : `Hoje é ${brl(atual)}. O valor novo ${quando}`)}</p>` +
+      (erro ? `<p class="campo__erro" id="cb-erro">${icone("circle-alert")}${esc(erro)}</p>` : "") +
+      `</div><div class="mes__acoes"><button type="submit" class="botao">${novo ? "Criar combinado" : "Salvar"}</button><button type="button" class="botao botao--secundario" data-cancelar-combinado>Cancelar</button>` +
+      (novo || chave.startsWith("grupo:") // os grupos do 50/30/20 sempre existem: só muda o valor
+        ? ""
+        : `<button type="button" class="botao botao--coral" data-tirar-combinado>${icone("trash-2")}Tirar este combinado</button>`) +
+      `</div></form>`
+    );
+  }
+  // No "Novo combinado", só aparece o que ainda não tem combinado no mês.
+  function opcoesDoNovoCombinado({ k, m }) {
+    const grupo = (rotulo, itens) =>
+      itens.length
+        ? `<optgroup label="${esc(rotulo)}">${itens.map((ch) => `<option value="${esc(ch)}"${S.editando.alvo === ch ? " selected" : ""}>${esc(nomeDoCombinado(ch))}</option>`).join("")}</optgroup>`
+        : "";
+    return (
+      grupo(
+        "Categorias",
+        CATS.map((x) => x[0])
+          .filter((x) => !(m.categorias[x] > 0))
+          .map((x) => "categoria:" + x),
+      ) +
+      grupo(
+        "Cartões",
+        [
+          ["Santander", m.tetoSantander],
+          ["Inter", m.tetoInter],
+        ]
+          .filter(([, v]) => !(v > 0))
+          .map(([b]) => "cartao:" + b),
+      ) +
+      grupo(
+        "No Caju",
+        Object.keys(DO_CAJU)
+          .filter((x) => !(m.caju[x] > 0))
+          .map((x) => "caju:" + x),
+      ) +
+      grupo("Reserva", aporteDoMes(m, k) > 0 ? [] : ["guardar"])
+    );
+  }
+  const lapis = (chave) => {
+    const aberto = S.editando && S.editando.chave === chave;
+    return `<button type="button" class="botao botao--discreto botao--icone" data-editar="${esc(chave)}" aria-label="Mudar o combinado de ${esc(nomeDoCombinado(chave))}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button>`;
+  };
+  const editando = (chave) => S.editando && S.editando.chave === chave;
+
   function mesCombinados(c) {
-    const { k, m, f, L, caju } = c;
+    const { k, m, f, L, caju, fora } = c;
     const itens = [];
     const fatura = (campos) => {
       for (const x of campos) if (f && has(f, x)) return f[x];
       return null;
     };
     if (m.tetoSantander > 0)
-      itens.push(["Cartão Santander", fatura(["santander"]), m.tetoSantander, "sem extrato"]);
+      itens.push(["cartao:Santander", fatura(["santander"]), m.tetoSantander, "sem extrato"]);
     if (m.tetoInter > 0)
-      itens.push(["Cartão Inter", fatura(["interCartao", "inter"]), m.tetoInter, "sem extrato"]);
-    const DO_CAJU = {
-      Saúde: ["Saúde"],
-      Mobilidade: ["Mobilidade"],
-      "Alimentação (necessidade)": ["Alimentação (necessidade)"],
-      "Alimentação (desejo)": ["Alimentação (desejo)"],
-      "Cultura e assinaturas": ["Assinaturas", "Cultura e lazer"],
-    };
+      itens.push(["cartao:Inter", fatura(["interCartao", "inter"]), m.tetoInter, "sem extrato"]);
+    for (const [cat, de] of Object.entries(m.categorias)) {
+      const tem = L.some((x) => !isCaju(x.meio) && x.cat === cat);
+      itens.push(["categoria:" + cat, tem ? fora(cat) : null, de, "sem lançamentos"]);
+    }
     for (const [nome, de] of Object.entries(m.caju)) {
       if (!(n(de) > 0)) continue;
       const cats = DO_CAJU[nome] || [nome];
       const tem = L.some((x) => isCaju(x.meio) && cats.includes(x.cat));
       itens.push([
-        nome + " no Caju",
+        "caju:" + nome,
         tem ? cats.reduce((a, x) => a + caju(x), 0) : null,
         n(de),
         "sem lançamentos",
       ]);
     }
     const ap = aporteDoMes(m, k);
-    if (ap > 0) {
-      const guardado = guardadoNoMes(c);
-      itens.push(["Guardar na reserva", guardado, ap, "sem extrato", true]);
-    }
+    if (ap > 0) itens.push(["guardar", guardadoNoMes(c), ap, "sem extrato", true]);
     const medidorVazio = (nome, de, vazio) =>
       `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
-    $("metlist").innerHTML = itens.length
+    const umMedidor = ([chave, gasto, de, vazio, guardar]) => {
+      const nome = nomeDoCombinado(chave);
+      if (gasto === null) return medidorVazio(nome, de, vazio);
+      const pct = Math.round((gasto / de) * 100);
+      if (guardar) {
+        const feito = gasto >= de;
+        return `<div class="medidor"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado" : "Faltam " + esc(brl(de - gasto))}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
+      }
+      return medidor({
+        nome,
+        gasto,
+        de,
+        pct,
+        nivel: pct >= 100 ? "perigo" : pct >= 80 ? "aviso" : "",
+      });
+    };
+    const lista = itens.length
       ? `<div class="mes__combs">${itens
-          .map(([nome, gasto, de, vazio, guardar]) => {
-            if (gasto === null) return medidorVazio(nome, de, vazio);
-            const pct = Math.round((gasto / de) * 100);
-            if (guardar) {
-              const feito = gasto >= de;
-              return `<div class="medidor"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado" : "Faltam " + esc(brl(de - gasto))}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
-            }
-            return medidor({
-              nome,
-              gasto,
-              de,
-              pct,
-              nivel: pct >= 100 ? "perigo" : pct >= 80 ? "aviso" : "",
-            });
-          })
+          .map(
+            (it) =>
+              `<div class="mes__comb">${umMedidor(it)}${lapis(it[0])}</div>` +
+              (editando(it[0]) ? formDoCombinado(c, it[0], it[2]) : ""),
+          )
           .join("")}</div>`
       : semDados(
           "Nenhum combinado ainda",
-          "Os combinados aparecem aqui quando tiverem um valor. Use Editar combinados.",
+          "Use Novo combinado para combinar quanto gastar (ou guardar) por mês.",
         );
+    $("metlist").innerHTML =
+      lista +
+      (editando("novo")
+        ? formDoCombinado(c, "novo", 0)
+        : `<button type="button" class="botao botao--secundario mes__novo" data-editar="novo" aria-expanded="false">${icone("plus")}Novo combinado</button>`);
     $("mpend").hidden = !!m.aceitas;
   }
 
@@ -1364,17 +1495,6 @@
       : `<p class="mes__texto">Nada a confirmar em ${esc(nomeDoMes(k))}.</p>`;
   }
   const rascunhoDaNota = {};
-  function mesAportes({ m }) {
-    const L = (m.aportes || []).slice().sort((x, y) => (x.de < y.de ? -1 : 1));
-    $("aportes").hidden = !L.length;
-    $("aportes").textContent = L.length
-      ? "Cronograma de aportes: " +
-        L.map(
-          (x) => (x.de < MIN ? "início" : "a partir de " + short(x.de)) + " " + brl0(n(x.valor)),
-        ).join(", ") +
-        ". Para mudar, peça ao Claude."
-      : "";
-  }
   // Define S.compFn(mês): o que já está comprometido num mês (faturas, parcelas e contas fixas). Usada pelos avisos e pela Visão geral.
   function mesCompromissos({ C }) {
     const tdy = new Date().toISOString().slice(0, 10),
@@ -1715,20 +1835,6 @@
         } catch (e) {}
       }
     }
-    $("mfields").innerHTML = [
-      ["tetoSantander", "Teto fatura Santander", m.tetoSantander],
-      ["tetoInter", "Teto fatura Inter", m.tetoInter],
-      ["reservaMeta", "Meta da reserva", m.reservaMeta],
-      ["g_Necessidades", "Necessidades (50%)", m.grupos.Necessidades],
-      ["g_Desejos", "Desejos (30%)", m.grupos.Desejos],
-      ["g_Futuro", "Futuro (20%)", m.grupos.Futuro],
-    ]
-      .concat(Object.keys(m.caju).map((c) => ["c_" + c, "Caju: " + c, m.caju[c]]))
-      .map(
-        ([id, l, v], i) =>
-          `<label>${esc(l)}<input data-k="${esc(id)}" id="m_${i}" inputmode="decimal" value="${esc(toIn(v))}"></label>`,
-      )
-      .join("");
   }
   function render() {
     const k = S.cur;
@@ -1739,6 +1845,7 @@
     ajustaAnos();
     if (!S.ready) return;
     document.body.classList.remove("carregando");
+    if (S.editando && S.editando.k !== k) S.editando = null;
     const c = contextoDoMes(k);
     mesCompromissos(c);
     bloco("situação do mês", "mstat", () => mesTopo(c), "Situação indisponível");
@@ -1748,7 +1855,6 @@
     bloco("fechar o mês", "mfechar-caixa", () => mesFechar(c));
     bloco("para onde foi", "grplist", () => mesGrupos(c));
     bloco("combinados", "metlist", () => mesCombinados(c));
-    bloco("cronograma de aportes", "aportes", () => mesAportes(c));
     bloco("lançamentos do mês", "mlanc", () => mesListaDeLancamentos(c));
     bloco("Caju", "cajulist", () => mesCaju(c));
     bloco("notas do mês", "mconfirmar", () => mesNotas(c));
@@ -1953,6 +2059,20 @@
           )
         )
           out.push(`${k}: "aportes" deveria ser uma lista de {de: AAAA-MM, valor: número}`);
+        if (
+          d.combinados != null &&
+          !(
+            isObj(d.combinados) &&
+            Object.values(d.combinados).every(
+              (l) =>
+                Array.isArray(l) &&
+                l.every((x) => isObj(x) && isMes(x.de) && (x.valor === null || isNum(x.valor))),
+            )
+          )
+        )
+          out.push(
+            `${k}: "combinados" deveria ter, para cada combinado, uma lista de {de: AAAA-MM, valor: número ou null}`,
+          );
       }
     }
     return out;
@@ -2292,38 +2412,104 @@
     $("fmsg").textContent = "Voltou ao que está salvo.";
     render();
   });
-  $("mf").addEventListener("submit", async (e) => {
+  /* Combinados: o lápis abre o formulário, que muda ou tira o combinado do mês seguinte em diante.
+   A mensagem com Desfazer aparece embaixo do cartão de onde veio (Combinados ou Para onde foi). */
+  const msgDoCombinado = (chave) => (chave.startsWith("grupo:") ? "mgmsg" : "mcmsg");
+  const focaCombinado = (chave) => {
+    const el =
+      chave === "novo"
+        ? $("cb-alvo")
+        : document.getElementById("cb-valor") ||
+          document.querySelector(`[data-editar="${CSS.escape(chave)}"]`);
+    if (el) el.focus();
+  };
+  function fechaCombinado() {
+    const chave = S.editando && S.editando.chave;
+    S.editando = null;
+    render();
+    if (chave) {
+      const b = document.querySelector(`[data-editar="${CSS.escape(chave)}"]`);
+      if (b) b.focus();
+    }
+  }
+  async function salvaCombinado(chave, valor, msg) {
+    const de = addM(S.cur, 1),
+      antes = S.metas || {},
+      depois = Object.assign({}, antes),
+      nome = nomeDoCombinado(chave),
+      quando = "a partir de " + proximoMes(S.cur);
+    if (chave === "guardar")
+      depois.aportes = (antes.aportes || [])
+        .filter((a) => a.de !== de)
+        .concat({ de, valor: valor === null ? 0 : valor });
+    else {
+      const todos = Object.assign({}, antes.combinados || {});
+      todos[chave] = (todos[chave] || []).filter((x) => x.de !== de).concat({ de, valor });
+      depois.combinados = todos;
+    }
+    const texto =
+      valor === null
+        ? `${nome} sai dos combinados ${quando}.`
+        : S.editando && S.editando.chave === "novo"
+          ? `Novo combinado: ${nome}, ${brl(valor)} por mês ${quando}.`
+          : `${nome} passa a ${brl(valor)} ${quando}.`;
+    try {
+      await S.db.doc("config/metas").set(depois);
+      S.editando = null;
+      render();
+      undoMsg(msg, texto, async () => {
+        await S.db.doc("config/metas").set(antes);
+      });
+    } catch (e) {
+      S.editando.erro = "Não deu para salvar agora. Tente de novo.";
+      render();
+      focaCombinado(S.editando.chave);
+    }
+  }
+  document.addEventListener("click", async (e) => {
+    const abrir = e.target.closest("[data-editar]");
+    if (abrir) {
+      const chave = abrir.dataset.editar;
+      if (editando(chave)) return fechaCombinado();
+      S.editando = { k: S.cur, chave, valor: "", alvo: "", erro: "" };
+      render();
+      focaCombinado(chave);
+      return;
+    }
+    if (e.target.closest("[data-cancelar-combinado]")) return fechaCombinado();
+    if (e.target.closest("[data-tirar-combinado]") && S.editando && live()) {
+      const chave = S.editando.chave;
+      await salvaCombinado(chave, null, msgDoCombinado(chave));
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (!S.editando) return;
+    if (e.target.id === "cb-valor") S.editando.valor = e.target.value;
+  });
+  document.addEventListener("change", (e) => {
+    if (S.editando && e.target.id === "cb-alvo") S.editando.alvo = e.target.value;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && S.editando && e.target.closest("[data-form-combinado]")) {
+      e.preventDefault();
+      fechaCombinado();
+    }
+  });
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest("[data-form-combinado]");
+    if (!form || !S.editando) return;
     e.preventDefault();
     if (!live()) return;
-    const m = metas();
-    const o = {
-      aceitas: true,
-      tetoSantander: m.tetoSantander,
-      tetoInter: m.tetoInter,
-      reservaMeta: m.reservaMeta,
-      reservaPrazo: m.reservaPrazo,
-      ecommerce: m.ecommerce,
-      aportes: m.aportes,
-      grupos: Object.assign({}, m.grupos),
-      caju: Object.assign({}, m.caju),
-    };
-    for (const el of $("mfields").querySelectorAll("input")) {
-      const v = parse(el.value);
-      if (v === null || isNaN(v)) {
-        $("mmsg").textContent = "Confira os valores.";
-        return;
-      }
-      const kk = el.dataset.k;
-      if (kk.startsWith("g_")) o.grupos[kk.slice(2)] = v;
-      else if (kk.startsWith("c_")) o.caju[kk.slice(2)] = v;
-      else o[kk] = v;
+    const chave = S.editando.chave === "novo" ? $("cb-alvo").value : S.editando.chave;
+    const v = parse($("cb-valor").value);
+    if (v === null || isNaN(v) || v <= 0) {
+      S.editando.alvo = S.editando.chave === "novo" ? chave : "";
+      S.editando.erro = "Escreva um valor maior que zero, como 400,00.";
+      render();
+      $("cb-valor").focus();
+      return;
     }
-    try {
-      await S.db.doc("config/metas").set(o);
-      $("mmsg").textContent = "Metas salvas.";
-    } catch (err) {
-      $("mmsg").textContent = "Não deu para salvar agora.";
-    }
+    await salvaCombinado(chave, v, msgDoCombinado(chave));
   });
   $("maccept").addEventListener("click", async () => {
     if (!live()) return;
