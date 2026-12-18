@@ -166,6 +166,9 @@
   text-underline-offset: 0.15em;
   cursor: pointer;
 }
+/* Com seta: leva a outra seção ou tela ("Ver o ano →"). A seta fica do tamanho do texto. */
+.link-botao { gap: var(--espaco-1); }
+.link-botao svg { flex: none; width: 18px; height: 18px; }
 .link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 
