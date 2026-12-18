@@ -15,7 +15,7 @@ after(async () => {
 });
 
 async function comPagina(opcoes, teste) {
-  const ctx = await abrirPagina(navegador, url, { rota: "#/geral", ...opcoes });
+  const ctx = await abrirPagina(navegador, url, { rota: "#/inicio", ...opcoes });
   try {
     await teste(ctx);
     assert.deepEqual(ctx.erros, [], "o console da página mostrou erros");

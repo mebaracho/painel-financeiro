@@ -34,9 +34,9 @@ const enderecoDoLink = () => {
 };
 
 describe("login pelo link do e-mail (N9)", () => {
-  it("entra, mostra a Visão geral, limpa os dados do endereço e guarda o login", () =>
+  it("entra, mostra o Início, limpa os dados do endereço e guarda o login", () =>
     comPagina({ viaLink: true, docs, rota: enderecoDoLink() }, async ({ page }) => {
-      assert.deepEqual(await telaAtual(page), ["geral"]);
+      assert.deepEqual(await telaAtual(page), ["inicio"]);
       assert.ok(!(await page.evaluate(() => location.hash)).includes("access_token"), "o token não pode ficar no endereço");
       assert.match(await page.locator("#gt").innerText(), /\S/);
       assert.ok(!/Carregando/.test(await page.locator("#gt").innerText()), "a Visão geral deveria ter os números");
@@ -46,7 +46,7 @@ describe("login pelo link do e-mail (N9)", () => {
 
   it("depois de entrar, o menu e as rotas continuam funcionando", () =>
     comPagina({ viaLink: true, docs, rota: enderecoDoLink() }, async ({ page }) => {
-      await page.locator(".side a[href='#/mes']").click();
+      await page.locator(".navegacao--lateral a[href='#/mes']").click();
       await esperaTela(page, "mes");
       assert.equal(await page.evaluate(() => location.hash), "#/mes");
       await page.reload();
@@ -62,7 +62,7 @@ describe("login pelo link do e-mail (N9)", () => {
 });
 
 describe("rotas por endereço", () => {
-  const casos = [["#/geral", "geral", "Visão geral"], ["#/mes", "mes", "Mês"], ["#/atualizar", "atualizar", "Atualizar dados"], ["", "geral", "Visão geral"], ["#/nao-existe", "geral", "Visão geral"], ["#coisa-solta", "geral", "Visão geral"]];
+  const casos = [["#/inicio", "inicio", "Início"], ["#/geral", "inicio", "Início"], ["#/mes", "mes", "Mês"], ["#/atualizar", "atualizar", "Atualizar dados"], ["", "inicio", "Início"], ["#/nao-existe", "inicio", "Início"], ["#coisa-solta", "inicio", "Início"]];
   for (const [rota, tela, titulo] of casos) {
     it(`"${rota || "(sem endereço)"}" abre ${tela}, com o título certo na aba`, () =>
       comPagina({ docs, rota }, async ({ page }) => {
@@ -72,16 +72,16 @@ describe("rotas por endereço", () => {
   }
 
   it("o botão voltar do navegador volta para a tela anterior", () =>
-    comPagina({ docs, rota: "#/geral" }, async ({ page }) => {
-      await page.locator(".side a[href='#/mes']").click();
+    comPagina({ docs, rota: "#/inicio" }, async ({ page }) => {
+      await page.locator(".navegacao--lateral a[href='#/mes']").click();
       await esperaTela(page, "mes");
-      await page.locator(".side a[href='#/atualizar']").click();
+      await page.locator(".navegacao--lateral a[href='#/atualizar']").click();
       await esperaTela(page, "atualizar");
       await page.goBack();
       await esperaTela(page, "mes");
       await page.goBack();
-      await esperaTela(page, "geral");
-      assert.equal(await page.locator(".side a[aria-current=page]").getAttribute("href"), "#/geral");
+      await esperaTela(page, "inicio");
+      assert.equal(await page.locator(".navegacao--lateral a[aria-current=page]").getAttribute("href"), "#/inicio");
     }));
 
   it("um aviso que leva a outra parte da tela não troca de tela", () =>

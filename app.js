@@ -1835,20 +1835,25 @@
   });
 }
 {
-  const VIEWS = ["geral", "mes", "atualizar"],
+  const VIEWS = ["inicio", "mes", "atualizar"],
     views = [...document.querySelectorAll("[data-view]")];
   let cur = null;
-  const TITULOS = { geral: "Visão geral", mes: "Mês", atualizar: "Atualizar dados" };
-  const NOME = document.querySelector(".brand").textContent;
+  const TITULOS = { inicio: "Início", mes: "Mês", atualizar: "Atualizar dados" };
+  // Endereços antigos, de antes da Pepita: quem tem o link salvo cai na tela certa.
+  const ANTIGAS = { geral: "inicio" };
+  const NOME = document.querySelector(".navegacao__marca").textContent.trim();
   const show = (v, focar) => {
-    if (!VIEWS.includes(v)) v = "geral";
+    if (ANTIGAS[v]) {
+      v = ANTIGAS[v];
+      history.replaceState(null, "", "#/" + v);
+    }
+    if (!VIEWS.includes(v)) v = "inicio";
     document.title = TITULOS[v] + " · " + NOME;
     views.forEach((el) => (el.hidden = el.dataset.view !== v));
-    document.getElementById("top").hidden = v === "geral";
+    document.getElementById("top").hidden = v === "inicio";
     document.getElementById("goclose").hidden = v === "atualizar";
-    document.querySelectorAll(".side a,.mnav a").forEach((a) => {
+    document.querySelectorAll(".navegacao__item").forEach((a) => {
       const on = a.getAttribute("href") === "#/" + v;
-      a.classList.toggle("on", on);
       if (on) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
