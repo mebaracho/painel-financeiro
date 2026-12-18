@@ -43,7 +43,7 @@ describe("avisos por gravidade (U11)", () => {
       const mais = page.locator("#malerts details.maisav");
       assert.equal(await mais.count(), 1);
       assert.match(await mais.locator("summary").innerText(), /^Mais \d+ avisos$/);
-      assert.equal(await mais.locator(".al").count(), 5);
+      assert.equal(await mais.locator(".al").count(), 6);
       assert.equal(await mais.evaluate((e) => e.open), false, "a lista começa fechada");
       assert.equal(await mais.locator("summary").evaluate((e) => e.getBoundingClientRect().height >= 44), true, "alvo de toque abaixo de 44px");
       await mais.locator("summary").click();

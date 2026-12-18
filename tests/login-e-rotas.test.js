@@ -38,8 +38,7 @@ describe("login pelo link do e-mail (N9)", () => {
     comPagina({ viaLink: true, docs, rota: enderecoDoLink() }, async ({ page }) => {
       assert.deepEqual(await telaAtual(page), ["inicio"]);
       assert.ok(!(await page.evaluate(() => location.hash)).includes("access_token"), "o token não pode ficar no endereço");
-      assert.match(await page.locator("#gt").innerText(), /\S/);
-      assert.ok(!/Carregando/.test(await page.locator("#gt").innerText()), "a Visão geral deveria ter os números");
+      assert.match(await page.locator("#imes").innerText(), /R\$/, "o Início deveria ter os números");
       assert.equal(await page.locator("#logout").isVisible(), true);
       assert.ok(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("sb-") && k.endsWith("-auth-token"))), "o login deveria ficar guardado");
     }));
