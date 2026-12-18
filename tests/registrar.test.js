@@ -334,3 +334,108 @@ describe("sem lançamentos", () => {
       assert.equal(await page.locator("#registrar .reg__lembra").count(), 0);
     }));
 });
+
+describe("parcelado (fase 6b)", () => {
+  async function ateParcelas(page, { banco: nome = "Inter", vezes = "6" } = {}) {
+    await page.click("#iregistrar");
+    await page.fill("#g-valor", "1200,10");
+    await page.fill("#g-desc", "Geladeira");
+    await page.selectOption("#g-cat", "Casa");
+    await seguir(page);
+    await banco(page, nome);
+    await page.click('[data-reg-campo="parcelas"][data-valor="parcelado"]');
+    if (vezes !== null) await page.fill("#g-vezes", vezes);
+  }
+  const parcelaGravada = (ctx, id) =>
+    ((ctx.valoresGravados["config/compromissos"] || {}).parcelas || []).find((p) => p.id === id);
+
+  it("só aparece para cartão: na conta e no Caju não tem parcelas", () =>
+    comPagina({}, async ({ page }) => {
+      await passo1(page);
+      await banco(page, "Inter");
+      assert.equal(await page.locator('[data-reg-campo="parcelas"]').count(), 2);
+      await page.click('[data-reg-campo="forma"][data-valor="conta"]');
+      assert.equal(await page.locator('[data-reg-campo="parcelas"]').count(), 0);
+      await banco(page, "Caju");
+      assert.equal(await page.locator('[data-reg-campo="parcelas"]').count(), 0);
+    }));
+
+  it("pede em quantas vezes, de 2 a 24", () =>
+    comPagina({}, async ({ page }) => {
+      await ateParcelas(page, { vezes: "1" });
+      await seguir(page);
+      assert.match(await texto(page, "#registrar"), /Escreva em quantas vezes, de 2 a 24\./);
+      assert.equal(await foco(page), "g-vezes");
+      await page.fill("#g-vezes", "30");
+      await seguir(page);
+      assert.equal(await texto(page, "#registrar-t"), "Como pagou");
+      await page.fill("#g-vezes", "6");
+      await seguir(page);
+      assert.equal(await texto(page, "#registrar-t"), "Conferir");
+    }));
+
+  it("diz onde cai a 1ª parcela e, no Conferir, quanto é cada uma e até quando", () =>
+    comPagina({}, async ({ page }) => {
+      await ateParcelas(page);
+      assert.match(await texto(page, "#registrar .aviso"), /A 1ª parcela cai na fatura do Inter que vence em 25 de dezembro\./);
+      await seguir(page);
+      const resumo = await texto(page, "#registrar .reg__resumo");
+      assert.match(resumo, /Quanto R\$ 1\.200,10/);
+      assert.match(resumo, /Inter, cartão, em 6 vezes/);
+      assert.match(resumo, /Parcelas 1ª de R\$ 200,05 em dezembro e mais 5 de R\$ 200,01 até maio de 2027/);
+      assert.match(await texto(page, "#registrar"), /Livre para gastar em dezembro R\$ 440,00 R\$ 239,95/, "só a 1ª parcela sai em dezembro");
+      assert.match(await texto(page, "#registrar [type=submit]"), /Registrar R\$ 1\.200,10/);
+    }));
+
+  it("grava a 1ª parcela como lançamento e as outras nos compromissos; o desfazer tira as duas", () =>
+    comPagina({}, async (ctx) => {
+      const { page } = ctx;
+      await ateParcelas(page);
+      await seguir(page);
+      await seguir(page);
+      await page.waitForSelector("#regmsg .desfazer");
+      const [[caminho, g]] = lancamentosGravados(ctx);
+      const id = caminho.slice("lancamentos/".length);
+      assert.equal(g.valor, 200.05);
+      assert.deepEqual(g.parcela, [1, 6]);
+      assert.equal(g.parcelamento, id);
+      assert.ok(await ate(() => parcelaGravada(ctx, id)));
+      assert.deepEqual(parcelaGravada(ctx, id), { id, item: "Geladeira", meio: "Inter", de: "2026-12", ate: "2027-05", valor: 200.01 });
+      assert.equal(ctx.valoresGravados["config/compromissos"].parcelas.length, 2, "a parcela que já existia continua");
+      assert.match(await texto(page, "#regmsg"), /Geladeira · R\$ 1\.200,10 em 6 vezes · 1ª parcela em dezembro/);
+      await page.click("#regmsg [data-reg-desfazer]");
+      assert.ok(await ate(() => ctx.apagados.includes(caminho)));
+      assert.ok(await ate(() => !parcelaGravada(ctx, id)), "o desfazer tira as parcelas dos compromissos");
+    }));
+
+  it("as outras parcelas aparecem no Ano, em O que já está comprometido", () =>
+    comPagina({}, async (ctx) => {
+      const { page } = ctx;
+      await ateParcelas(page);
+      await seguir(page);
+      await seguir(page);
+      await page.waitForSelector("#regmsg .desfazer");
+      await page.click('.navegacao--lateral a[href="#/ano"]');
+      await page.waitForFunction(() => /Geladeira/.test(document.getElementById("acomp").textContent));
+      assert.match(await page.textContent("#acomp"), /GeladeiraParcela 2 de 6 · Inter, cartão/);
+    }));
+
+  it("apagar o lançamento no Mês tira as outras parcelas, e o desfazer devolve tudo", () => {
+    const d = comLancamentos();
+    d["lancamentos/p1"] = { data: "2026-12-10", desc: "Sofá", cat: "Casa", meio: "Cartão Inter", valor: 100, parcela: [1, 3], parcelamento: "p1", registradoEm: "2026-12-10T12:00:00.000Z" };
+    d["config/compromissos"] = { ...d["config/compromissos"], parcelas: [...d["config/compromissos"].parcelas, { id: "p1", item: "Sofá", meio: "Inter", de: "2026-12", ate: "2027-02", valor: 100 }] };
+    return comPagina({ docs: d, rota: "#/mes" }, async (ctx) => {
+      const { page } = ctx;
+      assert.match(await texto(page, "#mlanc"), /Sofá 10 dez · Inter, cartão · parcela 1 de 3/);
+      await page.click('[data-del="p1"]');
+      await page.waitForSelector("#mlmsg .undo");
+      assert.ok(ctx.apagados.includes("lancamentos/p1"));
+      assert.ok(await ate(() => ctx.valoresGravados["config/compromissos"]));
+      assert.equal(parcelaGravada(ctx, "p1"), undefined);
+      assert.match(await texto(page, "#mlmsg"), /Lançamento “Sofá” apagado, com as outras parcelas\./);
+      await page.click("#mlmsg .undo");
+      assert.ok(await ate(() => ctx.valoresGravados["lancamentos/p1"]));
+      assert.ok(await ate(() => parcelaGravada(ctx, "p1")), "as parcelas voltam");
+    });
+  });
+});
