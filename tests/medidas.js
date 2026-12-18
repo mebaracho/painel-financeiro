@@ -56,7 +56,7 @@ function medirPagina() {
   const seletor = 'button,summary,select,input:not([type=hidden]):not([type=file]),a.pill,.navegacao__item,a.al,[role=button]';
   for (const e of document.querySelectorAll(seletor)) {
     if (!visivel(e)) continue;
-    const alvo = e.type === "checkbox" ? e.closest("label") || e : e;
+    const alvo = e.type === "checkbox" || e.type === "radio" ? e.closest("label") || e : e;
     const r = alvo.getBoundingClientRect();
     if (r.width < 44 || r.height < 44) saida.alvo.push(`${Math.round(r.width)}x${Math.round(r.height)} ${nome(e)} "${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 20)}"`);
   }
