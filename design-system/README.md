@@ -1,0 +1,200 @@
+# Design system da Pepita
+
+Esta pasta reúne as cores, a fonte, os espaços e os componentes do painel, num lugar só. O painel ainda não usa nada daqui. Isso só acontece quando a integração for decidida, num PR próprio.
+
+| Arquivo | O que tem |
+|---|---|
+| `icones/` | Os ícones Lucide usados, um arquivo SVG por ícone, e a licença. |
+| `tokens.css` | As escalas de cor, os papéis de cada cor, a escala tipográfica e os estilos de texto, os espaços, os raios e as medidas fixas. |
+| `componentes.css` | Os componentes: botões, links, campos, avisos, selos, cartão, navegação, seletor de período e alternador. |
+| `index.html` | A vitrine, que mostra cada componente em todas as variações e estados, com "quando usar", "quando não usar" e o código para copiar. |
+
+## Como ver a vitrine
+
+Na pasta do projeto, rode `python3 -m http.server` e abra `localhost:8000/design-system/index.html`.
+
+## Como usar um componente
+
+1. Linke os dois arquivos, nesta ordem:
+   ```html
+   <link rel="stylesheet" href="design-system/tokens.css">
+   <link rel="stylesheet" href="design-system/componentes.css">
+   ```
+2. Copie o código do componente na vitrine, no bloco "Código" de cada um.
+3. Troque só o texto. As cores, os tamanhos e os estados (mouse em cima, foco, desabilitado) já vêm prontos.
+
+## Os princípios
+
+### 1. Escala de cores
+São 7 matizes, cada uma com 10 passos, do 50 (quase branco) ao 900 (quase preto):
+
+- **neutro:** fundo, superfícies, texto e bordas;
+- **rosa:** a marca, a ação principal e o que está selecionado;
+- **lilás:** a segunda cor da marca, para destaques e ilustrações;
+- **coral:** perigo;
+- **amarelo:** aviso;
+- **verde:** sucesso;
+- **azul:** informação.
+
+O mesmo passo tem o mesmo contraste com o fundo em todas as matizes, então o número já diz onde a cor pode ir:
+
+| Passo | Uso |
+|---|---|
+| 50 a 200 | Fundos |
+| 300 e 400 | Enfeite, nunca com texto em cima |
+| 500 | Bordas e ícones (contraste de 3:1) |
+| 600 a 900 | Texto (contraste de 4,5:1 ou mais) |
+
+### 2. Papéis (cores semânticas)
+Os componentes nunca usam um passo direto, como `--rosa-700`. Eles usam um papel, como `--acao`, `--texto` ou `--perigo-fundo`, e o papel aponta para um passo da escala. Assim, para mudar uma cor, basta mudar uma linha em `tokens.css`.
+
+Há três tipos de papel:
+
+- **Os de sempre:** `--fundo`, `--superficie`, `--borda`, `--texto`, `--acao`, `--foco`, `--selecionado` e outros.
+- **Os preenchimentos:** cada matiz tem `--fill-<cor>`, `--fill-<cor>-hover`, `--fill-<cor>-borda` e `--fill-<cor>-texto`. Servem para botões secundários e selos de grupo. A categoria de um lançamento usa `.categoria` (texto com ícone, sem fundo). Aqui a cor não quer dizer nada.
+- **Os de feedback:** `--perigo-*`, `--aviso-*`, `--sucesso-*` e `--info-*`, cada um com `fundo`, `borda`, `texto`, `acao` e `acao-hover`. São usados só em avisos e selos de situação.
+
+### 3. A cor nunca trabalha sozinha
+Perigo, aviso, sucesso e informação sempre vêm com uma palavra e um ícone de forma diferente: octógono, triângulo, círculo com visto e círculo com "i".
+
+### 4. Tipografia
+Funciona em dois níveis, como as cores.
+
+**Escala.** São os 9 únicos tamanhos de letra: `--fonte-14`, `16`, `20`, `24`, `32`, `40`, `48`, `64` e `80` (o número é o tamanho em px). Cada passo cresce mais ou menos 1,25 vez, arredondado para múltiplos de 4px. Cada tamanho tem a sua entrelinha (`--entrelinha-14` = 20px, `--entrelinha-16` = 24px e assim por diante). Os pesos são `--peso-normal` (400), `--peso-medio` (500), `--peso-forte` (600) e `--peso-extra` (700).
+
+**Estilos.** O nome do trabalho de cada texto. É o que os componentes usam:
+
+| Estilo | Fonte | Tamanho / entrelinha | Peso | Para quê |
+|---|---|---|---|---|
+| `--tipo-destaque` | Bricolage Grotesque | 48 a 80px / 1,05 | 700 | O número mais importante da tela |
+| `--tipo-titulo-1` | Bricolage Grotesque | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
+| `--tipo-titulo-2` | Bricolage Grotesque | 24 / 32px | 700 | Título de cartão (h2) e o nome "grana" |
+| `--tipo-titulo-3` | Nunito | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
+| `--tipo-grande` | Nunito | 20 / 28px | 400 | Texto de abertura |
+| `--tipo-corpo` | Nunito | 16 / 24px | 400 | Texto corrido, campos e botões |
+| `--tipo-pequeno` | Nunito | 14 / 20px | 400 | Notas, legendas, selos e datas |
+
+Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+
+### 5. Espaços e raios
+Os dois seguem a mesma ideia das cores: uma **escala** de 4 em 4px e **papéis** com o nome do trabalho.
+
+| Escala de espaço | Valor |
+|---|---|
+| `--espaco-fio` | 2px (só entre partes de gráfico e linhas de texto coladas) |
+| `--espaco-1` a `--espaco-8` | 4, 8, 12, 16, 24, 32, 48 e 64px |
+
+| Papel de espaço | Passo | Para quê |
+|---|---|---|
+| `--respiro-junto` | 4px | ícone e texto, rótulo e ajuda |
+| `--respiro-grupo` | 8px | itens de um mesmo grupo: botões lado a lado, selos |
+| `--respiro-interno` | 12px | por dentro de peças pequenas: aviso, item de lista |
+| `--respiro-bloco` | 16px | entre as partes de dentro de um cartão |
+| `--respiro-cartao` | 24px (16px no celular) | por dentro do cartão |
+| `--respiro-secao` | 32px (24px no celular) | entre cartões e seções |
+| `--respiro-tela` | 48px (16px no celular) | borda da tela e topo da página |
+
+Regra: quanto mais ligadas duas coisas, menor o espaço entre elas.
+
+| Papel de raio | Valor | Para quê |
+|---|---|---|
+| `--raio-marca` | 4px | pontas de barras e amostras de gráfico |
+| `--raio-detalhe` | 8px | caixa de marcar, esqueleto de texto |
+| `--raio-controle` | 12px | campos, colunas, blocos de esqueleto |
+| `--raio-bloco` | 16px | avisos, números, lista vazia, navegação |
+| `--raio-cartao` | 24px | cartões |
+| `--raio-pilula` | redondo | botões, selos, alternadores e medidores |
+
+Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px), raio de dentro = raio de fora − espaço entre as duas, nunca menos que 4px. Assim as curvas ficam paralelas. Exemplo: a barra de navegação do celular tem raio 16px e 4px de respiro, então o item escolhido tem 12px.
+
+O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
+
+### 6. Ícones
+Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
+
+- **No HTML:** copie o `<svg>` do arquivo, sem `width` e `height`, com `aria-hidden="true"` e `data-icone="<nome>"`. Botão só com ícone leva o nome em `aria-label`.
+- **Tamanho:** 16px em selos, 20px em botões e campos, 24px em avisos e no menu. O traço é sempre 2, e a cor vem do texto (`currentColor`).
+- **No CSS:** setas e vistos que não estão no HTML (seleção, caixa de marcar, linhas que abrem, ajuda) usam o mesmo ícone como máscara: `--icone-chevron-baixo`, `--icone-chevron-direita`, `--icone-visto` e `--icone-ajuda`, no começo de `componentes.css`.
+- **Ícone novo:** baixe o SVG do site da Lucide para `icones/`. Nunca desenhe à mão. O teste confere que todo ícone da vitrine é um arquivo dessa pasta, sem mudanças.
+
+### Regras que todo componente segue
+- Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.
+- Texto só com os estilos de tipografia, nunca um tamanho solto. Nada abaixo de 14px. Dentro dos campos, 16px, para o celular não dar zoom.
+- Tudo que se clica tem pelo menos 44 × 44px.
+- O foco do teclado sempre aparece, como um anel rosa (`--foco`).
+- O estado desabilitado fica tracejado e continua legível, nunca só mais apagado.
+- Quem liga "reduzir movimento" no aparelho não vê animações.
+- Só existe tema claro, de propósito.
+
+## Fontes
+
+São duas, as duas gratuitas e com licença livre (SIL Open Font License). Os arquivos ficam em `../fonts/`, com a licença de cada uma:
+
+- **Bricolage Grotesque** nos títulos: o título da tela, os títulos de cartão, o número em destaque e o nome "grana".
+- **Nunito** em todo o resto: texto, botões, campos, selos e valores. Ela tem algarismos de mesma largura, então os valores em reais se alinham nas listas.
+
+Cada estilo de texto diz qual fonte usa (`--tipo-titulo-2-fonte`, por exemplo). Para trocar uma fonte, mude a linha dela em `tokens.css` e, se for um arquivo novo, o `@font-face` no começo do arquivo:
+
+```css
+--fonte-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+--fonte-texto: Nunito, system-ui, sans-serif;
+```
+
+Uma fonte de texto nova precisa ter algarismos de mesma largura e licença que permita uso em site, porque o repositório é público.
+
+## O que o painel usa hoje e o que muda
+
+Esta lista compara o `style.css` atual com o design system e serve de guia para a integração.
+
+**Manter** quer dizer que a ideia fica e só ganha os tokens novos. **Mudar** quer dizer que tem problema ou vai mudar de visual. **Juntar** quer dizer que hoje são cópias quase iguais que viram um componente só.
+
+### Botões e links
+| Hoje | Vira | Veredito e por quê |
+|---|---|---|
+| `.pill` | `.botao` | Mudar: a pílula preta vira o botão principal rosa. |
+| `.ghost` | `.botao--secundario` (rosa suave) | Mudar: o secundário padrão é rosa suave, para não parecer desativado. Outras cores servem para separar grupos. |
+| `.tentar` | `.botao` | Juntar: é uma cópia da `.pill` com outro tamanho. |
+| `.undo` | `.botao--discreto` | Juntar e mudar: hoje tem cerca de 29px de altura, abaixo dos 44px. |
+| `.x` | `.botao--icone` | Mudar: hoje tem 36px. |
+| `.linkb` | `.link-botao` | Manter. |
+| `.yr button` | `.alternador` | Juntar. |
+
+### Campos
+| Hoje | Vira | Veredito e por quê |
+|---|---|---|
+| `input`, `select`, `textarea` | `.controle` | Mudar: a borda de hoje não chega a 3:1 e o foco não tem anel. |
+| Rótulos dos formulários | `.campo` | Manter, com rótulo, ajuda, controle e erro. |
+| `input[aria-invalid]` | `.campo__erro` | Mudar: o erro ganha ícone e frase, não só a borda vermelha. |
+| `.chk` | `.marcar` | Mudar: a caixa ganha desenho próprio e a linha inteira tem 44px. |
+| `fieldset.fg` | `.grupo-campos` | Manter. |
+| `.campo-sug`, `.sugestao` | `.campo__sugestao` | Mudar: a sugestão aparece embaixo e só entra no campo com "Usar". |
+
+### Avisos e selos
+| Hoje | Vira | Veredito e por quê |
+|---|---|---|
+| `.al` | `.aviso` | Manter a estrutura e mudar as cores. O ícone muda de forma em cada nível. |
+| `.maisav` | `.avisos-mais` | Manter. |
+| `.chip`, `.tag` | `.selo` | Juntar: eram dois selos quase iguais. |
+| `.resumo-imp` | `.aviso--grande` | Juntar. |
+
+### Cartão e navegação
+| Hoje | Vira | Veredito e por quê |
+|---|---|---|
+| `.box` | `.cartao` | Mudar: fica branco sobre o fundo, com borda e raio vindos de token. |
+| `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Manter. |
+| `.erro-bloco` | Aviso perigo dentro do `.cartao` | Manter o comportamento. |
+| `.carregando` | `.esqueleto` | Manter. |
+| `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Juntar e mudar: hoje tem cores escritas direto no código. |
+| `.mon` | `.seletor-periodo` | Mudar: o desabilitado hoje fica com 35% de opacidade. |
+
+### Ficam para o próximo lote (dados e gráficos)
+`.row` + `.bar`, `.fl`, `.hc`, `.apoio`, `.resultado .big`, `table.stack`, `.dot` e `details.mc`.
+
+## Teste
+
+`tests/design-system.test.js` confere:
+- a vitrine em 1280px e em 390px: contraste, fonte de 14px ou mais, alvos de 44px, a página caber na tela, a fonte carregar e o console ficar sem erros;
+- se toda variável usada nos componentes existe nos tokens;
+- se nenhum componente tem cor escrita direto.
+
+Para rodar, use `cd tests && npm test`.

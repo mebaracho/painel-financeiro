@@ -1,0 +1,332 @@
+/* Design system da Pepita: tokens.
+   Tudo o que os componentes usam vem daqui: cores, fonte, espaços e raios.
+   Os componentes nunca usam um código de cor solto, só estas variáveis.
+
+   Como ler:
+   1. Escalas: cada matiz tem 10 passos, do 50 (quase branco) ao 900 (quase preto).
+      O mesmo passo tem o mesmo contraste com o fundo em todas as matizes:
+      50 a 200 = fundos; 300 e 400 = enfeite, sem texto em cima;
+      500 = bordas e ícones (3:1); 600 a 900 = texto (4,5:1).
+      As cores foram geradas em OKLCH a partir das referências da paleta.
+   2. Papéis: o nome do trabalho (fundo, acao, perigo-borda...). É o que os componentes usam.
+      Para mudar uma cor no sistema todo, mude o passo do papel.
+   3. Preenchimentos: toda matiz pode ser fundo de botão, selo ou cartão (--fill-rosa, --fill-verde...).
+      A cor sozinha nunca quer dizer nada: o significado vem do ícone e da palavra.
+   Só tem tema claro, de propósito. */
+
+/* Fontes (as duas com licença SIL Open Font License; ver ../fonts/OFL-bricolage-grotesque.txt e ../fonts/OFL-nunito.txt).
+   Bricolage Grotesque nos títulos, Nunito no texto. Para trocar, troque --fonte-titulo ou --fonte-texto lá embaixo. */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/bricolage-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:200 800;font-display:swap;src:url(../fonts/bricolage-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root {
+  /* ---------- 1. Escalas ---------- */
+  /* Neutro */
+  --neutro-50: #fffaf2;
+  --neutro-100: #f3ede3;
+  --neutro-200: #e7dacc;
+  --neutro-300: #d4c3b0;
+  --neutro-400: #bda896;
+  --neutro-500: #a08a7a;
+  --neutro-600: #816d5f;
+  --neutro-700: #69564c;
+  --neutro-800: #52423b;
+  --neutro-900: #2c211e;
+
+  /* Rosa (marca) */
+  --rosa-50: #fef3f6;
+  --rosa-100: #ffe8ee;
+  --rosa-200: #ffd0dc;
+  --rosa-300: #feb1c5;
+  --rosa-400: #ff85a8;
+  --rosa-500: #f45387;
+  --rosa-600: #cb3467;
+  --rosa-700: #aa2450;
+  --rosa-800: #831b3b;
+  --rosa-900: #4d031c;
+
+  /* Lilás (segunda cor da marca) */
+  --lilas-50: #f7f4fe;
+  --lilas-100: #f1ebfe;
+  --lilas-200: #e1d7fe;
+  --lilas-300: #cfbbfe;
+  --lilas-400: #ba9bfe;
+  --lilas-500: #9d7ce3;
+  --lilas-600: #7d5fbd;
+  --lilas-700: #654b9d;
+  --lilas-800: #4d3979;
+  --lilas-900: #291b47;
+
+  /* Coral (perigo) */
+  --coral-50: #fef4f1;
+  --coral-100: #fee9e4;
+  --coral-200: #ffd2c8;
+  --coral-300: #feb3a2;
+  --coral-400: #ff8b72;
+  --coral-500: #ed6144;
+  --coral-600: #c6432a;
+  --coral-700: #a4331d;
+  --coral-800: #7f2616;
+  --coral-900: #4a0d04;
+
+  /* Amarelo (aviso) */
+  --amarelo-50: #fef6dc;
+  --amarelo-100: #fcedbd;
+  --amarelo-200: #f6db83;
+  --amarelo-300: #e9c141;
+  --amarelo-400: #d0a70c;
+  --amarelo-500: #ae8a02;
+  --amarelo-600: #8b6d07;
+  --amarelo-700: #715705;
+  --amarelo-800: #584301;
+  --amarelo-900: #2f2201;
+
+  /* Verde (sucesso) */
+  --verde-50: #f6f8e2;
+  --verde-100: #edf1ca;
+  --verde-200: #dae29c;
+  --verde-300: #c1cd70;
+  --verde-400: #a4b34c;
+  --verde-500: #85972d;
+  --verde-600: #66780c;
+  --verde-700: #4f6102;
+  --verde-800: #3b4b06;
+  --verde-900: #1c2800;
+
+  /* Azul (informação) */
+  --azul-50: #edf8fe;
+  --azul-100: #ddf0fe;
+  --azul-200: #bbe1fe;
+  --azul-300: #8bcdff;
+  --azul-400: #5cb2f7;
+  --azul-500: #4293d8;
+  --azul-600: #2b74b4;
+  --azul-700: #225d96;
+  --azul-800: #1d4675;
+  --azul-900: #0a2444;
+
+  --branco: #ffffff;
+
+  /* ---------- 2. Papéis ---------- */
+  /* Superfícies */
+  --fundo: var(--neutro-50);          /* fundo da página */
+  --superficie: var(--branco);        /* cartões e janelas */
+  --superficie-2: var(--neutro-100);  /* blocos dentro dos cartões */
+  --borda: var(--neutro-200);         /* divisórias e bordas suaves */
+  --borda-forte: var(--neutro-500);   /* bordas de campos e controles (3:1) */
+  --borda-hover: var(--neutro-700);     /* borda de campo com o mouse em cima */
+  --superficie-inversa: var(--neutro-900);       /* superfície escura (reservada) */
+  --superficie-inversa-hover: var(--neutro-800);
+  --superficie-inversa-destaque: var(--rosa-300);  /* linha do tempo na barra de desfazer */
+
+  /* Texto */
+  --texto: var(--neutro-900);         /* texto principal */
+  --texto-suave: var(--neutro-700);   /* legendas e apoio */
+  --texto-inverso: var(--neutro-50);  /* texto sobre fundos escuros */
+  --texto-inverso-suave: var(--neutro-300);  /* texto secundário sobre fundos escuros */
+  --texto-sobre-acao: var(--branco);  /* texto dentro do botão principal */
+  --link: var(--rosa-700);            /* links no meio do texto */
+
+  /* Marca e ação */
+  --marca: var(--rosa-300);           /* a Pepita e as ilustrações */
+  --destaque: var(--lilas-200);       /* fundos decorativos e destaques */
+  --destaque-forte: var(--lilas-700); /* detalhes de ilustração e enfeites */
+  --acao: var(--rosa-700);            /* botão principal */
+  --acao-hover: var(--rosa-800);      /* botão principal com o mouse em cima */
+  --acao-suave: var(--rosa-100);      /* fundo suave ligado à ação principal */
+  --foco: var(--rosa-600);            /* anel do foco do teclado */
+  --foco-inverso: var(--rosa-300);         /* anel de foco sobre a superfície inversa */
+  --selecionado: var(--rosa-800);           /* item escolhido no alternador e na navegação */
+  --selecionado-suave: var(--rosa-100);
+
+  /* Preenchimentos (fills): qualquer matiz pode preencher botões, selos e cartões.
+     A cor é livre; o significado (perigo, aviso, sucesso, info) vem sempre do ícone e da palavra.
+     Fundo 200, mouse em cima 300, borda 500 (3:1) e texto 800 (7:1 sobre o fundo). */
+  --fill-neutro: var(--neutro-200);
+  --fill-neutro-hover: var(--neutro-300);
+  --fill-neutro-borda: var(--neutro-500);
+  --fill-neutro-texto: var(--neutro-800);
+  --fill-rosa: var(--rosa-200);
+  --fill-rosa-hover: var(--rosa-300);
+  --fill-rosa-borda: var(--rosa-500);
+  --fill-rosa-texto: var(--rosa-800);
+  --fill-lilas: var(--lilas-200);
+  --fill-lilas-hover: var(--lilas-300);
+  --fill-lilas-borda: var(--lilas-500);
+  --fill-lilas-texto: var(--lilas-800);
+  --fill-coral: var(--coral-200);
+  --fill-coral-hover: var(--coral-300);
+  --fill-coral-borda: var(--coral-500);
+  --fill-coral-texto: var(--coral-800);
+  --fill-amarelo: var(--amarelo-200);
+  --fill-amarelo-hover: var(--amarelo-300);
+  --fill-amarelo-borda: var(--amarelo-500);
+  --fill-amarelo-texto: var(--amarelo-800);
+  --fill-verde: var(--verde-200);
+  --fill-verde-hover: var(--verde-300);
+  --fill-verde-borda: var(--verde-500);
+  --fill-verde-texto: var(--verde-800);
+  --fill-azul: var(--azul-200);
+  --fill-azul-hover: var(--azul-300);
+  --fill-azul-borda: var(--azul-500);
+  --fill-azul-texto: var(--azul-800);
+
+  /* Feedback: sempre com ícone e palavra, nunca só a cor */
+  --perigo-fundo: var(--coral-200);
+  --perigo-borda: var(--coral-500);
+  --perigo-texto: var(--coral-800);
+  --perigo-acao: var(--coral-700);        /* botão que apaga ou desfaz algo sério */
+  --perigo-acao-hover: var(--coral-800);
+  --aviso-fundo: var(--amarelo-200);
+  --aviso-borda: var(--amarelo-500);
+  --aviso-texto: var(--amarelo-800);
+  --aviso-acao: var(--amarelo-700);
+  --aviso-acao-hover: var(--amarelo-800);
+  --sucesso-fundo: var(--verde-200);
+  --sucesso-borda: var(--verde-500);
+  --sucesso-texto: var(--verde-800);
+  --sucesso-acao: var(--verde-700);
+  --sucesso-acao-hover: var(--verde-800);
+  --info-fundo: var(--azul-200);
+  --info-borda: var(--azul-500);
+  --info-texto: var(--azul-800);
+  --info-acao: var(--azul-700);
+  --info-acao-hover: var(--azul-800);
+
+  /* Bancos (só em gráficos e legendas). Passo 500 = 3:1 contra o fundo.
+     O lilás usa o 700 para não se confundir com o azul (conferido com o
+     validador de paletas: todos os pares passam, inclusive para daltonismo).
+     Cartão em cor cheia; conta listrada da mesma cor. */
+  --banco-santander: var(--rosa-500);
+  --banco-inter: var(--amarelo-500);
+  --banco-bb: var(--azul-500);
+  --banco-caju: var(--lilas-700);
+
+  /* Gráficos */
+  --grafico-grade: var(--borda);
+  --grafico-zero: var(--texto);
+  --grafico-positivo: var(--verde-500);
+  --grafico-negativo: var(--coral-500);
+
+  /* ---------- 3. Tipografia ---------- */
+  /* 3a. Escala: os únicos tamanhos de letra do sistema.
+     Cresce na razão de mais ou menos 1,25 (terça maior), arredondada para múltiplos de 4px.
+     Cada tamanho tem a sua entrelinha, também múltipla de 4: quanto maior a letra, mais justa a entrelinha.
+     O número no nome é o tamanho em px. Nada abaixo de 14px. */
+  /* Duas fontes: uma para títulos e o número em destaque, outra para todo o resto.
+     A de texto precisa ter algarismos de mesma largura, para os valores se alinharem. */
+  --fonte-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --fonte-texto: Nunito, system-ui, sans-serif;
+  --fonte-14: 14px;  --entrelinha-14: 20px;
+  --fonte-16: 16px;  --entrelinha-16: 24px;
+  --fonte-20: 20px;  --entrelinha-20: 28px;
+  --fonte-24: 24px;  --entrelinha-24: 32px;
+  --fonte-32: 32px;  --entrelinha-32: 40px;
+  --fonte-40: 40px;  --entrelinha-40: 48px;
+  --fonte-48: 48px;  --entrelinha-48: 52px;
+  --fonte-64: 64px;  --entrelinha-64: 68px;
+  --fonte-80: 80px;  --entrelinha-80: 84px;
+
+  /* Pesos: as duas fontes têm todos estes. */
+  --peso-normal: 400;
+  --peso-medio: 500;   /* rótulos, botões, descrições */
+  --peso-forte: 600;   /* títulos de cartão, valores */
+  --peso-extra: 700;   /* só o título da tela e o número em destaque */
+
+  /* Largura máxima de um parágrafo: linhas mais longas cansam a leitura. */
+  --medida-texto: 68ch;
+
+  /* 3b. Estilos de texto: o nome do trabalho. É o que os componentes usam.
+     Cada estilo tem tamanho, entrelinha, peso e espaçamento entre letras.
+     Os dois maiores encolhem sozinhos no celular (de 48 para 32 e de 80 para 48). */
+  --tipo-destaque: clamp(var(--fonte-48), 5vw + 28px, var(--fonte-80));  /* o número mais importante da tela */
+  --tipo-destaque-linha: 1.05;
+  --tipo-destaque-fonte: var(--fonte-titulo);
+  --tipo-destaque-peso: var(--peso-extra);
+  --tipo-destaque-espaco: -0.03em;
+
+  --tipo-titulo-1: clamp(var(--fonte-32), 2.5vw + 22px, var(--fonte-48));  /* o título da tela (h1) */
+  --tipo-titulo-1-linha: 1.1;
+  --tipo-titulo-1-fonte: var(--fonte-titulo);
+  --tipo-titulo-1-peso: var(--peso-extra);
+  --tipo-titulo-1-espaco: -0.02em;
+
+  --tipo-titulo-2: var(--fonte-24);  /* título de cartão (h2) */
+  --tipo-titulo-2-linha: var(--entrelinha-24);
+  --tipo-titulo-2-fonte: var(--fonte-titulo);
+  --tipo-titulo-2-peso: var(--peso-extra);
+  --tipo-titulo-2-espaco: -0.02em;
+
+  --tipo-titulo-3: var(--fonte-20);  /* subtítulo dentro do cartão (h3), legenda de grupo */
+  --tipo-titulo-3-linha: var(--entrelinha-20);
+  --tipo-titulo-3-fonte: var(--fonte-texto);
+  --tipo-titulo-3-peso: var(--peso-forte);
+  --tipo-titulo-3-espaco: 0;
+
+  --tipo-grande: var(--fonte-20);  /* texto de abertura, rótulo do destaque */
+  --tipo-grande-linha: var(--entrelinha-20);
+
+  --tipo-corpo: var(--fonte-16);  /* texto corrido, campos, botões */
+  --tipo-corpo-linha: var(--entrelinha-16);
+
+  --tipo-pequeno: var(--fonte-14);  /* notas, legendas, selos, datas (o menor permitido) */
+  --tipo-pequeno-linha: var(--entrelinha-14);
+
+  /* ---------- 4. Espaços ----------
+     Escala de 4 em 4px. Todo espaço (padding, margin, gap) sai daqui.
+     Quanto mais ligadas duas coisas, menor o espaço entre elas. */
+  --espaco-fio: 2px;  /* só entre partes de um gráfico e linhas de texto coladas */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+  --espaco-8: 64px;
+
+  /* Papéis de espaço: o nome do trabalho. Use estes na montagem das telas. */
+  --respiro-junto: var(--espaco-1);   /* ícone e texto, rótulo e ajuda */
+  --respiro-grupo: var(--espaco-2);   /* itens de um mesmo grupo: botões lado a lado, selos */
+  --respiro-interno: var(--espaco-3); /* por dentro de peças pequenas: aviso, item de lista */
+  --respiro-bloco: var(--espaco-4);   /* entre as partes de dentro de um cartão */
+  --respiro-cartao: var(--espaco-5);  /* por dentro do cartão (16px no celular) */
+  --respiro-secao: var(--espaco-6);   /* entre cartões e seções (24px no celular) */
+  --respiro-tela: var(--espaco-7);    /* borda da tela e topo da página (16px no celular) */
+
+  /* ---------- 5. Raios ----------
+     Escala de 4 em 4px, mais a pílula.
+     Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px),
+     raio de dentro = raio de fora - espaço entre as duas (nunca menos que 4px). */
+  --raio-1: 4px;
+  --raio-2: 8px;
+  --raio-3: 12px;
+  --raio-4: 16px;
+  --raio-5: 24px;
+  --raio-pilula: 999px;
+
+  /* Papéis de raio */
+  --raio-marca: var(--raio-1);    /* pontas de barras e amostras de gráfico */
+  --raio-detalhe: var(--raio-2);  /* caixa de marcar, esqueleto de texto */
+  --raio-controle: var(--raio-3); /* campos, colunas, blocos de esqueleto */
+  --raio-bloco: var(--raio-4);    /* avisos, números, lista vazia, navegação */
+  --raio-cartao: var(--raio-5);   /* cartões */
+  /* --raio-pilula também é papel: botões, selos, alternadores e medidores */
+
+  /* ---------- 6. Medidas fixas ---------- */
+  --alvo-minimo: 44px;  /* nenhum alvo de toque menor que isto */
+  --anel-foco: 3px;
+  --borda-largura: 1.5px;
+  --sombra-flutuante: 0 8px 24px rgb(44 33 30 / 0.1);
+}
+
+/* No celular os espaços grandes encolhem; os pequenos ficam iguais. */
+@media (max-width: 600px) {
+  :root {
+    --respiro-cartao: var(--espaco-4);
+    --respiro-secao: var(--espaco-5);
+    --respiro-tela: var(--espaco-4);
+  }
+}
