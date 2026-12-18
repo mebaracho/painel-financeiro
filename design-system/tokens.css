@@ -209,6 +209,8 @@
   --grafico-zero: var(--texto);
   --grafico-positivo: var(--verde-500);
   --grafico-negativo: var(--coral-500);
+  --grafico-entrada: var(--verde-500);   /* colunas em par: o que entrou no mês */
+  --grafico-saida: var(--lilas-600);     /* colunas em par: o que saiu no mês (4,7:1 contra o fundo) */
 
   /* ---------- 3. Tipografia ---------- */
   /* 3a. Escala: os únicos tamanhos de letra do sistema.

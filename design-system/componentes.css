@@ -566,6 +566,35 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 }
 
 /* ===================================================================
+   COLUNAS EM PAR (entradas e saídas de cada mês)
+   Duas barras por mês, lado a lado, na mesma escala: entrou (verde) e
+   saiu (lilás). Previsto fica listrado. A legenda vem sempre junto, e
+   cada mês tem um aria-label com os dois valores escritos.
+   --altura: altura do gráfico. Em cada linha da grade, --y: onde ela
+   fica (0 a 1). Em cada barra, --v: o tamanho (0 a 1).
+   =================================================================== */
+.pares { --altura: 160px; position: relative; height: calc(var(--altura) + 28px); margin-left: 52px; }
+.pares__linha { --y: 0; position: absolute; left: 0; right: 0; bottom: calc(28px + var(--y) * var(--altura)); border-top: 1px dashed var(--grafico-grade); }
+.pares__linha > span { position: absolute; right: calc(100% + var(--espaco-2)); top: -10px; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); white-space: nowrap; }
+.pares__linha--zero { border-top: 1.5px solid var(--grafico-zero); }
+.pares__lista { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.pares__mes { position: relative; display: grid; grid-template-rows: var(--altura) 28px; justify-items: center; border-radius: var(--raio-controle); }
+.pares__mes[aria-current="true"] { background: var(--selecionado-suave); }
+.pares__par { display: flex; align-items: flex-end; gap: var(--espaco-fio); height: 100%; }
+.pares__barra { --v: 0; width: clamp(6px, 1.1vw, 14px); height: max(calc(var(--v) * 100%), 2px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
+.pares__barra--entrada { --c: var(--grafico-entrada); }
+.pares__barra--saida { --c: var(--grafico-saida); }
+.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.pares__rotulo { align-self: center; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.pares__mes[aria-current="true"] .pares__rotulo { color: var(--selecionado); font-weight: var(--peso-forte); }
+.pares__amostra { flex: none; width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--c); }
+.pares__amostra.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); }
+@media (max-width: 600px) {
+  .pares { --altura: 140px; margin-left: 48px; }
+  .pares__barra { width: 9px; }
+}
+
+/* ===================================================================
    LINHA COM DETALHES
    Um resumo numa linha (ex.: um mês dos próximos 6) que abre para
    mostrar os detalhes. Funciona sem JavaScript (é um <details>).
