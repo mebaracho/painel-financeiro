@@ -752,3 +752,50 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 @media (prefers-reduced-motion: reduce) { .desfazer__tempo { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { .linha-detalhe__titulo::before { transition: none; } }
+
+/* ===================================================================
+   PAINEL LATERAL
+   Para fluxos curtos em passos (Registrar gasto, Atualizar o mês).
+   No computador abre à direita, com 440px, e a tela de origem fica à vista.
+   No celular ocupa a tela inteira. O corpo rola por dentro; o rodapé com
+   os botões fica sempre visível. Use role="dialog" e aria-labelledby.
+   =================================================================== */
+.painel { position: fixed; inset: 0 0 0 auto; z-index: 20; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(440px, 100%); border-left: var(--borda-largura) solid var(--borda); background: var(--fundo); box-shadow: var(--sombra-flutuante); }
+.painel__cab { display: flex; align-items: center; gap: var(--espaco-2); padding: var(--espaco-4) var(--espaco-4) var(--espaco-3) var(--espaco-5); border-bottom: var(--borda-largura) solid var(--borda); }
+.painel__titulo { flex: 1; margin: 0; font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-2-peso); }
+.painel__titulo:focus { outline: none; }
+.painel__titulo:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.painel__corpo { display: grid; gap: var(--espaco-4); align-content: start; padding: var(--espaco-4) var(--espaco-5); overflow-y: auto; }
+.painel__pe { display: flex; gap: var(--espaco-3); padding: var(--espaco-3) var(--espaco-5) var(--espaco-4); border-top: var(--borda-largura) solid var(--borda); background: var(--fundo); }
+.painel__pe .botao:last-child { flex: 1 1 auto; justify-content: center; }
+.painel__pe:empty { display: none; }
+@media (max-width: 600px) {
+  .painel { width: 100%; border-left: 0; box-shadow: none; }
+  .painel__cab { padding-left: var(--espaco-4); }
+  .painel__corpo, .painel__pe { padding-inline: var(--espaco-4); }
+}
+
+/* ===================================================================
+   PROGRESSO
+   "Passo 2 de 3" em texto e em pontos. O ponto atual é mais comprido,
+   para não depender só da cor. Os pontos são enfeite (aria-hidden).
+   =================================================================== */
+.progresso { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); }
+.progresso__texto { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); font-weight: var(--peso-medio); }
+.progresso__pontos { display: flex; gap: var(--espaco-1); }
+.progresso__ponto { width: 24px; height: 6px; border-radius: var(--raio-pilula); background: var(--superficie-2); box-shadow: inset 0 0 0 1px var(--borda-forte); }
+.progresso__ponto--feito { background: var(--rosa-500); box-shadow: none; }
+.progresso__ponto--agora { width: 36px; background: var(--acao); box-shadow: none; }
+
+/* ===================================================================
+   OPÇÃO COM MARCA
+   Escolha entre poucos itens com cor, como o banco ou o vale. A linha
+   inteira é o alvo (44px). A escolhida fica com fundo rosa suave, borda
+   e texto fortes. O nome aparece sempre junto da cor.
+   =================================================================== */
+.opcoes { display: grid; gap: var(--espaco-1); }
+.opcao { display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border: var(--borda-largura) solid var(--borda-forte); border-radius: var(--raio-controle); background: var(--superficie); cursor: pointer; }
+.opcao input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--selecionado); }
+.opcao:hover { background: var(--superficie-2); }
+.opcao:has(input:checked) { border-color: var(--selecionado); background: var(--selecionado-suave); font-weight: var(--peso-forte); }
+.opcao:has(input:focus-visible) { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }

@@ -33,7 +33,7 @@ describe("topo e como está o mês", () => {
       assert.equal(await page.textContent("#v-mes h1"), "Mês");
       assert.equal(await visivel(page, "#mlabel"), "Dezembro de 2026");
       assert.match(await visivel(page, "#mstat"), /Em aberto · até hoje, dia 11/);
-      assert.equal(await page.isVisible('#v-mes .tela__topo a[href="#addf"]'), true);
+      assert.equal(await page.isVisible("#v-mes .tela__topo [data-registrar]"), true);
     }));
 
   it("a Pepita diz o que falta, e os números mostram entrou, saiu e o resultado previsto", () =>
