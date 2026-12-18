@@ -51,7 +51,7 @@ Os componentes nunca usam um passo direto, como `--rosa-700`. Eles usam um papel
 Há três tipos de papel:
 
 - **Os de sempre:** `--fundo`, `--superficie`, `--borda`, `--texto`, `--acao`, `--foco`, `--selecionado` e outros.
-- **Os preenchimentos:** cada matiz tem `--fill-<cor>`, `--fill-<cor>-hover`, `--fill-<cor>-borda` e `--fill-<cor>-texto`. Servem para botões secundários e selos de categoria. Aqui a cor não quer dizer nada.
+- **Os preenchimentos:** cada matiz tem `--fill-<cor>`, `--fill-<cor>-hover`, `--fill-<cor>-borda` e `--fill-<cor>-texto`. Servem para botões secundários e selos de grupo. A categoria de um lançamento usa `.categoria` (texto com ícone, sem fundo). Aqui a cor não quer dizer nada.
 - **Os de feedback:** `--perigo-*`, `--aviso-*`, `--sucesso-*` e `--info-*`, cada um com `fundo`, `borda`, `texto`, `acao` e `acao-hover`. São usados só em avisos e selos de situação.
 
 ### 3. A cor nunca trabalha sozinha

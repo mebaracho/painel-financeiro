@@ -298,7 +298,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    SELO
    Uma etiqueta curta e parada (não é botão).
    De situação: cor + ícone + palavra (sucesso, aviso, perigo, info).
-   De cor: qualquer preenchimento, sem significado (categorias, grupos).
+   De cor: qualquer preenchimento, sem significado (grupos). Para categoria, use .categoria.
    Sem dados: tracejado, para o que ainda não tem comprovante.
    =================================================================== */
 .selo {
@@ -608,6 +608,15 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
   .tabela--empilha .tabela__num { text-align: right; }
   .tabela--empilha tfoot tr { border-top: var(--borda-largura) solid var(--borda-forte); border-bottom: 0; }
 }
+
+/* ===================================================================
+   CATEGORIA
+   O nome da categoria com um ícone de etiqueta, sem fundo.
+   Não é botão nem selo: só diz a que categoria o gasto pertence.
+   Sem categoria: use o selo de aviso "Sem categoria", que pede uma ação.
+   =================================================================== */
+.categoria { display: inline-flex; align-items: center; gap: var(--espaco-1); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.categoria svg { flex: none; width: 16px; height: 16px; }
 
 /* ===================================================================
    LISTA DE LANÇAMENTOS
