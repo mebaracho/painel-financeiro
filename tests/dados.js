@@ -74,4 +74,30 @@ const comLancamentos = () => ({
   "config/metas": { ...docs["config/metas"], aceitas: true, aportes: [{ de: "2026-01", valor: 50 }], caju: { "Saúde": 200, "Mobilidade": 100 } },
 });
 
-module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase, comLancamentos };
+// Reserva por objetivo (inventado): o extrato diz quanto foi guardado e resgatado; os objetivos dividem o total.
+const comObjetivos = () => {
+  const d = comLancamentos();
+  let saldo = 0;
+  for (let m = 3; m <= 12; m++) {
+    const k = `meses/2026-${String(m).padStart(2, "0")}`;
+    const aplicado = m === 3 ? 800 : m === 12 ? 100 : m === 5 ? 200 : 300;
+    const resgate = m === 5 ? 200 : m === 12 ? undefined : 0;
+    saldo += aplicado - (resgate || 0);
+    d[k] = { ...d[k], aplicado, reserva: saldo, ...(resgate === undefined ? {} : { resgate }) };
+  }
+  d["config/objetivos"] = {
+    lista: [
+      { id: "seg", nome: "Segurança", icone: "shield-check", seisMeses: true, meta: null, prazo: "", planos: [{ de: "2026-01", valor: 150 }] },
+      { id: "curso", nome: "Curso", icone: "car", meta: 1000, prazo: "2027-06", planos: [{ de: "2026-01", valor: 100 }] },
+      { id: "passeio", nome: "Passeio", icone: "plane", meta: 5000, prazo: "2027-12", planos: [{ de: "2026-01", valor: 50 }] },
+      { id: "sofa", nome: "Sofá", icone: "house", meta: 2000, prazo: "", planos: [] },
+    ],
+  };
+  d["reserva/m1"] = { data: "2026-03-10", objetivo: "seg", valor: 1200 };
+  d["reserva/m2"] = { data: "2026-04-10", objetivo: "curso", valor: 700 };
+  d["reserva/m3"] = { data: "2026-06-10", objetivo: "passeio", valor: 300 };
+  d["reserva/m4"] = { data: "2026-05-10", objetivo: "seg", valor: -200 };
+  return d;
+};
+
+module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase, comLancamentos, comObjetivos };

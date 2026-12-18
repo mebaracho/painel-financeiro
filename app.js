@@ -170,6 +170,9 @@
     cur: null,
     db: null,
     editando: null, // o combinado com o formulário aberto: {k, chave, valor, alvo, erro}
+    objetivos: null, // config/objetivos
+    movs: [], // movimentos da reserva (reserva/<id>)
+    objEditando: null, // o objetivo com o formulário aberto: {id, campos, erros}
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -590,6 +593,17 @@
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     "circle-alert":
       '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    "piggy-bank":
+      '<path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"/><path d="M16 10h.01"/><path d="M2 8v1a2 2 0 0 0 2 2h1"/>',
+    "shield-check":
+      '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+    plane:
+      '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/>',
+    truck:
+      '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+    house:
+      '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "trash-2":
       '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   };
@@ -606,6 +620,8 @@
 
   /* O combinado de reserva do mês: o último aporte do cronograma que já começou. */
   const aporteDoMes = (m, k) => {
+    // Com objetivos cadastrados, o combinado de guardar é a soma do que cada objetivo pede no mês (decidido pela Madu).
+    if (objetivos().length) return objetivos().reduce((a, o) => a + planoDoObjetivo(o, k), 0);
     const ap = (m.aportes || DEF.aportes)
       .filter((a) => a.de <= k)
       .sort((a, b) => (a.de < b.de ? -1 : 1))
@@ -799,8 +815,35 @@
       numero(
         "Na reserva",
         comReserva ? v(S.meses[comReserva].reserva) : semExtrato(),
-        comReserva ? "saldo de " + lab(comReserva) : "",
+        comReserva
+          ? "saldo de " +
+              lab(comReserva) +
+              (objetivos().length
+                ? objetivos().length === 1
+                  ? ", em 1 objetivo"
+                  : `, em ${objetivos().length} objetivos`
+                : "")
+          : "",
       );
+    // Reserva por objetivo: uma barra por objetivo, com o saldo e a meta.
+    const media = mediaDoQueSai();
+    const barras = objetivos()
+      .map((o) => situacaoDoObjetivo(o, media))
+      .map(({ o, saldo, meta, pct, estado }) => {
+        const nivel =
+          estado === "fora-do-prazo"
+            ? " medidor--aviso"
+            : meta === null
+              ? " medidor--sem-dados"
+              : "";
+        return `<li class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__nome">${esc(o.nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(saldo))}</span> <span class="medidor__de">de ${meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`}</span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% da meta"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div></li>`;
+      });
+    const reservaPorObjetivo = barras.length
+      ? `<ul class="inicio__objetivos">${barras.join("")}</ul><p>${irPara("Ver a reserva", "#/reserva")}</p>`
+      : semDados(
+          "Nenhum objetivo ainda",
+          "Crie os objetivos na tela Reserva: cada um com meta, prazo e quanto guardar por mês.",
+        ) + `<p>${irPara("Ir para a Reserva", "#/reserva")}</p>`;
     // Entradas e saídas de cada mês, do primeiro ao último mês fechado (mês sem números fica vazio).
     const meses = [];
     for (let x = r.ks[0]; x <= r.ks[r.ks.length - 1]; x = addM(x, 1)) meses.push(x);
@@ -843,10 +886,294 @@
     $("ipano").innerHTML =
       `<dl class="numeros inicio__numeros">${numeros}</dl>` +
       `<div class="inicio__graficos"><figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Entradas e saídas por mês</figcaption><ul class="legenda">${legenda}</ul><div class="pares">${grade.join("")}<ul class="pares__lista">${colunas}</ul></div><p>${irPara("Ver o ano", "#/ano")}</p></figure>` +
-      `<figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Reserva por objetivo</figcaption>${semDados("Os objetivos ainda não foram cadastrados", "Cada objetivo da reserva, com meta e prazo, aparece aqui quando a tela Reserva ficar pronta.")}</figure></div>` +
+      `<figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Reserva por objetivo</figcaption>${reservaPorObjetivo}</figure></div>` +
       (temPrevisto
         ? `<p class="nota-previsto">Previsto: ${esc(listar(dados.filter((d) => d.ep > 0 || d.andamento).map((d) => nomeDoMes(d.x) + (d.andamento ? " ainda está em andamento" : " usa a renda base"))))}.</p>`
         : "");
+  }
+
+  /* ===== Reserva por objetivo (fase 5) =====
+   config/objetivos guarda {lista: [{id, nome, icone, meta, seisMeses, prazo, planos: [{de, valor}]}]}.
+   Os movimentos (Guardar, Resgatar e Dividir) ficam em reserva/<id>: {data, objetivo, valor}; valor negativo é resgate.
+   O total da reserva sempre vem do extrato (o campo "reserva" do mês). O que os objetivos não explicam
+   aparece como "Sem objetivo" (decidido pela Madu). Nomes e metas dos objetivos só existem no banco. */
+  const ICONES_DO_OBJETIVO = [
+    ["piggy-bank", "Cofrinho"],
+    ["shield-check", "Escudo"],
+    ["car", "Carro"],
+    ["plane", "Avião"],
+    ["truck", "Caminhão"],
+    ["house", "Casa"],
+  ];
+  const objetivos = () => ((S.objetivos || {}).lista || []).filter((o) => o && o.id);
+  const planoDoObjetivo = (o, k) => {
+    const u = ultimaAte(o.planos, k);
+    return u && u.valor !== null ? n(u.valor) : 0;
+  };
+  const saldoDoObjetivo = (o) =>
+    S.movs.filter((x) => x.objetivo === o.id).reduce((a, x) => a + n(x.valor), 0);
+  // Média do que saiu nos meses já fechados (com extrato, nada previsto). Sem mês fechado, não dá para saber.
+  function mediaDoQueSai() {
+    const ks = Object.keys(S.meses).filter(
+      (x) => x >= MIN && x <= curKey && !emAndamento(S.meses[x]),
+    );
+    if (!ks.length) return null;
+    return { media: ks.reduce((a, x) => a + tot(S.meses[x]).s, 0) / ks.length, meses: ks.length };
+  }
+  const metaDoObjetivo = (o, media) =>
+    o.seisMeses ? (media ? Math.round(6 * media.media * 100) / 100 : null) : n(o.meta);
+  // O saldo da reserva no extrato mais recente até hoje.
+  function totalDaReserva() {
+    const k = Object.keys(S.meses)
+      .filter((x) => x >= MIN && x <= curKey && has(S.meses[x], "reserva"))
+      .sort()
+      .pop();
+    return k ? { valor: n(S.meses[k].reserva), k } : null;
+  }
+  const porExtenso = (k) => `${nomeDoMes(k)} de ${k.slice(0, 4)}`;
+  // Tudo o que a tela precisa saber de um objetivo: saldo, meta, plano, quando chega e se está no prazo.
+  function situacaoDoObjetivo(o, media) {
+    const saldo = saldoDoObjetivo(o),
+      meta = metaDoObjetivo(o, media),
+      plano = planoDoObjetivo(o, curKey);
+    const s = { o, saldo, meta, plano, pct: meta > 0 ? Math.round((saldo / meta) * 100) : 0 };
+    if (meta === null) return { ...s, estado: "sem-meta" };
+    if (meta > 0 && saldo >= meta) return { ...s, estado: "chegou" };
+    const falta = Math.max(0, meta - saldo);
+    s.chega = plano > 0 ? addM(curKey, Math.ceil(falta / plano)) : null;
+    if (o.seisMeses) return { ...s, estado: "prioridade" };
+    if (!o.prazo) return { ...s, estado: "sem-prazo" };
+    const meses = Math.max(1, mesesEntre(curKey, o.prazo));
+    s.precisa = Math.ceil(falta / meses);
+    return { ...s, estado: s.chega && s.chega <= o.prazo ? "no-prazo" : "fora-do-prazo" };
+  }
+
+  function reservaTopo() {
+    $("rperiodo").textContent =
+      `Até hoje, ${today.getDate()} de ${nomeDoMes(curKey)} de ${curKey.slice(0, 4)}`;
+  }
+
+  function reservaSaldo() {
+    const total = totalDaReserva(),
+      media = mediaDoQueSai(),
+      lista = objetivos().map((o) => situacaoDoObjetivo(o, media));
+    const somados = lista.reduce((a, s) => a + s.saldo, 0),
+      sem = total ? total.valor - somados : null;
+    const nome = (s) => s.o.nome;
+    let expressao, frase;
+    if (!lista.length)
+      [expressao, frase] = [
+        "neutra",
+        "Ainda não há objetivos. Crie um em Novo objetivo para saber para que você está guardando.",
+      ];
+    else if (sem !== null && sem < -0.005)
+      [expressao, frase] = [
+        "surpresa",
+        `Os objetivos somam ${brl(-sem)} a mais do que o extrato. Confira o saldo da reserva no Fechar o mês.`,
+      ];
+    else {
+      const chegou = lista.filter((s) => s.estado === "chegou"),
+        fora = lista.filter((s) => s.estado === "fora-do-prazo"),
+        ok = lista.filter((s) => s.estado === "no-prazo");
+      if (chegou.length)
+        [expressao, frase] = [
+          "apaixonada",
+          `${listar(chegou.map(nome))} ${chegou.length > 1 ? "chegaram" : "chegou"} na meta!`,
+        ];
+      else if (fora.length)
+        [expressao, frase] = [
+          "surpresa",
+          (ok.length
+            ? `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo. `
+            : "") +
+            `${listar(fora.map(nome))} ${fora.length > 1 ? "precisam" : "precisa"} de mais por mês para chegar a tempo.`,
+        ];
+      else if (ok.length)
+        [expressao, frase] = [
+          "feliz",
+          `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo.`,
+        ];
+      else [expressao, frase] = ["feliz", "Cada real guardado tem um objetivo."];
+    }
+    const f = S.meses[curKey],
+      plano = aporteDoMes(metasDoMes(curKey), curKey);
+    const Y = curKey.slice(0, 4),
+      doAno = Object.keys(S.meses).filter(
+        (x) => x >= MIN && x.slice(0, 4) === Y && x <= curKey && has(S.meses[x], "resgate"),
+      );
+    const resgatados = doAno.filter((x) => n(S.meses[x].resgate) > 0);
+    const resgatado = doAno.reduce((a, x) => a + n(S.meses[x].resgate), 0);
+    const qtos = lista.length;
+    $("rsaldo").innerHTML =
+      fala(expressao, frase) +
+      `<div class="res__saldo"><div class="destaque"><p class="destaque__rotulo">${qtos ? `Na reserva, ${qtos === 1 ? "em 1 objetivo" : `nos ${qtos} objetivos`}` : "Na reserva"}</p>${total ? `<p class="destaque__valor valor">${esc(brl(total.valor))}</p><p class="destaque__nota">saldo de ${esc(lab(total.k))}</p>` : semExtrato(" destaque__valor")}</div>` +
+      `<dl class="numeros res__numeros">` +
+      numero(
+        "Guardado em " + nomeDoMes(curKey),
+        has(f, "aplicado") ? valorEm(f.aplicado) : semExtrato(),
+        plano > 0 ? `de ${brl(plano)} do plano` : "",
+      ) +
+      numero(
+        "Resgatado em " + Y,
+        doAno.length ? valorEm(resgatado) : semExtrato(),
+        resgatados.length ? "em " + listar(resgatados.map(nomeDoMes)) : "",
+      ) +
+      (sem !== null && Math.abs(sem) > 0.005 && qtos
+        ? numero(
+            "Sem objetivo",
+            valorEm(Math.abs(sem), sem < 0 ? " valor--negativo" : ""),
+            sem < 0 ? "os objetivos passam do extrato" : "ainda não dividido entre os objetivos",
+          )
+        : "") +
+      `</dl></div>`;
+  }
+
+  function cartaoDoObjetivo(s, media) {
+    const { o, saldo, meta, plano, pct, estado } = s;
+    const id = "obj-" + o.id;
+    const icone_ = (ICONES_DO_OBJETIVO.find((x) => x[0] === o.icone) || ICONES_DO_OBJETIVO[0])[0];
+    const prazo = o.seisMeses
+      ? `6 meses do que sai em média (${media ? brl(media.media) + " por mês" : "sem extrato"})`
+      : o.prazo
+        ? "Até " + porExtenso(o.prazo)
+        : "Prazo a definir";
+    const SELOS = {
+      chegou: ["sucesso", "circle-check", "Chegou na meta"],
+      "no-prazo": ["sucesso", "circle-check", "No prazo"],
+      "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
+      prioridade: ["info", "info", "Prioridade"],
+    };
+    const sl = SELOS[estado];
+    const selo = sl
+      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
+      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+    const porMes = plano > 0 ? brl(plano) + " por mês" : "sem plano por mês";
+    const notas = [];
+    if (o.seisMeses && media && saldo > 0)
+      notas.push(`Hoje cobre ${Math.floor((saldo / media.media) * 30)} dias sem renda.`);
+    if (estado === "chegou") notas.push("A meta foi alcançada.");
+    else if (estado === "sem-meta")
+      notas.push("A meta aparece quando houver um mês fechado para calcular a média do que sai.");
+    else if (!plano) notas.push("Use o lápis para combinar quanto guardar por mês.");
+    else if (estado === "fora-do-prazo")
+      notas.push(
+        `Com ${brl(plano)} por mês, ${s.chega ? "só chega em " + porExtenso(s.chega) : "não chega"}. Para chegar em ${porExtenso(o.prazo)}, guarde ${brl(s.precisa)} por mês.`,
+      );
+    else if (s.chega)
+      notas.push(
+        `Com ${brl(plano)} por mês, ${o.seisMeses ? "completa" : "chega"} em ${porExtenso(s.chega)}.`,
+      );
+    const nivel =
+      estado === "fora-do-prazo"
+        ? " medidor--aviso"
+        : estado === "sem-meta"
+          ? " medidor--sem-dados"
+          : "";
+    const valorMeta = meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`;
+    const aberto = editandoObjetivo(o.id);
+    return (
+      `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
+      `<div class="cartao__corpo"><div class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__valor"><span class="valor res__obj-saldo">${esc(brl(saldo))}</span> <span class="medidor__de">de ${valorMeta}</span></span>${selo}</div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% guardado"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${meta === null ? "" : pct + "% guardado · "}${esc(porMes)}</span></div></div>` +
+      (notas.length ? `<p class="res__obj-nota">${esc(notas.join(" "))}</p>` : "") +
+      (aberto ? formDoObjetivo(o) : "") +
+      `</div></article>`
+    );
+  }
+
+  const editandoObjetivo = (id) => S.objEditando && S.objEditando.id === id;
+  /* O formulário do objetivo (lápis e Novo objetivo). O valor por mês novo vale do mês seguinte, como nos combinados. */
+  function formDoObjetivo(o) {
+    const e = S.objEditando,
+      novo = e.id === "novo",
+      d = e.campos;
+    const prox = porExtenso(addM(curKey, 1));
+    const erro = (campo) =>
+      e.erros[campo]
+        ? `<p class="campo__erro" id="ob-${campo}-erro">${icone("circle-alert")}${esc(e.erros[campo])}</p>`
+        : "";
+    const inv = (campo, ajuda) => {
+      const desc = [ajuda, e.erros[campo] ? `ob-${campo}-erro` : ""].filter(Boolean).join(" ");
+      return (
+        (desc ? ` aria-describedby="${desc}"` : "") + (e.erros[campo] ? ' aria-invalid="true"' : "")
+      );
+    };
+    const anos = [];
+    for (let a = +curKey.slice(0, 4); a <= +curKey.slice(0, 4) + 15; a++) anos.push(a);
+    const opcao = (v, t, sel) =>
+      `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(t)}</option>`;
+    return (
+      `<form class="mes__comb-form res__form" data-form-objetivo="${esc(e.id)}" novalidate>` +
+      `<div class="campo"><label class="campo__rotulo" for="ob-nome">Nome</label><input type="text" class="controle" id="ob-nome" maxlength="40" value="${esc(d.nome)}"${inv("nome")}>${erro("nome")}</div>` +
+      `<div class="campo"><label class="campo__rotulo" for="ob-icone">Ícone</label><div class="res__icone-escolha"><span class="res__obj-icone" aria-hidden="true" id="ob-icone-ver">${icone(d.icone)}</span><span class="controle-selecao"><select class="controle" id="ob-icone">${ICONES_DO_OBJETIVO.map(([v, t]) => opcao(v, t, d.icone === v)).join("")}</select></span></div></div>` +
+      `<fieldset class="grupo-campos res__meta"><legend class="grupo-campos__legenda">Meta</legend>` +
+      `<div class="campo"><label class="campo__rotulo" for="ob-tipo">Como calcular</label><span class="controle-selecao"><select class="controle" id="ob-tipo">${opcao("fixa", "Um valor que eu escolho", !d.seisMeses)}${opcao("seis", "6 meses do que sai em média", d.seisMeses)}</select></span></div>` +
+      `<div class="campo"${d.seisMeses ? " hidden" : ""} id="ob-meta-campo"><label class="campo__rotulo" for="ob-meta">Quanto quer juntar</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="ob-meta" value="${esc(d.meta)}"${inv("meta")}></span>${erro("meta")}</div>` +
+      `<p class="campo__ajuda"${d.seisMeses ? "" : " hidden"} id="ob-seis-ajuda">A meta é calculada sozinha: 6 × a média do que saiu nos meses fechados.</p></fieldset>` +
+      `<fieldset class="grupo-campos res__prazo"${d.seisMeses ? " hidden" : ""} id="ob-prazo-grupo"><legend class="grupo-campos__legenda">Prazo</legend><div class="res__prazo-campos"><div class="campo"><label class="campo__rotulo" for="ob-prazo-mes">Mês</label><span class="controle-selecao"><select class="controle" id="ob-prazo-mes">${opcao("", "Sem prazo", !d.prazoMes)}${MES.map((m, i) => opcao(String(i + 1).padStart(2, "0"), cap(m), d.prazoMes === String(i + 1).padStart(2, "0"))).join("")}</select></span></div><div class="campo"><label class="campo__rotulo" for="ob-prazo-ano">Ano</label><span class="controle-selecao"><select class="controle" id="ob-prazo-ano"${d.prazoMes ? "" : " disabled"}${inv("prazo")}>${anos.map((a) => opcao(a, a, String(a) === d.prazoAno)).join("")}</select></span></div></div>${erro("prazo")}</fieldset>` +
+      `<div class="campo"><label class="campo__rotulo" for="ob-plano">Quanto guardar por mês</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="ob-plano" value="${esc(d.plano)}"${inv("plano", "ob-plano-ajuda")}></span><p class="campo__ajuda" id="ob-plano-ajuda">${esc(novo ? `Vale a partir de ${prox}. Deixe em branco se ainda não sabe.` : `Hoje é ${brl(planoDoObjetivo(o, curKey))}. O valor novo vale a partir de ${prox}; ${nomeDoMes(curKey)} não muda.`)}</p>${erro("plano")}</div>` +
+      `<div class="mes__acoes"><button type="submit" class="botao">${novo ? "Criar objetivo" : "Salvar"}</button><button type="button" class="botao botao--secundario" data-cancelar-objetivo>Cancelar</button>` +
+      (novo
+        ? ""
+        : `<button type="button" class="botao botao--coral" data-apagar-objetivo>${icone("trash-2")}Apagar objetivo</button>`) +
+      `</div></form>`
+    );
+  }
+
+  function reservaObjetivos() {
+    const media = mediaDoQueSai(),
+      lista = objetivos().map((o) => situacaoDoObjetivo(o, media));
+    $("robjs").innerHTML =
+      (lista.length
+        ? `<div class="res__grade">${lista.map((s) => cartaoDoObjetivo(s, media)).join("")}</div>`
+        : semDados(
+            "Nenhum objetivo ainda",
+            "Cada objetivo diz para que o dinheiro está sendo guardado, com meta, prazo e quanto guardar por mês.",
+          )) +
+      (editandoObjetivo("novo")
+        ? `<article class="cartao res__obj" aria-labelledby="obj-novo-t"><header class="cartao__cabeca"><h3 class="cartao__titulo" id="obj-novo-t">Novo objetivo</h3></header><div class="cartao__corpo">${formDoObjetivo({ planos: [] })}</div></article>`
+        : `<button type="button" class="botao botao--secundario res__novo" data-editar-objetivo="novo" aria-expanded="false">${icone("plus")}Novo objetivo</button>`);
+  }
+
+  function reservaHistorico() {
+    const Y = curKey.slice(0, 4);
+    $("reserva-historico-t").textContent = "Guardado e resgatado em " + Y;
+    const ks = [];
+    for (let x = curKey; x >= MIN && x.slice(0, 4) === Y; x = addM(x, -1)) ks.push(x);
+    if (!ks.length) {
+      $("rhist").innerHTML = semDados(
+        "Sem meses em " + Y,
+        "Os meses aparecem aqui conforme passam.",
+      );
+      return;
+    }
+    const celula = (f, campo, rotulo, negativo) => {
+      let v;
+      if (!has(f, campo)) v = semExtrato();
+      else if (negativo && !(n(f[campo]) > 0)) v = `<span class="res__nada">nada</span>`;
+      else v = valorEm(negativo ? -n(f[campo]) : n(f[campo]));
+      return `<td class="tabela__num" data-rotulo="${rotulo}">${v}</td>`;
+    };
+    const linhas = ks
+      .map((x, i) => {
+        const f = S.meses[x];
+        const selo =
+          x === curKey && emAndamento(f) ? ` <span class="selo selo--info">Em aberto</span>` : "";
+        return `<tr${x === curKey ? ' aria-current="true"' : ""}${i >= 3 ? ' class="res__antigo"' : ""}><th scope="row">${esc(cap(nomeDoMes(x)))}${selo}</th>${celula(f, "aplicado", "Guardou")}${celula(f, "resgate", "Resgatou", true)}${celula(f, "reserva", "No fim do mês")}</tr>`;
+      })
+      .join("");
+    $("rhist").classList.toggle("res__hist--todos", !!S.histTodos);
+    $("rhist").innerHTML =
+      `<div class="tabela-rolagem"><table class="tabela res__tabela"><caption class="sr-only">Quanto foi guardado e resgatado em cada mês de ${esc(Y)}, e quanto ficou na reserva no fim do mês</caption><thead><tr><th scope="col">Mês</th><th scope="col" class="tabela__num">Guardou</th><th scope="col" class="tabela__num">Resgatou</th><th scope="col" class="tabela__num">No fim do mês</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
+      (ks.length > 3
+        ? `<button type="button" class="link-botao res__todos" aria-expanded="${!!S.histTodos}" data-ver-todos>${S.histTodos ? "Ver só os 3 últimos" : `Ver os ${ks.length} meses`}</button>`
+        : "");
+  }
+
+  function renderReserva() {
+    bloco("período de hoje", "rperiodo", () => reservaTopo(), "Período indisponível");
+    bloco("quanto você tem guardado", "rsaldo", () => reservaSaldo());
+    bloco("objetivos", "robjs", () => reservaObjetivos());
+    bloco("guardado e resgatado", "rhist", () => reservaHistorico());
   }
 
   function renderInicio() {
@@ -1329,7 +1656,7 @@
           .filter((x) => !(m.caju[x] > 0))
           .map((x) => "caju:" + x),
       ) +
-      grupo("Reserva", aporteDoMes(m, k) > 0 ? [] : ["guardar"])
+      grupo("Reserva", aporteDoMes(m, k) > 0 || objetivos().length ? [] : ["guardar"])
     );
   }
   const lapis = (chave) => {
@@ -1388,7 +1715,7 @@
       ? `<div class="mes__combs">${itens
           .map(
             (it) =>
-              `<div class="mes__comb">${umMedidor(it)}${lapis(it[0])}</div>` +
+              `<div class="mes__comb">${umMedidor(it)}${it[0] === "guardar" && objetivos().length ? `<a class="botao botao--discreto botao--icone" href="#/reserva" aria-label="Mudar na Reserva: o plano é a soma dos objetivos" title="Mudar na Reserva">${icone("pencil")}</a>` : lapis(it[0])}</div>` +
               (editando(it[0]) ? formDoCombinado(c, it[0], it[2]) : ""),
           )
           .join("")}</div>`
@@ -1860,6 +2187,7 @@
     bloco("notas do mês", "mconfirmar", () => mesNotas(c));
     renderInicio();
     renderAno(k);
+    renderReserva();
     bloco("lançamentos", "ltb", () => mesLancamentos(c));
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
@@ -2033,7 +2361,7 @@
     const nomeCampo = (k) => (FIELDS.find((f) => f[0] === k) || [k, "", k])[2];
     for (const k of Object.keys(docs)) {
       const d = docs[k];
-      if (!/^(meses|lancamentos|config)\/[\w-]+$/.test(k)) continue;
+      if (!REGISTRO_DO_BACKUP.test(k)) continue;
       if (!isObj(d)) {
         out.push(`${k}: o conteúdo deveria ser um conjunto de campos`);
         continue;
@@ -2073,6 +2401,24 @@
           out.push(
             `${k}: "combinados" deveria ter, para cada combinado, uma lista de {de: AAAA-MM, valor: número ou null}`,
           );
+      } else if (k === "config/objetivos") {
+        const ok = (o) =>
+          isObj(o) &&
+          typeof o.id === "string" &&
+          typeof o.nome === "string" &&
+          (o.meta == null || isNum(o.meta)) &&
+          (!o.prazo || isMes(o.prazo)) &&
+          (o.planos == null ||
+            (Array.isArray(o.planos) &&
+              o.planos.every((x) => isObj(x) && isMes(x.de) && isNum(x.valor))));
+        if (!(Array.isArray(d.lista) && d.lista.every(ok)))
+          out.push(
+            `${k}: "lista" deveria ter objetivos com id, nome, meta (número), prazo (AAAA-MM) e planos {de, valor}`,
+          );
+      } else if (k.startsWith("reserva/")) {
+        if (!isNum(d.valor)) out.push(`${k}: "valor" deveria ser um número`);
+        if (typeof d.objetivo !== "string")
+          out.push(`${k}: "objetivo" deveria ser o id de um objetivo`);
       }
     }
     return out;
@@ -2080,8 +2426,13 @@
   /* ---- Importar backup ----
    1) lê e confere o arquivo (nada é gravado); 2) mostra um resumo na própria tela e pede o ok;
    3) grava guardando o que existia, para dar para desfazer. */
-  const REGISTRO_DO_BACKUP = /^(meses|lancamentos|config)\/[\w-]+$/;
-  const NOMES_DE_CONFIG = { metas: "metas", compromissos: "compromissos", renda: "renda base" };
+  const REGISTRO_DO_BACKUP = /^(meses|lancamentos|reserva|config)\/[\w-]+$/;
+  const NOMES_DE_CONFIG = {
+    metas: "metas",
+    compromissos: "compromissos",
+    renda: "renda base",
+    objetivos: "objetivos da reserva",
+  };
   // Conta o que o arquivo traz, sem mostrar valores: só os nomes dos meses, quantos lançamentos e quais configurações.
   function resumoDoBackup(docs, existentes) {
     const ks = Object.keys(docs).filter((k) => REGISTRO_DO_BACKUP.test(k));
@@ -2412,6 +2763,153 @@
     $("fmsg").textContent = "Voltou ao que está salvo.";
     render();
   });
+  /* Objetivos da reserva: o lápis e o Novo objetivo abrem o formulário no próprio cartão. */
+  function abreObjetivo(id) {
+    const o = objetivos().find((x) => x.id === id);
+    const [pa, pm] = o && o.prazo ? o.prazo.split("-") : ["", ""];
+    S.objEditando = {
+      id,
+      erros: {},
+      campos: {
+        nome: o ? o.nome : "",
+        icone: o && o.icone ? o.icone : ICONES_DO_OBJETIVO[0][0],
+        seisMeses: !!(o && o.seisMeses),
+        meta: o && !o.seisMeses ? toIn(o.meta) : "",
+        prazoMes: pm,
+        prazoAno: pa || String(+curKey.slice(0, 4) + 1),
+        plano: "",
+      },
+    };
+    render();
+    const el = $("ob-nome");
+    if (el) el.focus();
+  }
+  function fechaObjetivo() {
+    const id = S.objEditando && S.objEditando.id;
+    S.objEditando = null;
+    render();
+    const b = id && document.querySelector(`[data-editar-objetivo="${CSS.escape(id)}"]`);
+    if (b) b.focus();
+  }
+  // Guarda o que já foi digitado, para não perder nada quando a tela se redesenha.
+  function lerCamposDoObjetivo() {
+    const c = S.objEditando.campos,
+      v = (id) => ($(id) ? $(id).value : "");
+    Object.assign(c, {
+      nome: v("ob-nome"),
+      icone: v("ob-icone") || c.icone,
+      seisMeses: v("ob-tipo") === "seis",
+      meta: v("ob-meta"),
+      prazoMes: v("ob-prazo-mes"),
+      prazoAno: v("ob-prazo-ano") || c.prazoAno,
+      plano: v("ob-plano"),
+    });
+    return c;
+  }
+  async function gravaObjetivos(lista, texto, foco) {
+    const antes = S.objetivos;
+    try {
+      await S.db.doc("config/objetivos").set(Object.assign({}, antes || {}, { lista }));
+      S.objEditando = null;
+      render();
+      undoMsg("romsg", texto, async () => {
+        if (antes) await S.db.doc("config/objetivos").set(antes);
+        else await S.db.doc("config/objetivos").delete();
+      });
+      const b = foco && document.querySelector(`[data-editar-objetivo="${CSS.escape(foco)}"]`);
+      if (b) b.focus();
+    } catch (e) {
+      S.objEditando.erros = { nome: "Não deu para salvar agora. Tente de novo." };
+      render();
+    }
+  }
+  document.addEventListener("click", async (e) => {
+    const abrir = e.target.closest("[data-editar-objetivo]");
+    if (abrir) {
+      if (editandoObjetivo(abrir.dataset.editarObjetivo)) return fechaObjetivo();
+      return abreObjetivo(abrir.dataset.editarObjetivo);
+    }
+    if (e.target.closest("[data-cancelar-objetivo]")) return fechaObjetivo();
+    if (e.target.closest("[data-apagar-objetivo]") && S.objEditando && live()) {
+      const o = objetivos().find((x) => x.id === S.objEditando.id);
+      if (!o) return;
+      const saldo = saldoDoObjetivo(o);
+      await gravaObjetivos(
+        objetivos().filter((x) => x.id !== o.id),
+        `Objetivo ${o.nome} apagado.${Math.abs(saldo) > 0.005 ? ` Os ${brl(saldo)} dele voltam para Sem objetivo.` : ""}`,
+        "novo",
+      );
+    }
+    if (e.target.closest("[data-ver-todos]")) {
+      S.histTodos = !S.histTodos;
+      reservaHistorico();
+      $("rhist").querySelector("[data-ver-todos]").focus();
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (!S.objEditando || !e.target.closest("[data-form-objetivo]")) return;
+    if (["ob-tipo", "ob-prazo-mes"].includes(e.target.id)) {
+      const id = e.target.id;
+      lerCamposDoObjetivo();
+      render();
+      if ($(id)) $(id).focus();
+    } else if (e.target.id === "ob-icone") $("ob-icone-ver").innerHTML = icone(e.target.value);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && S.objEditando && e.target.closest("[data-form-objetivo]")) {
+      e.preventDefault();
+      fechaObjetivo();
+    }
+  });
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest("[data-form-objetivo]");
+    if (!form || !S.objEditando) return;
+    e.preventDefault();
+    if (!live()) return;
+    const c = lerCamposDoObjetivo(),
+      novo = S.objEditando.id === "novo",
+      erros = {};
+    const nome = c.nome.trim();
+    if (!nome) erros.nome = "Escreva um nome, como Bicicleta.";
+    const meta = c.seisMeses ? null : parse(c.meta);
+    if (!c.seisMeses && !(meta > 0)) erros.meta = "Escreva quanto quer juntar, como 2.000,00.";
+    const prazo = !c.seisMeses && c.prazoMes ? `${c.prazoAno}-${c.prazoMes}` : "";
+    if (prazo && prazo <= curKey) erros.prazo = `Escolha um mês depois de ${porExtenso(curKey)}.`;
+    const plano = c.plano.trim() === "" ? null : parse(c.plano);
+    if (plano !== null && !(plano >= 0))
+      erros.plano = "Escreva um valor, como 250,00, ou deixe em branco.";
+    if (Object.keys(erros).length) {
+      S.objEditando.erros = erros;
+      render();
+      const primeiro = {
+        nome: "ob-nome",
+        meta: "ob-meta",
+        prazo: "ob-prazo-ano",
+        plano: "ob-plano",
+      }[Object.keys(erros)[0]];
+      if ($(primeiro)) $(primeiro).focus();
+      return;
+    }
+    const de = addM(curKey, 1),
+      antigo = objetivos().find((x) => x.id === S.objEditando.id) || { planos: [] };
+    const o = Object.assign({}, antigo, {
+      id: novo ? (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)) : antigo.id,
+      nome,
+      icone: c.icone,
+      seisMeses: c.seisMeses,
+      meta,
+      prazo,
+    });
+    if (plano !== null)
+      o.planos = (antigo.planos || []).filter((x) => x.de !== de).concat({ de, valor: plano });
+    const lista = novo ? objetivos().concat(o) : objetivos().map((x) => (x.id === o.id ? o : x));
+    await gravaObjetivos(
+      lista,
+      novo ? `Objetivo ${nome} criado.` : `Objetivo ${nome} salvo.`,
+      o.id,
+    );
+  });
+
   /* Combinados: o lápis abre o formulário, que muda ou tira o combinado do mês seguinte em diante.
    A mensagem com Desfazer aparece embaixo do cartão de onde veio (Combinados ou Para onde foi). */
   const msgDoCombinado = (chave) => (chave.startsWith("grupo:") ? "mgmsg" : "mcmsg");
@@ -2593,10 +3091,10 @@
             "Seus dados ainda não chegaram. Verifique a conexão e recarregue a página.";
       }
     }, 10000);
-    let got = { m: false, l: false, a: false, c: false, r: false };
+    let got = { m: false, l: false, a: false, c: false, r: false, o: false, v: false };
     const done = (key) => {
       got[key] = true;
-      if (got.m && got.l && got.a && got.c && got.r && !S.ready) {
+      if (Object.values(got).every(Boolean) && !S.ready) {
         S.ready = true;
         clearTimeout(timer);
         $("sync").textContent = "Dados sincronizados";
@@ -2632,6 +3130,14 @@
       S.comp = s.exists ? s.data() : null;
       done("c");
     }, err);
+    db.doc("config/objetivos").onSnapshot((s) => {
+      S.objetivos = s.exists ? s.data() : null;
+      done("o");
+    }, err);
+    db.collection("reserva").onSnapshot((s) => {
+      S.movs = s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+      done("v");
+    }, err);
     db.doc("config/renda").onSnapshot((s) => {
       const r = s.exists ? s.data() : {};
       RF.salario = n(r.salario);
@@ -2645,10 +3151,16 @@
   });
 }
 {
-  const VIEWS = ["inicio", "mes", "ano", "atualizar"],
+  const VIEWS = ["inicio", "mes", "ano", "reserva", "atualizar"],
     views = [...document.querySelectorAll("[data-view]")];
   let cur = null;
-  const TITULOS = { inicio: "Início", mes: "Mês", ano: "Ano", atualizar: "Atualizar dados" };
+  const TITULOS = {
+    inicio: "Início",
+    mes: "Mês",
+    ano: "Ano",
+    reserva: "Reserva",
+    atualizar: "Atualizar dados",
+  };
   // Endereços antigos, de antes da Pepita: quem tem o link salvo cai na tela certa.
   const ANTIGAS = { geral: "inicio" };
   const NOME = document.querySelector(".navegacao__marca").textContent.trim();
