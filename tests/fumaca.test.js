@@ -41,11 +41,12 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
   describe(`com login, no ${nome}`, () => {
     const abrir = (teste, rota = "") => comPagina({ docs, largura, altura, rota }, teste);
 
-    it("começa no Início (por enquanto, a Visão geral), com o ano de hoje marcado", () =>
+    it("começa no Início, com o mês de hoje e o Registrar gasto", () =>
       abrir(async ({ page }) => {
         assert.deepEqual(await telasVisiveis(page), ["inicio"]);
-        const anos = await page.$$eval("#yr button", (b) => b.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
-        assert.deepEqual(anos, ["2026*", "2027"]);
+        assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");
+        assert.match(await page.textContent("#iperiodo"), /Dezembro de 2026/);
+        assert.equal(await page.isVisible("#iregistrar"), true);
       }));
 
     it("a tela Ano desenha uma coluna por mês de 2026 e os 6 próximos meses comprometidos", () =>
@@ -57,9 +58,9 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
 
     it("em 2027 avisa que ainda não há números", () =>
       abrir(async ({ page }) => {
-        await page.click('#yr button[data-y="2027"]');
-        assert.match(await page.textContent("#gt"), /Sem números de 2027/);
-      }));
+        await page.click('#aanos button[data-y="2027"]');
+        assert.match(await page.textContent("#aperiodo"), /Sem meses fechados em 2027/);
+      }, "#/ano"));
 
     it("clicar num mês do Ano abre a tela Mês", () =>
       abrir(async ({ page }) => {

@@ -56,17 +56,18 @@ for (const largura of LARGURAS_CELULAR) {
 
     it("abre todos os balões do ? dentro da tela", () =>
       abrir(async ({ page }) => {
-        for (const rota of ["#/inicio", "#/mes"]) {
+        for (const rota of ["#/inicio", "#/mes", "#/ano"]) {
           await page.evaluate((r) => (location.hash = r), rota);
-          const total = await page.locator("[data-view]:not([hidden]) details.help").count();
+          const balao = "[data-view]:not([hidden]) :is(details.help, details.ajuda)";
+          const total = await page.locator(balao).count();
           assert.ok(total > 0);
           for (let i = 0; i < total; i++) {
-            const d = page.locator("[data-view]:not([hidden]) details.help").nth(i);
+            const d = page.locator(balao).nth(i);
             await d.locator("summary").scrollIntoViewIfNeeded();
             await d.locator("summary").click();
             // O balão é posicionado um instante depois de abrir; espera ficar pronto e confere.
-            await d.locator(".hp.pronto").waitFor({ timeout: 2000 });
-            const c = await d.locator(".hp").boundingBox();
+            await d.locator(":is(.hp, .ajuda__balao).pronto").waitFor({ timeout: 2000 });
+            const c = await d.locator(".hp, .ajuda__balao").boundingBox();
             assert.ok(c.x >= 0 && c.x + c.width <= largura, `balão ${i} de ${rota} fora da tela: ${JSON.stringify(c)}`);
             await page.keyboard.press("Escape"); // quem lê fecha um balão antes de abrir o próximo
           }
@@ -76,7 +77,7 @@ for (const largura of LARGURAS_CELULAR) {
     it("alvos de toque do ? e do menu têm pelo menos 44px", () =>
       abrir(async ({ page }) => {
         const medir = async (sel) => (await page.locator(sel).first().boundingBox());
-        const q = await medir("[data-view]:not([hidden]) details.help summary");
+        const q = await medir("[data-view]:not([hidden]) :is(details.help, details.ajuda) summary");
         assert.ok(q.width >= 44 && q.height >= 44, `? com ${q.width}x${q.height}`);
         for (const a of await page.locator(".navegacao--barra a").all()) {
           assert.ok((await a.boundingBox()).height >= 44, "link do menu baixo demais");
@@ -130,17 +131,17 @@ describe("valores negativos", () => {
 });
 
 describe("títulos honestos", () => {
-  it("a Visão geral diz o período somado e que o último mês está incompleto", () =>
-    comPagina({ docs }, async ({ page }) => {
-      assert.equal((await page.textContent("#gt")).trim(), "Março a dezembro de 2026");
-      assert.match(await page.textContent("#gaviso"), /Dezembro incompleto/);
-      assert.match(await page.textContent("#gresultado"), /Sobraram/);
+  it("o Ano diz o período somado e que o último mês está em andamento", () =>
+    comPagina({ docs, rota: "#/ano" }, async ({ page }) => {
+      const periodo = await page.textContent("#aperiodo");
+      assert.match(periodo, /^Março a dezembro de 2026/);
+      assert.match(periodo, /dezembro em andamento/);
     }));
 
   it("dá para saber quando faltam meses no meio do período", () => {
     const { mesesSemMarco } = require("./dados");
-    return comPagina({ docs: mesesSemMarco(["meses/2026-05"]), largura: 1280 }, async ({ page }) => {
-      assert.match(await page.textContent("#gaviso"), /sem números de maio/i);
+    return comPagina({ docs: mesesSemMarco(["meses/2026-05"]), largura: 1280, rota: "#/ano" }, async ({ page }) => {
+      assert.match(await page.textContent("#aperiodo"), /sem números de maio/i);
     });
   });
 });

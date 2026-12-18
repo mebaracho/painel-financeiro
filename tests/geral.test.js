@@ -1,8 +1,8 @@
-// O resumo do ano no Início e a tela Ano (resultado de cada mês, entradas e saídas, já comprometido, renda prevista).
+// A tela Início (o mês de hoje, combinados, pendências e o panorama do ano) e a tela Ano (resultado de cada mês, entradas e saídas, já comprometido, renda prevista).
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
-const { docs, comRendaPrevista, comMesNegativo } = require("./dados");
+const { docs, comRendaPrevista, comMesNegativo, comLancamentos } = require("./dados");
 
 let servidor, url, navegador;
 before(async () => {
@@ -24,40 +24,88 @@ async function comPagina(opcoes, teste) {
   }
 }
 const texto = (page, sel) => page.textContent(sel).then((t) => t.replace(/\s+/g, " ").trim());
+// O texto como aparece na tela (sem o que está escondido, como o balão de ajuda fechado).
+const visivel = (page, sel) => page.innerText(sel).then((t) => t.replace(/\s+/g, " ").trim());
 
-describe("resumo no topo", () => {
-  it("o título é o período, o resultado vem em destaque e há avisos e números de apoio", () =>
+describe("tela Início", () => {
+  it("diz o mês de hoje e até que dia os números vão", () =>
     comPagina({ docs }, async ({ page }) => {
-      assert.equal(await texto(page, "#gt"), "Março a dezembro de 2026");
-      assert.match(await texto(page, "#gresultado"), /Sobraram R\$\s?7\.150/);
-      assert.match(await texto(page, "#gaviso"), /Dezembro incompleto/);
-      const apoio = await texto(page, "#gapoio");
-      assert.match(apoio, /Entrou\s*R\$\s?30\.000/);
-      assert.match(apoio, /Saiu\s*R\$\s?22\.850/);
-      assert.match(apoio, /Comprometido nos próximos 6 meses/);
+      assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");
+      assert.equal(await visivel(page, "#iperiodo"), "Dezembro de 2026 · até hoje, dia 11");
     }));
 
-  it("o resultado é o maior texto da tela depois do título", () =>
+  it("como está o mês: a Pepita, o Resultado e o Livre para gastar, os dois como previstos", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const mes = await visivel(page, "#imes");
+      assert.match(mes, /Você está no azul em dezembro, mas o cartão Santander passou do combinado/);
+      assert.match(mes, /Resultado do mês até hoje R\$\s?490,00/);
+      assert.match(mes, /Livre para gastar R\$\s?440,00/);
+      assert.equal(await page.locator("#imes .fala img[src*='surpresa']").count(), 1, "a Pepita fica surpresa");
+      assert.equal(await page.locator("#imes .valor--previsto").count(), 2);
+      assert.match(await visivel(page, "#imes .nota-previsto"), /em andamento/);
+    }));
+
+  it("o ? do Livre para gastar mostra a conta com os números", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const ajudas = page.locator("#imes details.ajuda");
+      await ajudas.last().locator("summary").click();
+      assert.match(await visivel(page, "#imes details.ajuda[open]"), /R\$/);
+    }));
+
+  it("o resultado do mês é o maior número da tela", () =>
     comPagina({ docs, largura: 390 }, async ({ page }) => {
       const tam = (sel) => page.$eval(sel, (e) => parseFloat(getComputedStyle(e).fontSize));
-      assert.ok((await tam("#gresultado .big")) >= 44, "número do resultado pequeno demais");
+      assert.ok((await tam("#imes .destaque__valor")) >= 32, "número do resultado pequeno demais");
     }));
 
-  it("avisa quando faltam meses no meio do período", () =>
-    comPagina({ docs: Object.fromEntries(Object.entries(docs).filter(([k]) => k !== "meses/2026-05")) }, async ({ page }) => {
-      assert.match(await texto(page, "#gaviso"), /Sem números de maio/);
+  it("mês sem números: a Pepita fica neutra, nada vira zero e o link leva a Fechar o mês", () =>
+    comPagina({ docs: Object.fromEntries(Object.entries(docs).filter(([k]) => k !== "meses/2026-12")) }, async ({ page }) => {
+      const mes = await visivel(page, "#imes");
+      assert.match(mes, /Ainda não há números de dezembro/);
+      assert.doesNotMatch(mes, /R\$\s?0,00/);
+      assert.equal(await page.locator("#imes .valor--sem-dados").count(), 2);
+      assert.equal(await page.locator('#imes a[href="#fechar"]').count(), 1);
     }));
 
-  it("resultado negativo diz 'Faltaram'", () =>
-    comPagina({ docs: { ...docs, "meses/2026-03": { ...docs["meses/2026-03"], santander: 90000 } } }, async ({ page }) => {
-      assert.match(await texto(page, "#gresultado"), /Faltaram/);
+  it("combinados mais apertados: o mais estourado vem primeiro", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const nomes = await page.$$eval("#icomb .medidor__nome", (e) => e.map((x) => x.textContent.trim()));
+      assert.deepEqual(nomes.slice(0, 3), ["Cartão Santander", "Cartão Inter", "Necessidades"]);
+      assert.match(await visivel(page, "#icomb"), /Passou do combinado/);
+      assert.equal(await page.locator('#icomb a[href="#dinheiro"]').count(), 1);
     }));
 
-  it("em um ano sem números esconde o resumo e explica", () =>
+  it("pendências: o grave aparece inteiro e o resto fica em 'Mais N avisos'", () =>
     comPagina({ docs }, async ({ page }) => {
-      await page.click('#yr button[data-y="2027"]');
-      assert.match(await texto(page, "#gt"), /Sem números de 2027/);
-      assert.equal(await page.isVisible("#ghero"), false);
+      const pend = await visivel(page, "#ipend");
+      assert.match(pend, /Tem 1 coisa grave para resolver/);
+      assert.match(pend, /Grave: Conta Santander no cheque especial/);
+      assert.match(pend, /Mais 5 avisos/);
+      assert.equal(await page.locator("#ipend details.avisos-mais[open]").count(), 0);
+    }));
+
+  it("panorama do ano: os totais, uma coluna dupla por mês e o mês de hoje marcado", () =>
+    comPagina({ docs }, async ({ page }) => {
+      const pano = await visivel(page, "#ipano");
+      assert.match(pano, /Entrou R\$\s?30\.000,00/);
+      assert.match(pano, /Saiu R\$\s?22\.850,00/);
+      assert.match(pano, /Sobrou R\$\s?7\.150,00/);
+      assert.match(pano, /Na reserva sem extrato/);
+      assert.equal(await page.locator("#ipano .pares__mes").count(), 10); // março a dezembro
+      assert.equal(await page.getAttribute("#ipano .pares__mes[aria-current]", "data-k"), "2026-12");
+    }));
+
+  it("resultado negativo do ano diz 'Faltou'", () =>
+    comPagina({ docs: { ...docs, "meses/2026-03": { ...docs["meses/2026-03"], santander: 90000 } } }, async ({ page }) => {
+      assert.match(await visivel(page, "#ipano"), /Faltou/);
+    }));
+
+  it("Registrar gasto abre o formulário de lançamentos (por enquanto, na tela Atualizar dados)", () =>
+    comPagina({ docs }, async ({ page }) => {
+      await page.click("#iregistrar");
+      await page.waitForFunction(() => document.querySelector('[data-view="atualizar"]').offsetParent);
+      assert.equal(await page.evaluate(() => location.hash), "#/atualizar");
+      assert.equal(await page.isVisible("#addf"), true);
     }));
 
   it("leva até a tela Ano", () =>
@@ -229,10 +277,11 @@ describe("tela Ano: já comprometido", () => {
 });
 
 describe("renda prevista (N2): o que não tem comprovante aparece como previsto", () => {
-  it("o resumo avisa quanto da renda do ano é prevista", () =>
+  it("o panorama do Início marca as entradas como previstas e diz por quê", () =>
     comPagina({ docs: comRendaPrevista() }, async ({ page }) => {
-      assert.match(await texto(page, "#gaviso"), /Inclui R\$\s?2\.900 de renda prevista/);
-      assert.match(await texto(page, "#gapoio"), /R\$\s?2\.900 previstos/);
+      assert.equal(await page.locator("#ipano .numeros .valor--previsto").count() >= 1, true);
+      assert.match(await visivel(page, "#ipano .nota-previsto"), /junho usa a renda base/);
+      assert.equal(await page.locator('#ipano .pares__mes[data-k="2026-06"] .pares__barra--previsto').count(), 1);
     }));
 
   it("as entradas do Ano têm um trecho listrado e a nota de previsto", () =>
@@ -256,7 +305,6 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
 
   it("sem nada previsto, não aparece aviso de renda prevista", () =>
     noAno({ docs }, async ({ page }) => {
-      assert.doesNotMatch(await texto(page, "#gaviso"), /renda prevista/);
       assert.equal(await page.locator("#afluxo .listrado-previsto").count(), 0);
     }));
 });
