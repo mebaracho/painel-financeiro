@@ -153,13 +153,11 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
     }));
 });
 
-describe("lançamentos com nomes visíveis", () => {
-  it("cada campo tem rótulo e o botão de apagar diz qual lançamento", () =>
+describe("lançamentos", () => {
+  it("saíram do Atualizar dados: o gasto é registrado pelo painel Registrar gasto", () =>
     comPagina({ docs: comLancamentos(), rota: "#/atualizar" }, async ({ page }) => {
-      for (const nome of ["Data", "Descrição", "Categoria", "Meio", "Valor (R$)"]) {
-        assert.equal(await page.locator("#addf label", { hasText: nome }).first().isVisible(), true, `falta o rótulo "${nome}"`);
-      }
-      assert.equal(await page.getByRole("button", { name: "Apagar lançamento Mercado" }).count(), 1);
+      assert.equal(await page.locator("#addf").count(), 0);
+      assert.equal(await page.locator("#v-atualizar h2", { hasText: "Lançamentos do mês" }).count(), 0);
     }));
 });
 

@@ -100,12 +100,12 @@ describe("tela Início", () => {
       assert.match(await visivel(page, "#ipano"), /Faltou/);
     }));
 
-  it("Registrar gasto abre o formulário de lançamentos (por enquanto, na tela Atualizar dados)", () =>
+  it("Registrar gasto abre o painel ao lado, sem sair do Início", () =>
     comPagina({ docs }, async ({ page }) => {
       await page.click("#iregistrar");
-      await page.waitForFunction(() => document.querySelector('[data-view="atualizar"]').offsetParent);
-      assert.equal(await page.evaluate(() => location.hash), "#/atualizar");
-      assert.equal(await page.isVisible("#addf"), true);
+      assert.equal(await page.isVisible("#registrar"), true);
+      assert.equal(await page.evaluate(() => location.hash), "#/inicio");
+      assert.equal(await page.getAttribute("#iregistrar", "aria-expanded"), "true");
     }));
 
   it("leva até a tela Ano", () =>
