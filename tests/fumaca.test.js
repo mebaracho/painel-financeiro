@@ -97,16 +97,18 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
   });
 }
 
-describe("cronograma de aportes", () => {
-  it("monta o texto a partir dos aportes que estão no banco", () =>
+describe("aportes (Guardar na reserva)", () => {
+  it("cada mês usa o aporte que vale nele", () =>
     comPagina({ docs: comAportes([{ de: "2000-01", valor: 11 }, { de: "2027-03", valor: 22 }]), rota: "#/mes" }, async ({ page }) => {
-      assert.equal(await page.$eval("#aportes", (e) => e.hidden), false);
-      assert.match(await page.textContent("#aportes"), /início R\$\s?11.*a partir de mar\/27 R\$\s?22/);
+      assert.match(await page.textContent("#metlist"), /Guardar na reserva.*R\$\s?11,00/s);
+      for (let i = 0; i < 3; i++) await page.click("#next");
+      assert.equal(await page.textContent("#mlabel"), "Março de 2027");
+      assert.match(await page.textContent("#metlist"), /Guardar na reserva.*R\$\s?22,00/s);
     }));
 
-  it("some quando não há aportes", () =>
+  it("sem aportes, Guardar na reserva não aparece", () =>
     comPagina({ docs: comAportes([]), rota: "#/mes" }, async ({ page }) => {
-      assert.equal(await page.$eval("#aportes", (e) => e.hidden), true);
+      assert.doesNotMatch(await page.textContent("#metlist"), /Guardar na reserva/);
     }));
 });
 
@@ -142,6 +144,16 @@ describe("importação de backup", () => {
       await page.waitForFunction(() => /Nada foi importado/.test(document.getElementById("bmsg").textContent));
       assert.match(await page.textContent("#bmsg"), /Salário.*deveria ser um número/);
       assert.deepEqual(gravados, [], "não pode gravar nem os registros bons");
+    }));
+
+  it("recusa combinados com formato errado", () =>
+    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+      const ruim = backupInventado(["config/metas"]);
+      ruim.docs["config/metas"] = { ...ruim.docs["config/metas"], combinados: { "cartao:Inter": [{ de: "2027-01", valor: "muito" }] } };
+      await page.setInputFiles("#bimp", arquivoTemporario(ruim));
+      await page.waitForFunction(() => /Nada foi importado/.test(document.getElementById("bmsg").textContent));
+      assert.match(await page.textContent("#bmsg"), /combinados/);
+      assert.deepEqual(gravados, []);
     }));
 
   it("recusa aportes com formato errado", () =>

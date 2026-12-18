@@ -209,8 +209,11 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .mes__pendente{display:grid;gap:var(--espaco-2);padding:var(--espaco-3) var(--espaco-4);border-radius:var(--raio-bloco);background:var(--superficie-2)}
 .mes__pendente[hidden]{display:none}
 .mes__pendente .botao{justify-self:start}
-.mes__editar{display:grid;gap:var(--espaco-3)}
-.mes__editar form{display:grid;gap:var(--espaco-3)}
+.mes__comb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--espaco-2);align-items:start}
+.mes__comb-form{display:grid;gap:var(--espaco-3);padding:var(--espaco-4);border-radius:var(--raio-bloco);background:var(--superficie-2)}
+.mes__novo{justify-self:start;margin-top:var(--espaco-4)}
+.linha-detalhe__corpo .link-botao{margin-top:var(--espaco-2)}
+.linha-detalhe__corpo .mes__comb-form{margin-top:var(--espaco-3)}
 /* Lançamentos: os 5 mais novos à vista, o resto ao abrir */
 .mes__mais>summary{justify-content:center;width:100%}
 .mes__mais[open]>summary{display:none}
