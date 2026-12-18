@@ -661,7 +661,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 
 /* ===================================================================
    BARRA DE DESFAZER
-   Aparece logo depois de apagar, importar ou salvar. Diz o que aconteceu
+   Aparece logo depois de apagar, importar ou salvar. Usa o preenchimento rosa,
+   como avisos e selos (fundo 200, borda 500, texto 800). Diz o que aconteceu
    (título e detalhe), tem o botão "Desfazer" e o "x" para fechar.
    A linha rosa embaixo mostra o tempo até a barra sumir (--duracao); ela
    para quando o mouse ou o teclado estão na barra.
@@ -669,22 +670,22 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
    desfazer--flutuante: presa embaixo da tela (bom no celular).
    desfazer--parado: a linha do tempo fica parada em --resta (0 a 1).
    =================================================================== */
-.desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-3); overflow: hidden; border-radius: var(--raio-bloco); background: var(--superficie-inversa); color: var(--texto-inverso); box-shadow: var(--sombra-flutuante); }
-.desfazer__icone { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--raio-pilula); background: var(--fill-verde); color: var(--fill-verde-texto); }
-.desfazer__icone svg { width: 20px; height: 20px; }
-.desfazer__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); overflow: hidden; border: var(--borda-largura) solid var(--fill-rosa-borda); border-radius: var(--raio-bloco); background: var(--fill-rosa); color: var(--fill-rosa-texto); box-shadow: var(--sombra-flutuante); }
+.desfazer__icone { flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
+.desfazer__icone svg { width: 24px; height: 24px; }
+.desfazer__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--espaco-fio); }
 .desfazer__titulo { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-forte); }
-.desfazer__detalhe { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-inverso-suave); overflow-wrap: anywhere; }
+.desfazer__detalhe { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); overflow-wrap: anywhere; }
 .desfazer__acao { flex: none; margin-left: var(--espaco-2); }
-.desfazer__fechar { flex: none; --b-fundo: transparent; --b-borda: transparent; --b-texto: var(--texto-inverso); --b-hover: var(--superficie-inversa-hover); }
-.desfazer .botao:focus-visible { outline-color: var(--foco-inverso); }
-.desfazer__tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--superficie-inversa-destaque); transform-origin: left center; animation: desfazer-tempo var(--duracao) linear forwards; }
+/* O "x" usa a cor do próprio preenchimento, como os botões dentro do aviso. */
+.desfazer__fechar { flex: none; --b-fundo: transparent; --b-borda: transparent; --b-texto: var(--fill-rosa-texto); --b-hover: var(--fill-rosa-hover); }
+.desfazer__tempo { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--fill-rosa-borda); transform-origin: left center; animation: desfazer-tempo var(--duracao) linear forwards; }
 .desfazer:hover .desfazer__tempo, .desfazer:focus-within .desfazer__tempo { animation-play-state: paused; }
 .desfazer--parado .desfazer__tempo { animation: none; transform: scaleX(var(--resta, 1)); }
 @keyframes desfazer-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 /* No celular: ícone, texto e "x" em cima; o botão "Desfazer" embaixo do texto. */
 @media (max-width: 600px) {
-  .desfazer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--espaco-2) var(--espaco-3); align-items: start; padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-3); }
+  .desfazer { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--espaco-2) var(--espaco-3); align-items: start; padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-4); }
   .desfazer__icone { grid-column: 1; grid-row: 1; }
   .desfazer__texto { grid-column: 2; grid-row: 1; align-self: center; }
   .desfazer__fechar { grid-column: 3; grid-row: 1; }
