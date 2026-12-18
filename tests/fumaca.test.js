@@ -48,11 +48,12 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
         assert.deepEqual(anos, ["2026*", "2027"]);
       }));
 
-    it("desenha uma barra por mês de 2026 e os 6 próximos meses comprometidos", () =>
+    it("a tela Ano desenha uma coluna por mês de 2026 e os 6 próximos meses comprometidos", () =>
       abrir(async ({ page }) => {
-        assert.equal(await page.$$eval("#hist .hc", (b) => b.length), 10); // março a dezembro
-        assert.equal(await page.$$eval("#next2 details.mc", (b) => b.length), 6);
-      }));
+        assert.deepEqual(await telasVisiveis(page), ["ano"]);
+        assert.equal(await page.$$eval("#ares .coluna", (b) => b.length), 10); // março a dezembro
+        assert.equal(await page.$$eval("#acomp details.linha-detalhe", (b) => b.length), 6);
+      }, "#/ano"));
 
     it("em 2027 avisa que ainda não há números", () =>
       abrir(async ({ page }) => {
@@ -60,13 +61,13 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
         assert.match(await page.textContent("#gt"), /Sem números de 2027/);
       }));
 
-    it("clicar num mês do histórico abre a tela Mês", () =>
+    it("clicar num mês do Ano abre a tela Mês", () =>
       abrir(async ({ page }) => {
-        await page.click("#hist .hc >> nth=1");
+        await page.click("#ares .coluna >> nth=1");
         await page.waitForFunction(() => document.querySelector('[data-view="mes"]').offsetParent);
         assert.deepEqual(await telasVisiveis(page), ["mes"]);
         assert.equal(await page.evaluate(() => location.hash), "#/mes");
-      }));
+      }, "#/ano"));
 
     it("não deixa voltar antes de março de 2026", () =>
       abrir(async ({ page }) => {

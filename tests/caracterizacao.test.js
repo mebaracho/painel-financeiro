@@ -9,7 +9,7 @@ const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
 const { comLancamentos } = require("./dados");
 
 const ARQUIVO = path.join(__dirname, "golden", "mes.json");
-const BLOCOS = ["title", "subt", "mstat", "flow", "banklist", "metlist", "mpend", "cajuh", "cajulist", "grplist", "alerts", "malerts", "mnotes", "mobs", "aportes", "ptb", "ftb", "ltb", "ffields", "mfields", "next2", "gt", "gaviso", "gresultado", "gapoio", "gflowbars", "gbanks", "hist"];
+const BLOCOS = ["title", "subt", "mstat", "flow", "banklist", "metlist", "mpend", "cajuh", "cajulist", "grplist", "alerts", "malerts", "mnotes", "mobs", "aportes", "ltb", "ffields", "mfields", "gt", "gaviso", "gresultado", "gapoio", "aperiodo", "aanos", "ares", "afluxo", "acomp"];
 // De dezembro de 2026 (mês atual nos testes): quantos passos para trás (-) ou para frente (+).
 const CENARIOS = { "maio-fechado": -7, "dezembro-previsto": 0, "janeiro-aberto": 1, "fevereiro-sem-dados": 2, "marco-primeiro": -9 };
 

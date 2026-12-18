@@ -100,6 +100,9 @@
   const today = new Date();
   const curKey = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
   const MIN = "2026-03";
+  // Quantos meses vão de a até b ("2026-07" até "2027-06" = 11).
+  const mesesEntre = (a, b) =>
+    (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
   const addM = (k, d) => {
     let [y, m] = k.split("-").map(Number);
     m += d;
@@ -256,75 +259,41 @@
     return { ks, A, saiu, sobra: A.e - saiu, temInter, temBB, buracos, incompletos };
   }
 
-  function renderAnos() {
+  /* Os botões de ano: no Início (filtro antigo) e no Ano (alternador do design system). */
+  const botoesDosAnos = (classe) => {
     const Y = String(S.year);
-    $("yr").innerHTML = (S.years || [])
+    return (S.years || [])
       .map(
         (y) =>
-          `<button type="button" data-y="${esc(y)}" aria-pressed="${y === Y}">${esc(y)}</button>`,
+          `<button type="button"${classe ? ` class="${classe}"` : ""} data-y="${esc(y)}" aria-pressed="${y === Y}">${esc(y)}</button>`,
       )
       .join("");
-  }
+  };
 
-  /* "O que já está comprometido": uma linha por mês, detalhes só ao abrir. Devolve o total dos 6 meses. */
-  function renderComprometido() {
-    if (!S.compFn) {
-      $("next2").innerHTML = "";
-      return null;
-    }
-    const renda = RF.salario + RF.bolsa;
-    const linhas = [1, 2, 3, 4, 5, 6].map((d) => {
+  /* O que já está comprometido em cada um dos próximos 6 meses, a partir do mês de hoje. */
+  const proximosMeses = () =>
+    [1, 2, 3, 4, 5, 6].map((d) => {
       const mk = addM(curKey, d),
-        itens = S.compFn(mk),
-        soma = itens.reduce((t, x) => t + x.v, 0);
-      return { mk, itens, soma, sobra: renda - soma };
+        itens = S.compFn(mk);
+      return { mk, itens, soma: itens.reduce((t, x) => t + x.v, 0) };
     });
-    const cabeca =
-      renda > 0
-        ? `<p class="note">Renda base prevista: salário + bolsa = <b>${esc(brl(renda))}</b>. É uma previsão, não um comprovante.</p>`
-        : `<p class="note">Defina a renda base (salário e bolsa) para ver quanto sobra em cada mês.</p>`;
-    $("next2").innerHTML =
-      cabeca +
-      linhas
-        .map((l) => {
-          const estoura = renda > 0 && l.soma > renda,
-            pct = renda > 0 ? Math.min(l.soma / renda, 1) * 100 : 0;
-          const cor = estoura ? "var(--p)" : "var(--b)";
-          const detalhe = l.itens.length
-            ? l.itens
-                .map(
-                  (x) =>
-                    `<li><span>${esc(x.t)}${x.src === "var" ? " (estimado)" : ""}</span><span class="num">${esc(brl(x.v))}</span></li>`,
-                )
-                .join("")
-            : `<li><span>Nada marcado ainda</span></li>`;
-          const barra =
-            renda > 0
-              ? `<span class="mb" role="img" aria-label="${Math.round((l.soma / renda) * 100)}% da renda base"><i style="width:${pct}%;--c:${cor};--cl:${linha(cor)}"></i></span>`
-              : `<span class="mb"></span>`;
-          const sobra =
-            renda > 0
-              ? `Sobra prevista <b class="num ${l.sobra < 0 ? "neg" : ""}">${esc(brl(l.sobra))}</b>`
-              : `Sobra prevista <b>—</b>`;
-          return `<details class="mc"><summary><span class="mn">${esc(cap(lab(l.mk)))}</span><span class="mt num">${esc(brl(l.soma))}</span>${barra}<span class="ms">${sobra}</span></summary><ul class="mi">${detalhe}</ul></details>`;
-        })
-        .join("");
-    return linhas.reduce((t, l) => t + l.soma, 0);
-  }
 
-  /* Bloco do topo: período, resultado em destaque, avisos e números de apoio. */
-  function renderResumo(r, Y, comprometido) {
-    const { ks, A, saiu, sobra, buracos, incompletos } = r;
+  /* O período do ano, igual no Início e no Ano: "2026", "Março de 2026" ou "Março a dezembro de 2026". */
+  function periodoDoAno({ ks, buracos, incompletos }, Y) {
     const anoInteiro =
       ks[0] === Y + "-01" &&
       ks[ks.length - 1] === Y + "-12" &&
       !buracos.length &&
       !incompletos.length;
-    $("gt").textContent = anoInteiro
-      ? Y
-      : ks.length === 1
-        ? `${cap(nomeDoMes(ks[0]))} de ${Y}`
-        : `${cap(nomeDoMes(ks[0]))} a ${nomeDoMes(ks[ks.length - 1])} de ${Y}`;
+    if (anoInteiro) return Y;
+    if (ks.length === 1) return `${cap(nomeDoMes(ks[0]))} de ${Y}`;
+    return `${cap(nomeDoMes(ks[0]))} a ${nomeDoMes(ks[ks.length - 1])} de ${Y}`;
+  }
+
+  /* Bloco do topo: período, resultado em destaque, avisos e números de apoio. */
+  function renderResumo(r, Y, comprometido) {
+    const { A, saiu, sobra, buracos, incompletos } = r;
+    $("gt").textContent = periodoDoAno(r, Y);
     const avisos = [];
     if (buracos.length) avisos.push(["y", "Sem números de " + listar(buracos)]);
     if (incompletos.length)
@@ -364,107 +333,10 @@
       (pv.length ? ` ${pv.join("; ")}: o resultado ainda pode mudar.` : "");
   }
 
-  /* Entrou x Saiu do ano. A diferença é desenhada: trecho verde "sobrou" ou rosa listrado "faltou". */
-  function renderFluxo(r) {
-    const { A, saiu, sobra, temInter, temBB } = r;
-    const tt = Math.max(A.e, saiu, 1),
-      larg = (v) => ((v / tt) * 100).toFixed(2) + "%";
-    const segs = [
-      ["Santander · cartão", A.sc, "var(--bs)"],
-      ["Santander · conta", A.so, "var(--bs)", 1],
-      ["Inter · cartão", A.ic, "var(--bi)"],
-      ["Inter · conta", A.io, "var(--bi)", 1],
-      ["Inter · conta e cartão (sem extrato)", A.ix, "var(--bi)"],
-      ["BB · cartão", A.bc, "var(--bb)"],
-      ["BB · conta", A.bo, "var(--bb)", 1],
-      ["BB · conta e cartão", A.bx, "var(--bb)"],
-    ].filter((x) => x[1] > 0);
-    const confirmado = A.e - A.ep;
-    const entrou =
-      `<i class="kc" style="--bc:var(--ink);width:${larg(confirmado)}"></i>` +
-      (A.ep > 0
-        ? `<i class="ka prev" title="Renda prevista, sem comprovante: ${esc(brl(A.ep))}" style="--bc:var(--ink);width:${larg(A.ep)}"></i>`
-        : "") +
-      (sobra < 0
-        ? `<i class="dif bad" title="Faltou ${esc(brl(-sobra))}" style="width:${larg(-sobra)}"></i>`
-        : "");
-    const saiuHtml =
-      segs
-        .map(
-          (x) =>
-            `<i class="${x[3] ? "ka" : "kc"}" title="${esc(x[0])}: ${esc(brl(x[1]))}" style="--bc:${x[2]};width:${larg(x[1])}"></i>`,
-        )
-        .join("") +
-      (sobra > 0
-        ? `<i class="dif ok" title="Sobrou ${esc(brl(sobra))}" style="width:${larg(sobra)}"></i>`
-        : "");
-    const pctSobra = A.e > 0 ? Math.round((Math.abs(sobra) / A.e) * 100) : 0;
-    const legendaDif =
-      sobra > 0
-        ? `<p class="difnote"><span class="dot dif ok"></span><b>Sobrou ${esc(brl(sobra))}</b> (${pctSobra}% do que entrou)</p>`
-        : sobra < 0
-          ? `<p class="difnote"><span class="dot dif bad"></span><b>Faltou ${esc(brl(-sobra))}</b> (${pctSobra}% do que entrou)</p>`
-          : "";
-    $("gflowbars").innerHTML =
-      `<div class="fl"><span>Entrou</span><div class="tr" role="img" aria-label="Entrou ${esc(brl(A.e))}${A.ep > 0 ? `, dos quais ${esc(brl(A.ep))} são previsão` : ""}">${entrou}</div><span class="num">${esc(brl(A.e))}</span></div>` +
-      `<div class="fl"><span>Saiu</span><div class="tr" role="img" aria-label="Saiu ${esc(brl(saiu))}">${saiuHtml}</div><span class="num">${esc(brl(saiu))}</span></div>` +
-      legendaDif +
-      (A.res > 0
-        ? `<p class="note" style="margin:0">Além disso, ${esc(brl(A.res))} foram tirados da reserva.</p>`
-        : "") +
-      (A.apl > 0
-        ? `<p class="note" style="margin:0">Além disso, ${esc(brl(A.apl))} foram guardados na reserva.</p>`
-        : "");
-    const linhaBanco = (l, v, d) =>
-      `<div class="row"><span class="lb ${/^Cart/.test(l) ? "kc" : /^Conta/.test(l) ? "ka" : ""}">${esc(l)}</span><span class="num" style="font-weight:600">${v === null ? '<span class="na">sem extrato</span>' : esc(brl(v))}</span>${d ? `<div class="vl"><span>${esc(d)}</span></div>` : ""}</div>`;
-    const partes = (a) =>
-      a
-        .filter((x) => x[1] > 0)
-        .map((x) => x[0] + " " + brl(x[1]))
-        .join(" · ");
-    const sem = (l) => (A.ix > 0 ? linhaBanco(l, A.ix) : "");
-    $("gbanks").innerHTML = [
-      [
-        "Santander",
-        "var(--bs)",
-        linhaBanco("Cartão · faturas", A.sc) +
-          linhaBanco(
-            "Conta · saiu",
-            A.so,
-            partes([
-              ["Casa", A.casa],
-              ["Pix e débito", A.pix],
-              ["Juros", A.juros],
-              ["Outros", A.outros],
-            ]),
-          ),
-      ],
-      [
-        "Inter",
-        "var(--bi)",
-        linhaBanco("Cartão · faturas", temInter ? A.ic : null) +
-          linhaBanco("Conta · saiu", temInter ? A.io : null) +
-          sem("Conta e cartão · sem extrato separado"),
-      ],
-      [
-        "Banco do Brasil",
-        "var(--bb)",
-        linhaBanco("Cartão · faturas", temBB ? A.bc : null) +
-          linhaBanco("Conta · saiu", temBB ? A.bo : null) +
-          (A.bx > 0 ? linhaBanco("Conta e cartão · sem extrato separado", A.bx) : ""),
-      ],
-    ]
-      .map(
-        (x) =>
-          `<div class="bk" style="--bc:${x[1]}"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><span class="dot kc"></span>${esc(x[0])}</h3>${x[2]}</div>`,
-      )
-      .join("");
-  }
-
   function renderGeral() {
     const Y = String(S.year);
-    renderAnos();
-    const comprometido = renderComprometido();
+    $("yr").innerHTML = botoesDosAnos("");
+    const comprometido = S.compFn ? proximosMeses().reduce((t, l) => t + l.soma, 0) : null;
     const r = resumoDoAno(Y);
     if (!r.ks.length) {
       $("gt").textContent = "Sem números de " + Y + " ainda";
@@ -472,18 +344,12 @@
       $("ghero").hidden = true;
       $("gs").textContent =
         "Quando o primeiro mês de " + Y + " fechar, o resultado do ano aparece aqui.";
-      $("gflowbars").innerHTML = `<p class="note">Sem números fechados em ${esc(Y)}.</p>`;
-      $("gbanks").innerHTML = "";
       return;
     }
     renderResumo(r, Y, comprometido);
-    renderFluxo(r);
   }
 
-  /* ---- Gráfico "Resultado de cada mês" ----
-   Cada mês é um botão com 3 peças: o nome (.mes), a barra (.area > i) e o valor (.val).
-   --a e --s dizem onde a barra começa e quanto ela mede, de 0 a 1 ao longo do eixo dos valores.
-   Em espaço largo as barras ficam em pé, com escala; em espaço estreito viram uma lista horizontal (veja o CSS). */
+  /* As marcas da escala de um gráfico: números redondos (1, 2 ou 5 vezes 10, 100…), sempre com o zero. */
   function marcasDaEscala(minimo, maximo) {
     const bruto = Math.max(maximo - minimo, 1) / 5,
       pot = 10 ** Math.floor(Math.log10(bruto)),
@@ -494,51 +360,243 @@
       marcas.push(Math.round(v));
     return marcas.includes(0) ? marcas : [...marcas, 0].sort((x, y) => x - y);
   }
-  function renderGrafico(k) {
-    $("htitle").textContent = "Resultado de cada mês de " + S.year;
-    const ks = Object.keys(S.meses)
-      .filter((x) => x >= MIN && x.slice(0, 4) === String(S.year) && !S.meses[x].aberto)
-      .sort();
-    if (!ks.length) {
-      $("hist").innerHTML = "";
-      $("hnote").textContent = "Nenhum mês fechado em " + S.year + " ainda.";
+
+  /* ================= Tela Ano ================= */
+  const BANCO = {
+    Santander: ["santander", "Santander"],
+    Inter: ["inter", "Inter"],
+    BB: ["bb", "Banco do Brasil"],
+  };
+  const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+  const fala = (expressao, frase) =>
+    `<div class="fala"><img class="fala__pepita" src="pepita/${expressao}.svg" alt="" width="96" height="96"><p class="fala__balao">${esc(frase)}</p></div>`;
+  const semDados = (titulo, texto) =>
+    `<div class="vazio"><p class="vazio__titulo">${esc(titulo)}</p><p class="vazio__texto">${esc(texto)}</p></div>`;
+
+  function anoTopo(r, Y) {
+    $("aanos").innerHTML = botoesDosAnos("alternador__opcao");
+    if (!r.ks.length) {
+      $("aperiodo").textContent = "Sem meses fechados em " + Y + " ainda";
       return;
     }
-    const dados = ks.map((x) => {
+    const partes = [periodoDoAno(r, Y)];
+    if (r.incompletos.length) partes.push(listar(r.incompletos.map(nomeDoMes)) + " em andamento");
+    if (r.buracos.length) partes.push("sem números de " + listar(r.buracos));
+    $("aperiodo").textContent = partes.join(" · ");
+  }
+
+  /* A frase da Pepita sobre o ano, e a cara dela: feliz, surpresa (algum mês no vermelho), triste (o ano no vermelho). */
+  function fraseDoAno(dados, sobra) {
+    if (!dados.length) return ["neutra", "Ainda não há meses fechados neste ano."];
+    const neg = dados.filter((d) => d.v < 0),
+      total = dados.length,
+      nomes = (l) => cap(listar(l.map((d) => nomeDoMes(d.x))));
+    const melhor = dados.reduce((a, d) => (d.v > a.v ? d : a));
+    const melhorMes =
+      total > 1 && melhor.v > 0 ? ` ${cap(nomeDoMes(melhor.x))} foi o melhor mês.` : "";
+    if (total === 1)
+      return neg.length
+        ? ["triste", `${nomes(dados)} fechou no vermelho.`]
+        : ["feliz", `Sobrou dinheiro em ${nomeDoMes(dados[0].x)}.`];
+    if (sobra < 0)
+      return [
+        "triste",
+        `Faltou dinheiro em ${neg.length} de ${total} meses, e no ano saiu mais do que entrou.`,
+      ];
+    if (neg.length)
+      return [
+        "surpresa",
+        `Sobrou dinheiro em ${total - neg.length} de ${total} meses. ${nomes(neg)} ${neg.length > 1 ? "fecharam" : "fechou"} no vermelho.${melhorMes}`,
+      ];
+    return ["feliz", `Sobrou dinheiro em todos os ${total} meses.${melhorMes}`];
+  }
+
+  /* "Resultado de cada mês": uma coluna por mês, do primeiro ao último mês fechado do ano.
+   --v é o tamanho da barra e --zero onde fica a linha do zero, de 0 a 1 na altura do gráfico. */
+  function anoResultado(r, k) {
+    const dados = r.ks.map((x) => {
       const t = tot(S.meses[x]);
-      return {
-        x,
-        v: t.l,
-        prev: !!S.meses[x].previsto || t.ep > 0,
-        renda: t.ep > 0,
-        andamento: !!S.meses[x].previsto,
-      };
+      return { x, v: t.l, renda: t.ep > 0, andamento: !!S.meses[x].previsto };
     });
+    const [expressao, frase] = fraseDoAno(dados, r.sobra);
+    if (!dados.length) {
+      $("ares").innerHTML = fala(expressao, frase);
+      return;
+    }
     const vals = dados.map((d) => d.v),
       lo = Math.min(0, ...vals),
       hi = Math.max(0, ...vals),
       faixa = hi - lo || 1,
-      fr = (v) => (v - lo) / faixa;
-    const colunas = dados
-      .map((d) => {
-        const a = d.v >= 0 ? fr(0) : fr(d.v),
-          s = Math.abs(fr(d.v) - fr(0));
-        const aviso = d.andamento ? " (em andamento)" : d.renda ? " (inclui renda prevista)" : "";
-        return `<button type="button" class="hc ${d.v < 0 ? "n" : "p"}${d.x === k ? " on" : ""}${d.prev ? " pv" : ""}" data-k="${esc(d.x)}" style="--a:${a.toFixed(4)};--s:${s.toFixed(4)}" title="${esc(short(d.x))}: ${esc(brl(d.v))}${aviso}" aria-label="${esc(lab(d.x))}: ${esc(brl(d.v))}${aviso}"><span class="mes">${esc(nomeDoMes(d.x).slice(0, 3))}</span><span class="area"><i></i></span><span class="val num${d.v < 0 ? " neg" : ""}">${esc(brl0(d.v))}${d.prev ? "*" : ""}</span></button>`;
-      })
+      fr = (v) => ((v - lo) / faixa).toFixed(4);
+    const marcas = marcasDaEscala(lo, hi);
+    const escala = marcas
+      .map((m) => `<span class="colunas__marca" style="--y:${fr(m)}">${esc(brl0(m))}</span>`)
       .join("");
-    const grade = marcasDaEscala(lo, hi)
+    const grade = marcas
       .map(
         (m) =>
-          `<span class="tick${m === 0 ? " zero" : ""}" style="--f:${fr(m).toFixed(4)}"><em>${esc(brl0(m))}</em></span>`,
+          `<span class="colunas__linha${m === 0 ? " colunas__linha--zero" : ""}" style="--y:${fr(m)}"></span>`,
       )
       .join("");
-    $("hist").innerHTML =
-      `<div class="plot" style="--zero:${fr(0).toFixed(4)}"><div class="grade" aria-hidden="true">${grade}</div><div class="cols">${colunas}</div></div>`;
-    const bi = vals.indexOf(Math.max(...vals)),
-      wi = vals.indexOf(Math.min(...vals));
-    $("hnote").textContent =
-      `Melhor mês: ${short(ks[bi])} (${brl(vals[bi])}). Pior: ${short(ks[wi])} (${brl(vals[wi])}). ${dados.some((d) => d.prev) ? "* Ainda pode mudar. " : ""}Toque numa barra para abrir o mês.`;
+    const meses = [];
+    for (let m = r.ks[0]; m <= r.ks[r.ks.length - 1]; m = addM(m, 1)) meses.push(m);
+    const colunas = meses
+      .map((x) => {
+        const d = dados.find((y) => y.x === x),
+          atual = x === k ? ' aria-current="true"' : "",
+          mes = `<span class="coluna__mes" aria-hidden="true">${esc(nomeDoMes(x).slice(0, 3))}</span>`;
+        if (!d) {
+          const t = `${cap(lab(x))}: sem extrato`;
+          return `<li><a class="coluna coluna--sem-dados" href="#/mes" data-k="${esc(x)}" aria-label="${esc(t)}" title="${esc(t)}"${atual}><span class="coluna__area" aria-hidden="true"></span><span class="coluna__valor" aria-hidden="true">Sem extrato</span>${mes}</a></li>`;
+        }
+        const previsto = d.andamento || d.renda;
+        const quanto =
+          d.v === 0 ? "empatou" : `${d.v < 0 ? "faltou" : "sobrou"} ${brl(Math.abs(d.v))}`;
+        const porque = d.andamento ? ", em andamento" : d.renda ? ", com renda prevista" : "";
+        const t = `${cap(lab(x))}: ${quanto}${porque}`;
+        return `<li><a class="coluna${d.v < 0 ? " coluna--negativa" : ""}${previsto ? " coluna--previsto" : ""}" href="#/mes" data-k="${esc(x)}" style="--v:${(Math.abs(d.v) / faixa).toFixed(4)}" aria-label="${esc(t)}" title="${esc(t)}"${atual}><span class="coluna__area" aria-hidden="true"><span class="coluna__barra"></span></span><span class="coluna__valor" aria-hidden="true">${esc(brl0(d.v))}${previsto ? "*" : ""}</span>${mes}</a></li>`;
+      })
+      .join("");
+    const amostra = (estilo, texto, classe = "") =>
+      `<li class="legenda__item"><span class="fluxo__amostra${classe}" style="${estilo}" aria-hidden="true"></span>${texto}</li>`;
+    const andamento = dados.filter((d) => d.andamento),
+      renda = dados.filter((d) => d.renda && !d.andamento);
+    const legenda =
+      (vals.some((v) => v >= 0) ? amostra("background:var(--grafico-positivo)", "Sobrou") : "") +
+      (vals.some((v) => v < 0) ? amostra("background:var(--grafico-negativo)", "Faltou") : "") +
+      (andamento.length || renda.length
+        ? amostra("--c:var(--texto-suave)", "Ainda pode mudar", " listrado-previsto")
+        : "");
+    const pode = [
+      ...andamento.map((d) => nomeDoMes(d.x) + " está em andamento"),
+      ...renda.map((d) => nomeDoMes(d.x) + " tem renda prevista"),
+    ];
+    $("ares").innerHTML =
+      fala(expressao, frase) +
+      `<div class="colunas" style="--zero:${fr(0)};--altura:220px"><div class="colunas__escala" aria-hidden="true">${escala}</div><div class="colunas__grade" aria-hidden="true">${grade}</div><ol class="colunas__lista">${colunas}</ol></div>` +
+      `<ul class="legenda">${legenda}</ul>` +
+      (pode.length ? `<p class="nota-previsto">Ainda pode mudar: ${esc(listar(pode))}.</p>` : "");
+  }
+
+  /* "Entradas e saídas": duas barras na mesma escala. As saídas são divididas por banco (cartão cheio, conta
+   listrada); as entradas não têm banco guardado, então ficam numa cor neutra. A diferença é desenhada:
+   um trecho verde "sobrou" no fim das saídas, ou um trecho tracejado "faltou" no fim das entradas. */
+  function anoFluxo(r, Y) {
+    $("ano-fluxo-t").textContent = "Entradas e saídas de " + Y;
+    if (!r.ks.length) {
+      $("afluxo").innerHTML = semDados(
+        "Sem meses fechados em " + Y,
+        "Quando o primeiro mês fechar, as entradas e saídas aparecem aqui.",
+      );
+      return;
+    }
+    const { A, saiu, sobra, temInter, temBB } = r;
+    const escala = Math.max(A.e, saiu, 1),
+      tam = (v) => ((v / escala) * 100).toFixed(2) + "%";
+    const parte = ([classe, nome, v]) =>
+      `<span class="fluxo__parte ${classe}" style="--tam:${tam(v)}" title="${esc(nome)}: ${esc(brl(v))}"></span>`;
+    const ENTRADAS = [
+      ["ano__entrada", "Entradas com comprovante", A.e - A.ep],
+      ["ano__entrada listrado-previsto", "Renda prevista, sem comprovante", A.ep],
+      ["fluxo__parte--faltou", "Faltou", -sobra],
+    ].filter((x) => x[2] > 0);
+    const SAIDAS = [
+      ["banco--santander", "Santander, cartão", A.sc],
+      ["banco--santander listrado-conta", "Santander, conta", A.so],
+      ["banco--inter", "Inter, cartão", A.ic],
+      ["banco--inter listrado-conta", "Inter, conta", A.io],
+      ["banco--inter", "Inter, conta e cartão sem extrato separado", A.ix],
+      ["banco--bb", "Banco do Brasil, cartão", A.bc],
+      ["banco--bb listrado-conta", "Banco do Brasil, conta", A.bo],
+      ["banco--bb", "Banco do Brasil, conta e cartão sem extrato separado", A.bx],
+      ["fluxo__parte--sobrou", "Sobrou", sobra],
+    ].filter((x) => x[2] > 0);
+    const descreve = (l) => l.map((x) => x[1] + " " + brl(x[2])).join("; ");
+    const linha = (rotulo, partes, total, previsto) =>
+      `<div class="fluxo__linha"><span class="fluxo__rotulo">${rotulo}</span><div class="fluxo__trilho" role="img" aria-label="${esc(rotulo + ": " + descreve(partes))}">${partes.map(parte).join("")}</div><span class="fluxo__total valor${previsto ? " valor--previsto" : ""}">${esc(brl(total))}</span></div>`;
+    const pct = A.e > 0 ? Math.round((Math.abs(sobra) / A.e) * 100) : 0;
+    const diferenca = sobra
+      ? `<p class="fluxo__diferenca"><span class="fluxo__amostra ${sobra > 0 ? "fluxo__parte--sobrou" : "fluxo__parte--faltou"}" aria-hidden="true"></span><span>${sobra > 0 ? "Sobrou" : "Faltou"} <b class="valor${A.ep > 0 ? " valor--previsto" : ""}">${esc(brl(Math.abs(sobra)))}</b> no ano (${pct}% do que entrou)</span></p>`
+      : "";
+    const bancos = [
+      ["santander", "Santander", A.sc + A.so > 0],
+      ["inter", "Inter", temInter || A.ix > 0],
+      ["bb", "Banco do Brasil", temBB || A.bx > 0],
+    ];
+    const legenda =
+      `<li class="legenda__item"><span class="fluxo__amostra ano__entrada" aria-hidden="true"></span>Entradas</li>` +
+      bancos
+        .filter((b) => b[2])
+        .map(
+          ([c, nome]) =>
+            `<li class="legenda__item banco--${c}"><span class="marca-banco" aria-hidden="true"></span><span class="marca-banco marca-banco--conta" aria-hidden="true"></span>${nome}</li>`,
+        )
+        .join("") +
+      (A.ep > 0
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-previsto" aria-hidden="true"></span>Previsto</li>`
+        : "");
+    const semExtrato = bancos.filter((b) => !b[2]).map((b) => b[1]);
+    const notas = [
+      semExtrato.length ? `${listar(semExtrato)}: sem extrato em ${Y}.` : "",
+      A.apl > 0 ? `Além disso, ${brl(A.apl)} foram guardados na reserva.` : "",
+      A.res > 0 ? `Além disso, ${brl(A.res)} foram tirados da reserva.` : "",
+    ].filter(Boolean);
+    $("afluxo").innerHTML =
+      `<div class="fluxo">${linha("Entradas", ENTRADAS, A.e, A.ep > 0)}${linha("Saídas", SAIDAS, saiu, false)}${diferenca}</div>` +
+      `<ul class="legenda">${legenda}</ul>` +
+      notas.map((t) => `<p class="ano__nota">${esc(t)}</p>`).join("") +
+      (A.ep > 0
+        ? `<p class="nota-previsto">Previsto: ${esc(brl(A.ep))} de renda vêm da renda base até chegar o extrato.</p>`
+        : "");
+  }
+
+  /* "Já comprometido nos próximos 6 meses": uma linha por mês (detalhes ao abrir). A barra compara os meses entre si. */
+  function anoComprometido() {
+    if (!S.compFn) {
+      $("acomp").innerHTML = "";
+      return;
+    }
+    const linhas = proximosMeses(),
+      maior = Math.max(1, ...linhas.map((l) => l.soma));
+    const item = (x) => {
+      const [classe, nome] = BANCO[x.b] || [];
+      let meta;
+      if (x.src === "fatura") meta = `Fatura que já está no app · ${nome}, cartão`;
+      else if (x.src === "parcela")
+        meta = `Parcela ${x.parcela[0]} de ${x.parcela[1]} · ${nome}, cartão`;
+      else
+        meta =
+          (x.src === "var" ? "Todo mês, valor estimado" : "Todo mês") +
+          (nome ? ` · ${nome}, cartão` : x.meio ? ` · ${x.meio}` : "");
+      const marca = classe
+        ? `<span class="marca-banco banco--${classe}" aria-hidden="true"></span>`
+        : `<span class="marca-banco ano__sem-banco" aria-hidden="true"></span>`;
+      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.nome)}</span><span class="lancamento__meta">${esc(meta)}</span></span><span class="lancamento__valor valor">${esc(brl(x.v))}</span></li>`;
+    };
+    $("acomp").innerHTML = `<div class="linhas">${linhas
+      .map((l, i) => {
+        const conta = (fn) => l.itens.filter(fn).length;
+        const partes = [
+          [conta((x) => x.src === "fixo" || x.src === "var"), "conta fixa", "contas fixas"],
+          [conta((x) => x.src === "parcela"), "parcela", "parcelas"],
+          [conta((x) => x.src === "fatura"), "fatura", "faturas"],
+        ]
+          .filter((p) => p[0])
+          .map((p) => plural(...p));
+        const corpo = l.itens.length
+          ? `<ul class="lancamentos">${l.itens.map(item).join("")}</ul>`
+          : semDados("Nada marcado ainda", "Nenhuma conta fixa, parcela ou fatura neste mês.");
+        return `<details class="linha-detalhe"${i === 0 ? " open" : ""}><summary><span class="linha-detalhe__titulo">${esc(cap(lab(l.mk)))}</span><span class="medidor__trilho ano__trilho" aria-hidden="true"><span class="medidor__barra" style="--pct:${Math.round((l.soma / maior) * 100)}%"></span></span><span class="linha-detalhe__resumo"><b class="valor">${esc(brl(l.soma))}</b><span class="ano__sep"> · </span><span class="ano__partes">${esc(partes.length ? listar(partes) : "nada marcado")}</span></span></summary><div class="linha-detalhe__corpo">${corpo}</div></details>`;
+      })
+      .join("")}</div>`;
+  }
+
+  function renderAno(k) {
+    const Y = String(S.year);
+    bloco("anos", "aperiodo", () => anoTopo(resumoDoAno(Y), Y), "Período indisponível");
+    bloco("resultado de cada mês", "ares", () => anoResultado(resumoDoAno(Y), k));
+    bloco("entradas e saídas", "afluxo", () => anoFluxo(resumoDoAno(Y), Y));
+    bloco("já comprometido", "acomp", () => anoComprometido());
   }
   /* ---- Tela Mês ----
    render() só organiza: calcula os números do mês uma vez (contextoDoMes) e chama uma função por bloco.
@@ -846,6 +904,7 @@
         if (v !== null)
           it.push({
             t: "Fatura " + b + (F.aberto || F.previsto ? " (até hoje)" : ""),
+            nome: "Fatura " + BANCO[b][1] + (F.aberto || F.previsto ? " (até hoje)" : ""),
             v,
             b,
             src: "fatura",
@@ -854,7 +913,14 @@
           (C.parcelas || [])
             .filter((p) => (p.meio || "Santander") === b && p.de && p.de <= mk && p.ate >= mk)
             .forEach((p) =>
-              it.push({ t: p.item + " (parcela)", v: n(p.valor), b, src: "parcela" }),
+              it.push({
+                t: p.item + " (parcela)",
+                nome: p.item,
+                v: n(p.valor),
+                b,
+                src: "parcela",
+                parcela: [mesesEntre(p.de, mk) + 1, mesesEntre(p.de, p.ate) + 1],
+              }),
             );
       }
       for (const x of (C.fixos || []).filter((x) => x.bolso === "Salário")) {
@@ -872,12 +938,20 @@
           if (known[x.meio] !== null && dt <= tdy) continue;
           it.push({
             t: x.item,
+            nome: x.item,
             v: n(x.valor),
             b: x.meio,
             src: x.tipo === "variável" ? "var" : "fixo",
           });
         } else
-          it.push({ t: x.item, v: n(x.valor), b: "", src: x.tipo === "variável" ? "var" : "fixo" });
+          it.push({
+            t: x.item,
+            nome: x.item,
+            v: n(x.valor),
+            b: "",
+            meio: x.meio || "",
+            src: x.tipo === "variável" ? "var" : "fixo",
+          });
       }
       return it;
     };
@@ -1032,7 +1106,7 @@
             "Já comprometido em " + MES[+nk.slice(5) - 1].toLowerCase(),
             `${brl(tt)} em faturas, parcelas e fixos que já estão marcados.`,
             "",
-            "#futuro",
+            "#ano-comprometido",
           );
       }
       if (!A.some((a) => a.lv === "hi" || a.lv === "md"))
@@ -1059,20 +1133,6 @@
       (resto.length
         ? `<details class="maisav"><summary>${resto.length === 1 ? "Mais 1 aviso" : "Mais " + resto.length + " avisos"}</summary><div class="alr">${resto.map(cartao).join("")}</div></details>`
         : "");
-  }
-  function mesTabelasDeCompromissos({ C }) {
-    $("ptb").innerHTML = (C.parcelas || [])
-      .map(
-        (p) =>
-          `<tr><td data-l="Parcela">${esc(p.item)}</td><td data-l="Valor" class="num">${brl(p.valor)}</td><td data-l="Período">${esc(p.de ? short(p.de) : "?")} a ${esc(p.ate ? short(p.ate) : "?")}</td><td data-l="Observação" class="cf">${esc(p.obs || "")}</td></tr>`,
-      )
-      .join("");
-    $("ftb").innerHTML = (C.fixos || [])
-      .map(
-        (x) =>
-          `<tr><td data-l="Conta">${esc(x.item)}${x.tipo === "variável" ? " " + tag("low", "variável") : ""}</td><td data-l="Valor" class="num">${brl(x.valor)}</td><td data-l="De onde sai">${esc(x.bolso)}</td><td data-l="Observação" class="cf">${esc(x.obs || "")}</td></tr>`,
-      )
-      .join("");
   }
   const COR_DO_MEIO = {
     Caju: "var(--cj)",
@@ -1201,13 +1261,12 @@
     bloco("Caju", "cajulist", () => mesCaju(c));
     bloco("grupos 50/30/20", "grplist", () => mesGrupos(c));
     bloco("regras", "alerts", () => mesRegras(c));
-    bloco("compromissos", "ptb", () => mesCompromissos(c));
+    bloco("compromissos", "acomp", () => mesCompromissos(c));
     bloco("bancos", "banklist", () => mesBancos(c));
     bloco("notas do mês", "mobs", () => mesNotas(c));
     bloco("avisos", "malerts", () => mesAvisos(c));
-    bloco("parcelas e contas fixas", "ptb", () => mesTabelasDeCompromissos(c));
-    bloco("resultado de cada mês", "hist", () => renderGrafico(k));
     bloco("Visão geral", "gresultado", () => renderGeral());
+    renderAno(k);
     bloco("lançamentos", "ltb", () => mesLancamentos(c));
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
@@ -1222,19 +1281,21 @@
     S.cur = addM(S.cur, 1);
     render();
   };
-  $("yr").addEventListener("click", (e) => {
+  const trocaAno = (e) => {
     const b = e.target.closest("[data-y]");
     if (b) {
       S.year = b.dataset.y;
       render();
     }
-  });
-  $("hist").addEventListener("click", (e) => {
-    const b = e.target.closest(".hc");
-    if (b) {
-      S.cur = b.dataset.k;
+  };
+  $("yr").addEventListener("click", trocaAno);
+  $("aanos").addEventListener("click", trocaAno);
+  // Clicar numa coluna abre aquele mês: o link já leva para #/mes, aqui só se escolhe qual mês.
+  $("ares").addEventListener("click", (e) => {
+    const c = e.target.closest(".coluna[data-k]");
+    if (c) {
+      S.cur = c.dataset.k;
       render();
-      location.hash = "#/mes";
     }
   });
   S.cur = curKey;
@@ -1835,10 +1896,10 @@
   });
 }
 {
-  const VIEWS = ["inicio", "mes", "atualizar"],
+  const VIEWS = ["inicio", "mes", "ano", "atualizar"],
     views = [...document.querySelectorAll("[data-view]")];
   let cur = null;
-  const TITULOS = { inicio: "Início", mes: "Mês", atualizar: "Atualizar dados" };
+  const TITULOS = { inicio: "Início", mes: "Mês", ano: "Ano", atualizar: "Atualizar dados" };
   // Endereços antigos, de antes da Pepita: quem tem o link salvo cai na tela certa.
   const ANTIGAS = { geral: "inicio" };
   const NOME = document.querySelector(".navegacao__marca").textContent.trim();
@@ -1850,7 +1911,7 @@
     if (!VIEWS.includes(v)) v = "inicio";
     document.title = TITULOS[v] + " · " + NOME;
     views.forEach((el) => (el.hidden = el.dataset.view !== v));
-    document.getElementById("top").hidden = v === "inicio";
+    document.getElementById("top").hidden = v === "inicio" || v === "ano";
     document.getElementById("goclose").hidden = v === "atualizar";
     document.querySelectorAll(".navegacao__item").forEach((a) => {
       const on = a.getAttribute("href") === "#/" + v;
@@ -1878,10 +1939,10 @@
   route();
 
   /* Balões do "?": só um aberto por vez, fecham com Esc e ao clicar fora, e nunca saem da tela. */
-  const ajudas = [...document.querySelectorAll("details.help")];
+  const ajudas = [...document.querySelectorAll("details.help, details.ajuda")];
   ajudas.forEach((d) =>
     d.addEventListener("toggle", () => {
-      const hp = d.querySelector(".hp");
+      const hp = d.querySelector(".hp, .ajuda__balao");
       hp.style.transform = "";
       hp.classList.remove("pronto");
       if (!d.open) return;
