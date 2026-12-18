@@ -1360,14 +1360,28 @@
   };
   const dataDoRegistro = (c) =>
     c.quando === "hoje" ? hojeISO() : c.quando === "ontem" ? ontemISO() : c.data;
-  const gastoDoRegistro = (c) => ({
-    data: dataDoRegistro(c),
-    desc: c.desc.trim(),
-    cat: c.cat,
-    meio: meioDoRegistro(c),
-    valor: parse(c.valor),
-    registradoEm: new Date().toISOString(),
-  });
+  // Só compra no cartão pode ser parcelada.
+  const parcelado = (c) => c.banco !== "caju" && c.forma === "cartao" && c.parcelas === "parcelado";
+  // As parcelas em centavos: todas iguais, e a diferença do arredondamento vai na primeira.
+  function parcelasDe(total, vezes) {
+    const centavos = Math.round(total * 100),
+      cada = Math.floor(centavos / vezes);
+    return { primeira: (centavos - cada * (vezes - 1)) / 100, cada: cada / 100 };
+  }
+  const gastoDoRegistro = (c) => {
+    const g = {
+      data: dataDoRegistro(c),
+      desc: c.desc.trim(),
+      cat: c.cat,
+      meio: meioDoRegistro(c),
+      valor: parse(c.valor),
+      registradoEm: new Date().toISOString(),
+    };
+    if (!parcelado(c)) return g;
+    // Parcelado: o lançamento é a 1ª parcela; as outras viram compromissos dos meses seguintes.
+    const vezes = +c.vezes;
+    return { ...g, valor: parcelasDe(g.valor, vezes).primeira, parcela: [1, vezes] };
+  };
   // Para onde vai a compra: a fatura do cartão, a conta ou o vale do Caju.
   function ondeCai(c) {
     const data = dataDoRegistro(c),
@@ -1379,7 +1393,7 @@
       const k = mesDe({ data, meio }),
         dia = +data.slice(8, 10);
       return [
-        `Cai na fatura do ${F.banco} que vence em ${F.vence} de ${quandoDoMes(k)}.`,
+        `${parcelado(c) ? "A 1ª parcela cai" : "Cai"} na fatura do ${F.banco} que vence em ${F.vence} de ${quandoDoMes(k)}.`,
         dia > F.fecha
           ? `O ${F.banco} fecha dia ${F.fecha}. Como a compra foi depois disso, ela vai para essa fatura.`
           : `O ${F.banco} fecha dia ${F.fecha}. Compras a partir do dia ${F.fecha + 1} vão para a fatura de ${quandoDoMes(addM(k, 1))}.`,
@@ -1460,7 +1474,16 @@
           : alternador("Pagou com", "g-forma", "forma", [
               ["cartao", "Cartão"],
               ["conta", "Conta (Pix ou débito)"],
-            ])) +
+            ]) +
+            (c.forma === "cartao"
+              ? alternador("Parcelas", "g-parc", "parcelas", [
+                  ["vista", "À vista"],
+                  ["parcelado", "Parcelado"],
+                ]) +
+                (parcelado(c)
+                  ? `<div class="campo"><label class="campo__rotulo" for="g-vezes">Em quantas vezes</label><input type="text" inputmode="numeric" autocomplete="off" class="controle reg__vezes" id="g-vezes" data-reg-texto="vezes" value="${esc(c.vezes)}" aria-describedby="g-vezes-ajuda${E.vezes ? " g-vezes-erro" : ""}"${E.vezes ? ' aria-invalid="true"' : ""}><p class="campo__ajuda" id="g-vezes-ajuda">De 2 a 24. A 1ª parcela entra agora; as outras vão para O que já está comprometido, na tela Ano.</p>${erro("vezes")}</div>`
+                  : "")
+              : "")) +
         aviso("info", "info", titulo, texto) +
         (R.doUltimo
           ? `<p class="reg__lembra">${icone("clock")}Começa no último banco que você usou.</p>`
@@ -1473,13 +1496,16 @@
       const quando = c.quando === "hoje" ? "Hoje" : c.quando === "ontem" ? "Ontem" : "";
       const dia = `${quando ? quando + ", " : ""}${+g.data.slice(8, 10)} de ${nomeDoMes(g.data.slice(0, 7))}`;
       const b = BANCOS_DO_REGISTRO.find((x) => x[0] === c.banco);
+      const vezes = parcelado(c) ? +c.vezes : 1,
+        total = parse(c.valor),
+        partes = parcelasDe(total, vezes);
       const comoPagou = caju
         ? `Caju, vale ${c.vale}`
-        : `${b[1]}, ${c.forma === "conta" ? "conta" : "cartão"}, à vista`;
+        : `${b[1]}, ${c.forma === "conta" ? "conta" : "cartão"}, ${vezes > 1 ? `em ${vezes} vezes` : "à vista"}`;
       const linha = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
       corpo =
         `<div class="cartao reg__cartao"><dl class="reg__resumo">` +
-        linha("Quanto", `<span class="valor">${esc(brl(g.valor))}</span>`) +
+        linha("Quanto", `<span class="valor">${esc(brl(total))}</span>`) +
         linha("Com o quê", esc(g.desc)) +
         linha(
           "Categoria",
@@ -1492,6 +1518,14 @@
           "Como pagou",
           `<span class="tabela__banco banco--${c.banco}"><span class="marca-banco${c.forma === "conta" && !caju ? " marca-banco--conta" : ""}" aria-hidden="true"></span>${esc(comoPagou)}</span>`,
         ) +
+        (vezes > 1
+          ? linha(
+              "Parcelas",
+              esc(
+                `1ª de ${brl(partes.primeira)} em ${quandoDoMes(k)} e mais ${vezes - 1} de ${brl(partes.cada)} até ${quandoDoMes(addM(k, vezes - 1))}`,
+              ),
+            )
+          : "") +
         `</dl></div>`;
       if (!caju && g.cat) {
         // O combinado mais próximo da categoria: o dela, se houver, ou o do grupo dela.
@@ -1541,7 +1575,7 @@
       } else if (k > curKey)
         corpo += `<p class="mes__texto">Cai em ${esc(quandoDoMes(k))}: o Livre para gastar de ${esc(nomeDoMes(curKey))} não muda.</p>`;
       corpo += erro("geral");
-      pe = `<button type="button" class="botao botao--secundario" data-reg-voltar>Voltar</button><button type="submit" class="botao">${icone("check")}<span>Registrar ${esc(brl(g.valor))}</span></button>`;
+      pe = `<button type="button" class="botao botao--secundario" data-reg-voltar>Voltar</button><button type="submit" class="botao">${icone("check")}<span>Registrar ${esc(brl(total))}</span></button>`;
     }
     const voltar =
       R.passo > 1
@@ -2164,7 +2198,7 @@
                   .join("")}</optgroup>`,
             )
             .join("")}</select></span>`;
-      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio)].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
+      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
     };
     const aVista = ordem.slice(0, 5),
       resto = ordem.slice(5);
@@ -3004,15 +3038,33 @@
     if (!b || !live()) return;
     const msg = "mlmsg";
     const old = S.lanc.find((x) => x.id === b.dataset.del);
+    const parcelas =
+      old && old.parcelamento
+        ? ((S.comp && S.comp.parcelas) || []).find((p) => p.id === old.parcelamento)
+        : null;
     try {
       await S.db.doc("lancamentos/" + b.dataset.del).delete();
-      undoMsg(msg, "Lançamento “" + (old?.desc || "") + "” apagado.", async () => {
-        if (!old) return;
-        const c = Object.assign({}, old);
-        delete c.id;
-        await S.db.collection("lancamentos").add(c);
-        $(msg).textContent = "Lançamento de volta.";
-      });
+      if (parcelas) await tiraParcelamento(parcelas.id);
+      undoMsg(
+        msg,
+        "Lançamento “" +
+          (old?.desc || "") +
+          "” apagado" +
+          (parcelas ? ", com as outras parcelas." : "."),
+        async () => {
+          if (!old) return;
+          const c = Object.assign({}, old);
+          delete c.id;
+          await S.db.doc("lancamentos/" + old.id).set(c);
+          if (parcelas) {
+            const C = S.comp || { parcelas: [], fixos: [] };
+            await S.db
+              .doc("config/compromissos")
+              .set({ ...C, parcelas: [...(C.parcelas || []), parcelas] });
+          }
+          $(msg).textContent = "Lançamento de volta.";
+        },
+      );
     } catch (err) {
       $(msg).textContent = "Não deu para apagar agora.";
     }
@@ -3303,6 +3355,13 @@
     );
   });
 
+  // Tira dos compromissos as parcelas de um gasto parcelado (pelo id do lançamento).
+  async function tiraParcelamento(id) {
+    const C = S.comp || { parcelas: [], fixos: [] };
+    await S.db
+      .doc("config/compromissos")
+      .set({ ...C, parcelas: (C.parcelas || []).filter((p) => p.id !== id) });
+  }
   /* Registrar gasto: abrir, andar entre os passos, conferir e gravar. Esc e o x fecham sem gravar. */
   function abreRegistro(origem) {
     const ult = ultimoBanco();
@@ -3322,6 +3381,8 @@
         banco: ult ? ult.banco : "santander",
         forma: ult ? ult.forma : "cartao",
         vale: (ult && ult.vale) || "VA",
+        parcelas: "vista",
+        vezes: "",
       },
     };
     registrarPainel();
@@ -3452,15 +3513,48 @@
       }
       return vaiParaPasso(2);
     }
-    if (R.passo === 2) return vaiParaPasso(3);
+    if (R.passo === 2) {
+      const v = String(c.vezes).trim();
+      if (parcelado(c) && !(/^\d+$/.test(v) && +v >= 2 && +v <= 24)) {
+        R.erros = { vezes: "Escreva em quantas vezes, de 2 a 24." };
+        registrarPainel();
+        $("g-vezes").focus();
+        return;
+      }
+      return vaiParaPasso(3);
+    }
     if (!live()) {
       R.erros = { geral: "Seus dados ainda não carregaram. Tente de novo em instantes." };
       return registrarPainel();
     }
     const g = gastoDoRegistro(c),
-      id = novoId();
+      id = novoId(),
+      k = mesDe(g);
+    // Parcelado: as parcelas entram nos compromissos, ligadas ao lançamento pelo mesmo id.
+    const vezes = g.parcela ? g.parcela[1] : 1,
+      total = parse(c.valor);
+    if (vezes > 1) g.parcelamento = id;
     try {
       await S.db.doc("lancamentos/" + id).set(g);
+      if (vezes > 1) {
+        const C = S.comp || { parcelas: [], fixos: [] };
+        const nova = {
+          id,
+          item: g.desc,
+          meio: { santander: "Santander", inter: "Inter", bb: "BB" }[c.banco],
+          de: k,
+          ate: addM(k, vezes - 1),
+          valor: parcelasDe(total, vezes).cada,
+        };
+        try {
+          await S.db
+            .doc("config/compromissos")
+            .set({ ...C, parcelas: [...(C.parcelas || []), nova] });
+        } catch (err) {
+          await S.db.doc("lancamentos/" + id).delete();
+          throw err;
+        }
+      }
     } catch (err) {
       R.erros = { geral: "Não deu para registrar agora. Tente de novo." };
       registrarPainel();
@@ -3469,9 +3563,12 @@
     fechaRegistro();
     mostraDesfazer(
       "Gasto registrado",
-      `${g.desc} · ${brl(g.valor)} · entra em ${quandoDoMes(mesDe(g))}`,
+      vezes > 1
+        ? `${g.desc} · ${brl(total)} em ${vezes} vezes · 1ª parcela em ${quandoDoMes(k)}`
+        : `${g.desc} · ${brl(g.valor)} · entra em ${quandoDoMes(k)}`,
       async () => {
         await S.db.doc("lancamentos/" + id).delete();
+        if (vezes > 1) await tiraParcelamento(id);
       },
     );
   });
