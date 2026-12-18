@@ -799,3 +799,23 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .opcao:hover { background: var(--superficie-2); }
 .opcao:has(input:checked) { border-color: var(--selecionado); background: var(--selecionado-suave); font-weight: var(--peso-forte); }
 .opcao:has(input:focus-visible) { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+
+/* ===================================================================
+   LISTA DE PASSOS
+   Para um fluxo com tela própria, como a Revisão do mês, no computador.
+   Mostra todos os passos, o que já foi feito (✓, além da palavra) e
+   deixa voltar ou pular para qualquer um. Cada passo é um botão de 56px;
+   o atual tem aria-current="step". No celular, use o Progresso.
+   =================================================================== */
+.passos { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
+.passos__item { display: flex; align-items: center; gap: var(--espaco-3); width: 100%; min-height: 56px; padding: var(--espaco-2) var(--espaco-3); border: 0; border-radius: var(--raio-controle); background: none; font: inherit; color: var(--texto); text-align: left; cursor: pointer; }
+.passos__item:hover { background: var(--superficie-2); }
+.passos__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
+.passos__item[aria-current="step"] { background: var(--acao-suave); }
+.passos__num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--raio-pilula); box-shadow: inset 0 0 0 var(--borda-largura) var(--borda-forte); font-weight: var(--peso-forte); color: var(--texto-suave); }
+.passos__num svg { width: 18px; height: 18px; }
+.passos__item--feito .passos__num { background: var(--rosa-500); box-shadow: none; color: var(--texto); }
+.passos__item[aria-current="step"] .passos__num { background: var(--acao); box-shadow: none; color: var(--texto-sobre-acao); }
+.passos__texto { display: grid; }
+.passos__nome { font-weight: var(--peso-forte); }
+.passos__estado { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }

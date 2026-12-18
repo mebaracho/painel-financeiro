@@ -811,7 +811,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 </section>
 <section class="vt-secao" id="fluxos" aria-labelledby="t-fluxos">
 <h2 id="t-fluxos">Fluxos</h2>
-<p>Peças dos fluxos em passos, como Registrar gasto e Atualizar o mês. No computador o fluxo abre num painel à direita, com a tela de origem à vista; no celular, o mesmo painel ocupa a tela inteira. Os dados são inventados.</p>
+<p>Peças dos fluxos em passos, como Registrar gasto e Atualizar o mês. No computador o fluxo abre num painel à direita, com a tela de origem à vista; no celular, o mesmo painel ocupa a tela inteira. A Revisão do mês tem tela própria, com a lista de passos à esquerda. Os dados são inventados.</p>
 <div class="vt-comp">
 <h3>Painel lateral</h3>
 <p class="vt-nota">Cabeçalho com voltar, título e fechar; corpo que rola por dentro; rodapé com os botões sempre visíveis. Ao abrir, o foco vai para o título. O x e a tecla Esc fecham sem gravar, e o foco volta para o botão que abriu.</p>
@@ -843,6 +843,20 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
     &lt;span class=&quot;progresso__ponto&quot;&gt;&lt;/span&gt;
   &lt;/span&gt;
 &lt;/div&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Lista de passos</h3>
+<p class="vt-nota">Para um fluxo com tela própria, no computador. Mostra todos os passos e deixa voltar ou pular para qualquer um. O feito ganha ✓ e a palavra “Feito”; o atual tem fundo rosa e aria-current="step". Um passo pulado fica “Não revisado”.</p>
+<div class="vt-demo"><figure class="vt-estado"><ol class="passos" aria-label="Passos da revisão" style="width: 260px; max-width: 100%"><li><button type="button" class="passos__item passos__item--feito"><span class="passos__num" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icone="check"><path d="M20 6 9 17l-5-5" /></svg></span><span class="passos__texto"><span class="passos__nome">O que falta</span><span class="passos__estado">Feito</span></span></button></li><li><button type="button" class="passos__item" aria-current="step"><span class="passos__num" aria-hidden="true">2</span><span class="passos__texto"><span class="passos__nome">Resultado</span><span class="passos__estado">Agora</span></span></button></li><li><button type="button" class="passos__item"><span class="passos__num" aria-hidden="true">3</span><span class="passos__texto"><span class="passos__nome">Combinados</span><span class="passos__estado">A fazer</span></span></button></li><li><button type="button" class="passos__item"><span class="passos__num" aria-hidden="true">4</span><span class="passos__texto"><span class="passos__nome">Reserva</span><span class="passos__estado">Não revisado</span></span></button></li></ol></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Na Revisão do mês, no computador, à esquerda do passo.</li></ul></div><div><h4>Quando não usar</h4><ul><li>No celular: use o Progresso.</li><li>Num painel lateral: lá também vai o Progresso.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;ol class=&quot;passos&quot; aria-label=&quot;Passos da revisão&quot;&gt;
+  &lt;li&gt;&lt;button type=&quot;button&quot; class=&quot;passos__item passos__item--feito&quot;&gt;
+    &lt;span class=&quot;passos__num&quot; aria-hidden=&quot;true&quot;&gt;…check…&lt;/span&gt;
+    &lt;span class=&quot;passos__texto&quot;&gt;&lt;span class=&quot;passos__nome&quot;&gt;O que falta&lt;/span&gt;&lt;span class=&quot;passos__estado&quot;&gt;Feito&lt;/span&gt;&lt;/span&gt;
+  &lt;/button&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;button type=&quot;button&quot; class=&quot;passos__item&quot; aria-current=&quot;step&quot;&gt;…&lt;/button&gt;&lt;/li&gt;
+  …
+&lt;/ol&gt;</code></pre></details>
 </div>
 <div class="vt-comp">
 <h3>Opção com marca</h3>
