@@ -26,10 +26,11 @@ async function comPagina(opcoes, teste) {
   }
 }
 
-const ROTAS = ["#/geral", "#/mes", "#/atualizar"];
+const ROTAS = ["#/inicio", "#/mes", "#/atualizar"];
 const unicos = (lista) => [...new Set(lista)];
 
-for (const esquema of ["light", "dark"]) {
+// A Pepita só tem tema claro, de propósito: com o celular no modo escuro, o site continua igual (teste abaixo).
+for (const esquema of ["light"]) {
   for (const [largura, altura] of [[1280, 900], [390, 800]]) {
     describe(`${esquema === "light" ? "modo claro" : "modo escuro"}, ${largura}px`, () => {
       for (const rota of ROTAS) {
@@ -77,6 +78,14 @@ for (const esquema of ["light", "dark"]) {
   });
 }
 
+describe("tema", () => {
+  it("o site continua claro quando o sistema está no modo escuro", () =>
+    comPagina({ docs, esquema: "dark" }, async ({ page }) => {
+      const fundo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      assert.equal(fundo, "rgb(255, 250, 242)");
+    }));
+});
+
 describe("hierarquia de títulos", () => {
   for (const rota of ROTAS) {
     it(`${rota}: um único h1 e nenhum nível pulado`, () =>
@@ -91,7 +100,7 @@ describe("hierarquia de títulos", () => {
 describe("identidade", () => {
   it("o nome do app é o mesmo no menu e na aba, e o ícone existe", () =>
     comPagina({ docs }, async ({ page }) => {
-      const marca = (await page.textContent(".brand")).trim();
+      const marca = (await page.textContent(".navegacao__marca")).trim();
       assert.match(await page.title(), new RegExp(` · ${marca}$`));
       const href = await page.getAttribute('link[rel="icon"]', "href");
       assert.ok(href, "falta <link rel=icon>");
@@ -99,11 +108,11 @@ describe("identidade", () => {
       assert.equal(status, 200);
     }));
 
-  it("o status 'ok' é verde de verdade, e não amarelado", () =>
+  it("o contorno do status 'ok' é verde, e não amarelado", () =>
     comPagina({ docs }, async ({ page }) => {
       const [r, g, b] = await page.evaluate(() => {
         const i = document.createElement("i");
-        i.style.color = "var(--ok)";
+        i.style.color = "var(--ok-l)";
         document.body.append(i);
         return getComputedStyle(i).color.match(/\d+/g).slice(0, 3).map(Number);
       });

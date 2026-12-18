@@ -32,7 +32,7 @@ for (const largura of LARGURAS_CELULAR) {
 
     it("mostra o status dos dados e o botão Sair, ao alcance do toque", () =>
       abrir(async ({ page }) => {
-        for (const rota of ["#/geral", "#/mes", "#/atualizar"]) {
+        for (const rota of ["#/inicio", "#/mes", "#/atualizar"]) {
           await page.evaluate((r) => (location.hash = r), rota);
           assert.equal(await page.isVisible("#sync"), true, `status invisível em ${rota}`);
           assert.equal(await page.isVisible("#logout"), true, `Sair invisível em ${rota}`);
@@ -41,22 +41,22 @@ for (const largura of LARGURAS_CELULAR) {
         }
       }));
 
-    it("marca a tela atual no menu e mantém o menu visível ao rolar", () =>
+    it("marca a tela atual no menu e mantém o menu (preso embaixo) visível ao rolar", () =>
       abrir(async ({ page }) => {
-        const atual = page.locator('.mnav a[aria-current="page"]');
+        const atual = page.locator('.navegacao--barra a[aria-current="page"]');
         assert.equal(await atual.count(), 1);
-        assert.match(await atual.textContent(), /Visão geral/);
+        assert.match(await atual.textContent(), /Início/);
         const fundo = (el) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
-        const outro = page.locator('.mnav a:not([aria-current])').first();
+        const outro = page.locator('.navegacao--barra a:not([aria-current])').first();
         assert.notEqual(await fundo(atual), await fundo(outro), "a tela atual precisa ter outro fundo");
         await page.evaluate(() => scrollTo(0, 1500));
-        const topo = await page.locator(".mnav").evaluate((e) => e.getBoundingClientRect().top);
-        assert.ok(topo >= 0 && topo < 80, `o menu saiu da tela (top=${topo})`);
+        const caixa = await page.locator(".navegacao--barra").evaluate((e) => e.getBoundingClientRect().toJSON());
+        assert.ok(caixa.top >= 0 && caixa.bottom <= 800, `o menu saiu da tela (${JSON.stringify(caixa)})`);
       }));
 
     it("abre todos os balões do ? dentro da tela", () =>
       abrir(async ({ page }) => {
-        for (const rota of ["#/geral", "#/mes"]) {
+        for (const rota of ["#/inicio", "#/mes"]) {
           await page.evaluate((r) => (location.hash = r), rota);
           const total = await page.locator("[data-view]:not([hidden]) details.help").count();
           assert.ok(total > 0);
@@ -78,7 +78,7 @@ for (const largura of LARGURAS_CELULAR) {
         const medir = async (sel) => (await page.locator(sel).first().boundingBox());
         const q = await medir("[data-view]:not([hidden]) details.help summary");
         assert.ok(q.width >= 44 && q.height >= 44, `? com ${q.width}x${q.height}`);
-        for (const a of await page.locator(".mnav a").all()) {
+        for (const a of await page.locator(".navegacao--barra a").all()) {
           assert.ok((await a.boundingBox()).height >= 44, "link do menu baixo demais");
         }
       }));
@@ -149,13 +149,13 @@ describe("acessibilidade ao trocar de tela", () => {
   it("o título da aba muda e o foco vai para o título da nova tela", () =>
     comPagina({ docs, largura: 1280 }, async ({ page }) => {
       const abaGeral = await page.title();
-      await page.click('.side a[href="#/mes"]');
+      await page.click('.navegacao--lateral a[href="#/mes"]');
       await page.waitForFunction(() => document.querySelector('[data-view="mes"]').offsetParent);
       assert.notEqual(await page.title(), abaGeral);
       assert.match(await page.title(), /Mês/);
       const foco = await page.evaluate(() => document.activeElement.tagName + "#" + document.activeElement.id);
       assert.equal(foco, "H1#title");
-      await page.click('.side a[href="#/atualizar"]');
+      await page.click('.navegacao--lateral a[href="#/atualizar"]');
       await page.waitForFunction(() => document.querySelector('[data-view="atualizar"]').offsetParent);
       assert.match(await page.title(), /Atualizar/);
       assert.match(await page.evaluate(() => document.activeElement.tagName), /^H[12]$/);

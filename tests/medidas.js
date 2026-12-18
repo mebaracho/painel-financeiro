@@ -53,7 +53,7 @@ function medirPagina() {
   }
 
   // Alvos de toque: 44px nas duas direções (a caixa de marcar vale pelo rótulo dela).
-  const seletor = 'button,summary,select,input:not([type=hidden]):not([type=file]),a.pill,.mnav a,.side a,a.al,[role=button]';
+  const seletor = 'button,summary,select,input:not([type=hidden]):not([type=file]),a.pill,.navegacao__item,a.al,[role=button]';
   for (const e of document.querySelectorAll(seletor)) {
     if (!visivel(e)) continue;
     const alvo = e.type === "checkbox" ? e.closest("label") || e : e;

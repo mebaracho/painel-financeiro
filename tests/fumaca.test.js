@@ -41,9 +41,9 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
   describe(`com login, no ${nome}`, () => {
     const abrir = (teste, rota = "") => comPagina({ docs, largura, altura, rota }, teste);
 
-    it("começa na Visão geral, com o ano de hoje marcado", () =>
+    it("começa no Início (por enquanto, a Visão geral), com o ano de hoje marcado", () =>
       abrir(async ({ page }) => {
-        assert.deepEqual(await telasVisiveis(page), ["geral"]);
+        assert.deepEqual(await telasVisiveis(page), ["inicio"]);
         const anos = await page.$$eval("#yr button", (b) => b.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
         assert.deepEqual(anos, ["2026*", "2027"]);
       }));
@@ -154,13 +154,15 @@ describe("página", () => {
       assert.match(await page.getAttribute('meta[name="robots"]', "content"), /noindex/);
     }));
 
-  it("usa a fonte Figtree guardada no próprio site, sem pedir nada ao Google", () =>
+  it("usa as fontes Nunito e Bricolage Grotesque guardadas no próprio site, sem pedir nada ao Google", () =>
     comPagina({ logada: false }, async ({ page, requisicoes }) => {
       await page.evaluate(() => document.fonts.ready);
       const carregadas = await page.evaluate(() => [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family));
-      assert.ok(carregadas.some((f) => /Figtree/.test(f)), "a Figtree não carregou");
+      assert.ok(carregadas.some((f) => /Nunito/.test(f)), "a Nunito não carregou");
+      assert.ok(carregadas.some((f) => /Bricolage Grotesque/.test(f)), "a Bricolage Grotesque não carregou");
       const hosts = new Set(requisicoes.map((u) => new URL(u).hostname));
       assert.ok(![...hosts].some((h) => /google|gstatic/.test(h)), `pedidos ao Google: ${[...hosts]}`);
-      assert.ok(requisicoes.some((u) => u.endsWith("/fonts/figtree-latin.woff2")));
+      assert.ok(requisicoes.some((u) => u.endsWith("/fonts/nunito-latin.woff2")));
+      assert.ok(requisicoes.some((u) => u.endsWith("/fonts/bricolage-latin.woff2")));
     }));
 });
