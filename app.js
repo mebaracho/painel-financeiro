@@ -538,13 +538,17 @@
       if (x.src === "fatura") meta = `Fatura que já está no app · ${nome}, cartão`;
       else if (x.src === "parcela")
         meta = `Parcela ${x.parcela[0]} de ${x.parcela[1]} · ${nome}, cartão`;
+      else if (x.src === "conta")
+        meta = `Conta que chegou · vence dia ${+x.vence.slice(8, 10)}${x.meio ? ` · débito automático, ${x.meio}` : ""}`;
       else
         meta =
           (x.src === "var" ? "Todo mês, valor estimado" : "Todo mês") +
           (nome ? ` · ${nome}, cartão` : x.meio ? ` · ${x.meio}` : "");
-      const marca = classe
-        ? `<span class="marca-banco banco--${classe}" aria-hidden="true"></span>`
-        : `<span class="marca-banco ano__sem-banco" aria-hidden="true"></span>`;
+      const marca = x.deOnde
+        ? marcaDoMeio(x.deOnde)
+        : classe
+          ? `<span class="marca-banco banco--${classe}" aria-hidden="true"></span>`
+          : `<span class="marca-banco ano__sem-banco" aria-hidden="true"></span>`;
       return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.nome)}</span><span class="lancamento__meta">${esc(meta)}</span></span><span class="lancamento__valor valor">${esc(brl(x.v))}</span></li>`;
     };
     $("acomp").innerHTML = `<div class="linhas">${linhas
@@ -552,6 +556,7 @@
         const conta = (fn) => l.itens.filter(fn).length;
         const partes = [
           [conta((x) => x.src === "fixo" || x.src === "var"), "conta fixa", "contas fixas"],
+          [conta((x) => x.src === "conta"), "conta que chegou", "contas que chegaram"],
           [conta((x) => x.src === "parcela"), "parcela", "parcelas"],
           [conta((x) => x.src === "fatura"), "fatura", "faturas"],
         ]
@@ -644,13 +649,23 @@
    As contas fixas no cartão não entram: caem numa fatura que vence depois.
    Os gastos registrados depois do último Fechar o mês também descontam: o extrato ainda não tem. */
   function livreParaGastar({ k, m, f, t, C, L = [] }) {
-    const dia = today.getDate();
-    const fixos = (C.fixos || [])
-      .filter(
-        (x) =>
-          x.bolso === "Salário" && x.meio !== "Santander" && x.meio !== "Inter" && n(x.dia) > dia,
-      )
-      .reduce((a, x) => a + n(x.valor), 0);
+    const dia = today.getDate(),
+      hoje = hojeISO();
+    // A conta de luz do mês, lida do arquivo, desconta até o vencimento e substitui a conta fixa de luz.
+    const contas = (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === k);
+    const substituidos = new Set(contas.map((x) => x.substitui).filter(Boolean));
+    const fixos =
+      (C.fixos || [])
+        .filter(
+          (x) =>
+            x.bolso === "Salário" &&
+            x.meio !== "Santander" &&
+            x.meio !== "Inter" &&
+            n(x.dia) > dia &&
+            !substituidos.has(x.item),
+        )
+        .reduce((a, x) => a + n(x.valor), 0) +
+      contas.filter((x) => x.vence > hoje).reduce((a, x) => a + n(x.valor), 0);
     const guardar = Math.max(0, aporteDoMes(m, k) - n(f.aplicado));
     const registrados = L.filter((x) => !isCaju(x.meio) && aindaSemExtrato(x, f)).reduce(
       (a, x) => a + n(x.valor),
@@ -757,7 +772,7 @@
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas fixas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.`;
+    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
@@ -2359,7 +2374,23 @@
               }),
             );
       }
-      for (const x of (C.fixos || []).filter((x) => x.bolso === "Salário")) {
+      // As contas lidas dos arquivos (conta de luz): no mês do vencimento, no lugar da conta fixa que substituem.
+      const contas = (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === mk);
+      const substituidos = new Set(contas.map((x) => x.substitui).filter(Boolean));
+      for (const x of contas)
+        it.push({
+          t: x.item,
+          nome: `${x.item} (${x.empresa})`,
+          v: n(x.valor),
+          b: "",
+          meio: x.meio ? nomeDoMeio(x.meio) : "",
+          src: "conta",
+          vence: x.vence,
+          deOnde: x.meio || "",
+        });
+      for (const x of (C.fixos || []).filter(
+        (x) => x.bolso === "Salário" && !substituidos.has(x.item),
+      )) {
         if (x.meio === "Santander" || x.meio === "Inter") {
           const d = n(x.dia) || 1;
           const cm =
@@ -3523,6 +3554,52 @@
   };
   const diasEntre = (a, b) => Math.abs((new Date(a + "T12:00") - new Date(b + "T12:00")) / 864e5);
 
+  /* ---- Conta de luz da Enel (São Paulo). Lida pelo texto do PDF: a linha de títulos
+     "REFERÊNCIA | DATA DE VENCIMENTO | VALOR DO DOCUMENTO" e, logo abaixo, os valores.
+     "Débito Automático BANCO X" diz de qual conta ela sai sozinha. ---- */
+  const CONTA_DO_DEBITO = [
+    [/^santander/, "Conta Santander"],
+    [/^inter\b/, "Conta Inter"],
+    [/^do brasil/, "Conta BB"],
+  ];
+  function lerContaDeLuz(texto) {
+    const linhas = texto.split("\n"),
+      sem = linhas.map(semAcento);
+    if (!sem.some((l) => /\benel\b/.test(l))) return null;
+    const i = sem.findIndex(
+      (l) => l.includes("data de vencimento") && l.includes("valor do documento"),
+    );
+    if (i < 0 || !linhas[i + 1]) return null;
+    // Pela forma de cada valor, sem depender das colunas: as datas (dia/mês/ano) vêm na ordem dos títulos,
+    // a referência é o mês/ano sozinho e o valor vem depois do "R$".
+    const valores = linhas[i + 1],
+      datas = [...valores.matchAll(/\b(\d{2})\/(\d{2})\/(\d{4})\b/g)],
+      titulosDeData = ["data de emissao", "data de vencimento"]
+        .filter((t) => sem[i].includes(t))
+        .sort((a, b) => sem[i].indexOf(a) - sem[i].indexOf(b));
+    const vence = datas[titulosDeData.indexOf("data de vencimento")],
+      ref = valores.replace(/\b\d{2}\/\d{2}\/\d{4}\b/g, " ").match(/\b(\d{2})\/(\d{4})\b/),
+      valor = parse((valores.match(/R\$\s*([\d.]+,\d{2})/) || [])[1] || "");
+    if (!ref || !vence || !(valor > 0)) return null;
+    // "Sua conta não está em débito automático?" aparece em toda conta: vale só "Débito Automático BANCO ...".
+    const debito = sem.map((l) => l.match(/debito automatico banco (.+)/)).find(Boolean);
+    const conta = debito && CONTA_DO_DEBITO.find(([r]) => r.test(debito[1].trim()));
+    return {
+      empresa: "Enel",
+      ref: `${ref[2]}-${ref[1]}`,
+      vence: `${vence[3]}-${vence[2]}-${vence[1]}`,
+      valor,
+      meio: conta ? conta[1] : "",
+    };
+  }
+  const contasDaCasa = () => (S.comp && Array.isArray(S.comp.contas) ? S.comp.contas : []);
+  // A conta fixa de luz que a conta do mês substitui, se houver (decidido pela Madu: o site confere).
+  const fixoDaLuz = () =>
+    ((S.comp && S.comp.fixos) || []).find((x) =>
+      /\b(luz|energia|enel)\b/.test(semAcento(x.item)),
+    ) || null;
+  const diaEMes = (iso) => `${+iso.slice(8, 10)} de ${nomeDoMes(iso.slice(0, 7))}`;
+
   /* ---- PDF: abre com o pdf.js (só quando a pessoa escolhe um PDF) e monta as linhas como aparecem na página ---- */
   let pdfjs = null;
   async function carregaPdfjs() {
@@ -3618,6 +3695,8 @@
     try {
       const texto = await textoDoPdf(a.bytes, senha);
       a.bytes = null; // aberto: não precisa mais guardar o arquivo
+      const conta = lerContaDeLuz(texto);
+      if (conta) return Object.assign(a, { estado: "lido", conta, meta: "" });
       if (!texto.trim())
         return Object.assign(a, {
           estado: "erro",
@@ -3724,6 +3803,39 @@
     return { banco, meio, novos, ja, juntar, entradas, qtdEntradas, antigas };
   }
   const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
+  const ofxProntos = () => prontos().filter((a) => a.ofx);
+  // A conta de luz: nova, já nos compromissos (mesma empresa e referência) ou de antes do começo do painel.
+  function analisaConta(a) {
+    const c = a.conta,
+      chave = `luz:${semAcento(c.empresa)}:${c.ref}`;
+    const ja = contasDaCasa().some((x) => x.chave === chave);
+    const antiga = c.vence < MIN + "-01";
+    return { chave, nova: !ja && !antiga, ja, antiga, fixo: fixoDaLuz() };
+  }
+  function conferirConta(a) {
+    const c = a.conta,
+      r = analisaConta(a),
+      mesVence = c.vence.slice(0, 7);
+    const pagamento = c.meio
+      ? `Débito automático na conta ${nomeDoMeio(c.meio).replace(", conta", "")}: sai sozinha no dia ${+c.vence.slice(8, 10)}.`
+      : "Sem débito automático: pague até o vencimento.";
+    let situacao;
+    if (r.ja)
+      situacao = `<p class="arquivo__meta">Esta conta já está nos compromissos. Nada muda.</p>`;
+    else if (r.antiga)
+      situacao = `<p class="arquivo__meta">Vence antes de ${porExtenso(MIN)}, quando o painel começa: fica de fora.</p>`;
+    else
+      situacao =
+        `<p class="arquivo__meta">Entra em O que já está comprometido, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato chegar, o débito entra como lançamento.</p>` +
+        (r.fixo
+          ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> substitui a conta fixa “${esc(r.fixo.item)}” em ${esc(porExtenso(mesVence))}.</p><p class="aviso__texto">O valor da conta (${esc(brl(c.valor))}) entra no lugar do valor estimado (${esc(brl(n(r.fixo.valor)))}) só nesse mês.</p></div></div>`
+          : "");
+    return (
+      `<section class="arq__doc" aria-label="${esc(a.nome)}"><h3 class="arq__doc-titulo">Conta de luz da ${esc(c.empresa)}</h3><p class="arquivo__meta">${esc(`Referência ${porExtenso(c.ref)} · ${a.nome}`)}</p>` +
+      `<dl class="numeros arq__numeros">${numero("Valor", valorEm(c.valor))}${numero("Vence", esc(diaEMes(c.vence)))}</dl>` +
+      `<p class="arquivo__meta">${esc(pagamento)}</p>${situacao}</section>`
+    );
+  }
 
   /* ---- O painel ---- */
   function linhaDoArquivo(a) {
@@ -3736,7 +3848,9 @@
       erro: ["perigo", "circle-alert", "Não deu"],
     }[a.estado];
     let meta = a.meta || "";
-    if (a.estado === "lido") {
+    if (a.estado === "lido" && a.conta) {
+      meta = `Conta de luz, ${a.conta.empresa} · vence ${diaEMes(a.conta.vence)} · ${brl(a.conta.valor)}`;
+    } else if (a.estado === "lido") {
       const r = analisaOFX(a);
       meta = r.banco
         ? `${NOME_DO_BANCO[r.banco]}, ${a.ofx.cartao ? "cartão" : "conta"} · ${plural(a.ofx.transacoes.length, "transação", "transações")}`
@@ -3757,7 +3871,7 @@
       );
     const texto =
       a.estado === "nao-sei"
-        ? `<p class="arquivo__meta">Mande o texto para o Claude, para ele ensinar o site a ler este banco. Todo algarismo vira 9: valores, CPF, conta e cartão não aparecem.</p><details class="arq__texto"><summary class="link-botao">Ver o texto que vai ser copiado</summary><pre class="arq__pre">${esc(semNumeros(a.texto))}</pre></details>`
+        ? `<p class="arquivo__meta">Mande o texto para o Claude, para ele ensinar o site a ler este banco. Todo algarismo vira 9: valores, CPF, conta e cartão não aparecem. Nomes e endereços continuam no texto: apague antes de mandar.</p><details class="arq__texto"><summary class="link-botao">Ver o texto que vai ser copiado</summary><pre class="arq__pre">${esc(semNumeros(a.texto))}</pre></details>`
         : "";
     const selo =
       SELO[0] === "sem-dados"
@@ -3950,22 +4064,31 @@
           : `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> se a senha estiver errada, o site avisa e você tenta de novo.</p></div></div>`);
       pe = `<button type="button" class="botao botao--secundario" data-arq-pular>Pular este arquivo</button><button type="button" class="botao" data-arq-abrir${A.abrindo ? ' disabled aria-busy="true"' : ""}>${A.abrindo ? "Abrindo…" : "Abrir arquivo"}</button>`;
     } else {
-      const docs = prontos();
+      const docs = prontos(),
+        extratos = ofxProntos();
+      let idx = 0;
       corpo =
-        docs.map(conferirDocumento).join("") +
-        `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> os números de Extratos e faturas não mudam.</p><p class="aviso__texto">Eles continuam vindo do Fechar o mês. Os arquivos explicam para onde foi o dinheiro.</p></div></div>` +
+        docs.map((a) => (a.conta ? conferirConta(a) : conferirDocumento(a, idx++))).join("") +
+        (extratos.length
+          ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> os números de Extratos e faturas não mudam.</p><p class="aviso__texto">Eles continuam vindo do Fechar o mês. Os arquivos explicam para onde foi o dinheiro.</p></div></div>`
+          : "") +
         erroGeral;
-      const contas = docs.map((a) => analisaOFX(a)).filter((r) => r.banco);
+      const contas = extratos.map((a) => analisaOFX(a)).filter((r) => r.banco);
       const novos = contas.reduce((s, r) => s + r.novos.length, 0),
-        juntar = contas.reduce((s, r) => s + r.juntar.length, 0);
+        juntar = contas.reduce((s, r) => s + r.juntar.length, 0),
+        contasNovas = docs.filter((a) => a.conta && analisaConta(a).nova).length;
+      const partes = [
+        novos ? plural(novos, "lançamento", "lançamentos") : "",
+        contasNovas ? (contasNovas === 1 ? "a conta de luz" : `${contasNovas} contas de luz`) : "",
+      ].filter(Boolean);
       const rotulo = A.salvando
         ? "Gravando…"
-        : novos
-          ? `Gravar ${plural(novos, "lançamento", "lançamentos")}`
+        : partes.length
+          ? `Gravar ${listar(partes)}`
           : juntar
             ? "Juntar com o que já estava"
             : "Nada novo para gravar";
-      pe = `<button type="button" class="botao botao--secundario" data-arq-voltar>Voltar</button><button type="button" class="botao" data-arq-gravar${A.salvando || (!novos && !juntar && contas.length === docs.length) ? " disabled" : ""}${A.salvando ? ' aria-busy="true"' : ""}>${icone("check")}<span>${rotulo}</span></button>`;
+      pe = `<button type="button" class="botao botao--secundario" data-arq-voltar>Voltar</button><button type="button" class="botao" data-arq-gravar${A.salvando || (!partes.length && !juntar && contas.length === extratos.length) ? " disabled" : ""}${A.salvando ? ' aria-busy="true"' : ""}>${icone("check")}<span>${rotulo}</span></button>`;
     }
     const voltar =
       A.passo > 1
@@ -4042,7 +4165,7 @@
   async function gravaArquivos() {
     const A = S.arq;
     if (!live() || A.salvando) return;
-    const docs = prontos();
+    const docs = ofxProntos();
     A.erros = {};
     for (const a of docs)
       if (!analisaOFX(a).banco)
@@ -4073,6 +4196,23 @@
     for (const l of marcadas)
       novasRegras[chaveDaRegra(l.desc)] = { chave: chaveDaRegra(l.desc), desc: l.desc, cat: l.cat };
     const qtdRegras = Object.keys(novasRegras).length;
+    // As contas de luz novas viram compromissos do mês do vencimento.
+    const luzes = prontos()
+      .filter((a) => a.conta && analisaConta(a).nova)
+      .map((a) => {
+        const r = analisaConta(a);
+        return {
+          chave: r.chave,
+          item: "Conta de luz",
+          empresa: a.conta.empresa,
+          ref: a.conta.ref,
+          vence: a.conta.vence,
+          valor: a.conta.valor,
+          meio: a.conta.meio,
+          substitui: r.fixo ? r.fixo.item : "",
+          origem: "arquivo",
+        };
+      });
     const agora = new Date().toISOString();
     const novos = [],
       juntados = [];
@@ -4108,6 +4248,11 @@
         await S.db.doc("lancamentos/" + x.id).set(x.depois);
         feitos.push(() => S.db.doc("lancamentos/" + x.id).set(x.antes));
       }
+      if (luzes.length) {
+        const C = S.comp || { parcelas: [], fixos: [] };
+        await S.db.doc("config/compromissos").set({ ...C, contas: contasDaCasa().concat(luzes) });
+        feitos.push(() => S.db.doc("config/compromissos").set(C));
+      }
       if (qtdRegras) {
         await S.db.doc("config/regras").set({
           lista: regrasAntes
@@ -4129,17 +4274,28 @@
         contas.map(({ a, r }) => `${NOME_DO_BANCO[r.banco]}, ${a.ofx.cartao ? "cartão" : "conta"}`),
       ),
     ]);
+    const detalhe = [
+      contas.length
+        ? `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}`
+        : "",
+      qtdRegras ? plural(qtdRegras, "regra nova", "regras novas") : "",
+      luzes.length
+        ? luzes.length === 1
+          ? `conta de luz de ${brl(luzes[0].valor)} nos compromissos de ${porExtenso(luzes[0].vence.slice(0, 7))}`
+          : `${luzes.length} contas de luz nos compromissos`
+        : "",
+    ].filter(Boolean);
     fechaArquivos();
     mostraDesfazer(
       "Tudo gravado",
-      `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}${qtdRegras ? ` · ${plural(qtdRegras, "regra nova", "regras novas")}` : ""}`,
+      cap(detalhe.join(" · ")),
       async () => {
         for (const desfaz of feitos.slice().reverse()) await desfaz();
       },
       {
         ok: [
           "Arquivos desfeitos",
-          `Os lançamentos dos arquivos saíram do painel${qtdRegras ? " e as regras novas também" : ""}.`,
+          `O que veio dos arquivos saiu do painel${qtdRegras ? ", e as regras novas também" : ""}.`,
         ],
         erro: ["Não deu para desfazer agora", "Apague os lançamentos na lista do Mês."],
       },
