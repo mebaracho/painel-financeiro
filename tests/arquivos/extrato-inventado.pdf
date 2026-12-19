@@ -1,0 +1,46 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 649 >>
+stream
+BT /F1 11 Tf 50 780 Td (Banco Inventado S.A.) Tj ET
+BT /F1 11 Tf 50 760 Td (Extrato de conta corrente) Tj ET
+BT /F1 11 Tf 50 740 Td (Cliente: Pessoa de Teste   CPF 000.000.000-00) Tj ET
+BT /F1 11 Tf 50 700 Td (Data) Tj ET
+BT /F1 11 Tf 130 700 Td (Descricao) Tj ET
+BT /F1 11 Tf 420 700 Td (Valor) Tj ET
+BT /F1 11 Tf 50 680 Td (05/12/2026) Tj ET
+BT /F1 11 Tf 130 680 Td (PADARIA EXEMPLO) Tj ET
+BT /F1 11 Tf 420 680 Td (-23,40) Tj ET
+BT /F1 11 Tf 50 660 Td (08/12/2026) Tj ET
+BT /F1 11 Tf 130 660 Td (LOJA DE TESTE) Tj ET
+BT /F1 11 Tf 420 660 Td (-89,90) Tj ET
+BT /F1 11 Tf 50 620 Td (Saldo em 08/12/2026) Tj ET
+BT /F1 11 Tf 420 620 Td (1.234,56) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000947 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<320bb00427e4cd337cc280109220c5bb> <320bb00427e4cd337cc280109220c5bb>] >>
+startxref
+1017
+%%EOF

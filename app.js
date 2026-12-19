@@ -167,6 +167,7 @@
     objEditando: null, // o objetivo com o formulário aberto: {id, campos, erros}
     resForm: null, // Guardar, Resgatar ou Dividir aberto: {tipo, campos, erros}
     reg: null, // Registrar gasto aberto: {passo, campos, erros, voltarPara, catTocada}
+    arq: null, // Atualizar com arquivos aberto: {passo, arquivos, escolhas, bancos, erros, voltarPara}
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -607,6 +608,13 @@
       '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
     "trash-2":
       '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    "file-text":
+      '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    "key-round":
+      '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    upload:
+      '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
   };
   const icone = (nome, classe = "") =>
     `<svg${classe ? ` class="${classe}"` : ""} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE[nome]}</svg>`;
@@ -1427,8 +1435,8 @@
       el = $("registrar");
     for (const b of document.querySelectorAll("[data-registrar]"))
       b.setAttribute("aria-expanded", String(!!R && R.voltarPara === b));
-    document.body.classList.toggle("com-painel", !!R);
-    $("app").inert = !!R && matchMedia("(max-width: 600px)").matches;
+    document.body.classList.toggle("com-painel", !!(R || S.arq));
+    $("app").inert = !!(R || S.arq) && matchMedia("(max-width: 600px)").matches;
     if (!R) {
       el.hidden = true;
       el.innerHTML = "";
@@ -3405,8 +3413,749 @@
       .doc("config/compromissos")
       .set({ ...C, parcelas: (C.parcelas || []).filter((p) => p.id !== id) });
   }
+  /* ================= Atualizar com arquivos =================
+   O site lê no navegador os arquivos que o banco manda: OFX (formato padrão, igual em todos os bancos) e PDF
+   (com a senha digitada na hora; a senha não é salva e não sai do aparelho). Painel à direita no computador e
+   tela inteira no celular, como o Registrar gasto. Nada é gravado antes do Conferir.
+   Fase 8a: o OFX vira lançamentos; o PDF abre, mas o site ainda não conhece o formato de nenhum banco, então
+   oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao Claude (decidido por ela).
+   Os números do mês (Extratos e faturas) continuam vindo do Fechar o mês até a fase 8b. */
+  const TITULOS_DOS_ARQUIVOS = [
+    "Atualizar com arquivos",
+    "Arquivo com senha",
+    "Conferir antes de gravar",
+  ];
+  const NOME_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "Banco do Brasil" };
+  const MEIO_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "BB" };
+  const LIMITE_DO_ARQUIVO = 15 * 1024 * 1024;
+  const semNumeros = (texto) => texto.replace(/\d/g, "9");
+  const tipoDoArquivo = (f) => {
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (ext === "pdf" || f.type === "application/pdf") return "pdf";
+    if (ext === "ofx") return "ofx";
+    if (ext === "csv" || f.type === "text/csv") return "csv";
+    if ((f.type || "").startsWith("image/") || /^(jpe?g|png|heic|webp|gif)$/.test(ext))
+      return "imagem";
+    return "outro";
+  };
+  // O texto de um arquivo de texto. O OFX antigo diz no cabeçalho se usa a codificação do Windows.
+  async function textoDoArquivo(f) {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const cabeca = new TextDecoder("latin1").decode(bytes.slice(0, 400));
+    const windows = /CHARSET:\s*(1252|ISO-8859-1)|ENCODING:\s*USASCII/i.test(cabeca);
+    return new TextDecoder(windows ? "windows-1252" : "utf-8").decode(bytes);
+  }
+
+  /* ---- OFX: as transações, o banco e o período ---- */
+  const BANCO_DO_CODIGO = { "033": "santander", "077": "inter", "001": "bb" };
+  function lerOFX(texto) {
+    if (!/<OFX>/i.test(texto) || !/<STMTTRN>/i.test(texto)) return null;
+    const campo = (bloco, nome) => {
+      const m = bloco.match(new RegExp("<" + nome + ">([^<\\r\\n]*)", "i"));
+      return m ? m[1].trim() : "";
+    };
+    const dia = (v) =>
+      /^\d{8}/.test(v) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : "";
+    const numeroOFX = (v) => {
+      const s = String(v).trim();
+      return Number(
+        s.includes(",") && !s.includes(".") ? s.replace(",", ".") : s.replace(/,/g, ""),
+      );
+    };
+    const codigo = campo(texto, "BANKID")
+      .replace(/^0+(?=\d{3})/, "")
+      .padStart(3, "0");
+    const org = (campo(texto, "ORG") + " " + campo(texto, "FID")).toUpperCase();
+    const banco =
+      BANCO_DO_CODIGO[codigo] ||
+      (/SANTANDER/.test(org)
+        ? "santander"
+        : /\bINTER\b/.test(org)
+          ? "inter"
+          : /BANCO DO BRASIL|\bBB\b/.test(org)
+            ? "bb"
+            : null);
+    const transacoes = texto
+      .split(/<STMTTRN>/i)
+      .slice(1)
+      .map((b) => b.split(/<\/STMTTRN>/i)[0])
+      .map((b) => ({
+        fitid: campo(b, "FITID"),
+        data: dia(campo(b, "DTPOSTED")),
+        valor: numeroOFX(campo(b, "TRNAMT")),
+        desc: (campo(b, "MEMO") || campo(b, "NAME")).replace(/\s+/g, " ").trim() || "Sem descrição",
+      }))
+      .filter((x) => x.data && Number.isFinite(x.valor) && x.valor !== 0);
+    if (!transacoes.length) return null;
+    const datas = transacoes.map((x) => x.data).sort();
+    return {
+      banco,
+      cartao: /<CCSTMTRS>|<CREDITCARDMSGSRSV1>/i.test(texto),
+      inicio: dia(campo(texto, "DTSTART")) || datas[0],
+      fim: dia(campo(texto, "DTEND")) || datas[datas.length - 1],
+      transacoes,
+    };
+  }
+  const periodo = (ini, fim) => {
+    const d = (x) => `${+x.slice(8, 10)} de ${nomeDoMes(x.slice(0, 7))}`;
+    return ini.slice(0, 7) === fim.slice(0, 7)
+      ? `${+ini.slice(8, 10)} a ${d(fim)}`
+      : `${d(ini)} a ${d(fim)}`;
+  };
+  const diasEntre = (a, b) => Math.abs((new Date(a + "T12:00") - new Date(b + "T12:00")) / 864e5);
+
+  /* ---- PDF: abre com o pdf.js (só quando a pessoa escolhe um PDF) e monta as linhas como aparecem na página ---- */
+  let pdfjs = null;
+  async function carregaPdfjs() {
+    if (!pdfjs) {
+      pdfjs = await import(new URL("vendor/pdfjs/pdf.min.mjs", location.href).href);
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+        "vendor/pdfjs/pdf.worker.min.mjs",
+        location.href,
+      ).href;
+    }
+    return pdfjs;
+  }
+  // Devolve o texto, linha a linha, com " | " entre colunas. Senha errada ou faltando: erro com o código do pdf.js.
+  async function textoDoPdf(bytes, senha) {
+    const lib = await carregaPdfjs();
+    const tarefa = lib.getDocument({
+      data: bytes.slice(0), // o pdf.js toma posse da cópia; o original fica para tentar de novo
+      password: senha,
+      isEvalSupported: false,
+    });
+    const linhas = [];
+    try {
+      const pdf = await tarefa.promise;
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const itens = (await (await pdf.getPage(p)).getTextContent()).items
+          .filter((i) => i.str && i.str.trim())
+          .map((i) => ({
+            x: i.transform[4],
+            y: i.transform[5],
+            fim: i.transform[4] + i.width,
+            s: i.str.trim(),
+          }))
+          .sort((a, b) => b.y - a.y || a.x - b.x);
+        const grupos = [];
+        for (const it of itens) {
+          const g = grupos[grupos.length - 1];
+          if (g && Math.abs(g.y - it.y) <= 2) g.itens.push(it);
+          else grupos.push({ y: it.y, itens: [it] });
+        }
+        if (pdf.numPages > 1) linhas.push(`--- página ${p} ---`);
+        for (const g of grupos) {
+          g.itens.sort((a, b) => a.x - b.x);
+          let linha = "";
+          g.itens.forEach((it, i) => {
+            if (i) linha += it.x - g.itens[i - 1].fim > 8 ? " | " : " ";
+            linha += it.s;
+          });
+          linhas.push(linha);
+        }
+      }
+    } finally {
+      tarefa.destroy(); // fecha o arquivo, com senha certa ou errada
+    }
+    return linhas.join("\n");
+  }
+
+  /* ---- Ler o que a pessoa escolheu ---- */
+  async function leArquivo(a, f) {
+    if (f.size > LIMITE_DO_ARQUIVO)
+      return Object.assign(a, { estado: "erro", meta: "Arquivo grande demais (mais de 15 MB)." });
+    if (a.tipo === "imagem")
+      return Object.assign(a, {
+        estado: "erro",
+        meta: "É uma imagem, sem texto para ler.",
+        imagem: true,
+      });
+    if (a.tipo === "outro")
+      return Object.assign(a, {
+        estado: "erro",
+        meta: "Este tipo de arquivo o site não lê. Use PDF, OFX ou CSV.",
+      });
+    if (a.tipo === "ofx") {
+      const ofx = lerOFX(await textoDoArquivo(f));
+      if (!ofx)
+        return Object.assign(a, {
+          estado: "erro",
+          meta: "Não consegui ler este OFX: não achei nenhuma transação.",
+        });
+      return Object.assign(a, { estado: "lido", ofx });
+    }
+    if (a.tipo === "csv") {
+      const texto = await textoDoArquivo(f);
+      return Object.assign(a, {
+        estado: "nao-sei",
+        texto,
+        meta: "O site ainda não conhece este CSV.",
+      });
+    }
+    a.bytes = new Uint8Array(await f.arrayBuffer());
+    return abrePdf(a);
+  }
+  async function abrePdf(a, senha) {
+    try {
+      const texto = await textoDoPdf(a.bytes, senha);
+      a.bytes = null; // aberto: não precisa mais guardar o arquivo
+      if (!texto.trim())
+        return Object.assign(a, {
+          estado: "erro",
+          meta: "Este PDF não tem texto: parece uma imagem escaneada.",
+        });
+      return Object.assign(a, {
+        estado: "nao-sei",
+        texto,
+        meta: "O site ainda não conhece o formato deste banco.",
+      });
+    } catch (e) {
+      if (e && e.name === "PasswordException")
+        return Object.assign(a, {
+          estado: "senha",
+          meta: "PDF com senha",
+          senhaErrada: e.code === 2 && senha !== undefined,
+        });
+      a.bytes = null;
+      return Object.assign(a, { estado: "erro", meta: "Não consegui abrir este PDF." });
+    }
+  }
+  async function recebeArquivos(lista) {
+    const A = S.arq;
+    if (!A) return;
+    const novos = [...lista].map((f) => ({
+      id: novoId(),
+      nome: f.name,
+      tipo: tipoDoArquivo(f),
+      estado: "lendo",
+      meta: "Lendo…",
+      f,
+    }));
+    A.arquivos.push(...novos);
+    A.erro = "";
+    arquivosPainel();
+    for (const a of novos) {
+      try {
+        await leArquivo(a, a.f);
+      } catch (e) {
+        Object.assign(a, { estado: "erro", meta: "Não consegui ler este arquivo." });
+      }
+      delete a.f;
+      if (S.arq === A) arquivosPainel();
+    }
+    const msg = S.arq === A && $("arq-msg"); // só existe no passo 1
+    if (msg) msg.textContent = plural(novos.length, "arquivo lido", "arquivos lidos") + ".";
+  }
+
+  /* ---- Conferir: o que cada OFX traz, o que já estava no painel e a categoria de cada gasto novo ---- */
+  function analisaOFX(a) {
+    const A = S.arq,
+      banco = A.bancos[a.id] || a.ofx.banco;
+    if (!banco) return { banco: null };
+    const meio = (a.ofx.cartao ? "Cartão " : "Conta ") + MEIO_DO_BANCO[banco];
+    const usados = new Set(),
+      vistos = {};
+    const novos = [],
+      ja = [],
+      juntar = [];
+    let entradas = 0,
+      qtdEntradas = 0,
+      antigas = 0;
+    for (const t of a.ofx.transacoes) {
+      if (t.data < MIN + "-01") {
+        antigas++; // o painel começa em MIN
+        continue;
+      }
+      if (t.valor > 0) {
+        entradas += t.valor;
+        qtdEntradas++;
+        continue;
+      }
+      const valor = Math.round(-t.valor * 100) / 100;
+      // Sem código no arquivo, a linha ganha um feito da data, do valor e da descrição.
+      const base = t.fitid || `${t.data}|${valor}|${t.desc}`;
+      vistos[base] = (vistos[base] || 0) + 1;
+      const chave = `${banco}:${base}${!t.fitid && vistos[base] > 1 ? "#" + vistos[base] : ""}`;
+      const linha = { chave, data: t.data, desc: t.desc, valor, meio };
+      if (S.lanc.some((x) => x.fitid === chave)) {
+        ja.push(linha);
+        continue;
+      }
+      const mao = S.lanc.find(
+        (x) =>
+          !x.fitid &&
+          !usados.has(x.id) &&
+          x.meio === meio &&
+          Math.abs(n(x.valor) - valor) < 0.005 &&
+          x.data &&
+          diasEntre(x.data, t.data) <= 3,
+      );
+      if (mao) {
+        usados.add(mao.id);
+        juntar.push({ ...linha, lanc: mao });
+        continue;
+      }
+      const sugestao = sugereCategoria(t.desc);
+      novos.push({
+        ...linha,
+        sugestao,
+        cat: chave in A.escolhas ? A.escolhas[chave] : sugestao ? sugestao.cat : "",
+      });
+    }
+    return { banco, meio, novos, ja, juntar, entradas, qtdEntradas, antigas };
+  }
+  const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
+
+  /* ---- O painel ---- */
+  function linhaDoArquivo(a) {
+    const SELO = {
+      lendo: ["info", "clock", "Lendo…"],
+      lido: ["sucesso", "circle-check", "Lido"],
+      senha: ["aviso", "key-round", "Pede senha"],
+      pulado: ["sem-dados", "", "Pulado"],
+      "nao-sei": ["info", "info", "Ainda não sei ler"],
+      erro: ["perigo", "circle-alert", "Não deu"],
+    }[a.estado];
+    let meta = a.meta || "";
+    if (a.estado === "lido") {
+      const r = analisaOFX(a);
+      meta = r.banco
+        ? `${NOME_DO_BANCO[r.banco]}, ${a.ofx.cartao ? "cartão" : "conta"} · ${plural(a.ofx.transacoes.length, "transação", "transações")}`
+        : `OFX · ${plural(a.ofx.transacoes.length, "transação", "transações")} · banco a escolher no Conferir`;
+    }
+    const acoes = [];
+    if (a.estado === "senha" || a.estado === "pulado")
+      acoes.push(
+        `<button type="button" class="link-botao" data-arq-senha="${esc(a.id)}">Digitar a senha</button>`,
+      );
+    if (a.estado === "nao-sei")
+      acoes.push(
+        `<button type="button" class="link-botao" data-arq-copiar="${esc(a.id)}">${icone("copy")}Copiar o texto sem números</button>`,
+      );
+    if (a.imagem)
+      acoes.push(
+        `<button type="button" class="link-botao" data-arq-registrar>Registrar à mão ${icone("arrow-right")}</button>`,
+      );
+    const texto =
+      a.estado === "nao-sei"
+        ? `<p class="arquivo__meta">Mande o texto para o Claude, para ele ensinar o site a ler este banco. Todo algarismo vira 9: valores, CPF, conta e cartão não aparecem.</p><details class="arq__texto"><summary class="link-botao">Ver o texto que vai ser copiado</summary><pre class="arq__pre">${esc(semNumeros(a.texto))}</pre></details>`
+        : "";
+    const selo =
+      SELO[0] === "sem-dados"
+        ? `<span class="selo selo--sem-dados">${SELO[2]}</span>`
+        : `<span class="selo selo--${SELO[0]}">${icone(SELO[1])}${SELO[2]}</span>`;
+    return `<li class="arquivo">${icone("file-text", "arquivo__icone")}<span class="arquivo__texto"><span class="arquivo__nome">${esc(a.nome)}</span><span class="arquivo__meta">${esc(meta)}</span></span><span class="arq__lado">${selo}${a.estado === "lendo" ? "" : `<button type="button" class="botao botao--discreto botao--icone" data-arq-tirar="${esc(a.id)}" aria-label="Tirar ${esc(a.nome)} da lista" title="Tirar da lista">${icone("x")}</button>`}</span>${texto || acoes.length ? `<div class="arq__extra">${acoes.length ? `<span class="arquivo__acoes">${acoes.join("")}</span>` : ""}${texto}</div>` : ""}</li>`;
+  }
+  function linhaParaConferir(l, i, comSeletor) {
+    const dia = `${+l.data.slice(8, 10)} ${nomeDoMes(l.data.slice(0, 7)).slice(0, 3)}`;
+    const categoria = comSeletor
+      ? `<span class="controle-selecao">${seletorDeCategoria("data-arq-cat", { id: l.chave, desc: l.desc, cat: l.cat }, "arq-cat-" + i)}</span>`
+      : l.lanc
+        ? `<span class="arquivo__meta">Registrado à mão: ganha o código do extrato, sem duplicar.</span>`
+        : `<span class="arquivo__meta">Já está no painel.</span>`;
+    return `<li class="lancamento">${marcaDoMeio(l.meio)}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(l.desc)}</span><span class="lancamento__meta">${esc(dia + " · " + nomeDoMeio(l.meio))}</span></span><span class="lancamento__valor valor">${esc(brl(-l.valor))}</span><span class="lancamento__categoria arq__categoria">${categoria}</span></li>`;
+  }
+  const DO_BANCO = { santander: "do Santander", inter: "do Inter", bb: "do Banco do Brasil" };
+  function conferirDocumento(a, idx) {
+    const r = analisaOFX(a),
+      titulo = a.ofx.cartao ? "Fatura do cartão" : "Extrato da conta";
+    const cab = `<h3 class="arq__doc-titulo">${esc(r.banco ? `${titulo} ${DO_BANCO[r.banco]}` : titulo)}</h3><p class="arquivo__meta">${esc(periodo(a.ofx.inicio, a.ofx.fim) + " · " + a.nome)}</p>`;
+    // O arquivo não diz o banco: a escolha fica à vista, marcada, para dar para trocar.
+    let escolha = "";
+    if (!a.ofx.banco) {
+      const erro = S.arq.erros["banco-" + a.id];
+      escolha =
+        `<fieldset class="grupo-campos opcoes"${erro ? ` aria-describedby="arq-banco-erro-${idx}"` : ""}><legend class="grupo-campos__legenda">De qual banco é este arquivo?</legend>${Object.entries(
+          NOME_DO_BANCO,
+        )
+          .map(
+            ([id, nome]) =>
+              `<label class="opcao"><input type="radio" name="arq-banco-${idx}" data-arq-banco="${esc(a.id)}" value="${id}"${r.banco === id ? " checked" : ""}><span class="marca-banco banco--${id}" aria-hidden="true"></span><span>${nome}</span></label>`,
+          )
+          .join("")}</fieldset>` +
+        (erro
+          ? `<p class="campo__erro" id="arq-banco-erro-${idx}">${icone("circle-alert")}${esc(erro)}</p>`
+          : "");
+    }
+    if (!r.banco)
+      return `<section class="arq__doc" aria-label="${esc(a.nome)}">${cab}${escolha}</section>`;
+    const semSugestao = r.novos.filter((l) => !l.sugestao),
+      comSugestao = r.novos.filter((l) => l.sugestao);
+    const total = r.novos.reduce((s, l) => s + l.valor, 0);
+    const lista = (itens, comSeletor, base) =>
+      `<ul class="lancamentos">${itens.map((l, i) => linhaParaConferir(l, `${idx}-${base}-${i}`, comSeletor)).join("")}</ul>`;
+    return (
+      `<section class="arq__doc" aria-label="${esc(a.nome)}">${cab}${escolha}` +
+      `<dl class="numeros arq__numeros">${numero("Gastos novos", `${r.novos.length} · ${valorEm(total)}`)}${numero("Já estavam no painel", `${r.ja.length + r.juntar.length} · não duplica`)}</dl>` +
+      (r.antigas
+        ? `<p class="arquivo__meta">${esc(`${plural(r.antigas, "transação", "transações")} de antes de ${porExtenso(MIN)} ${r.antigas === 1 ? "fica" : "ficam"} de fora: o painel começa aí.`)}</p>`
+        : "") +
+      (r.qtdEntradas
+        ? `<p class="arquivo__meta">${esc(a.ofx.cartao ? `${plural(r.qtdEntradas, "pagamento ou estorno", "pagamentos ou estornos")} (${brl(r.entradas)}) ${r.qtdEntradas === 1 ? "fica" : "ficam"} de fora.` : `${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: salário e bolsa continuam no Fechar o mês.`)}</p>`
+        : "") +
+      (semSugestao.length
+        ? `<div class="rev__secao"><h4 class="arq__subtitulo">Escolha a categoria (${semSugestao.length})</h4><p class="arquivo__meta">Pode deixar sem categoria e escolher depois, na lista de lançamentos do Mês.</p>${lista(semSugestao, true, "s")}</div>`
+        : "") +
+      (comSugestao.length
+        ? `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">Pelas suas escolhas anteriores</span><span class="linha-detalhe__resumo">${comSugestao.length}</span></summary><div class="linha-detalhe__corpo">${lista(comSugestao, true, "c")}</div></details>`
+        : "") +
+      (r.ja.length + r.juntar.length
+        ? `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">Já estavam no painel</span><span class="linha-detalhe__resumo">${r.ja.length + r.juntar.length}</span></summary><div class="linha-detalhe__corpo">${lista(r.juntar.concat(r.ja), false, "j")}</div></details>`
+        : "") +
+      `</section>`
+    );
+  }
+  function arquivosPainel() {
+    const A = S.arq,
+      el = $("arquivos");
+    for (const b of document.querySelectorAll("[data-arquivos]"))
+      b.setAttribute("aria-expanded", String(!!A && A.voltarPara === b));
+    document.body.classList.toggle("com-painel", !!(A || S.reg));
+    $("app").inert = !!(A || S.reg) && matchMedia("(max-width: 600px)").matches;
+    if (!A) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    const ativo = document.activeElement,
+      foco = ativo && el.contains(ativo) && ativo.id ? ativo.id : null;
+    const progresso = `<div class="progresso"><span class="progresso__texto">Passo ${A.passo} de 3</span><span class="progresso__pontos" aria-hidden="true">${[1, 2, 3].map((i) => `<span class="progresso__ponto${i < A.passo ? " progresso__ponto--feito" : ""}${i === A.passo ? " progresso__ponto--agora" : ""}"></span>`).join("")}</span></div>`;
+    const erroGeral = A.erro
+      ? `<p class="campo__erro" role="alert">${icone("circle-alert")}${esc(A.erro)}</p>`
+      : "";
+    let corpo = "",
+      pe = "";
+    if (A.passo === 1) {
+      corpo =
+        `<div class="soltar${A.sobre ? " soltar--sobre" : ""}" data-arq-soltar>${icone("upload", "soltar__icone")}<p class="soltar__titulo">${A.sobre ? "Solte para enviar" : "Escolha os arquivos do banco"}</p><p class="soltar__texto">PDF, OFX ou CSV. Pode mandar vários de uma vez.</p><input type="file" id="arq-input" multiple accept=".pdf,.ofx,.csv,application/pdf,text/csv" hidden><button type="button" class="botao" id="arq-escolher">${icone("upload")}Escolher arquivos</button></div>` +
+        (A.arquivos.length
+          ? `<section class="rev__secao" aria-labelledby="arq-lista-t"><h3 class="arq__subtitulo" id="arq-lista-t">Arquivos</h3><ul class="arquivos">${A.arquivos.map(linhaDoArquivo).join("")}</ul></section>`
+          : "") +
+        `<p class="msg" id="arq-msg" role="status"></p>${erroGeral}`;
+      pe = A.arquivos.length
+        ? `<button type="button" class="botao" data-arq-continuar>Continuar${icone("arrow-right")}</button>`
+        : "";
+    } else if (A.passo === 2) {
+      const a = A.arquivos.find((x) => x.id === A.senhaDe);
+      const erro = a && a.senhaErrada ? "Senha errada. Confira e tente de novo." : "";
+      corpo =
+        `<ul class="arquivos"><li class="arquivo">${icone("file-text", "arquivo__icone")}<span class="arquivo__texto"><span class="arquivo__nome">${esc(a ? a.nome : "")}</span><span class="arquivo__meta">PDF com senha</span></span></li></ul>` +
+        `<div class="campo"><label class="campo__rotulo" for="arq-senha">Senha do arquivo</label><input type="password" class="controle" id="arq-senha" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="arq-senha-ajuda${erro ? " arq-senha-erro" : ""}"${erro ? ' aria-invalid="true"' : ""}>` +
+        (erro
+          ? `<p class="campo__erro" id="arq-senha-erro">${icone("circle-alert")}${erro}</p>`
+          : "") +
+        `<p class="campo__ajuda" id="arq-senha-ajuda">É a senha que o banco põe no PDF. Ela é usada só agora, neste aparelho, e não fica salva.</p></div>` +
+        (erro
+          ? ""
+          : `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> se a senha estiver errada, o site avisa e você tenta de novo.</p></div></div>`);
+      pe = `<button type="button" class="botao botao--secundario" data-arq-pular>Pular este arquivo</button><button type="button" class="botao" data-arq-abrir${A.abrindo ? ' disabled aria-busy="true"' : ""}>${A.abrindo ? "Abrindo…" : "Abrir arquivo"}</button>`;
+    } else {
+      const docs = prontos();
+      corpo =
+        docs.map(conferirDocumento).join("") +
+        `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> os números de Extratos e faturas não mudam.</p><p class="aviso__texto">Eles continuam vindo do Fechar o mês. Os arquivos explicam para onde foi o dinheiro.</p></div></div>` +
+        erroGeral;
+      const contas = docs.map((a) => analisaOFX(a)).filter((r) => r.banco);
+      const novos = contas.reduce((s, r) => s + r.novos.length, 0),
+        juntar = contas.reduce((s, r) => s + r.juntar.length, 0);
+      const rotulo = A.salvando
+        ? "Gravando…"
+        : novos
+          ? `Gravar ${plural(novos, "lançamento", "lançamentos")}`
+          : juntar
+            ? "Juntar com o que já estava"
+            : "Nada novo para gravar";
+      pe = `<button type="button" class="botao botao--secundario" data-arq-voltar>Voltar</button><button type="button" class="botao" data-arq-gravar${A.salvando || (!novos && !juntar && contas.length === docs.length) ? " disabled" : ""}${A.salvando ? ' aria-busy="true"' : ""}>${icone("check")}<span>${rotulo}</span></button>`;
+    }
+    const voltar =
+      A.passo > 1
+        ? `<button type="button" class="botao botao--secundario botao--icone" data-arq-voltar aria-label="Voltar para os arquivos">${icone("arrow-left")}</button>`
+        : "";
+    el.innerHTML =
+      `<div class="painel__cab">${voltar}<h2 class="painel__titulo" id="arquivos-t" tabindex="-1">${TITULOS_DOS_ARQUIVOS[A.passo - 1]}</h2><button type="button" class="botao botao--discreto botao--icone" data-arq-fechar aria-label="Fechar sem gravar" title="Fechar sem gravar">${icone("x")}</button></div>` +
+      `<div class="painel__corpo">${progresso}${corpo}</div>` +
+      `<div class="painel__pe">${pe}</div>`;
+    el.hidden = false;
+    if (foco && $(foco)) $(foco).focus({ preventScroll: true });
+  }
+  function abreArquivos(origem) {
+    if (S.reg) fechaRegistro();
+    S.arq = {
+      passo: 1,
+      arquivos: [],
+      escolhas: {},
+      bancos: {},
+      erros: {},
+      erro: "",
+      senhaDe: null,
+      voltarPara: origem,
+    };
+    arquivosPainel();
+    $("arquivos-t").focus();
+  }
+  function fechaArquivos() {
+    const origem = S.arq && S.arq.voltarPara;
+    S.arq = null; // os arquivos lidos e os PDFs abertos saem da memória
+    arquivosPainel();
+    if (origem && origem.isConnected) origem.focus();
+  }
+  function passoDosArquivos(passo) {
+    S.arq.passo = passo;
+    S.arq.erro = "";
+    arquivosPainel();
+    if (passo === 2 && $("arq-senha")) $("arq-senha").focus();
+    else $("arquivos-t").focus();
+  }
+  const proximaSenha = () => S.arq.arquivos.find((a) => a.estado === "senha");
+  async function abreComSenha() {
+    const A = S.arq,
+      a = A.arquivos.find((x) => x.id === A.senhaDe),
+      campo = $("arq-senha");
+    if (!a || !campo || A.abrindo) return;
+    const senha = campo.value;
+    campo.value = ""; // a senha não fica nem no campo
+    if (!senha) {
+      a.senhaErrada = true;
+      arquivosPainel();
+      $("arq-senha").focus();
+      return;
+    }
+    A.abrindo = true;
+    arquivosPainel();
+    await abrePdf(a, senha);
+    A.abrindo = false;
+    if (S.arq !== A) return;
+    if (a.estado === "senha") {
+      arquivosPainel();
+      $("arq-senha").focus();
+      return;
+    }
+    const outra = proximaSenha();
+    if (outra) {
+      A.senhaDe = outra.id;
+      passoDosArquivos(2);
+    } else passoDosArquivos(1);
+  }
+  async function gravaArquivos() {
+    const A = S.arq;
+    if (!live() || A.salvando) return;
+    const docs = prontos();
+    A.erros = {};
+    for (const a of docs)
+      if (!analisaOFX(a).banco)
+        A.erros["banco-" + a.id] = "Escolha o banco para conferir este arquivo.";
+    if (Object.keys(A.erros).length) {
+      arquivosPainel();
+      const r = $("arquivos").querySelector("[data-arq-banco]");
+      if (r) r.focus();
+      return;
+    }
+    const contas = docs.map((a) => ({ a, r: analisaOFX(a) }));
+    const agora = new Date().toISOString();
+    const novos = [],
+      juntados = [];
+    for (const { r } of contas) {
+      for (const l of r.novos)
+        novos.push({
+          id: novoId(),
+          dados: {
+            data: l.data,
+            desc: l.desc,
+            cat: l.cat || "",
+            meio: l.meio,
+            valor: l.valor,
+            registradoEm: agora,
+            fitid: l.chave,
+            origem: "arquivo",
+          },
+        });
+      for (const l of r.juntar) {
+        const { id, ...antes } = l.lanc;
+        juntados.push({ id, antes, depois: { ...antes, fitid: l.chave } });
+      }
+    }
+    A.salvando = true;
+    arquivosPainel();
+    const feitos = [];
+    try {
+      for (const x of novos) {
+        await S.db.doc("lancamentos/" + x.id).set(x.dados);
+        feitos.push(() => S.db.doc("lancamentos/" + x.id).delete());
+      }
+      for (const x of juntados) {
+        await S.db.doc("lancamentos/" + x.id).set(x.depois);
+        feitos.push(() => S.db.doc("lancamentos/" + x.id).set(x.antes));
+      }
+    } catch (e) {
+      // Nada pela metade: o que já tinha sido gravado volta.
+      for (const desfaz of feitos.reverse()) await desfaz().catch(() => {});
+      A.salvando = false;
+      A.erro = "Não deu para gravar agora. Nada foi gravado: tente de novo.";
+      arquivosPainel();
+      return;
+    }
+    const nomes = listar([
+      ...new Set(
+        contas.map(({ a, r }) => `${NOME_DO_BANCO[r.banco]}, ${a.ofx.cartao ? "cartão" : "conta"}`),
+      ),
+    ]);
+    fechaArquivos();
+    mostraDesfazer(
+      "Tudo gravado",
+      `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}`,
+      async () => {
+        for (const desfaz of feitos.slice().reverse()) await desfaz();
+      },
+      {
+        ok: ["Arquivos desfeitos", "Os lançamentos dos arquivos saíram do painel."],
+        erro: ["Não deu para desfazer agora", "Apague os lançamentos na lista do Mês."],
+      },
+    );
+  }
+
+  document.addEventListener("click", async (e) => {
+    const abrir = e.target.closest("[data-arquivos]");
+    if (abrir) {
+      if (S.arq && S.arq.voltarPara === abrir) return fechaArquivos();
+      return abreArquivos(abrir);
+    }
+    if (!S.arq || !e.target.closest("#arquivos")) return;
+    const A = S.arq;
+    if (e.target.closest("[data-arq-fechar]")) return fechaArquivos();
+    if (e.target.closest("#arq-escolher")) return $("arq-input").click();
+    if (e.target.closest("[data-arq-voltar]")) return passoDosArquivos(1);
+    const tirar = e.target.closest("[data-arq-tirar]");
+    if (tirar) {
+      const a = A.arquivos.find((x) => x.id === tirar.dataset.arqTirar);
+      A.arquivos = A.arquivos.filter((x) => x !== a);
+      arquivosPainel();
+      $("arq-msg").textContent = a ? `${a.nome} saiu da lista.` : "";
+      $("arq-escolher").focus();
+      return;
+    }
+    const senha = e.target.closest("[data-arq-senha]");
+    if (senha) {
+      A.senhaDe = senha.dataset.arqSenha;
+      return passoDosArquivos(2);
+    }
+    if (e.target.closest("[data-arq-pular]")) {
+      const a = A.arquivos.find((x) => x.id === A.senhaDe);
+      if (a)
+        Object.assign(a, { estado: "pulado", meta: "PDF com senha · pulado", senhaErrada: false });
+      const outra = proximaSenha();
+      if (outra) {
+        A.senhaDe = outra.id;
+        return passoDosArquivos(2);
+      }
+      return passoDosArquivos(1);
+    }
+    if (e.target.closest("[data-arq-abrir]")) return abreComSenha();
+    if (e.target.closest("[data-arq-continuar]")) {
+      if (A.arquivos.some((a) => a.estado === "lendo")) {
+        A.erro = "Espere terminar de ler os arquivos.";
+        return arquivosPainel();
+      }
+      const outra = proximaSenha();
+      if (outra) {
+        A.senhaDe = outra.id;
+        return passoDosArquivos(2);
+      }
+      if (!prontos().length) {
+        A.erro = A.arquivos.some((a) => a.estado === "nao-sei")
+          ? "Ainda não há o que conferir: o site ainda não sabe ler estes arquivos. Use Copiar o texto sem números e mande para o Claude."
+          : "Nenhum arquivo pronto para conferir. Escolha um OFX ou um PDF.";
+        arquivosPainel();
+        return;
+      }
+      return passoDosArquivos(3);
+    }
+    if (e.target.closest("[data-arq-gravar]")) return gravaArquivos();
+    const copiar = e.target.closest("[data-arq-copiar]");
+    if (copiar) {
+      const a = A.arquivos.find((x) => x.id === copiar.dataset.arqCopiar);
+      try {
+        await navigator.clipboard.writeText(semNumeros(a.texto));
+        $("arq-msg").textContent =
+          `Texto de ${a.nome} copiado, sem números. Cole na conversa com o Claude.`;
+      } catch (err) {
+        $("arq-msg").textContent =
+          "Não deu para copiar. Abra Ver o texto que vai ser copiado e copie de lá.";
+      }
+      return;
+    }
+    if (e.target.closest("[data-arq-registrar]")) {
+      const origem = A.voltarPara;
+      fechaArquivos();
+      return abreRegistro(origem);
+    }
+  });
+  document.addEventListener("change", (e) => {
+    if (!S.arq) return;
+    if (e.target.id === "arq-input") {
+      const lista = e.target.files;
+      if (lista && lista.length) recebeArquivos(lista);
+      return;
+    }
+    if (e.target.dataset.arqCat !== undefined) {
+      S.arq.escolhas[e.target.dataset.arqCat] = e.target.value;
+      return;
+    }
+    if (e.target.dataset.arqBanco) {
+      S.arq.bancos[e.target.dataset.arqBanco] = e.target.value;
+      const { arqBanco } = e.target.dataset,
+        valor = e.target.value;
+      delete S.arq.erros["banco-" + arqBanco];
+      arquivosPainel();
+      const r = $("arquivos").querySelector(`[data-arq-banco="${arqBanco}"][value="${valor}"]`);
+      if (r) r.focus();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!S.arq || !e.target.closest("#arquivos")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      fechaArquivos();
+    } else if (e.key === "Enter" && e.target.id === "arq-senha") {
+      e.preventDefault();
+      abreComSenha();
+    }
+  });
+  // Arrastar arquivos para a área de soltar (atalho: o botão é o caminho principal).
+  const soltarAlvo = (e) =>
+    S.arq && S.arq.passo === 1 && e.target.closest && e.target.closest("[data-arq-soltar]");
+  document.addEventListener("dragover", (e) => {
+    if (!soltarAlvo(e)) return;
+    e.preventDefault();
+    if (!S.arq.sobre) {
+      S.arq.sobre = true;
+      arquivosPainel();
+    }
+  });
+  document.addEventListener("dragleave", (e) => {
+    if (
+      !S.arq ||
+      !S.arq.sobre ||
+      (e.relatedTarget &&
+        e.target.closest &&
+        e.target.closest("[data-arq-soltar]")?.contains(e.relatedTarget))
+    )
+      return;
+    S.arq.sobre = false;
+    arquivosPainel();
+  });
+  document.addEventListener("drop", (e) => {
+    if (!soltarAlvo(e)) return;
+    e.preventDefault();
+    S.arq.sobre = false;
+    recebeArquivos(e.dataTransfer.files);
+  });
+
   /* Registrar gasto: abrir, andar entre os passos, conferir e gravar. Esc e o x fecham sem gravar. */
   function abreRegistro(origem) {
+    if (S.arq) {
+      S.arq = null; // um painel de cada vez
+      arquivosPainel();
+    }
     const ult = ultimoBanco();
     S.reg = {
       passo: 1,
