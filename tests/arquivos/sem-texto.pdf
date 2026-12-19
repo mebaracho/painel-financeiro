@@ -16,7 +16,7 @@ stream
 endstream
 endobj
 5 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 xref
 0 6
@@ -29,5 +29,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R /ID [<320bb00427e4cd337cc280109220c5bb> <320bb00427e4cd337cc280109220c5bb>] >>
 startxref
-402
+429
 %%EOF

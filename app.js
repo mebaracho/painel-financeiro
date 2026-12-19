@@ -3467,7 +3467,8 @@
    O site lê no navegador os arquivos que o banco manda: OFX (formato padrão, igual em todos os bancos) e PDF
    (com a senha digitada na hora; a senha não é salva e não sai do aparelho). Painel à direita no computador e
    tela inteira no celular, como o Registrar gasto. Nada é gravado antes do Conferir.
-   Fase 8a: o OFX vira lançamentos; o PDF abre, mas o site ainda não conhece o formato de nenhum banco, então
+   O OFX, o extrato e a fatura do Santander em PDF e o extrato do Inter em CSV viram lançamentos; as contas de
+   luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site ainda não conhece: ele
    oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao Claude (decidido por ela).
    Os números do mês (Extratos e faturas) continuam vindo do Fechar o mês até a fase 8b. */
   const TITULOS_DOS_ARQUIVOS = [
@@ -3493,7 +3494,9 @@
     const bytes = new Uint8Array(await f.arrayBuffer());
     const cabeca = new TextDecoder("latin1").decode(bytes.slice(0, 400));
     const windows = /CHARSET:\s*(1252|ISO-8859-1)|ENCODING:\s*USASCII/i.test(cabeca);
-    return new TextDecoder(windows ? "windows-1252" : "utf-8").decode(bytes);
+    const texto = new TextDecoder(windows ? "windows-1252" : "utf-8").decode(bytes);
+    // CSV salvo pelo Excel costuma vir na codificação do Windows: o acento vira "�" no UTF-8.
+    return texto.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : texto;
   }
 
   /* ---- OFX: as transações, o banco e o período ---- */
@@ -3554,6 +3557,258 @@
   };
   const diasEntre = (a, b) => Math.abs((new Date(a + "T12:00") - new Date(b + "T12:00")) / 864e5);
 
+  /* ---- Extratos e faturas em PDF e CSV. Cada leitor devolve o mesmo formato do OFX (banco, cartão, período e
+     transações com o sinal do OFX: gasto negativo, entrada positiva), para o Conferir tratar tudo igual.
+     "totais" são os números que o próprio documento diz: o Conferir compara com a soma das linhas lidas.
+     "titular" é o nome lido do documento, só na memória do navegador: serve para achar o PIX para você mesma. */
+  const DINHEIRO = /\d{1,3}(?:\.\d{3})*,\d{2}/;
+  const reais = (s) => Number(String(s).replace(/\./g, "").replace(",", "."));
+  const MESES_POR_EXTENSO = [
+    "janeiro",
+    "fevereiro",
+    "marco",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+  ];
+  // "nov", "novembro" (sem acento) → "11"
+  const mesDoNome = (nome) => {
+    const i = MESES_POR_EXTENSO.findIndex((m) => m.startsWith(String(nome).slice(0, 3)));
+    return i < 0 ? "" : pad2(i + 1);
+  };
+  const ultimoDia = (k) => {
+    const [y, m] = k.split("-").map(Number);
+    return `${k}-${pad2(new Date(y, m, 0).getDate())}`;
+  };
+  // Linhas que o PDF repete em toda página (cabeçalho e rodapé do Santander) e não são lançamentos.
+  const linhaDePagina = (s) =>
+    /^--- pagina|^extrato_pf|^balp_|^pagina: ?\d|^extrato consolidado|^data \| descricao|^data descricao/.test(
+      s,
+    );
+
+  // Extrato da conta do Santander ("Extrato Consolidado Inteligente"), um mês por arquivo.
+  function lerExtratoSantander(texto) {
+    const linhas = texto.split("\n").map((l) => l.trim()),
+      sem = linhas.map(semAcento);
+    if (
+      !sem.some((l) => l.startsWith("extrato consolidado")) ||
+      !sem.some((l) => l.includes("santander"))
+    )
+      return null;
+    const mesAno = sem
+      .map((l) =>
+        l.match(new RegExp(`(?:^|resumo - )(${MESES_POR_EXTENSO.join("|")})\\/(\\d{4})$`)),
+      )
+      .find(Boolean);
+    const inicioMov = sem.findIndex((l) => l === "movimentacao");
+    if (!mesAno || inicioMov < 0) return null;
+    const k = `${mesAno[2]}-${mesDoNome(mesAno[1])}`;
+    const total = (rotulo) => {
+      const l = sem.find((x) => x.includes(rotulo));
+      const m = l && l.match(new RegExp(`${rotulo}\\s*\\|?\\s*(${DINHEIRO.source})`));
+      return m ? reais(m[1]) : null;
+    };
+    const iNome = sem.findIndex((l) => l === "nome");
+    const transacoes = [];
+    let data = "",
+      ultima = null;
+    for (let i = inicioMov + 1; i < linhas.length; i++) {
+      const s = sem[i];
+      if (
+        /^saldos por periodo|^debito automatico em conta|^comprovantes de pagamento|^se voce nao tem limite/.test(
+          s,
+        )
+      )
+        break;
+      if (!s || linhaDePagina(s) || s === `${mesAno[1]}/${mesAno[2]}`) continue;
+      if (/^saldo (em|anterior)\b/.test(s)) {
+        ultima = null;
+        continue;
+      }
+      let l = linhas[i];
+      const dia = l.match(/^(\d{2})\/(\d{2})(?:\s*\|\s*|\s+)(?!\d{2}:\d{2})/);
+      const fim = l.match(
+        new RegExp(
+          `(?:^|[\\s|])(${DINHEIRO.source})(-?)(?:\\s*\\|?\\s*(?:${DINHEIRO.source})-?)?\\s*$`,
+        ),
+      );
+      if (!fim) {
+        // Linha de detalhe: o nome de quem recebeu o PIX, a empresa do débito. CNPJ, período e hora não entram.
+        if (
+          ultima &&
+          !ultima.detalhe &&
+          !/^cnpj\b|^cpf\b|^periodo:|^\d{2}\/\d{2}\s+\d{2}:\d{2}/.test(s)
+        ) {
+          ultima.desc += " " + l.replace(/\s*\|\s*/g, " ");
+          ultima.detalhe = true;
+        }
+        continue;
+      }
+      if (dia) {
+        const ano = +dia[2] > +k.slice(5) ? +mesAno[2] - 1 : +mesAno[2];
+        data = `${ano}-${dia[2]}-${dia[1]}`;
+        l = l.slice(dia[0].length);
+      }
+      if (!data) continue;
+      const desc = l
+        .slice(0, l.length - fim[0].length)
+        .replace(/[\s|]*(?:-|\d{4,})?[\s|]*$/, "")
+        .replace(/\s*\|\s*/g, " ")
+        .trim();
+      ultima = {
+        fitid: "",
+        data,
+        valor: (fim[2] ? -1 : 1) * reais(fim[1]),
+        desc: desc || "Sem descrição",
+      };
+      transacoes.push(ultima);
+    }
+    transacoes.forEach((t) => delete t.detalhe);
+    return {
+      banco: "santander",
+      cartao: false,
+      inicio: `${k}-01`,
+      fim: ultimoDia(k),
+      transacoes: transacoes.filter((t) => t.valor),
+      totais: { entradas: total("total de creditos"), saidas: total("total de debitos") },
+      titular: iNome >= 0 ? linhas[iNome + 1] || "" : "",
+    };
+  }
+
+  // Fatura do cartão do Santander. As compras vêm em duas colunas por página: cada linha pode ter mais de uma.
+  function lerFaturaSantander(texto) {
+    const linhas = texto.split("\n").map((l) => l.trim()),
+      sem = linhas.map(semAcento);
+    const ini = sem.findIndex((l) => l.startsWith("detalhamento da fatura"));
+    const iTotal = sem.findIndex((l) => l.includes("total a pagar") && l.includes("vencimento"));
+    if (ini < 0 || iTotal < 0 || !sem.some((l) => l.includes("santander"))) return null;
+    const venc = (linhas[iTotal + 1] || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!venc) return null;
+    const vence = `${venc[3]}-${venc[2]}-${venc[1]}`,
+      mes = vence.slice(0, 7);
+    let fimDet = sem.findIndex((l, i) => i > ini && l.startsWith("resumo da fatura"));
+    if (fimDet < 0) fimDet = linhas.length;
+    const ITEM = new RegExp(
+      `(?<![\\d/.,])(\\d{2})\\/(\\d{2})\\s+([^|]*?[^\\s|])\\s*(?:\\|\\s*)?(?:(\\d{2})\\/(\\d{2})\\s*(?:\\|\\s*)?)?(-?)(${DINHEIRO.source})(?![\\d/])`,
+      "g",
+    );
+    const transacoes = [];
+    for (let i = ini + 1; i < fimDet; i++) {
+      if (linhaDePagina(sem[i])) continue;
+      for (const m of linhas[i].matchAll(ITEM)) {
+        const ano = +m[2] > +venc[2] ? +venc[3] - 1 : +venc[3];
+        const parcela = m[4] ? ` (parcela ${+m[4]} de ${+m[5]})` : "";
+        // Compra é gasto (negativo, como no OFX); pagamento e estorno vêm com "-" e são positivos.
+        transacoes.push({
+          fitid: "",
+          data: `${ano}-${m[2]}-${m[1]}`,
+          valor: (m[6] ? 1 : -1) * reais(m[7]),
+          desc: m[3].replace(/\s+/g, " ") + parcela,
+          mes,
+          parcela: !!parcela,
+        });
+      }
+    }
+    const total = (rotulo) => {
+      const l = sem.find((x, i) => i >= fimDet && x.includes(rotulo));
+      const m = l && l.match(new RegExp(`${rotulo}\\s*\\|?\\s*(${DINHEIRO.source})`));
+      return m ? reais(m[1]) : null;
+    };
+    const somaOuNada = (...v) => (v.some((x) => x === null) ? null : v.reduce((s, x) => s + x, 0));
+    const datas = transacoes
+      .filter((t) => !t.parcela && t.valor < 0)
+      .map((t) => t.data)
+      .sort();
+    return {
+      banco: "santander",
+      cartao: true,
+      vence,
+      inicio: datas[0] || vence,
+      fim: datas[datas.length - 1] || vence,
+      transacoes: transacoes.filter((t) => t.valor),
+      totais: {
+        saidas: somaOuNada(
+          total("total despesas/debitos no brasil"),
+          total("total despesas/debitos no exterior"),
+        ),
+        entradas: somaOuNada(total("total de pagamentos"), total("total de creditos")),
+      },
+    };
+  }
+
+  // Extrato da conta em CSV no formato do Inter ("Data Lançamento;Histórico;Descrição;Valor;Saldo").
+  // O arquivo não diz o banco: o Conferir pergunta, já com o Inter marcado.
+  function lerCSVInter(texto) {
+    const linhas = texto.split(/\r?\n/).map((l) => l.trim());
+    const iCab = linhas.findIndex((l) =>
+      /^data lancamento;historico;descricao;valor;saldo/.test(
+        semAcento(l).replace(/\s*;\s*/g, ";"),
+      ),
+    );
+    if (iCab < 0) return null;
+    const per = linhas
+      .slice(0, iCab)
+      .map((l) => l.match(/(\d{2})\/(\d{2})\/(\d{4})\s*a\s*(\d{2})\/(\d{2})\/(\d{4})/))
+      .find(Boolean);
+    const transacoes = [];
+    let titular = "";
+    for (const l of linhas.slice(iCab + 1)) {
+      const c = l.split(";").map((x) => x.trim());
+      const d = (c[0] || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const v = (c[3] || "").match(new RegExp(`^(-?)(${DINHEIRO.source}|\\d+,\\d{2})$`));
+      if (!d || !v) continue;
+      const desc = [c[1], c[2]].filter(Boolean).join(" ").replace(/\s+/g, " ");
+      // "Pagamento Fatura - NOME": o nome no cartão é o da dona da conta.
+      const dono = desc.match(/pagamento fatura\s*-\s*(.+)$/i);
+      if (dono) titular = dono[1];
+      transacoes.push({
+        fitid: "",
+        data: `${d[3]}-${d[2]}-${d[1]}`,
+        valor: (v[1] ? -1 : 1) * reais(v[2]),
+        desc: desc || "Sem descrição",
+      });
+    }
+    if (!transacoes.length) return null;
+    const datas = transacoes.map((t) => t.data).sort();
+    return {
+      banco: null,
+      bancoProvavel: "inter",
+      cartao: false,
+      inicio: per ? `${per[3]}-${per[2]}-${per[1]}` : datas[0],
+      fim: per ? `${per[6]}-${per[5]}-${per[4]}` : datas[datas.length - 1],
+      transacoes: transacoes.filter((t) => t.valor),
+      titular,
+    };
+  }
+
+  // O que fica de fora do extrato da conta: o pagamento da fatura (os gastos do cartão vêm da fatura) e o
+  // dinheiro que vai para outra conta sua (decidido pela Madu). O nome vem do próprio documento.
+  const pagamentoDeFatura = (desc) =>
+    /\bpag(amento|to)?\.? (de |da )?(cartao|fatura)\b/.test(semAcento(desc));
+  const soLetras = (t) =>
+    semAcento(t)
+      .replace(/[^a-z]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  function paraVoceMesma(desc, titular) {
+    const nome = soLetras(titular);
+    if (!nome || nome.split(" ").length < 2) return false;
+    const resto = soLetras(desc).replace(
+      /^(pix|ted|doc|transf[a-z]*)( (enviad[oa]|recebid[oa]|para|de|entre contas))*\s*/,
+      "",
+    );
+    if (resto.length >= 8 && nome.startsWith(resto)) return true;
+    const r = resto.split(" "),
+      p = nome.split(" ");
+    return r.length >= 2 && r[0] === p[0] && r[r.length - 1] === p[p.length - 1];
+  }
+
   /* ---- Conta de luz da Enel (São Paulo). Lida pelo texto do PDF: a linha de títulos
      "REFERÊNCIA | DATA DE VENCIMENTO | VALOR DO DOCUMENTO" e, logo abaixo, os valores.
      "Débito Automático BANCO X" diz de qual conta ela sai sozinha. ---- */
@@ -3585,19 +3840,111 @@
     const debito = sem.map((l) => l.match(/debito automatico banco (.+)/)).find(Boolean);
     const conta = debito && CONTA_DO_DEBITO.find(([r]) => r.test(debito[1].trim()));
     return {
+      tipo: "luz",
       empresa: "Enel",
       ref: `${ref[2]}-${ref[1]}`,
       vence: `${vence[3]}-${vence[2]}-${vence[1]}`,
       valor,
       meio: conta ? conta[1] : "",
+      debito: !!debito,
     };
   }
+  /* ---- Conta de gás da Comgás. Embaixo, "Mês de Referência | Vencimento | Valor Total a Pagar" e, numa das
+     linhas seguintes, "nov/2026 | 05.12.2026 | R$ 99,99". Diz que é débito automático, mas não diz o banco. ---- */
+  function lerContaDeGas(texto) {
+    const sem = texto.split("\n").map(semAcento);
+    if (!sem.some((l) => /\bcomgas\b|companhia de gas de sao paulo/.test(l))) return null;
+    const i = sem.findIndex(
+      (l) =>
+        l.includes("mes de referencia") && l.includes("vencimento") && l.includes("valor total"),
+    );
+    if (i < 0) return null;
+    const linha = sem
+      .slice(i + 1, i + 4)
+      .find((l) => /\d{2}[./]\d{2}[./]\d{4}/.test(l) && /r\$\s*[\d.]+,\d{2}/.test(l));
+    if (!linha) return null;
+    const vence = linha.match(/(\d{2})[./](\d{2})[./](\d{4})/),
+      valor = reais(linha.match(/r\$\s*([\d.]+,\d{2})/)[1]),
+      ref =
+        linha.match(/\b([a-z]{3})\/(\d{4})\b/) ||
+        sem.map((l) => l.match(/mes ref\.?\s*([a-z]{3})\/(\d{4})/)).find(Boolean);
+    if (!ref || !mesDoNome(ref[1]) || !(valor > 0)) return null;
+    // O carimbo "DÉBITO AUTOMÁTICO" no fim da conta (o "Para cadastramento em Débito Automático" vem em toda conta).
+    const debito = sem.some(
+      (l, k) =>
+        (l === "debito" && sem[k + 1] === "automatico") ||
+        /debito automatico conta de gas .*liquidada/.test(l),
+    );
+    return {
+      tipo: "gas",
+      empresa: "Comgás",
+      ref: `${ref[2]}-${mesDoNome(ref[1])}`,
+      vence: `${vence[3]}-${vence[2]}-${vence[1]}`,
+      valor,
+      meio: "",
+      debito,
+    };
+  }
+  /* ---- Conta de internet da Claro (NET). Embaixo, "Mês Referência | Vencimento | Valor" e, logo abaixo,
+     "... | Novembro/2026 05/12/2026 | 99,99". "Forma de Pagamento" diz se é boleto ou débito automático. ---- */
+  function lerContaDeInternet(texto) {
+    const sem = texto.split("\n").map(semAcento);
+    if (
+      !sem.some((l) => /\bclaro\b/.test(l)) ||
+      !sem.some((l) => /net ?servicos|claro nxt|claro\.com\.br/.test(l))
+    )
+      return null;
+    let ref, vence, valor;
+    const i = sem.findIndex(
+      (l) => l.includes("mes referencia") && l.includes("vencimento") && l.includes("valor"),
+    );
+    const linha = i >= 0 ? sem[i + 1] || "" : "";
+    const r = linha.match(new RegExp(`\\b(${MESES_POR_EXTENSO.join("|")})[/ ](\\d{4})\\b`));
+    const v = linha.match(/(\d{2})\/(\d{2})\/(\d{4})/),
+      d = linha.match(/([\d.]+,\d{2})\s*$/);
+    if (r && v && d) [ref, vence, valor] = [`${r[2]}-${mesDoNome(r[1])}`, v, reais(d[1])];
+    else {
+      // A nota fiscal: "Código cliente | Vencimento | Valor Total" e "Competência | Referência" (MM/AAAA).
+      const j = sem.findIndex((l) => l.includes("vencimento") && l.includes("valor total"));
+      const k = sem.findIndex((l) => l.includes("competencia") && l.includes("referencia"));
+      const lv = j >= 0 ? sem[j + 1] || "" : "",
+        lr = k >= 0 ? sem[k + 1] || "" : "";
+      const v2 = lv.match(/(\d{2})\/(\d{2})\/(\d{4})/),
+        d2 = lv.match(/r\$\s*([\d.]+,\d{2})/),
+        r2 = lr.match(/(\d{2})\/(\d{4})\s*$/);
+      if (!v2 || !d2 || !r2) return null;
+      [ref, vence, valor] = [`${r2[2]}-${r2[1]}`, v2, reais(d2[1])];
+    }
+    if (!(valor > 0)) return null;
+    const iForma = sem.findIndex((l) => l.includes("forma de pagamento"));
+    const debito = iForma >= 0 && /debito automatico/.test(sem[iForma + 1] || "");
+    const encargos = sem
+      .map((l) => l.match(/total cobrancas adicionais\s*\|?\s*([\d.]+,\d{2})/))
+      .find(Boolean);
+    return {
+      tipo: "internet",
+      empresa: "Claro",
+      ref,
+      vence: `${vence[3]}-${vence[2]}-${vence[1]}`,
+      valor,
+      meio: "",
+      debito,
+      encargos: encargos ? reais(encargos[1]) : 0,
+    };
+  }
+  const lerContaDaCasa = (texto) =>
+    lerContaDeLuz(texto) || lerContaDeGas(texto) || lerContaDeInternet(texto);
+  // Cada conta da casa: o nome dela e como achar a conta fixa que ela substitui (decidido pela Madu: o site confere).
+  const TIPOS_DE_CONTA = {
+    luz: { nome: "conta de luz", fixo: /\b(luz|energia|enel)\b/ },
+    gas: { nome: "conta de gás", fixo: /\b(gas|comgas)\b/ },
+    internet: { nome: "conta de internet", fixo: /\b(internet|claro|net|fibra|wi ?fi)\b/ },
+  };
+  const tipoDaConta = (c) => TIPOS_DE_CONTA[c.tipo || "luz"];
   const contasDaCasa = () => (S.comp && Array.isArray(S.comp.contas) ? S.comp.contas : []);
-  // A conta fixa de luz que a conta do mês substitui, se houver (decidido pela Madu: o site confere).
-  const fixoDaLuz = () =>
-    ((S.comp && S.comp.fixos) || []).find((x) =>
-      /\b(luz|energia|enel)\b/.test(semAcento(x.item)),
-    ) || null;
+  const fixoDaConta = (c) =>
+    ((S.comp && S.comp.fixos) || []).find((x) => tipoDaConta(c).fixo.test(semAcento(x.item))) ||
+    null;
   const diaEMes = (iso) => `${+iso.slice(8, 10)} de ${nomeDoMes(iso.slice(0, 7))}`;
 
   /* ---- PDF: abre com o pdf.js (só quando a pessoa escolhe um PDF) e monta as linhas como aparecem na página ---- */
@@ -3682,6 +4029,8 @@
     }
     if (a.tipo === "csv") {
       const texto = await textoDoArquivo(f);
+      const csv = lerCSVInter(texto);
+      if (csv) return Object.assign(a, { estado: "lido", ofx: csv });
       return Object.assign(a, {
         estado: "nao-sei",
         texto,
@@ -3695,7 +4044,9 @@
     try {
       const texto = await textoDoPdf(a.bytes, senha);
       a.bytes = null; // aberto: não precisa mais guardar o arquivo
-      const conta = lerContaDeLuz(texto);
+      const extrato = lerExtratoSantander(texto) || lerFaturaSantander(texto);
+      if (extrato) return Object.assign(a, { estado: "lido", ofx: extrato, meta: "" });
+      const conta = lerContaDaCasa(texto);
       if (conta) return Object.assign(a, { estado: "lido", conta, meta: "" });
       if (!texto.trim())
         return Object.assign(a, {
@@ -3748,8 +4099,13 @@
   /* ---- Conferir: o que cada OFX traz, o que já estava no painel e a categoria de cada gasto novo ---- */
   function analisaOFX(a) {
     const A = S.arq,
-      banco = A.bancos[a.id] || a.ofx.banco;
+      banco = A.bancos[a.id] || a.ofx.banco || a.ofx.bancoProvavel;
     if (!banco) return { banco: null };
+    // O nome da dona da conta: do próprio arquivo ou de outro arquivo aberto junto.
+    const titular =
+      a.ofx.titular ||
+      (prontos().find((x) => x.ofx && x.ofx.titular) || { ofx: {} }).ofx.titular ||
+      "";
     const meio = (a.ofx.cartao ? "Cartão " : "Conta ") + MEIO_DO_BANCO[banco];
     const usados = new Set(),
       vistos = {};
@@ -3759,9 +4115,12 @@
     let entradas = 0,
       qtdEntradas = 0,
       antigas = 0;
+    const faturas = { qtd: 0, valor: 0 },
+      transferencias = { qtd: 0, valor: 0 };
     for (const t of a.ofx.transacoes) {
-      if (t.data < MIN + "-01") {
-        antigas++; // o painel começa em MIN
+      // O painel começa em MIN. Na fatura em PDF, vale o mês da fatura (a parcela pode ser de compra antiga).
+      if ((t.mes || t.data.slice(0, 7)) < MIN) {
+        antigas++;
         continue;
       }
       if (t.valor > 0) {
@@ -3770,11 +4129,30 @@
         continue;
       }
       const valor = Math.round(-t.valor * 100) / 100;
+      if (!a.ofx.cartao) {
+        const fora = pagamentoDeFatura(t.desc)
+          ? faturas
+          : paraVoceMesma(t.desc, titular)
+            ? transferencias
+            : null;
+        if (fora) {
+          fora.qtd++;
+          fora.valor += valor;
+          continue;
+        }
+      }
       // Sem código no arquivo, a linha ganha um feito da data, do valor e da descrição.
       const base = t.fitid || `${t.data}|${valor}|${t.desc}`;
       vistos[base] = (vistos[base] || 0) + 1;
       const chave = `${banco}:${base}${!t.fitid && vistos[base] > 1 ? "#" + vistos[base] : ""}`;
-      const linha = { chave, data: t.data, desc: t.desc, valor, meio };
+      const linha = {
+        chave,
+        data: t.data,
+        desc: t.desc,
+        valor,
+        meio,
+        ...(t.mes ? { mes: t.mes } : {}),
+      };
       if (S.lanc.some((x) => x.fitid === chave)) {
         ja.push(linha);
         continue;
@@ -3800,25 +4178,65 @@
         cat: chave in A.escolhas ? A.escolhas[chave] : sugestao ? sugestao.cat : "",
       });
     }
-    return { banco, meio, novos, ja, juntar, entradas, qtdEntradas, antigas };
+    return {
+      banco,
+      meio,
+      novos,
+      ja,
+      juntar,
+      entradas,
+      qtdEntradas,
+      antigas,
+      faturas,
+      transferencias,
+    };
   }
   const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
   const ofxProntos = () => prontos().filter((a) => a.ofx);
-  // A conta de luz: nova, já nos compromissos (mesma empresa e referência) ou de antes do começo do painel.
+  // Uma conta da casa (luz, gás, internet): nova, já nos compromissos (mesma empresa e referência) ou de antes
+  // do começo do painel. Quando o arquivo não diz o banco, vale a escolha no Conferir ou a da última conta igual.
   function analisaConta(a) {
     const c = a.conta,
-      chave = `luz:${semAcento(c.empresa)}:${c.ref}`;
+      chave = `${c.tipo || "luz"}:${semAcento(c.empresa)}:${c.ref}`;
     const ja = contasDaCasa().some((x) => x.chave === chave);
     const antiga = c.vence < MIN + "-01";
-    return { chave, nova: !ja && !antiga, ja, antiga, fixo: fixoDaLuz() };
+    const anterior = contasDaCasa()
+      .filter((x) => x.empresa === c.empresa && x.meio)
+      .sort((x, y) => (x.vence < y.vence ? -1 : 1))
+      .pop();
+    const escolhido = S.arq && a.id in S.arq.meios ? S.arq.meios[a.id] : null;
+    const meio = c.meio || (escolhido !== null ? escolhido : anterior ? anterior.meio : "");
+    return { chave, nova: !ja && !antiga, ja, antiga, fixo: fixoDaConta(c), meio };
   }
-  function conferirConta(a) {
+  const CONTAS_PARA_PAGAR = [
+    ["Conta Santander", "santander", "Santander"],
+    ["Conta Inter", "inter", "Inter"],
+    ["Conta BB", "bb", "Banco do Brasil"],
+  ];
+  function conferirConta(a, idx) {
     const c = a.conta,
       r = analisaConta(a),
-      mesVence = c.vence.slice(0, 7);
-    const pagamento = c.meio
-      ? `Débito automático na conta ${nomeDoMeio(c.meio).replace(", conta", "")}: sai sozinha no dia ${+c.vence.slice(8, 10)}.`
-      : "Sem débito automático: pague até o vencimento.";
+      mesVence = c.vence.slice(0, 7),
+      dia = +c.vence.slice(8, 10),
+      nome = tipoDaConta(c).nome,
+      conta = r.meio ? nomeDoMeio(r.meio).replace(", conta", "") : "";
+    const pagamento = c.debito
+      ? conta
+        ? `Débito automático na conta ${conta}: sai sozinha no dia ${dia}.`
+        : "Débito automático, mas a conta não diz de qual banco."
+      : conta
+        ? `Sem débito automático: pague pela conta ${conta} até o dia ${dia}.`
+        : "Sem débito automático: pague até o vencimento.";
+    // O arquivo não diz o banco: a pergunta fica à vista, com a última escolha marcada, para dar para trocar.
+    const escolha =
+      c.meio || !r.nova
+        ? ""
+        : `<fieldset class="grupo-campos opcoes"><legend class="grupo-campos__legenda">De qual conta sai?</legend>${CONTAS_PARA_PAGAR.map(
+            ([meio, id, banco]) =>
+              `<label class="opcao"><input type="radio" name="arq-meio-${idx}" data-arq-meio="${esc(a.id)}" value="${meio}"${r.meio === meio ? " checked" : ""}><span class="marca-banco banco--${id} marca-banco--conta" aria-hidden="true"></span><span>${banco}</span></label>`,
+          ).join(
+            "",
+          )}<label class="opcao"><input type="radio" name="arq-meio-${idx}" data-arq-meio="${esc(a.id)}" value=""${r.meio ? "" : " checked"}><span>Ainda não sei</span></label></fieldset>`;
     let situacao;
     if (r.ja)
       situacao = `<p class="arquivo__meta">Esta conta já está nos compromissos. Nada muda.</p>`;
@@ -3826,14 +4244,17 @@
       situacao = `<p class="arquivo__meta">Vence antes de ${porExtenso(MIN)}, quando o painel começa: fica de fora.</p>`;
     else
       situacao =
-        `<p class="arquivo__meta">Entra em O que já está comprometido, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato chegar, o débito entra como lançamento.</p>` +
+        `<p class="arquivo__meta">Entra em O que já está comprometido, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato chegar, o pagamento entra como lançamento.</p>` +
         (r.fixo
           ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> substitui a conta fixa “${esc(r.fixo.item)}” em ${esc(porExtenso(mesVence))}.</p><p class="aviso__texto">O valor da conta (${esc(brl(c.valor))}) entra no lugar do valor estimado (${esc(brl(n(r.fixo.valor)))}) só nesse mês.</p></div></div>`
           : "");
+    const encargos = c.encargos
+      ? `<div class="aviso aviso--aviso">${icone("triangle-alert", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> inclui ${esc(brl(c.encargos))} de multa e juros por atraso.</p><p class="aviso__texto">É de uma conta paga depois do vencimento. Pagando esta em dia, eles não voltam.</p></div></div>`
+      : "";
     return (
-      `<section class="arq__doc" aria-label="${esc(a.nome)}"><h3 class="arq__doc-titulo">Conta de luz da ${esc(c.empresa)}</h3><p class="arquivo__meta">${esc(`Referência ${porExtenso(c.ref)} · ${a.nome}`)}</p>` +
+      `<section class="arq__doc" aria-label="${esc(a.nome)}"><h3 class="arq__doc-titulo">${esc(`${cap(nome)} da ${c.empresa}`)}</h3><p class="arquivo__meta">${esc(`Referência ${porExtenso(c.ref)} · ${a.nome}`)}</p>` +
       `<dl class="numeros arq__numeros">${numero("Valor", valorEm(c.valor))}${numero("Vence", esc(diaEMes(c.vence)))}</dl>` +
-      `<p class="arquivo__meta">${esc(pagamento)}</p>${situacao}</section>`
+      `<p class="arquivo__meta">${esc(pagamento)}</p>${escolha}${encargos}${situacao}</section>`
     );
   }
 
@@ -3849,7 +4270,7 @@
     }[a.estado];
     let meta = a.meta || "";
     if (a.estado === "lido" && a.conta) {
-      meta = `Conta de luz, ${a.conta.empresa} · vence ${diaEMes(a.conta.vence)} · ${brl(a.conta.valor)}`;
+      meta = `${cap(tipoDaConta(a.conta).nome)}, ${a.conta.empresa} · vence ${diaEMes(a.conta.vence)} · ${brl(a.conta.valor)}`;
     } else if (a.estado === "lido") {
       const r = analisaOFX(a);
       meta = r.banco
@@ -3898,10 +4319,60 @@
     return `<li class="lancamento">${marcaDoMeio(l.meio)}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(l.desc)}</span><span class="lancamento__meta">${esc(dia + " · " + nomeDoMeio(l.meio))}</span></span><span class="lancamento__valor valor">${esc(brl(-l.valor))}</span><span class="lancamento__categoria arq__categoria">${categoria}</span></li>`;
   }
   const DO_BANCO = { santander: "do Santander", inter: "do Inter", bb: "do Banco do Brasil" };
+  // Pagamento de fatura e PIX para você mesma: ficam de fora, e o Conferir diz quantos e quanto.
+  function foraDoExtrato(r) {
+    const linha = ({ qtd, valor }, um, varios, porque) =>
+      qtd
+        ? `<p class="arquivo__meta">${esc(`${plural(qtd, um, varios)} (${brl(valor)}) ${qtd === 1 ? "fica" : "ficam"} de fora: ${porque}`)}</p>`
+        : "";
+    return (
+      linha(
+        r.faturas,
+        "pagamento de fatura",
+        "pagamentos de fatura",
+        "os gastos do cartão vêm da fatura.",
+      ) +
+      linha(
+        r.transferencias,
+        "transferência para você",
+        "transferências para você",
+        "o dinheiro só passou de uma conta sua para outra. Se foi para a reserva, registre em Guardar.",
+      )
+    );
+  }
+  // A soma das linhas lidas contra os totais que o próprio documento diz. Se não bater, pode faltar linha.
+  function conferenciaDosTotais(a) {
+    const T = a.ofx.totais;
+    if (!T) return "";
+    const soma = (sinal) =>
+      a.ofx.transacoes.reduce(
+        (s, t) => s + (Math.sign(t.valor) === sinal ? Math.abs(t.valor) : 0),
+        0,
+      );
+    const partes = [
+      ["saidas", -1, a.ofx.cartao ? "Gastos" : "Saídas"],
+      ["entradas", 1, a.ofx.cartao ? "Pagamentos e estornos" : "Entradas"],
+    ].filter(([k]) => typeof T[k] === "number");
+    if (!partes.length) return "";
+    const doc = a.ofx.cartao ? "a fatura" : "o extrato";
+    const erradas = partes.filter(([k, sinal]) => Math.abs(soma(sinal) - T[k]) > 0.005);
+    if (!erradas.length)
+      return `<div class="aviso aviso--sucesso">${icone("circle-check", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Confere:</span> a soma das linhas bate com ${esc(doc)}.</p><p class="aviso__texto">${esc(cap(listar(partes.map(([k, , rot]) => `${rot.toLowerCase()} ${brl(T[k])}`))) + ".")}</p></div></div>`;
+    return `<div class="aviso aviso--aviso" role="alert">${icone("triangle-alert", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> a soma das linhas não bate com ${esc(doc)}.</p><p class="aviso__texto">${esc(
+      erradas
+        .map(
+          ([k, sinal, rot]) => `${rot}: ${doc} diz ${brl(T[k])} e o site leu ${brl(soma(sinal))}.`,
+        )
+        .join(" "),
+    )} Pode faltar alguma linha. Confira no PDF antes de gravar.</p></div></div>`;
+  }
   function conferirDocumento(a, idx) {
     const r = analisaOFX(a),
       titulo = a.ofx.cartao ? "Fatura do cartão" : "Extrato da conta";
-    const cab = `<h3 class="arq__doc-titulo">${esc(r.banco ? `${titulo} ${DO_BANCO[r.banco]}` : titulo)}</h3><p class="arquivo__meta">${esc(periodo(a.ofx.inicio, a.ofx.fim) + " · " + a.nome)}</p>`;
+    const quando = a.ofx.vence
+      ? `Vence em ${diaEMes(a.ofx.vence)} de ${a.ofx.vence.slice(0, 4)}`
+      : periodo(a.ofx.inicio, a.ofx.fim);
+    const cab = `<h3 class="arq__doc-titulo">${esc(r.banco ? `${titulo} ${DO_BANCO[r.banco]}` : titulo)}</h3><p class="arquivo__meta">${esc(quando + " · " + a.nome)}</p>`;
     // O arquivo não diz o banco: a escolha fica à vista, marcada, para dar para trocar.
     let escolha = "";
     if (!a.ofx.banco) {
@@ -3936,6 +4407,8 @@
       (r.qtdEntradas
         ? `<p class="arquivo__meta">${esc(a.ofx.cartao ? `${plural(r.qtdEntradas, "pagamento ou estorno", "pagamentos ou estornos")} (${brl(r.entradas)}) ${r.qtdEntradas === 1 ? "fica" : "ficam"} de fora.` : `${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: salário e bolsa continuam no Fechar o mês.`)}</p>`
         : "") +
+      foraDoExtrato(r) +
+      conferenciaDosTotais(a) +
       (semSugestao.length
         ? `<div class="rev__secao"><h4 class="arq__subtitulo">Escolha a categoria (${semSugestao.length})</h4><p class="arquivo__meta">Pode deixar sem categoria e escolher depois, na lista de lançamentos do Mês.</p>${lista(semSugestao, true, "s")}</div>`
         : "") +
@@ -4068,7 +4541,9 @@
         extratos = ofxProntos();
       let idx = 0;
       corpo =
-        docs.map((a) => (a.conta ? conferirConta(a) : conferirDocumento(a, idx++))).join("") +
+        docs
+          .map((a) => (a.conta ? conferirConta(a, idx++) : conferirDocumento(a, idx++)))
+          .join("") +
         (extratos.length
           ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> os números de Extratos e faturas não mudam.</p><p class="aviso__texto">Eles continuam vindo do Fechar o mês. Os arquivos explicam para onde foi o dinheiro.</p></div></div>`
           : "") +
@@ -4076,18 +4551,24 @@
       const contas = extratos.map((a) => analisaOFX(a)).filter((r) => r.banco);
       const novos = contas.reduce((s, r) => s + r.novos.length, 0),
         juntar = contas.reduce((s, r) => s + r.juntar.length, 0),
-        contasNovas = docs.filter((a) => a.conta && analisaConta(a).nova).length;
+        contasNovas = docs.filter((a) => a.conta && analisaConta(a).nova);
       const partes = [
         novos ? plural(novos, "lançamento", "lançamentos") : "",
-        contasNovas ? (contasNovas === 1 ? "a conta de luz" : `${contasNovas} contas de luz`) : "",
+        contasNovas.length
+          ? contasNovas.length === 1
+            ? `a ${tipoDaConta(contasNovas[0].conta).nome}`
+            : `${contasNovas.length} contas da casa`
+          : "",
       ].filter(Boolean);
       const rotulo = A.salvando
         ? "Gravando…"
-        : partes.length
-          ? `Gravar ${listar(partes)}`
-          : juntar
-            ? "Juntar com o que já estava"
-            : "Nada novo para gravar";
+        : partes.length > 1
+          ? "Gravar tudo" // cada parte já diz no Conferir quanto grava; o rótulo longo não cabe no botão
+          : partes.length
+            ? `Gravar ${partes[0]}`
+            : juntar
+              ? "Juntar com o que já estava"
+              : "Nada novo para gravar";
       pe = `<button type="button" class="botao botao--secundario" data-arq-voltar>Voltar</button><button type="button" class="botao" data-arq-gravar${A.salvando || (!partes.length && !juntar && contas.length === extratos.length) ? " disabled" : ""}${A.salvando ? ' aria-busy="true"' : ""}>${icone("check")}<span>${rotulo}</span></button>`;
     }
     const voltar =
@@ -4108,6 +4589,7 @@
       arquivos: [],
       escolhas: {},
       bancos: {},
+      meios: {},
       erros: {},
       erro: "",
       senhaDe: null,
@@ -4196,19 +4678,19 @@
     for (const l of marcadas)
       novasRegras[chaveDaRegra(l.desc)] = { chave: chaveDaRegra(l.desc), desc: l.desc, cat: l.cat };
     const qtdRegras = Object.keys(novasRegras).length;
-    // As contas de luz novas viram compromissos do mês do vencimento.
+    // As contas da casa novas (luz, gás, internet) viram compromissos do mês do vencimento.
     const luzes = prontos()
       .filter((a) => a.conta && analisaConta(a).nova)
       .map((a) => {
         const r = analisaConta(a);
         return {
           chave: r.chave,
-          item: "Conta de luz",
+          item: cap(tipoDaConta(a.conta).nome),
           empresa: a.conta.empresa,
           ref: a.conta.ref,
           vence: a.conta.vence,
           valor: a.conta.valor,
-          meio: a.conta.meio,
+          meio: r.meio,
           substitui: r.fixo ? r.fixo.item : "",
           origem: "arquivo",
         };
@@ -4229,6 +4711,7 @@
             registradoEm: agora,
             fitid: l.chave,
             origem: "arquivo",
+            ...(l.mes ? { mes: l.mes } : {}),
           },
         });
       for (const l of r.juntar) {
@@ -4281,8 +4764,8 @@
       qtdRegras ? plural(qtdRegras, "regra nova", "regras novas") : "",
       luzes.length
         ? luzes.length === 1
-          ? `conta de luz de ${brl(luzes[0].valor)} nos compromissos de ${porExtenso(luzes[0].vence.slice(0, 7))}`
-          : `${luzes.length} contas de luz nos compromissos`
+          ? `${luzes[0].item.toLowerCase()} de ${brl(luzes[0].valor)} nos compromissos de ${porExtenso(luzes[0].vence.slice(0, 7))}`
+          : `${luzes.length} contas da casa nos compromissos`
         : "",
     ].filter(Boolean);
     fechaArquivos();
@@ -4456,6 +4939,10 @@
     }
     if (e.target.dataset.arqCat !== undefined) {
       S.arq.escolhas[e.target.dataset.arqCat] = e.target.value;
+      return;
+    }
+    if (e.target.dataset.arqMeio !== undefined) {
+      S.arq.meios[e.target.dataset.arqMeio] = e.target.value;
       return;
     }
     if (e.target.dataset.arqBanco) {
