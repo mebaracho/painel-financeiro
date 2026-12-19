@@ -63,7 +63,7 @@ const lancamentosGravados = (valoresGravados) =>
     .map(([, v]) => v);
 
 describe("extrato da conta do Santander em PDF", () => {
-  it("lê as 2 páginas e deixa de fora as entradas, o pagamento da fatura e o PIX para você", () =>
+  it("lê as 2 páginas e deixa de fora as entradas, o pagamento da fatura e o PIX entre suas contas", () =>
     comPagina({}, async ({ page }) => {
       await envia(page, "extrato-santander.pdf", "1234");
       assert.match(await texto(page, "#arquivos .arquivo"), /Santander, conta · 9 transações Lido/);
@@ -72,9 +72,9 @@ describe("extrato da conta do Santander em PDF", () => {
       assert.match(c, /Extrato da conta do Santander/);
       assert.match(c, /1 a 30 de novembro · extrato-santander\.pdf/);
       assert.match(c, /Gastos novos 5 · R\$ 674,73/);
-      assert.match(c, /2 entradas \(R\$ 3\.150,00\) não viram lançamento/);
+      assert.match(c, /1 entrada \(R\$ 3\.000,00\) não vira lançamento: entra nos números do mês\./);
       assert.match(c, /1 pagamento de fatura \(R\$ 1\.800,00\) fica de fora: os gastos do cartão vêm da fatura\./);
-      assert.match(c, /1 transferência para você \(R\$ 300,00\) fica de fora: o dinheiro só passou de uma conta sua para outra\. Se foi para a reserva, registre em Guardar\./);
+      assert.match(c, /2 transferências entre suas contas \(R\$ 450,00\) ficam de fora: o dinheiro só passou de uma conta sua para outra\. Se foi para a reserva, registre em Guardar\./);
       assert.match(c, /Confere: a soma das linhas bate com o extrato\. Saídas R\$ 2\.774,73 e entradas R\$ 3\.150,00\./);
       for (const desc of ["PIX ENVIADO Loja Inventada Ltda", "JUROS SALDO UTILIZ ATE LIMITE", "IOF ADICIONAL - AUTOMATICO", "DEBITO AUT. CTA ENERGIA ELETRICA ENEL ENERGIA", "PIX ENVIADO PADARIA EXEMPLO"])
         assert.ok(c.includes(desc), `faltou ${desc}`);
@@ -150,7 +150,7 @@ describe("extrato da conta do Inter em CSV", () => {
       assert.match(c, /Gastos novos 1 · R\$ 180,00/);
       assert.match(c, /Pix enviado Clinica Exemplo Ltda/);
       assert.match(c, /1 pagamento de fatura \(R\$ 1\.250,00\) fica de fora/);
-      assert.match(c, /1 transferência para você \(R\$ 100,00\) fica de fora/);
+      assert.match(c, /1 transferência entre suas contas \(R\$ 100,00\) fica de fora/);
       assert.match(c, /1 entrada \(R\$ 500,00\) não vira lançamento/);
     }));
 
