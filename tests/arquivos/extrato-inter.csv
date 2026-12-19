@@ -1,0 +1,10 @@
+Extrato Conta Corrente 
+Conta ;00000000
+Período ;01/11/2026 a 30/11/2026
+Saldo ;0,00
+
+Data Lançamento;Histórico;Descrição;Valor;Saldo
+03/11/2026;Pix recebido;Pessoa Inventada;500,00;500,00
+05/11/2026;Pix enviado ;Clinica Exemplo Ltda;-180,00;320,00
+06/11/2026;Pix enviado ;Ana Exemplo De Teste;-100,00;220,00
+20/11/2026;Pagamento efetuado;Pagamento Fatura - ANA EXEMPLO DE TESTE;-1.250,00;-1.030,00

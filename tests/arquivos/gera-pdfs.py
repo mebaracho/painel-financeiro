@@ -5,6 +5,12 @@
 - sem-texto.pdf: uma página só com um desenho, como um PDF escaneado.
 - conta-de-luz.pdf: conta de luz no formato da Enel, com débito automático no Santander (senha 1234).
 - conta-de-luz-sem-debito.pdf: a conta do mês seguinte, sem débito automático e sem senha.
+- extrato-santander.pdf: extrato da conta no formato do Santander, em 2 páginas (senha 1234).
+- extrato-santander-soma-errada.pdf: o mesmo, com o total de débitos errado (para o aviso de soma).
+- fatura-santander.pdf: fatura do cartão no formato do Santander, com as compras em duas colunas.
+- conta-de-gas.pdf: conta de gás no formato da Comgás, em débito automático sem dizer o banco.
+- conta-de-internet.pdf: conta de internet no formato da Claro, em boleto, com multa e juros.
+- extrato-inter.csv: extrato da conta no CSV do Inter, na codificação do Windows.
 
 Rodar: python3 tests/arquivos/gera-pdfs.py
 """
@@ -42,6 +48,128 @@ LUZ_SEM_DEBITO = [l for l in LUZ if not l[2].startswith("Debito")]
 LUZ_SEM_DEBITO = [(x, y, {"11/2026": "12/2026", "15/12/2026": "14/01/2027", "R$ 187,43": "R$ 201,10"}.get(t, t)) for x, y, t in LUZ_SEM_DEBITO]
 
 
+# Extrato do Santander ("Extrato Consolidado Inteligente"). Colunas: data, descrição, documento, movimento, saldo.
+def mov(y, data, desc, doc, valor, saldo=None):
+    linha = ([(40, y, data)] if data else []) + [(80, y, desc), (330, y, doc), (420, y, valor)]
+    return linha + ([(500, y, saldo)] if saldo else [])
+
+
+EXTRATO_P1 = [
+    (40, 800, "EXTRATO CONSOLIDADO INTELIGENTE"), (40, 785, "novembro/2026"),
+    (40, 760, "Acesse: santander.com.br/atendimento-santander"),
+    (40, 740, "Resumo - novembro/2026"), (40, 725, "Nome"), (40, 710, "ANA EXEMPLO DE TESTE"),
+    (40, 690, "(+)"), (80, 690, "Total de Créditos"), (420, 690, "3.150,00"),
+    (40, 675, "(-)"), (80, 675, "Total de Débitos"), (420, 675, "2.774,73"),
+    (40, 650, "Conta Corrente"), (40, 635, "Movimentação"),
+    (40, 620, "Data"), (80, 620, "Descrição"), (330, 620, "Nº Documento"), (420, 620, "Movimento (R$)"), (500, 620, "Saldo (R$)"),
+    (80, 605, "SALDO EM 31/10"), (500, 605, "120,00-"),
+    *mov(590, "03/11", "CREDITO DE SALARIO", "000123", "3.000,00"),
+    (80, 575, "CNPJ 000000000000000"),
+    *mov(560, None, "PIX ENVIADO", "-", "450,00-"),
+    (80, 545, "Loja Inventada Ltda"),
+    *mov(530, None, "PAGAMENTO CARTAO CREDITO BCE", "000456", "1.800,00-"),
+    (80, 515, "03/11 10:15 CARTAO VISA"),
+    *mov(500, None, "JUROS SALDO UTILIZ ATE LIMITE", "-", "12,40-"),
+    (80, 485, "PERIODO: 01/10 A 31/10/26"),
+    *mov(470, None, "IOF ADICIONAL - AUTOMATICO", "-", "1,50-", "616,10"),
+    (40, 100, "Extrato_PF_A4_Inteligente - 01/12/2026"), (40, 85, "BALP_XX_TESTE.PIM -"), (40, 70, "Pagina: 1/2"),
+]
+EXTRATO_P2 = [
+    (40, 800, "EXTRATO CONSOLIDADO INTELIGENTE"), (40, 785, "novembro/2026"),
+    (40, 770, "Data"), (80, 770, "Descrição"), (330, 770, "Nº Documento"), (420, 770, "Movimento (R$)"), (500, 770, "Saldo (R$)"),
+    *mov(755, "10/11", "DEBITO AUT. CTA ENERGIA ELETRICA", "-", "187,43-"),
+    (80, 740, "ENEL ENERGIA"),
+    *mov(725, None, "PIX RECEBIDO", "-", "150,00"),
+    (80, 710, "ANA EXEMPLO DE TESTE"),
+    *mov(695, None, "PIX ENVIADO", "-", "300,00-", "278,67"),
+    (80, 680, "Ana Exemplo De Teste"),
+    *mov(665, "12/11", "PIX ENVIADO PADARIA EXEMPLO", "-", "23,40-", "255,27"),
+    (80, 650, "SALDO EM 30/11"), (500, 650, "255,27"),
+    (40, 620, "Saldos por Período"),
+    (40, 590, "Débito Automático em Conta Corrente"),
+    (40, 575, "10/11"), (80, 575, "ENEL"), (330, 575, "123"), (420, 575, "187,43"), (500, 575, "Sim"),
+    (40, 100, "Extrato_PF_A4_Inteligente - 01/12/2026"), (40, 85, "BALP_XX_TESTE.PIM -"), (40, 70, "Pagina: 2/2"),
+]
+EXTRATO_ERRADO_P1 = [(x, y, "2.700,00" if t == "2.774,73" else t) for x, y, t in EXTRATO_P1]
+
+
+# Fatura do cartão do Santander. As compras vêm em duas colunas; à esquerda, um símbolo antes de algumas.
+def compra(y, x, data_desc, valor, parcela=None, simbolo=None):
+    itens = [(x - 15, y, simbolo)] if simbolo else []
+    itens.append((x, y, data_desc))
+    if parcela:
+        itens.append((x + 160, y, parcela))
+    return itens + [(x + 210, y, valor)]
+
+
+FATURA_P1 = [
+    (40, 800, "ANA EXEMPLO DE TESTE - XXXX XXXX XXXX 0000"),
+    (40, 785, "Olá, Ana! Esta é a fatura do seu cartão FREE VISA"),
+    (40, 760, "Total a Pagar"), (200, 760, "Vencimento"), (330, 760, "Seu limite é"),
+    (40, 745, "R$ 539,70"), (200, 745, "05/12/2026"), (330, 745, "R$5.000,00"),
+    (40, 700, "Histórico de Faturas"), (200, 700, "NOV."), (260, 700, "R$ 1.100,00"), (360, 700, "01/10/26 a 29/10/26"),
+    (40, 680, "Consulte seus gastos em tempo real no App Santander."),
+]
+FATURA_P2 = [
+    (40, 800, "Detalhamento da Fatura"),
+    (40, 785, "ANA TESTE - XXXX XXXX XXXX 0000"), *compra(785, 325, "28/11 UBER *TRIP", "23,90", simbolo="1"),
+    (40, 770, "Pagamento e Demais Créditos"), *compra(770, 325, "29/11 PADARIA EXEMPLO", "15,00", simbolo="1"),
+    (40, 755, "Compra Data Descrição"), (150, 755, "Parcela"), (200, 755, "R$"), (240, 755, "US$"),
+    *compra(740, 40, "02/11 PAGAMENTO DE FATURA-INTERNET", "-1.100,00"),
+    *compra(725, 40, "03/11 LOJA INVENTADA", "-59,90"),
+    (40, 710, "Parcelamentos"),
+    *compra(695, 40, "15/07 LOJA DE MOVEIS TESTE", "120,00", parcela="05/10"), *compra(695, 325, "30/10 LIVRARIA EXEMPLO", "89,90"),
+    *compra(680, 40, "20/02 CURSO EXEMPLO", "80,00", parcela="10/10"),
+    (40, 665, "Despesas"), *compra(665, 325, "02/11 FARMACIA TESTE", "42,35"),
+    *compra(650, 40, "31/10 CAFE INVENTADO", "18,00", simbolo="1"), *compra(650, 325, "05/11 MERCADO EXEMPLO", "210,45", simbolo="1"),
+    (40, 620, "VALOR TOTAL"), (250, 620, "599,60"), (300, 620, "0,00"),
+    (40, 590, "Resumo da Fatura"),
+    (40, 575, "Saldo Anterior"), (330, 575, "1.100,00"),
+    (40, 560, "(+) Total Despesas/Débitos no Brasil"), (330, 560, "599,60"),
+    (40, 545, "(+) Total Despesas/Débitos no Exterior"), (330, 545, "0,00"),
+    (40, 530, "(-) Total de pagamentos"), (330, 530, "1.100,00"),
+    (40, 515, "(-) Total de créditos"), (330, 515, "59,90"),
+    (40, 500, "(=) Saldo Desta Fatura"), (330, 500, "539,70"),
+]
+
+# Conta de gás da Comgás: débito automático, sem dizer o banco.
+GAS = [
+    (40, 800, "Companhia de Gás de São Paulo"), (300, 800, "ANA EXEMPLO DE TESTE"), (40, 785, "COMGAS"),
+    (40, 760, "Tipo da instalação: Cativo"), (200, 760, "Data da leitura anterior: 01.11.2026"), (420, 760, "Vencimento"), (500, 760, "Valor total"),
+    (40, 745, "Segmento: Residencial"), (200, 745, "Data da leitura atual: 01.12.2026"),
+    (420, 730, "18.12.2026"), (500, 730, "R$48,20"),
+    (300, 715, "Mês Ref. nov/2026"),
+    (40, 690, "Débito automático conta de gás 10/2026 liquidada"),
+    (40, 660, "Para cadastramento em Débito Automático:"), (250, 660, "Mês de Referência"), (360, 660, "Vencimento"), (440, 660, "Valor Total a Pagar"),
+    (40, 645, "Banco Ag. Código usuário: 000000000000"), (250, 645, "nov/2026"), (360, 645, "18.12.2026"), (440, 645, "R$48,20"),
+    (40, 600, "DÉBITO"), (40, 585, "AUTOMÁTICO"),
+]
+
+# Conta de internet da Claro: boleto, com multa e juros de uma conta paga atrasada.
+INTERNET = [
+    (40, 800, "ANA EXEMPLO DE TESTE"), (250, 800, "Código"), (350, 800, "Vencimento"), (450, 800, "Valor"),
+    (40, 785, "CPF/CNPJ"), (250, 785, "Forma de Pagamento"),
+    (250, 770, "BOLETO BANCÁRIO"),
+    (40, 750, "Acesse claro.com.br/minha-claro, faça seu login"),
+    (40, 730, "Internet"), (450, 730, "99,90"),
+    (40, 715, "Total Cobranças Adicionais"), (450, 715, "4,30"),
+    (40, 690, "Cliente"), (150, 690, "Identificação para Débito"), (300, 690, "Mês Referência"), (380, 690, "Vencimento"), (470, 690, "Valor"),
+    (40, 675, "ANA EXEMPLO DE TESTE"), (150, 675, "NET SERVICOS 0000000000000"), (300, 675, "Novembro/2026 20/12/2026"), (470, 675, "104,20"),
+]
+
+INTER_CSV = """Extrato Conta Corrente 
+Conta ;00000000
+Período ;01/11/2026 a 30/11/2026
+Saldo ;0,00
+
+Data Lançamento;Histórico;Descrição;Valor;Saldo
+03/11/2026;Pix recebido;Pessoa Inventada;500,00;500,00
+05/11/2026;Pix enviado ;Clinica Exemplo Ltda;-180,00;320,00
+06/11/2026;Pix enviado ;Ana Exemplo De Teste;-100,00;220,00
+20/11/2026;Pagamento efetuado;Pagamento Fatura - ANA EXEMPLO DE TESTE;-1.250,00;-1.030,00
+"""
+
+
 def rc4(chave, dados):
     s = list(range(256))
     j = 0
@@ -67,7 +195,7 @@ def conteudo(linhas):
     for x, y, t in linhas:
         t = t.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
         partes.append(f"BT /F1 11 Tf {x} {y} Td ({t}) Tj ET")
-    return "\n".join(partes).encode("latin-1")
+    return "\n".join(partes).encode("cp1252")
 
 
 def monta(nome, corpo, senha=None):
@@ -88,12 +216,18 @@ def monta(nome, corpo, senha=None):
         k = hashlib.md5(chave + num.to_bytes(3, "little") + (0).to_bytes(2, "little")).digest()[:10]
         return rc4(k, dados)
 
-    stream = cifra(4, corpo)
+    # Uma página por corpo. Os objetos 1 a 6 são fixos; as páginas extras vêm depois (7 em diante).
+    corpos = corpo if isinstance(corpo, list) else [corpo]
+    paginas = []
+    for i, c in enumerate(corpos):
+        pag, cont = (3, 4) if i == 0 else (7 + 2 * (i - 1), 8 + 2 * (i - 1))
+        stream = cifra(cont, c)
+        objetos[pag] = f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents {cont} 0 R >>".encode()
+        objetos[cont] = b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream"
+        paginas.append(pag)
     objetos[1] = b"<< /Type /Catalog /Pages 2 0 R >>"
-    objetos[2] = b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>"
-    objetos[3] = b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>"
-    objetos[4] = b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream"
-    objetos[5] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    objetos[2] = f"<< /Type /Pages /Kids [{' '.join(f'{p} 0 R' for p in paginas)}] /Count {len(paginas)} >>".encode()
+    objetos[5] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
     saida = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     posicoes = {}
     for num in sorted(objetos):
@@ -103,7 +237,8 @@ def monta(nome, corpo, senha=None):
     total = max(objetos) + 1
     saida += f"xref\n0 {total}\n0000000000 65535 f \n".encode()
     for num in range(1, total):
-        saida += f"{posicoes[num]:010d} 00000 n \n".encode()
+        # Sem senha não há o objeto 6: ele entra na tabela como livre.
+        saida += (f"{posicoes[num]:010d} 00000 n \n" if num in posicoes else "0000000000 65535 f \n").encode()
     saida += f"trailer\n<< /Size {total} /Root 1 0 R /ID [<{ID.hex()}> <{ID.hex()}>]{extra_trailer} >>\nstartxref\n{xref}\n%%EOF\n".encode()
     with open(os.path.join(PASTA, nome), "wb") as f:
         f.write(saida)
@@ -115,4 +250,11 @@ if __name__ == "__main__":
     monta("sem-texto.pdf", b"0.9 0.4 0.5 rg 100 500 200 200 re f")
     monta("conta-de-luz.pdf", conteudo(LUZ), senha="1234")
     monta("conta-de-luz-sem-debito.pdf", conteudo(LUZ_SEM_DEBITO))
+    monta("extrato-santander.pdf", [conteudo(EXTRATO_P1), conteudo(EXTRATO_P2)], senha="1234")
+    monta("extrato-santander-soma-errada.pdf", [conteudo(EXTRATO_ERRADO_P1), conteudo(EXTRATO_P2)])
+    monta("fatura-santander.pdf", [conteudo(FATURA_P1), conteudo(FATURA_P2)])
+    monta("conta-de-gas.pdf", conteudo(GAS))
+    monta("conta-de-internet.pdf", conteudo(INTERNET))
+    with open(os.path.join(PASTA, "extrato-inter.csv"), "wb") as f:
+        f.write(INTER_CSV.replace("\n", "\r\n").encode("cp1252"))
     print("PDFs de teste gerados em", PASTA)

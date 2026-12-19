@@ -1,0 +1,53 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 994 >>
+stream
+BT /F1 11 Tf 40 800 Td (ANA EXEMPLO DE TESTE) Tj ET
+BT /F1 11 Tf 250 800 Td (Código) Tj ET
+BT /F1 11 Tf 350 800 Td (Vencimento) Tj ET
+BT /F1 11 Tf 450 800 Td (Valor) Tj ET
+BT /F1 11 Tf 40 785 Td (CPF/CNPJ) Tj ET
+BT /F1 11 Tf 250 785 Td (Forma de Pagamento) Tj ET
+BT /F1 11 Tf 250 770 Td (BOLETO BANCÁRIO) Tj ET
+BT /F1 11 Tf 40 750 Td (Acesse claro.com.br/minha-claro, faça seu login) Tj ET
+BT /F1 11 Tf 40 730 Td (Internet) Tj ET
+BT /F1 11 Tf 450 730 Td (99,90) Tj ET
+BT /F1 11 Tf 40 715 Td (Total Cobranças Adicionais) Tj ET
+BT /F1 11 Tf 450 715 Td (4,30) Tj ET
+BT /F1 11 Tf 40 690 Td (Cliente) Tj ET
+BT /F1 11 Tf 150 690 Td (Identificação para Débito) Tj ET
+BT /F1 11 Tf 300 690 Td (Mês Referência) Tj ET
+BT /F1 11 Tf 380 690 Td (Vencimento) Tj ET
+BT /F1 11 Tf 470 690 Td (Valor) Tj ET
+BT /F1 11 Tf 40 675 Td (ANA EXEMPLO DE TESTE) Tj ET
+BT /F1 11 Tf 150 675 Td (NET SERVICOS 0000000000000) Tj ET
+BT /F1 11 Tf 300 675 Td (Novembro/2026 20/12/2026) Tj ET
+BT /F1 11 Tf 470 675 Td (104,20) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001292 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<320bb00427e4cd337cc280109220c5bb> <320bb00427e4cd337cc280109220c5bb>] >>
+startxref
+1389
+%%EOF
