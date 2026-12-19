@@ -695,6 +695,10 @@
     return `<div class="medidor${nivel ? " medidor--" + nivel : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
   };
 
+  // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
+  const medidorVazio = (nome, de, vazio) =>
+    `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
+
   function inicioTopo() {
     $("iperiodo").textContent =
       `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · até hoje, dia ${today.getDate()}`;
@@ -1061,6 +1065,19 @@
         : "");
   }
 
+  // A situação de um objetivo num selo, sempre com ícone e palavra. Usado pela Reserva e pela Revisão.
+  const SELOS_DO_OBJETIVO = {
+    chegou: ["sucesso", "circle-check", "Chegou na meta"],
+    "no-prazo": ["sucesso", "circle-check", "No prazo"],
+    "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
+    prioridade: ["info", "info", "Prioridade"],
+  };
+  const seloDoObjetivo = (estado) => {
+    const sl = SELOS_DO_OBJETIVO[estado];
+    return sl
+      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
+      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+  };
   function cartaoDoObjetivo(s, media) {
     const { o, saldo, meta, plano, pct, estado } = s;
     const id = "obj-" + o.id;
@@ -1070,16 +1087,7 @@
       : o.prazo
         ? "Até " + porExtenso(o.prazo)
         : "Prazo a definir";
-    const SELOS = {
-      chegou: ["sucesso", "circle-check", "Chegou na meta"],
-      "no-prazo": ["sucesso", "circle-check", "No prazo"],
-      "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
-      prioridade: ["info", "info", "Prioridade"],
-    };
-    const sl = SELOS[estado];
-    const selo = sl
-      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
-      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+    const selo = seloDoObjetivo(estado);
     const porMes = plano > 0 ? brl(plano) + " por mês" : "sem plano por mês";
     const notas = [];
     if (o.seisMeses && media && saldo > 0)
@@ -2086,8 +2094,10 @@
   };
   const editando = (chave) => S.editando && S.editando.chave === chave;
 
-  function mesCombinados(c) {
-    const { k, m, f, L, caju, fora } = c;
+  /* Os combinados de cartão, de categoria e do Caju de um mês: [chave, gasto (null = sem dados), combinado, texto sem dados].
+   Usados pela tela Mês e pela Revisão. */
+  function itensDosCombinados(c) {
+    const { m, f, L, caju, fora } = c;
     const itens = [];
     const fatura = (campos) => {
       for (const x of campos) if (f && has(f, x)) return f[x];
@@ -2112,10 +2122,13 @@
         "sem lançamentos",
       ]);
     }
+    return itens;
+  }
+  function mesCombinados(c) {
+    const { k, m } = c;
+    const itens = itensDosCombinados(c);
     const ap = aporteDoMes(m, k);
     if (ap > 0) itens.push(["guardar", guardadoNoMes(c), ap, "sem extrato", true]);
-    const medidorVazio = (nome, de, vazio) =>
-      `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
     const umMedidor = ([chave, gasto, de, vazio, guardar]) => {
       const nome = nomeDoCombinado(chave);
       if (gasto === null) return medidorVazio(nome, de, vazio);
@@ -2167,6 +2180,26 @@
       : BANCO_DO_MEIO[meio]
         ? BANCO_DO_MEIO[meio][1]
         : meio || "";
+  // A bolinha do banco de um lançamento: cheia no cartão, listrada na conta, lilás no Caju.
+  const marcaDoMeio = (meio) =>
+    isCaju(meio)
+      ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
+      : BANCO_DO_MEIO[meio]
+        ? `<span class="marca-banco banco--${BANCO_DO_MEIO[meio][0]}${/^Conta /.test(meio) ? " marca-banco--conta" : ""}" aria-hidden="true"></span>`
+        : `<span class="marca-banco" aria-hidden="true"></span>`;
+  // Escolher a categoria de um lançamento, com as categorias por grupo. O atributo diz qual tela gravou.
+  const seletorDeCategoria = (atributo, x, id = "") =>
+    `<select class="controle"${id ? ` id="${esc(id)}"` : ""} ${atributo}="${esc(x.id)}" aria-label="Escolher a categoria de ${esc(x.desc)}"><option value="">Escolher categoria</option>${[
+      "Necessidades",
+      "Desejos",
+    ]
+      .map(
+        (g) =>
+          `<optgroup label="${g}">${CATS.filter((c) => c[1] === g)
+            .map((c) => `<option${c[0] === x.cat ? " selected" : ""}>${esc(c[0])}</option>`)
+            .join("")}</optgroup>`,
+      )
+      .join("")}</select>`;
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
     if (!L.length) {
@@ -2180,24 +2213,10 @@
     const item = (x) => {
       const d = String(x.data || ""),
         dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
-      const marca = isCaju(x.meio)
-        ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
-        : BANCO_DO_MEIO[x.meio]
-          ? `<span class="marca-banco banco--${BANCO_DO_MEIO[x.meio][0]}${/^Conta /.test(x.meio) ? " marca-banco--conta" : ""}" aria-hidden="true"></span>`
-          : `<span class="marca-banco" aria-hidden="true"></span>`;
+      const marca = marcaDoMeio(x.meio);
       const categoria = x.cat
         ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
-        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher"><select class="controle" data-cat-de="${esc(x.id)}" aria-label="Escolher a categoria de ${esc(x.desc)}"><option value="">Escolher categoria</option>${[
-            "Necessidades",
-            "Desejos",
-          ]
-            .map(
-              (g) =>
-                `<optgroup label="${g}">${CATS.filter((c) => c[1] === g)
-                  .map((c) => `<option>${esc(c[0])}</option>`)
-                  .join("")}</optgroup>`,
-            )
-            .join("")}</select></span>`;
+        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
       return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
     };
     const aVista = ordem.slice(0, 5),
