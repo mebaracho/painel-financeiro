@@ -82,6 +82,7 @@ describe("criar a regra no Conferir", () => {
       assert.deepEqual(valoresGravados["config/regras"], { lista: [] });
       await ate(() => apagados.filter((p) => p.startsWith("lancamentos/")).length === 2);
       assert.equal(apagados.filter((p) => p.startsWith("lancamentos/")).length, 2);
+      await ate(() => texto(page, "#regmsg").then((m) => m.includes("Arquivos desfeitos")));
       assert.match(await texto(page, "#regmsg"), /e as regras novas também/);
     }));
 

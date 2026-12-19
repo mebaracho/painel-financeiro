@@ -158,6 +158,7 @@ describe("OFX", () => {
       assert.ok(apagados.includes(novo));
       await ate(() => !("fitid" in valoresGravados["lancamentos/a3"]));
       assert.ok(!("fitid" in valoresGravados["lancamentos/a3"]), "o lançamento à mão perde o código de novo");
+      await ate(() => texto(page, "#regmsg").then((m) => m.includes("Arquivos desfeitos")));
       assert.match(await texto(page, "#regmsg"), /Arquivos desfeitos/);
     }));
 

@@ -3,6 +3,8 @@
 - extrato-inventado.pdf: sem senha, com texto em colunas.
 - com-senha.pdf: o mesmo texto, protegido pela senha inventada 1234 (proteção padrão do PDF, RC4 de 40 bits).
 - sem-texto.pdf: uma página só com um desenho, como um PDF escaneado.
+- conta-de-luz.pdf: conta de luz no formato da Enel, com débito automático no Santander (senha 1234).
+- conta-de-luz-sem-debito.pdf: a conta do mês seguinte, sem débito automático e sem senha.
 
 Rodar: python3 tests/arquivos/gera-pdfs.py
 """
@@ -22,6 +24,22 @@ LINHAS = [
     (50, 660, "08/12/2026"), (130, 660, "LOJA DE TESTE"), (420, 660, "-89,90"),
     (50, 620, "Saldo em 08/12/2026"), (420, 620, "1.234,56"),
 ]
+
+
+# Conta de luz no formato da Enel São Paulo, com débito automático no Santander. Valores e nome inventados.
+LUZ = [
+    (50, 800, "ENEL DISTRIBUICAO SAO PAULO"),
+    (50, 780, "Pessoa de Teste"),
+    (50, 760, "Debito Automatico BANCO SANTANDER S.A"),
+    (50, 740, "Sua conta nao esta em debito automatico? Cadastre-se em seu banco"),
+    (20, 700, "DATA DE EMISSAO:"), (140, 700, "NOTA FISCAL:"), (230, 700, "REFERENCIA:"),
+    (320, 700, "DATA DE VENCIMENTO:"), (470, 700, "VALOR DO DOCUMENTO:"),
+    (20, 685, "25/11/2026"), (140, 685, "123456789"), (230, 685, "11/2026"),
+    (320, 685, "15/12/2026"), (470, 685, "R$ 187,43"),
+]
+# A mesma conta sem débito automático, do mês seguinte.
+LUZ_SEM_DEBITO = [l for l in LUZ if not l[2].startswith("Debito")]
+LUZ_SEM_DEBITO = [(x, y, {"11/2026": "12/2026", "15/12/2026": "14/01/2027", "R$ 187,43": "R$ 201,10"}.get(t, t)) for x, y, t in LUZ_SEM_DEBITO]
 
 
 def rc4(chave, dados):
@@ -95,4 +113,6 @@ if __name__ == "__main__":
     monta("extrato-inventado.pdf", conteudo(LINHAS))
     monta("com-senha.pdf", conteudo(LINHAS), senha="1234")
     monta("sem-texto.pdf", b"0.9 0.4 0.5 rg 100 500 200 200 re f")
+    monta("conta-de-luz.pdf", conteudo(LUZ), senha="1234")
+    monta("conta-de-luz-sem-debito.pdf", conteudo(LUZ_SEM_DEBITO))
     print("PDFs de teste gerados em", PASTA)
