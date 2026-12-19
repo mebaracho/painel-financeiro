@@ -168,6 +168,7 @@
     resForm: null, // Guardar, Resgatar ou Dividir aberto: {tipo, campos, erros}
     reg: null, // Registrar gasto aberto: {passo, campos, erros, voltarPara, catTocada}
     arq: null, // Atualizar com arquivos aberto: {passo, arquivos, escolhas, bancos, erros, voltarPara}
+    regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -1346,7 +1347,23 @@
   };
   const quandoDoMes = (k) => (k.slice(0, 4) === curKey.slice(0, 4) ? nomeDoMes(k) : porExtenso(k));
   // A categoria da última vez em que a mesma descrição (ou a mesma primeira palavra) apareceu.
+  /* Regras "usar sempre para": a descrição, sem acento, números e sinais, vai sempre para a mesma categoria.
+     Assim "UBER *TRIP 1234" e "Uber trip 5678" caem na mesma regra. Nascem no Conferir do Atualizar com arquivos. */
+  const chaveDaRegra = (desc) =>
+    semAcento(desc)
+      .replace(/[^a-z]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const listaDeRegras = () => (S.regras && Array.isArray(S.regras.lista) ? S.regras.lista : []);
+  // Só valem as regras com categoria que ainda existe.
+  const regras = () => listaDeRegras().filter((g) => CATS.some((c) => c[0] === g.cat));
+  const regraPara = (desc) => {
+    const k = chaveDaRegra(desc);
+    return (k && regras().find((g) => g.chave === k)) || null;
+  };
   function sugereCategoria(desc) {
+    const regra = regraPara(desc);
+    if (regra) return { cat: regra.cat, desc: regra.desc, regra: true };
     const d = semAcento(desc);
     if (d.length < 3) return null;
     const primeira = d.split(/\s+/)[0];
@@ -1425,11 +1442,13 @@
   }
   const TITULOS_DO_REGISTRO = ["Registrar gasto", "Como pagou", "Conferir"];
   const ajudaDaCategoria = (R) =>
-    R.sugestao && R.campos.cat === R.sugestao.cat
-      ? `${icone("info")}Sugerida porque da última vez “${esc(R.sugestao.desc)}” foi ${esc(R.sugestao.cat)}.`
-      : R.campos.cat
-        ? ""
-        : "Sem categoria, o gasto aparece nas Pendências para você escolher depois.";
+    R.sugestao && R.sugestao.regra && R.campos.cat === R.sugestao.cat
+      ? `${icone("tag")}Pela sua regra: “${esc(R.sugestao.desc)}” vai sempre para ${esc(R.sugestao.cat)}.`
+      : R.sugestao && R.campos.cat === R.sugestao.cat
+        ? `${icone("info")}Sugerida porque da última vez “${esc(R.sugestao.desc)}” foi ${esc(R.sugestao.cat)}.`
+        : R.campos.cat
+          ? ""
+          : "Sem categoria, o gasto aparece nas Pendências para você escolher depois.";
   function registrarPainel() {
     const R = S.reg,
       el = $("registrar");
@@ -3748,8 +3767,17 @@
   }
   function linhaParaConferir(l, i, comSeletor) {
     const dia = `${+l.data.slice(8, 10)} ${nomeDoMes(l.data.slice(0, 7)).slice(0, 3)}`;
+    const pelaRegra = l.sugestao && l.sugestao.regra && l.cat === l.sugestao.cat;
+    // A caixa "Usar sempre para" só aparece quando a descrição dá uma regra e ela ainda não existe.
+    const podeRegra = comSeletor && !(l.sugestao && l.sugestao.regra) && chaveDaRegra(l.desc);
     const categoria = comSeletor
-      ? `<span class="controle-selecao">${seletorDeCategoria("data-arq-cat", { id: l.chave, desc: l.desc, cat: l.cat }, "arq-cat-" + i)}</span>`
+      ? `<span class="controle-selecao">${seletorDeCategoria("data-arq-cat", { id: l.chave, desc: l.desc, cat: l.cat }, "arq-cat-" + i)}</span>` +
+        (pelaRegra
+          ? `<span class="selo selo--info arq__selo">${icone("tag")}Pela sua regra</span>`
+          : "") +
+        (podeRegra
+          ? `<label class="marcar arq__regra"><input type="checkbox" id="arq-regra-${i}" data-arq-regra="${esc(l.chave)}"${S.arq.regrar[l.chave] ? " checked" : ""}><span>Usar sempre para ${esc(l.desc)}</span></label>`
+          : "")
       : l.lanc
         ? `<span class="arquivo__meta">Registrado à mão: ganha o código do extrato, sem duplicar.</span>`
         : `<span class="arquivo__meta">Já está no painel.</span>`;
@@ -3780,7 +3808,8 @@
     if (!r.banco)
       return `<section class="arq__doc" aria-label="${esc(a.nome)}">${cab}${escolha}</section>`;
     const semSugestao = r.novos.filter((l) => !l.sugestao),
-      comSugestao = r.novos.filter((l) => l.sugestao);
+      comRegra = r.novos.filter((l) => l.sugestao && l.sugestao.regra),
+      comSugestao = r.novos.filter((l) => l.sugestao && !l.sugestao.regra);
     const total = r.novos.reduce((s, l) => s + l.valor, 0);
     const lista = (itens, comSeletor, base) =>
       `<ul class="lancamentos">${itens.map((l, i) => linhaParaConferir(l, `${idx}-${base}-${i}`, comSeletor)).join("")}</ul>`;
@@ -3796,6 +3825,9 @@
       (semSugestao.length
         ? `<div class="rev__secao"><h4 class="arq__subtitulo">Escolha a categoria (${semSugestao.length})</h4><p class="arquivo__meta">Pode deixar sem categoria e escolher depois, na lista de lançamentos do Mês.</p>${lista(semSugestao, true, "s")}</div>`
         : "") +
+      (comRegra.length
+        ? `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">Pela sua regra</span><span class="linha-detalhe__resumo">${comRegra.length}</span></summary><div class="linha-detalhe__corpo"><p class="arquivo__meta">Trocar aqui muda só este gasto. Para mudar a regra, use Suas regras, no primeiro passo.</p>${lista(comRegra, true, "g")}</div></details>`
+        : "") +
       (comSugestao.length
         ? `<details class="linha-detalhe"><summary><span class="linha-detalhe__titulo">Pelas suas escolhas anteriores</span><span class="linha-detalhe__resumo">${comSugestao.length}</span></summary><div class="linha-detalhe__corpo">${lista(comSugestao, true, "c")}</div></details>`
         : "") +
@@ -3804,6 +3836,63 @@
         : "") +
       `</section>`
     );
+  }
+  // Suas regras: cada uma com Mudar e Apagar. Mudar abre a categoria na própria linha.
+  function corpoDasRegras() {
+    const A = S.arq,
+      lista = regras();
+    const linha = (g) => {
+      const editando = A.regraEditando === g.chave;
+      return (
+        `<li class="arquivo">${icone("tag", "arquivo__icone")}<span class="arquivo__texto"><span class="arquivo__nome">${esc(g.desc)}</span><span class="arquivo__meta">Vai sempre para ${esc(g.cat)}</span></span>` +
+        `<span class="arq__lado"><button type="button" class="botao botao--discreto botao--icone" data-regra-mudar="${esc(g.chave)}" aria-label="Mudar a regra de ${esc(g.desc)}" title="Mudar"${editando ? ' aria-expanded="true"' : ""}>${icone("pencil")}</button><button type="button" class="botao botao--discreto botao--icone" data-regra-apagar="${esc(g.chave)}" aria-label="Apagar a regra de ${esc(g.desc)}" title="Apagar">${icone("trash-2")}</button></span>` +
+        (editando
+          ? `<div class="arq__extra"><span class="controle-selecao">${seletorDeCategoria("data-regra-cat", { id: g.chave, desc: g.desc, cat: g.cat }, "regra-cat")}</span><span class="mes__acoes"><button type="button" class="botao" data-regra-salvar="${esc(g.chave)}">Salvar</button><button type="button" class="botao botao--secundario" data-regra-cancelar="${esc(g.chave)}">Cancelar</button></span></div>`
+          : "") +
+        `</li>`
+      );
+    };
+    return (
+      `<p class="arquivo__meta arq__intro">Cada regra põe a categoria sozinha nos gastos com a mesma descrição. Números, acentos e sinais não contam: “Uber trip 1234” e “UBER *TRIP 5678” caem na mesma regra.</p>` +
+      (lista.length
+        ? `<ul class="arquivos">${lista.map(linha).join("")}</ul>`
+        : `<p class="arquivo__meta">Nenhuma regra ainda. Marque “Usar sempre para” ao conferir um arquivo.</p>`) +
+      `<p class="msg" id="arq-msg" role="status"></p>` +
+      (A.erro
+        ? `<p class="campo__erro" role="alert">${icone("circle-alert")}${esc(A.erro)}</p>`
+        : "")
+    );
+  }
+  // Grava a lista nova de regras, com Desfazer. Na falha, a lista volta e o painel diz.
+  async function salvaRegras(lista, titulo, detalhe) {
+    const A = S.arq,
+      antes = listaDeRegras();
+    S.regras = { lista };
+    A.regraEditando = null;
+    A.erro = "";
+    arquivosPainel();
+    try {
+      await S.db.doc("config/regras").set({ lista });
+    } catch (e) {
+      S.regras = { lista: antes };
+      A.erro = "Não deu para salvar a regra agora. Tente de novo.";
+      arquivosPainel();
+      return false;
+    }
+    mostraDesfazer(
+      titulo,
+      detalhe,
+      async () => {
+        await S.db.doc("config/regras").set({ lista: antes });
+        S.regras = { lista: antes };
+        if (S.arq && S.arq.regrasAbertas) arquivosPainel();
+      },
+      {
+        ok: ["Regra desfeita", "A regra voltou a ser como era."],
+        erro: ["Não deu para desfazer agora", "Mude a regra de novo em Suas regras."],
+      },
+    );
+    return true;
   }
   function arquivosPainel() {
     const A = S.arq,
@@ -3825,9 +3914,20 @@
       : "";
     let corpo = "",
       pe = "";
+    if (A.regrasAbertas) {
+      el.innerHTML =
+        `<div class="painel__cab"><button type="button" class="botao botao--secundario botao--icone" data-arq-regras-voltar aria-label="Voltar para os arquivos">${icone("arrow-left")}</button><h2 class="painel__titulo" id="arquivos-t" tabindex="-1">Suas regras</h2><button type="button" class="botao botao--discreto botao--icone" data-arq-fechar aria-label="Fechar" title="Fechar">${icone("x")}</button></div>` +
+        `<div class="painel__corpo">${corpoDasRegras()}</div><div class="painel__pe"><button type="button" class="botao botao--secundario" data-arq-regras-voltar>Voltar para os arquivos</button></div>`;
+      el.hidden = false;
+      if (foco && $(foco)) $(foco).focus({ preventScroll: true });
+      return;
+    }
     if (A.passo === 1) {
       corpo =
         `<div class="soltar${A.sobre ? " soltar--sobre" : ""}" data-arq-soltar>${icone("upload", "soltar__icone")}<p class="soltar__titulo">${A.sobre ? "Solte para enviar" : "Escolha os arquivos do banco"}</p><p class="soltar__texto">PDF, OFX ou CSV. Pode mandar vários de uma vez.</p><input type="file" id="arq-input" multiple accept=".pdf,.ofx,.csv,application/pdf,text/csv" hidden><button type="button" class="botao" id="arq-escolher">${icone("upload")}Escolher arquivos</button></div>` +
+        (regras().length
+          ? `<button type="button" class="link-botao arq__regras" data-arq-regras>${icone("tag")}Suas regras (${regras().length})</button>`
+          : "") +
         (A.arquivos.length
           ? `<section class="rev__secao" aria-labelledby="arq-lista-t"><h3 class="arq__subtitulo" id="arq-lista-t">Arquivos</h3><ul class="arquivos">${A.arquivos.map(linhaDoArquivo).join("")}</ul></section>`
           : "") +
@@ -3889,6 +3989,9 @@
       erro: "",
       senhaDe: null,
       voltarPara: origem,
+      regrar: {}, // gastos com "Usar sempre para" marcado, pela chave do arquivo
+      regrasAbertas: false, // a lista Suas regras à vista
+      regraEditando: null, // a regra com a categoria aberta para mudar
     };
     arquivosPainel();
     $("arquivos-t").focus();
@@ -3951,6 +4054,25 @@
       return;
     }
     const contas = docs.map((a) => ({ a, r: analisaOFX(a) }));
+    // As regras marcadas: precisam de categoria. Uma por descrição; a nova troca a antiga.
+    const marcadas = contas.flatMap(({ r }) => r.novos).filter((l) => A.regrar[l.chave]);
+    const semCategoria = marcadas.find((l) => !l.cat);
+    if (semCategoria) {
+      A.erro = `Escolha a categoria de ${semCategoria.desc} para usar sempre.`;
+      arquivosPainel();
+      const sel = $("arquivos").querySelector(`[data-arq-cat="${CSS.escape(semCategoria.chave)}"]`);
+      if (sel) {
+        const d = sel.closest("details");
+        if (d) d.open = true;
+        sel.focus();
+      }
+      return;
+    }
+    const regrasAntes = listaDeRegras();
+    const novasRegras = {};
+    for (const l of marcadas)
+      novasRegras[chaveDaRegra(l.desc)] = { chave: chaveDaRegra(l.desc), desc: l.desc, cat: l.cat };
+    const qtdRegras = Object.keys(novasRegras).length;
     const agora = new Date().toISOString();
     const novos = [],
       juntados = [];
@@ -3986,6 +4108,14 @@
         await S.db.doc("lancamentos/" + x.id).set(x.depois);
         feitos.push(() => S.db.doc("lancamentos/" + x.id).set(x.antes));
       }
+      if (qtdRegras) {
+        await S.db.doc("config/regras").set({
+          lista: regrasAntes
+            .filter((g) => !novasRegras[g.chave])
+            .concat(Object.values(novasRegras)),
+        });
+        feitos.push(() => S.db.doc("config/regras").set({ lista: regrasAntes }));
+      }
     } catch (e) {
       // Nada pela metade: o que já tinha sido gravado volta.
       for (const desfaz of feitos.reverse()) await desfaz().catch(() => {});
@@ -4002,12 +4132,15 @@
     fechaArquivos();
     mostraDesfazer(
       "Tudo gravado",
-      `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}`,
+      `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}${qtdRegras ? ` · ${plural(qtdRegras, "regra nova", "regras novas")}` : ""}`,
       async () => {
         for (const desfaz of feitos.slice().reverse()) await desfaz();
       },
       {
-        ok: ["Arquivos desfeitos", "Os lançamentos dos arquivos saíram do painel."],
+        ok: [
+          "Arquivos desfeitos",
+          `Os lançamentos dos arquivos saíram do painel${qtdRegras ? " e as regras novas também" : ""}.`,
+        ],
         erro: ["Não deu para desfazer agora", "Apague os lançamentos na lista do Mês."],
       },
     );
@@ -4070,6 +4203,71 @@
       return passoDosArquivos(3);
     }
     if (e.target.closest("[data-arq-gravar]")) return gravaArquivos();
+    if (e.target.closest("[data-arq-regras]")) {
+      A.regrasAbertas = true;
+      A.erro = "";
+      arquivosPainel();
+      return $("arquivos-t").focus();
+    }
+    if (e.target.closest("[data-arq-regras-voltar]")) {
+      A.regrasAbertas = false;
+      A.regraEditando = null;
+      A.erro = "";
+      arquivosPainel();
+      const link = $("arquivos").querySelector("[data-arq-regras]");
+      return (link || $("arquivos-t")).focus();
+    }
+    const mudar = e.target.closest("[data-regra-mudar]");
+    if (mudar) {
+      const chave = mudar.dataset.regraMudar;
+      A.regraEditando = A.regraEditando === chave ? null : chave;
+      A.erro = "";
+      arquivosPainel();
+      return A.regraEditando
+        ? $("regra-cat").focus()
+        : $("arquivos")
+            .querySelector(`[data-regra-mudar="${CSS.escape(chave)}"]`)
+            .focus();
+    }
+    const cancelar = e.target.closest("[data-regra-cancelar]");
+    if (cancelar) {
+      A.regraEditando = null;
+      arquivosPainel();
+      return $("arquivos")
+        .querySelector(`[data-regra-mudar="${CSS.escape(cancelar.dataset.regraCancelar)}"]`)
+        .focus();
+    }
+    const salvar = e.target.closest("[data-regra-salvar]");
+    if (salvar) {
+      const chave = salvar.dataset.regraSalvar,
+        cat = $("regra-cat").value,
+        g = listaDeRegras().find((x) => x.chave === chave);
+      if (!g) return;
+      if (!cat) {
+        A.erro = "Escolha a categoria. Para não usar mais esta regra, apague.";
+        arquivosPainel();
+        return $("regra-cat").focus();
+      }
+      await salvaRegras(
+        listaDeRegras().map((x) => (x.chave === chave ? { ...x, cat } : x)),
+        "Regra mudada",
+        `${g.desc} vai sempre para ${cat}`,
+      );
+      const b = $("arquivos").querySelector(`[data-regra-mudar="${CSS.escape(chave)}"]`);
+      return (b || $("arquivos-t")).focus();
+    }
+    const apagar = e.target.closest("[data-regra-apagar]");
+    if (apagar) {
+      const chave = apagar.dataset.regraApagar,
+        g = listaDeRegras().find((x) => x.chave === chave);
+      if (!g) return;
+      await salvaRegras(
+        listaDeRegras().filter((x) => x.chave !== chave),
+        "Regra apagada",
+        `${g.desc} não vai mais sozinho para ${g.cat}`,
+      );
+      return $("arquivos-t").focus();
+    }
     const copiar = e.target.closest("[data-arq-copiar]");
     if (copiar) {
       const a = A.arquivos.find((x) => x.id === copiar.dataset.arqCopiar);
@@ -4094,6 +4292,10 @@
     if (e.target.id === "arq-input") {
       const lista = e.target.files;
       if (lista && lista.length) recebeArquivos(lista);
+      return;
+    }
+    if (e.target.dataset.arqRegra !== undefined) {
+      S.arq.regrar[e.target.dataset.arqRegra] = e.target.checked;
       return;
     }
     if (e.target.dataset.arqCat !== undefined) {
@@ -5394,7 +5596,7 @@
             "Seus dados ainda não chegaram. Verifique a conexão e recarregue a página.";
       }
     }, 10000);
-    let got = { m: false, l: false, a: false, c: false, r: false, o: false, v: false };
+    let got = { m: false, l: false, a: false, c: false, r: false, o: false, v: false, g: false };
     const done = (key) => {
       got[key] = true;
       if (Object.values(got).every(Boolean) && !S.ready) {
@@ -5440,6 +5642,10 @@
     db.collection("reserva").onSnapshot((s) => {
       S.movs = s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
       done("v");
+    }, err);
+    db.doc("config/regras").onSnapshot((s) => {
+      S.regras = s.exists ? s.data() : null;
+      done("g");
     }, err);
     db.doc("config/renda").onSnapshot((s) => {
       const r = s.exists ? s.data() : {};

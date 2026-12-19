@@ -404,3 +404,9 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .arq__extra{grid-column:2/-1;display:grid;gap:var(--espaco-2)}
 .arq__extra .arquivo__meta{margin:0}
 .arq__doc .linha-detalhe>summary{grid-template-columns:minmax(0,1fr) auto}
+.arq__regras{justify-self:start}
+.arq__regra{align-items:flex-start}
+.arq__regra span{overflow-wrap:anywhere}
+.arq__selo{justify-self:start}
+.arq__categoria{display:grid;gap:var(--espaco-2)}
+.arq__intro{margin:0}
