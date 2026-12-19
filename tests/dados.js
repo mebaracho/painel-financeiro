@@ -100,4 +100,21 @@ const comObjetivos = () => {
   return d;
 };
 
-module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase, comLancamentos, comObjetivos };
+// Revisão do mês (inventado): novembro fechado, com 2 gastos sem categoria e um combinado de categoria que passou.
+const comRevisao = () => {
+  const d = comObjetivos();
+  d["lancamentos/n1"] = { data: "2026-11-22", desc: "Pix para amiga", cat: "", meio: "Conta Inter", valor: 60 };
+  d["lancamentos/n2"] = { data: "2026-11-27", desc: "Farmácia", cat: "", meio: "Conta Santander", valor: 38.9 };
+  d["lancamentos/n3"] = { data: "2026-11-10", desc: "Jantar", cat: "Alimentação (desejo)", meio: "Conta Inter", valor: 162 };
+  d["lancamentos/n4"] = { data: "2026-11-12", desc: "Cinema", cat: "Cultura e lazer", meio: "Conta Inter", valor: 40 };
+  d["config/metas"] = {
+    ...d["config/metas"],
+    combinados: {
+      "categoria:Alimentação (desejo)": [{ de: "2026-03", valor: 100 }],
+      "categoria:Cultura e lazer": [{ de: "2026-03", valor: 80 }],
+    },
+  };
+  return d;
+};
+
+module.exports = { docs, comAportes, backupInventado, mesesSemMarco, comRendaPrevista, comMesNegativo, semRendaBase, comLancamentos, comObjetivos, comRevisao };

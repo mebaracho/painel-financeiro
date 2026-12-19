@@ -695,6 +695,10 @@
     return `<div class="medidor${nivel ? " medidor--" + nivel : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
   };
 
+  // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
+  const medidorVazio = (nome, de, vazio) =>
+    `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
+
   function inicioTopo() {
     $("iperiodo").textContent =
       `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · até hoje, dia ${today.getDate()}`;
@@ -1061,6 +1065,19 @@
         : "");
   }
 
+  // A situação de um objetivo num selo, sempre com ícone e palavra. Usado pela Reserva e pela Revisão.
+  const SELOS_DO_OBJETIVO = {
+    chegou: ["sucesso", "circle-check", "Chegou na meta"],
+    "no-prazo": ["sucesso", "circle-check", "No prazo"],
+    "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
+    prioridade: ["info", "info", "Prioridade"],
+  };
+  const seloDoObjetivo = (estado) => {
+    const sl = SELOS_DO_OBJETIVO[estado];
+    return sl
+      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
+      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+  };
   function cartaoDoObjetivo(s, media) {
     const { o, saldo, meta, plano, pct, estado } = s;
     const id = "obj-" + o.id;
@@ -1070,16 +1087,7 @@
       : o.prazo
         ? "Até " + porExtenso(o.prazo)
         : "Prazo a definir";
-    const SELOS = {
-      chegou: ["sucesso", "circle-check", "Chegou na meta"],
-      "no-prazo": ["sucesso", "circle-check", "No prazo"],
-      "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
-      prioridade: ["info", "info", "Prioridade"],
-    };
-    const sl = SELOS[estado];
-    const selo = sl
-      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
-      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+    const selo = seloDoObjetivo(estado);
     const porMes = plano > 0 ? brl(plano) + " por mês" : "sem plano por mês";
     const notas = [];
     if (o.seisMeses && media && saldo > 0)
@@ -2086,8 +2094,10 @@
   };
   const editando = (chave) => S.editando && S.editando.chave === chave;
 
-  function mesCombinados(c) {
-    const { k, m, f, L, caju, fora } = c;
+  /* Os combinados de cartão, de categoria e do Caju de um mês: [chave, gasto (null = sem dados), combinado, texto sem dados].
+   Usados pela tela Mês e pela Revisão. */
+  function itensDosCombinados(c) {
+    const { m, f, L, caju, fora } = c;
     const itens = [];
     const fatura = (campos) => {
       for (const x of campos) if (f && has(f, x)) return f[x];
@@ -2112,10 +2122,13 @@
         "sem lançamentos",
       ]);
     }
+    return itens;
+  }
+  function mesCombinados(c) {
+    const { k, m } = c;
+    const itens = itensDosCombinados(c);
     const ap = aporteDoMes(m, k);
     if (ap > 0) itens.push(["guardar", guardadoNoMes(c), ap, "sem extrato", true]);
-    const medidorVazio = (nome, de, vazio) =>
-      `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
     const umMedidor = ([chave, gasto, de, vazio, guardar]) => {
       const nome = nomeDoCombinado(chave);
       if (gasto === null) return medidorVazio(nome, de, vazio);
@@ -2167,6 +2180,26 @@
       : BANCO_DO_MEIO[meio]
         ? BANCO_DO_MEIO[meio][1]
         : meio || "";
+  // A bolinha do banco de um lançamento: cheia no cartão, listrada na conta, lilás no Caju.
+  const marcaDoMeio = (meio) =>
+    isCaju(meio)
+      ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
+      : BANCO_DO_MEIO[meio]
+        ? `<span class="marca-banco banco--${BANCO_DO_MEIO[meio][0]}${/^Conta /.test(meio) ? " marca-banco--conta" : ""}" aria-hidden="true"></span>`
+        : `<span class="marca-banco" aria-hidden="true"></span>`;
+  // Escolher a categoria de um lançamento, com as categorias por grupo. O atributo diz qual tela gravou.
+  const seletorDeCategoria = (atributo, x, id = "") =>
+    `<select class="controle"${id ? ` id="${esc(id)}"` : ""} ${atributo}="${esc(x.id)}" aria-label="Escolher a categoria de ${esc(x.desc)}"><option value="">Escolher categoria</option>${[
+      "Necessidades",
+      "Desejos",
+    ]
+      .map(
+        (g) =>
+          `<optgroup label="${g}">${CATS.filter((c) => c[1] === g)
+            .map((c) => `<option${c[0] === x.cat ? " selected" : ""}>${esc(c[0])}</option>`)
+            .join("")}</optgroup>`,
+      )
+      .join("")}</select>`;
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
     if (!L.length) {
@@ -2180,24 +2213,10 @@
     const item = (x) => {
       const d = String(x.data || ""),
         dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
-      const marca = isCaju(x.meio)
-        ? `<span class="marca-banco banco--caju" aria-hidden="true"></span>`
-        : BANCO_DO_MEIO[x.meio]
-          ? `<span class="marca-banco banco--${BANCO_DO_MEIO[x.meio][0]}${/^Conta /.test(x.meio) ? " marca-banco--conta" : ""}" aria-hidden="true"></span>`
-          : `<span class="marca-banco" aria-hidden="true"></span>`;
+      const marca = marcaDoMeio(x.meio);
       const categoria = x.cat
         ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
-        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher"><select class="controle" data-cat-de="${esc(x.id)}" aria-label="Escolher a categoria de ${esc(x.desc)}"><option value="">Escolher categoria</option>${[
-            "Necessidades",
-            "Desejos",
-          ]
-            .map(
-              (g) =>
-                `<optgroup label="${g}">${CATS.filter((c) => c[1] === g)
-                  .map((c) => `<option>${esc(c[0])}</option>`)
-                  .join("")}</optgroup>`,
-            )
-            .join("")}</select></span>`;
+        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
       return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
     };
     const aVista = ordem.slice(0, 5),
@@ -2248,6 +2267,13 @@
   function mesNotas({ k, f, ob }) {
     const campo = $("mnota"),
       podeEditar = !!f;
+    // O que foi decidido na revisão do mês anterior aparece aqui, no mês em que vale.
+    const kr = addM(k, -1),
+      rv = (S.meses[kr] || {}).revisao || {};
+    $("mdecidido").innerHTML =
+      rv.feita && rv.decisoes
+        ? `<div class="mes__decidido"><p class="mes__fechar-titulo">Decidido na revisão de ${esc(nomeDoMes(kr))}</p><p class="mes__decidido-texto">${esc(rv.decisoes)}</p></div>`
+        : "";
     if (document.activeElement !== campo && !rascunhoDaNota[k]) campo.value = ob;
     campo.disabled = !podeEditar;
     $("mnota-salvar").disabled = !podeEditar;
@@ -2505,6 +2531,21 @@
           v: "",
         });
     }
+    // A revisão a dois do mês que acabou: aparece quando ele está fechado e ainda não foi revisado.
+    const kr = addM(curKey, -1),
+      fr = S.meses[kr],
+      rv = (fr && fr.revisao) || {};
+    if (k === curKey && kr >= MIN && fr && !emAndamento(fr) && !rv.feita)
+      add(
+        "in",
+        `${cap(nomeDoMes(kr))} fechou. Que tal revisar a dois?`,
+        rv.rascunho
+          ? `Vocês pararam no passo ${Math.round(n(rv.passo)) || 1} de 5. Leva uns 10 minutos.`
+          : "Leva uns 10 minutos.",
+        "",
+        "#/revisao",
+        rv.rascunho ? "Continuar a revisão" : "Revisar " + nomeDoMes(kr),
+      );
     return A.sort((x, y) => ORDEM_DOS_AVISOS[x.lv] - ORDEM_DOS_AVISOS[y.lv]);
   }
   const ORDEM_DOS_AVISOS = { hi: 0, md: 1, ok: 2, in: 3 };
@@ -2626,6 +2667,7 @@
     renderInicio();
     renderAno(k);
     renderReserva();
+    bloco("revisão do mês", "rev-passo", renderRevisao);
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
   // Os seletores de mês (no Mês e no Atualizar dados) andam juntos: os dois mostram S.cur.
@@ -3156,6 +3198,7 @@
       prev = S.meses[key] ? JSON.parse(JSON.stringify(S.meses[key])) : null,
       rascunho = rascunhos[key];
     if (prev && prev.aberto) o.aberto = true;
+    if (prev && prev.revisao) o.revisao = prev.revisao; // a revisão do mês não se perde ao salvar os números
     delete rascunhos[key]; // some antes de gravar: a tela se redesenha assim que o dado chega
     try {
       await S.db.doc("meses/" + key).set(o);
@@ -3401,7 +3444,12 @@
     $("registrar-t").focus();
   }
   let tempoDoDesfazer = null;
-  function mostraDesfazer(titulo, detalhe, fn) {
+  // depois: o que dizer quando o Desfazer dá certo e quando não dá. Sem ele, fala do Registrar gasto.
+  const DEPOIS_DO_REGISTRO = {
+    ok: ["Registro desfeito", "O gasto saiu dos lançamentos."],
+    erro: ["Não deu para desfazer agora", "Tente apagar o gasto na lista de lançamentos."],
+  };
+  function mostraDesfazer(titulo, detalhe, fn, depois = DEPOIS_DO_REGISTRO) {
     const el = $("regmsg");
     clearTimeout(tempoDoDesfazer);
     el.innerHTML =
@@ -3411,6 +3459,7 @@
         : "") +
       `</div>`;
     el.desfazer = fn;
+    el.depois = depois;
     const some = () => {
       if (el.matches(":hover, :focus-within")) tempoDoDesfazer = setTimeout(some, 2000);
       else el.innerHTML = "";
@@ -3425,16 +3474,14 @@
     }
     if (e.target.closest("[data-reg-desfazer]")) {
       const el = $("regmsg"),
-        fn = el.desfazer;
+        fn = el.desfazer,
+        depois = el.depois || DEPOIS_DO_REGISTRO;
       el.desfazer = null;
       try {
         await fn();
-        mostraDesfazer("Registro desfeito", "O gasto saiu dos lançamentos.");
+        mostraDesfazer(...depois.ok);
       } catch (err) {
-        mostraDesfazer(
-          "Não deu para desfazer agora",
-          "Tente apagar o gasto na lista de lançamentos.",
-        );
+        mostraDesfazer(...depois.erro);
       }
       return;
     }
@@ -3586,6 +3633,694 @@
       });
     } catch (err) {
       $("mlmsg").textContent = "Não deu para salvar agora. Tente de novo.";
+    }
+  });
+
+  /* ================= Revisão do mês =================
+   Uma vez por mês, a dois, sobre o mês que acabou (o anterior ao de hoje). Tela própria, em 5 passos e o Pronto.
+   Só muda o que vocês escolherem: a categoria do que ficou sem, o valor de um combinado (do mês seguinte em diante:
+   o mês revisado nunca muda) e as decisões, que aparecem nas notas do mês seguinte. O passo em que pararam fica
+   salvo em meses/AAAA-MM.revisao; ao concluir, fica revisao.feita. */
+  const NOMES_DOS_PASSOS = (k) => [
+    "O que falta",
+    "Resultado",
+    "Combinados",
+    "Reserva",
+    cap(nomeDoMes(addM(k, 1))),
+  ];
+  const TOTAL_DE_PASSOS = 5;
+  const mesDaRevisao = () => addM(curKey, -1);
+  const dataCurta = (iso) => {
+    const d = new Date(iso);
+    return `${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`;
+  };
+  // O estado da revisão aberta. Começa de onde vocês pararam, se houver um rascunho salvo.
+  function estadoDaRevisao() {
+    const k = mesDaRevisao();
+    if (S.rev && S.rev.k === k) return S.rev;
+    const r = (S.meses[k] || {}).revisao || {};
+    const rasc = r.rascunho || null;
+    S.rev = {
+      k,
+      passo: rasc ? Math.min(TOTAL_DE_PASSOS, Math.max(1, Math.round(n(r.passo)) || 1)) : 1,
+      feitos: rasc && Array.isArray(r.feitos) ? r.feitos.filter((x) => x >= 1 && x <= 5) : [],
+      escolhas: rasc && rasc.escolhas ? JSON.parse(JSON.stringify(rasc.escolhas)) : {},
+      nota: rasc && typeof rasc.nota === "string" ? rasc.nota : null, // null: o texto vem das escolhas
+      cats: [], // lançamentos categorizados nesta revisão: {id, antes}
+      erros: {},
+      erro: "",
+      salvando: false,
+      pronto: null, // o resumo depois de concluir
+    };
+    return S.rev;
+  }
+  // Os combinados do mês revisado, com os grupos Necessidades e Desejos. O de guardar fica no passo Reserva.
+  function combinadosDaRevisao(c) {
+    const itens = itensDosCombinados(c).map(([chave, gasto, de, vazio]) => ({
+      chave,
+      gasto,
+      de,
+      vazio,
+    }));
+    for (const g of ["Necessidades", "Desejos"]) {
+      const de = n(c.m.grupos[g]);
+      if (!(de > 0)) continue;
+      const cats = CATS.filter((x) => x[1] === g).map((x) => x[0]);
+      const tem = c.L.some((x) => !isCaju(x.meio) && cats.includes(x.cat));
+      itens.push({
+        chave: "grupo:" + g,
+        gasto: tem ? cats.reduce((a, x) => a + c.fora(x), 0) : null,
+        de,
+        vazio: "sem lançamentos",
+      });
+    }
+    return itens;
+  }
+  const passou = (it) => it.gasto !== null && it.gasto > it.de + 0.005;
+  const escolhaDe = (r, chave) => r.escolhas[chave] || { acao: "manter", valor: "" };
+  const valorNovo = (e) => (e.acao === "mudar" ? parse(e.valor) : null);
+  const valorInvalido = (e) => e.acao === "mudar" && !(valorNovo(e) > 0);
+  // As decisões que já vêm escritas no passo do mês seguinte, a partir do que vocês escolheram nos Combinados.
+  function decisoesDasEscolhas(r, itens) {
+    return itens
+      .filter(passou)
+      .map((it) => {
+        const nome = nomeDoCombinado(it.chave),
+          v = valorNovo(escolhaDe(r, it.chave));
+        return v > 0 && Math.abs(v - it.de) > 0.005
+          ? `${nome} passa de ${brl(it.de)} para ${brl(v)}.`
+          : `Manter ${nome} em ${brl(it.de)}.`;
+      })
+      .join("\n");
+  }
+  const notaDaRevisao = (r, itens) => (r.nota === null ? decisoesDasEscolhas(r, itens) : r.nota);
+  // Para cada banco: tem o extrato da conta e a fatura do mês? Sem os números, nada está completo.
+  function bancosDaRevisao(f) {
+    return BANCOS_DO_MES.map((b) => {
+      const junto = b.junto && has(f, b.junto);
+      const conta = junto || b.conta.some((x) => has(f, x)),
+        fatura = junto || has(f, b.fatura);
+      return { b, conta, fatura };
+    });
+  }
+
+  /* ---- Cada passo desenha o seu conteúdo ---- */
+  const linhaOk = (texto, falta) =>
+    `<li class="rev__ok${falta ? " rev__ok--falta" : ""}">${icone(falta ? "triangle-alert" : "circle-check")}<span>${esc(texto)}</span></li>`;
+  const subtitulo = (texto, id) => `<h3 class="rev__subtitulo" id="${id}">${esc(texto)}</h3>`;
+  function revisaoPasso1(r, c) {
+    const { k, f, L } = c,
+      mes = nomeDoMes(k);
+    const linhas = [];
+    let falta = false;
+    if (!f) {
+      falta = true;
+      linhas.push(
+        linhaOk(`${cap(mes)} ainda não tem números: faltam os extratos e as faturas.`, true),
+      );
+    } else {
+      for (const { b, conta, fatura } of bancosDaRevisao(f)) {
+        const partes = [!conta && "o extrato da conta", !fatura && "a fatura"].filter(Boolean);
+        if (partes.length) falta = true;
+        linhas.push(
+          linhaOk(
+            partes.length ? `${b.nome}: falta ${listar(partes)}` : `${b.nome}: extrato e fatura`,
+            partes.length > 0,
+          ),
+        );
+      }
+      for (const x of faltamDo(f)) {
+        falta = true;
+        linhas.push(linhaOk("Falta: " + x, true));
+      }
+      if (emAndamento(f)) {
+        falta = true;
+        linhas.push(
+          linhaOk(`${cap(mes)} ainda está em aberto. Feche o mês quando tudo chegar.`, true),
+        );
+      }
+    }
+    const ids = new Set(r.cats.map((x) => x.id));
+    const semCat = L.filter((x) => !x.cat || ids.has(x.id));
+    const pendentes = semCat.filter((x) => !x.cat).length;
+    const fraseInicial =
+      falta || pendentes
+        ? `Antes de olhar os números, vamos ver se ${mes} está completo.`
+        : `${cap(mes)} está completo. Pode seguir para o resultado.`;
+    const jaFeita = ((f || {}).revisao || {}).feita;
+    const lista = semCat.length
+      ? `<ul class="lancamentos">${semCat
+          .map((x) => {
+            const d = x.data || "",
+              dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
+            return `<li class="lancamento">${marcaDoMeio(x.meio)}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio)].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria rev__categoria"><span class="controle-selecao">${seletorDeCategoria("data-rev-cat", x, "rev-cat-" + x.id)}</span></span></li>`;
+          })
+          .join("")}</ul>`
+      : `<ul class="rev__lista">${linhaOk(`Nada sem categoria em ${mes}.`)}</ul>`;
+    return (
+      (jaFeita
+        ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> ${esc(cap(mes))} já foi revisado em ${esc(dataCurta(jaFeita))}.</p><p class="aviso__texto">Revisar de novo muda só o que vocês escolherem.</p></div></div>`
+        : "") +
+      fala(falta || pendentes ? "neutra" : "feliz", fraseInicial) +
+      `<section class="rev__secao" aria-labelledby="rev-bancos-t">${subtitulo("Extratos e faturas", "rev-bancos-t")}<ul class="rev__lista">${linhas.join("")}</ul>` +
+      (falta
+        ? `<a class="link-botao" href="#/atualizar" data-rev-mes>Atualizar ${esc(mes)} ${icone("arrow-right")}</a><p class="rev__nota">Dá para revisar mesmo assim: o que faltar aparece como “sem extrato”, nunca como zero.</p>`
+        : "") +
+      `</section>` +
+      `<section class="rev__secao" aria-labelledby="rev-semcat-t">${subtitulo(`Sem categoria (${pendentes})`, "rev-semcat-t")}${lista}` +
+      (pendentes
+        ? `<p class="rev__nota">Dá para escolher agora ou deixar para depois. O que ficar sem categoria continua nas Pendências.</p>`
+        : "") +
+      `<p class="msg" id="rev-cat-msg" role="status"></p></section>`
+    );
+  }
+  function revisaoPasso2(r, c) {
+    const { k, f, t, fora } = c,
+      mes = nomeDoMes(k);
+    if (!f)
+      return (
+        fala(
+          "neutra",
+          `${cap(mes)} ainda não tem números. O resultado aparece quando os extratos chegarem.`,
+        ) +
+        `<dl class="numeros">${numero("Resultado", semExtrato())}${numero("Entrou", semExtrato())}${numero("Saiu", semExtrato())}</dl>`
+      );
+    const pesou = CATS.map(([x]) => [x, fora(x)])
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])[0];
+    const motivo = pesou ? ` O que mais pesou foi ${pesou[0]}.` : "";
+    const aberto = emAndamento(f) ? " (até agora)" : "";
+    const porPouco = t.l >= 0 && t.e > 0 && t.l < t.e * 0.05;
+    const [expressao, frase] =
+      t.l < 0
+        ? [
+            "triste",
+            `${cap(mes)} fechou no vermelho${aberto}: saiu ${brl(-t.l)} a mais do que entrou.${motivo}`,
+          ]
+        : porPouco
+          ? ["surpresa", `${cap(mes)} fechou no azul${aberto}, mas por pouco.${motivo}`]
+          : ["feliz", `${cap(mes)} fechou no azul${aberto}: sobrou ${brl(t.l)}.${motivo}`];
+    const previsto = t.ep > 0 ? " valor--previsto" : "";
+    // Cada grupo soma só os gastos lançados nele. Sem nenhum lançamento no grupo, não dá para saber: nunca 0%.
+    const grupo = (g) => {
+      const cats = CATS.filter((x) => x[1] === g).map((x) => x[0]);
+      return c.L.some((x) => !isCaju(x.meio) && cats.includes(x.cat))
+        ? cats.reduce((a, x) => a + fora(x), 0)
+        : null;
+    };
+    const explicado = c.L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
+      (a, x) => a + n(x.valor),
+      0,
+    );
+    const semLanc = t.s - explicado;
+    const guardado = guardadoNoMes(c);
+    const pct = (v) => (t.e > 0 ? Math.round((v / t.e) * 100) + "%" : null);
+    const linha = (nome, v, alvo, vazio) => {
+      const p = v === null ? null : pct(v);
+      return `<li><span>${esc(nome)}</span><span>${p === null ? `<span class="valor valor--sem-dados">${esc(vazio)}</span>` : `<b class="valor">${p}</b>`} de ${alvo}</span></li>`;
+    };
+    return (
+      fala(expressao, frase) +
+      `<dl class="numeros">${numero(t.l < 0 ? "Faltou" : "Sobrou", valorEm(Math.abs(t.l), previsto))}${numero("Entrou", valorEm(t.e, previsto), t.ep > 0 ? "Com a renda prevista: o salário ou a bolsa ainda sem extrato." : "")}${numero("Saiu", valorEm(t.s))}</dl>` +
+      `<section class="rev__secao" aria-labelledby="rev-503020-t">${subtitulo("Como ficou o 50/30/20", "rev-503020-t")}<p class="rev__nota">Quanto de tudo o que entrou foi para cada grupo, pelos lançamentos.</p><ul class="rev__grupos">` +
+      linha("Necessidades", grupo("Necessidades"), "50%", "sem lançamentos") +
+      linha("Desejos", grupo("Desejos"), "30%", "sem lançamentos") +
+      linha("Futuro", guardado, "20%", "sem extrato") +
+      `</ul>` +
+      (semLanc > 0.005
+        ? `<p class="rev__nota">${esc(brl(semLanc))} do que saiu ainda não tem lançamento, então fica fora desta conta.</p>`
+        : "") +
+      `</section>`
+    );
+  }
+  function revisaoPasso3(r, c) {
+    const { k } = c,
+      mes = nomeDoMes(k),
+      seguinte = nomeDoMes(addM(k, 1));
+    const itens = combinadosDaRevisao(c);
+    if (!itens.length)
+      return fala(
+        "neutra",
+        "Ainda não há combinados. Dá para criar um na tela Mês, em Novo combinado.",
+      );
+    const passaram = itens.filter(passou),
+      outros = itens.filter((it) => !passou(it));
+    const frase = !passaram.length
+      ? `Todos os combinados de ${mes} ficaram dentro. Nada para decidir aqui.`
+      : passaram.length === 1
+        ? `Um combinado passou. Decidam juntos o que fazer em ${seguinte}.`
+        : `${passaram.length} combinados passaram. Decidam juntos o que fazer em ${seguinte}.`;
+    const umMedidor = (it) => {
+      const nome = nomeDoCombinado(it.chave);
+      if (it.gasto === null) return medidorVazio(nome, it.de, it.vazio);
+      const pct = Math.round((it.gasto / it.de) * 100);
+      return medidor({
+        nome,
+        gasto: it.gasto,
+        de: it.de,
+        pct,
+        nivel: pct > 100 ? "perigo" : pct >= 80 ? "aviso" : "",
+      });
+    };
+    const decisao = (it, i) => {
+      const e = escolhaDe(r, it.chave),
+        nome = nomeDoCombinado(it.chave),
+        erro = r.erros[it.chave];
+      const alt = `<div class="alternador rev__decisao" role="group" aria-label="O que fazer com ${esc(nome)}">${[
+        ["manter", "Manter"],
+        ["mudar", "Mudar o valor"],
+      ]
+        .map(
+          ([a, rot]) =>
+            `<button type="button" class="alternador__opcao" data-rev-acao="${a}" data-rev-chave="${esc(it.chave)}" aria-pressed="${e.acao === a}">${rot}</button>`,
+        )
+        .join("")}</div>`;
+      if (e.acao !== "mudar") return alt;
+      const id = "rev-valor-" + i;
+      return (
+        alt +
+        `<div class="campo rev__novo"><label class="campo__rotulo" for="${id}">Novo combinado para ${esc(seguinte)}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input class="controle" id="${id}" inputmode="decimal" autocomplete="off" data-rev-valor="${esc(it.chave)}" value="${esc(e.valor)}" aria-describedby="${id}-ajuda${erro ? ` ${id}-erro` : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
+        (erro
+          ? `<p class="campo__erro" id="${id}-erro">${icone("circle-alert")}${esc(erro)}</p>`
+          : "") +
+        `<p class="campo__ajuda" id="${id}-ajuda">Hoje é ${esc(brl(it.de))}. O valor novo vale a partir de ${esc(seguinte)}; ${esc(mes)} não muda.</p></div>`
+      );
+    };
+    const dentro = outros.filter((it) => it.gasto !== null).length,
+      semDadosQ = outros.length - dentro;
+    return (
+      fala(passaram.length ? "surpresa" : "feliz", frase) +
+      (passaram.length
+        ? `<div class="rev__combs">${passaram.map((it, i) => `<div class="rev__comb">${umMedidor(it)}${decisao(it, i)}</div>`).join("")}</div>`
+        : "") +
+      (outros.length
+        ? `<details class="linha-detalhe rev__dentro"${passaram.length ? "" : " open"}><summary><span class="linha-detalhe__titulo">${passaram.length ? "Os outros combinados" : "Os combinados"}</span><span class="linha-detalhe__resumo">${esc([dentro && `${dentro} dentro`, semDadosQ && `${semDadosQ} sem dados`].filter(Boolean).join(" · "))}</span></summary><div class="linha-detalhe__corpo rev__combs">${outros.map(umMedidor).join("")}</div></details>`
+        : "")
+    );
+  }
+  function revisaoPasso4(r, c) {
+    const { k, m } = c,
+      mes = nomeDoMes(k);
+    const guardado = guardadoNoMes(c),
+      plano = aporteDoMes(m, k),
+      media = mediaDoQueSai(),
+      lista = objetivos().map((o) => situacaoDoObjetivo(o, media));
+    const noPrazo = lista.filter((s) => s.estado === "no-prazo").map((s) => s.o.nome),
+      fora = lista.filter((s) => s.estado === "fora-do-prazo").map((s) => s.o.nome);
+    const sobreObjetivos = fora.length
+      ? noPrazo.length
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo; ${listar(fora)} não.`
+        : ` ${listar(fora)} ${fora.length > 1 ? "estão" : "está"} fora do prazo.`
+      : noPrazo.length
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo.`
+        : "";
+    const [expressao, frase] =
+      guardado === null
+        ? [
+            "neutra",
+            `Ainda não dá para saber quanto foi guardado em ${mes}: falta o extrato da reserva.${sobreObjetivos}`,
+          ]
+        : [
+            fora.length ? "surpresa" : "feliz",
+            `${guardado > 0 ? `Vocês guardaram ${brl(guardado)}` : "Nada foi guardado"} em ${mes}.${sobreObjetivos}`,
+          ];
+    const nome = `Guardado em ${mes}`;
+    let medida;
+    if (guardado === null) medida = plano > 0 ? medidorVazio(nome, plano, "sem extrato") : "";
+    else if (plano > 0) {
+      const pct = Math.round((guardado / plano) * 100),
+        feito = guardado >= plano - 0.005;
+      medida = `<div class="medidor${feito ? "" : " medidor--aviso"}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(guardado))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(plano))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do plano" aria-valuemin="0" aria-valuemax="${plano}" aria-valuenow="${guardado}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado o plano todo" : "Faltaram " + esc(brl(plano - guardado)) + " para o plano"}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
+    } else medida = `<dl class="numeros">${numero(esc(nome), valorEm(guardado))}</dl>`;
+    const objs = lista.length
+      ? `<ul class="rev__objs">${lista
+          .map((s) => {
+            const ic = (ICONES_DO_OBJETIVO.find((x) => x[0] === s.o.icone) ||
+              ICONES_DO_OBJETIVO[0])[0];
+            return `<li class="rev__obj"><span class="rev__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(ic)}</span>${esc(s.o.nome)}</span>${seloDoObjetivo(s.estado)}</li>`;
+          })
+          .join("")}</ul>`
+      : `<p class="rev__nota">Ainda não há objetivos. Dá para criar um na tela Reserva.</p>`;
+    const link =
+      fora.length === 1
+        ? irPara("Ajustar " + fora[0], "#/reserva")
+        : irPara("Ver a Reserva", "#/reserva");
+    return fala(expressao, frase) + medida + objs + link;
+  }
+  function revisaoPasso5(r, c) {
+    const { k } = c,
+      nk = addM(k, 1),
+      seguinte = nomeDoMes(nk);
+    const comp = (S.compFn ? S.compFn(nk) : []).slice().sort((a, b) => b.v - a.v);
+    const aVista = comp.slice(0, 3),
+      resto = comp.length - aVista.length;
+    const meta = (x) =>
+      x.src === "fatura"
+        ? "fatura"
+        : x.src === "parcela" && x.parcela
+          ? `parcela ${x.parcela[0]} de ${x.parcela[1]}`
+          : x.b
+            ? BANCO[x.b][1]
+            : x.meio || "conta fixa";
+    const lista = aVista.length
+      ? `<ul class="rev__comps">${aVista
+          .map(
+            (x) =>
+              `<li class="rev__comp">${x.b ? `<span class="marca-banco banco--${BANCO[x.b][0]}" aria-hidden="true"></span>` : `<span class="marca-banco" aria-hidden="true"></span>`}<span class="rev__comp-texto"><span>${esc(x.nome)}</span><span class="rev__comp-meta">${esc(meta(x))}</span></span><span class="valor">${esc(brl(x.v))}</span></li>`,
+          )
+          .join("")}</ul>` +
+        irPara(
+          resto
+            ? resto === 1
+              ? "Ver o outro compromisso"
+              : `Ver os outros ${resto} compromissos`
+            : "Ver no Ano",
+          "#/ano",
+        )
+      : `<p class="rev__nota">Nada marcado para ${esc(seguinte)} ainda.</p>`;
+    const nota = notaDaRevisao(r, combinadosDaRevisao(c));
+    const semMes = !c.f;
+    return (
+      fala("neutra", `Isto já está marcado para ${seguinte}. Anotem o que vocês decidiram.`) +
+      `<section class="rev__secao" aria-labelledby="rev-comp-t">${subtitulo("Já comprometido", "rev-comp-t")}${lista}</section>` +
+      `<div class="campo"><label class="campo__rotulo" for="rev-nota">O que vocês decidiram</label><textarea class="controle" id="rev-nota" rows="4" aria-describedby="rev-nota-ajuda">${esc(nota)}</textarea><p class="campo__ajuda" id="rev-nota-ajuda">${
+        semMes
+          ? `${esc(cap(nomeDoMes(k)))} ainda não tem números, então as decisões não ficam salvas. Os combinados mudados, sim.`
+          : `Já vem com as escolhas dos passos anteriores. Aparece nas notas de ${esc(seguinte)}.`
+      }</p></div>`
+    );
+  }
+  function revisaoPronto(r) {
+    const p = r.pronto,
+      mes = nomeDoMes(r.k),
+      seguinte = nomeDoMes(addM(r.k, 1));
+    const linhas = [];
+    if (p.cats)
+      linhas.push(linhaOk(plural(p.cats, "lançamento categorizado", "lançamentos categorizados")));
+    for (const x of p.mudancas)
+      linhas.push(
+        linhaOk(`${nomeDoCombinado(x.chave)}: combinado de ${seguinte} passa para ${brl(x.valor)}`),
+      );
+    if (p.salvouMes) {
+      if (p.nota) linhas.push(linhaOk(`Decisões salvas nas notas de ${seguinte}`));
+      linhas.push(linhaOk(`${cap(mes)} marcado como revisado em ${dataCurta(p.quando)}`));
+    } else
+      linhas.push(
+        linhaOk(`${cap(mes)} não foi marcado como revisado: ainda não tem números.`, true),
+      );
+    if (p.naoRevisados.length)
+      linhas.push(linhaOk(`Não revisado: ${listar(p.naoRevisados)}`, true));
+    return (
+      fala("apaixonada", `Pronto! ${cap(mes)} está revisado. Até a revisão de ${seguinte}.`) +
+      `<ul class="rev__lista">${linhas.join("")}</ul>` +
+      `<a class="botao rev__inicio" href="#/inicio">${icone("house")}Voltar ao Início</a>`
+    );
+  }
+  const PASSOS_DA_REVISAO = [
+    null,
+    revisaoPasso1,
+    revisaoPasso2,
+    revisaoPasso3,
+    revisaoPasso4,
+    revisaoPasso5,
+  ];
+  const SEGUIR = [
+    null,
+    "Ver o resultado",
+    "Ver os combinados",
+    "Ver a reserva",
+    "Ver o próximo mês",
+    "Concluir a revisão",
+  ];
+
+  /* A tela: topo, a lista de passos (computador), o passo atual e os botões presos embaixo. */
+  function renderRevisao() {
+    const r = estadoDaRevisao(),
+      c = contextoDoMes(r.k),
+      mes = nomeDoMes(r.k),
+      nomes = NOMES_DOS_PASSOS(r.k),
+      pronto = r.passo > TOTAL_DE_PASSOS;
+    // Guarda o campo em foco para devolver depois de redesenhar (a tela se redesenha quando um dado chega).
+    const ativo = document.activeElement,
+      foco =
+        ativo && $("v-revisao").contains(ativo) && ativo.id
+          ? { id: ativo.id, ini: ativo.selectionStart, fim: ativo.selectionEnd }
+          : null;
+    $("rev-mes").textContent = "Revisar " + mes;
+    $("rev-depois").hidden = pronto;
+    const estado = (i) =>
+      pronto || r.feitos.includes(i)
+        ? "Feito"
+        : i === r.passo
+          ? "Agora"
+          : r.feitos.some((x) => x > i) || r.passo > i
+            ? "Não revisado"
+            : "A fazer";
+    $("rev-passos").innerHTML = nomes
+      .map((nome, j) => {
+        const i = j + 1,
+          e = estado(i),
+          feito = e === "Feito";
+        return `<li><button type="button" class="passos__item${feito ? " passos__item--feito" : ""}" data-rev-passo="${i}"${i === r.passo ? ' aria-current="step"' : ""}><span class="passos__num" aria-hidden="true">${feito ? icone("check") : i}</span><span class="passos__texto"><span class="passos__nome">${esc(nome)}</span><span class="passos__estado">${e}</span></span></button></li>`;
+      })
+      .join("");
+    const titulo = pronto
+      ? "Revisão feita"
+      : r.passo === 2
+        ? "Resultado de " + mes
+        : nomes[r.passo - 1];
+    const progresso = pronto
+      ? ""
+      : `<div class="progresso rev__progresso"><span class="progresso__texto">Passo ${r.passo} de ${TOTAL_DE_PASSOS}</span><span class="progresso__pontos" aria-hidden="true">${nomes
+          .map(
+            (_, j) =>
+              `<span class="progresso__ponto${j + 1 === r.passo ? " progresso__ponto--agora" : estado(j + 1) === "Feito" ? " progresso__ponto--feito" : ""}"></span>`,
+          )
+          .join("")}</span></div>`;
+    const corpo = pronto ? revisaoPronto(r) : PASSOS_DA_REVISAO[r.passo](r, c);
+    const pe = pronto
+      ? ""
+      : `<div class="rev__pe">${r.erro ? `<p class="campo__erro rev__erro" role="alert">${icone("circle-alert")}${esc(r.erro)}</p>` : ""}${
+          r.passo > 1
+            ? `<button type="button" class="botao botao--secundario" data-rev-ir="${r.passo - 1}">Voltar</button>`
+            : ""
+        }<button type="button" class="botao" ${r.passo === TOTAL_DE_PASSOS ? "data-rev-concluir" : `data-rev-ir="${r.passo + 1}"`}${r.salvando ? ' disabled aria-busy="true"' : ""}>${r.salvando ? "Salvando…" : SEGUIR[r.passo]}${icone(r.passo === TOTAL_DE_PASSOS ? "check" : "arrow-right")}</button></div>`;
+    $("rev-passo").innerHTML =
+      `<h2 class="rev__titulo" id="rev-passo-t" tabindex="-1">${esc(titulo)}</h2>${progresso}${corpo}${pe}`;
+    if (foco) {
+      const el = $(foco.id);
+      if (el) {
+        el.focus({ preventScroll: true });
+        if (foco.ini != null && el.setSelectionRange) el.setSelectionRange(foco.ini, foco.fim);
+      }
+    }
+  }
+  // Guarda o passo e as escolhas no mês revisado, para continuar depois. Sem os números do mês, não guarda:
+  // criar o mês só com isso faria ele aparecer com zeros.
+  // Os salvamentos vão um de cada vez, em fila: assim um salvamento antigo nunca chega depois do Concluir.
+  let filaDaRevisao = Promise.resolve(true);
+  function guardaProgresso() {
+    const p = filaDaRevisao.then(async () => {
+      const r = S.rev,
+        antes = r && S.meses[r.k];
+      if (!antes || !live() || r.passo > TOTAL_DE_PASSOS) return false;
+      const revisao = Object.assign({}, antes.revisao || {}, {
+        passo: r.passo,
+        feitos: r.feitos.slice(),
+        rascunho: JSON.parse(JSON.stringify({ escolhas: r.escolhas, nota: r.nota })),
+      });
+      await S.db.doc("meses/" + r.k).set(Object.assign({}, antes, { revisao }));
+      return true;
+    });
+    filaDaRevisao = p.catch(() => false);
+    return p;
+  }
+  const focaPasso = () => {
+    scrollTo(0, 0);
+    const h = $("rev-passo-t");
+    if (h) h.focus({ preventScroll: true });
+  };
+  function vaiParaPassoDaRevisao(n_, marcarFeito) {
+    const r = S.rev;
+    if (marcarFeito && !r.feitos.includes(r.passo)) r.feitos.push(r.passo);
+    r.passo = n_;
+    r.erro = "";
+    render();
+    focaPasso();
+    guardaProgresso().catch(() => {}); // o passo fica salvo em silêncio; "Continuar depois" avisa se falhar
+  }
+  // Valida os valores novos dos combinados. Devolve a chave do primeiro com erro.
+  function confereCombinados(r, c) {
+    r.erros = {};
+    let primeiro = null;
+    for (const it of combinadosDaRevisao(c).filter(passou)) {
+      if (valorInvalido(escolhaDe(r, it.chave))) {
+        r.erros[it.chave] = "Escreva o valor novo, como 450,00.";
+        primeiro = primeiro || it.chave;
+      }
+    }
+    return primeiro;
+  }
+  const focaErroDaRevisao = () => {
+    const el = $("rev-passo").querySelector('[aria-invalid="true"]');
+    if (el) el.focus();
+  };
+  async function concluiRevisao() {
+    const r = S.rev;
+    if (!live() || r.salvando) return;
+    const c = contextoDoMes(r.k),
+      itens = combinadosDaRevisao(c);
+    if (confereCombinados(r, c)) {
+      r.passo = 3;
+      render();
+      focaErroDaRevisao();
+      return;
+    }
+    r.salvando = true;
+    r.erro = "";
+    render();
+    await filaDaRevisao; // espera o último passo guardado chegar, para não ser sobrescrito
+    const nk = addM(r.k, 1);
+    const mudancas = itens
+      .filter(passou)
+      .map((it) => ({ chave: it.chave, valor: valorNovo(escolhaDe(r, it.chave)), de: it.de }))
+      .filter((x) => x.valor > 0 && Math.abs(x.valor - x.de) > 0.005);
+    const nota = notaDaRevisao(r, itens).trim();
+    const metasAntes = S.metas || {},
+      mesAntes = S.meses[r.k] ? JSON.parse(JSON.stringify(S.meses[r.k])) : null,
+      cats = r.cats.slice(),
+      quando = new Date().toISOString();
+    const feitos = [...new Set(r.feitos.concat(TOTAL_DE_PASSOS))].sort();
+    const nomes = NOMES_DOS_PASSOS(r.k);
+    const naoRevisados = nomes.filter((_, j) => !feitos.includes(j + 1));
+    try {
+      if (mudancas.length) {
+        const todos = Object.assign({}, metasAntes.combinados || {});
+        for (const x of mudancas)
+          todos[x.chave] = (todos[x.chave] || [])
+            .filter((y) => y.de !== nk)
+            .concat({ de: nk, valor: x.valor });
+        await S.db.doc("config/metas").set(Object.assign({}, metasAntes, { combinados: todos }));
+      }
+      if (mesAntes) {
+        const revisao = { feita: quando, feitos };
+        if (nota) revisao.decisoes = nota;
+        await S.db.doc("meses/" + r.k).set(Object.assign({}, mesAntes, { revisao }));
+      }
+    } catch (e) {
+      r.salvando = false;
+      r.erro = "Não deu para salvar a revisão agora. Nada se perdeu: tente de novo.";
+      render();
+      return;
+    }
+    r.salvando = false;
+    r.feitos = feitos;
+    r.passo = TOTAL_DE_PASSOS + 1;
+    r.pronto = { mudancas, nota, cats: cats.length, salvouMes: !!mesAntes, quando, naoRevisados };
+    render();
+    focaPasso();
+    const k = r.k,
+      mes = cap(nomeDoMes(k));
+    mostraDesfazer(
+      "Revisão salva",
+      `${mes} · ${mudancas.length ? plural(mudancas.length, "combinado mudado", "combinados mudados") : "nenhum combinado mudado"}`,
+      async () => {
+        if (mudancas.length) await S.db.doc("config/metas").set(metasAntes);
+        if (mesAntes) await S.db.doc("meses/" + k).set(mesAntes);
+        for (const x of cats) await S.db.doc("lancamentos/" + x.id).set(x.antes);
+        S.rev = null; // a revisão volta para onde estava antes
+        render();
+      },
+      {
+        ok: ["Revisão desfeita", `${mes} voltou a ficar como antes da revisão.`],
+        erro: ["Não deu para desfazer agora", "Os combinados podem ser mudados na tela Mês."],
+      },
+    );
+  }
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest("#v-revisao") || !S.rev) return;
+    const r = S.rev;
+    const passo = e.target.closest("[data-rev-passo]");
+    if (passo) return vaiParaPassoDaRevisao(+passo.dataset.revPasso, false);
+    const ir = e.target.closest("[data-rev-ir]");
+    if (ir) {
+      const para = +ir.dataset.revIr;
+      if (r.passo === 3 && para > 3 && confereCombinados(r, contextoDoMes(r.k))) {
+        render();
+        return focaErroDaRevisao();
+      }
+      return vaiParaPassoDaRevisao(para, para > r.passo);
+    }
+    if (e.target.closest("[data-rev-concluir]")) return concluiRevisao();
+    const acao = e.target.closest("[data-rev-acao]");
+    if (acao) {
+      const chave = acao.dataset.revChave,
+        atual = escolhaDe(r, chave);
+      r.escolhas[chave] = { acao: acao.dataset.revAcao, valor: atual.valor };
+      delete r.erros[chave];
+      render();
+      const campo = $("rev-passo").querySelector(`[data-rev-valor="${CSS.escape(chave)}"]`);
+      if (campo && acao.dataset.revAcao === "mudar") campo.focus();
+      else {
+        const b = $("rev-passo").querySelector(
+          `[data-rev-acao="${acao.dataset.revAcao}"][data-rev-chave="${CSS.escape(chave)}"]`,
+        );
+        if (b) b.focus();
+      }
+      return;
+    }
+    if (e.target.closest("[data-rev-mes]")) {
+      S.cur = r.k; // o Atualizar dados abre no mês da revisão
+      render();
+      return;
+    }
+    if (e.target.closest("#rev-depois")) {
+      try {
+        const salvou = await guardaProgresso();
+        location.hash = "#/inicio";
+        mostraDesfazer(
+          salvou ? "Revisão guardada" : "Revisão guardada só nesta aba",
+          salvou
+            ? `Vocês voltam ao passo ${r.passo} pelas Pendências do Início.`
+            : `${cap(nomeDoMes(r.k))} ainda não tem números. Se fecharem a aba, a revisão recomeça.`,
+          null,
+        );
+      } catch (err) {
+        r.erro = "Não deu para guardar agora. Tente de novo.";
+        render();
+      }
+    }
+  });
+  document.addEventListener("input", (e) => {
+    if (!S.rev) return;
+    const chave = e.target.dataset && e.target.dataset.revValor;
+    if (chave) {
+      S.rev.escolhas[chave] = { acao: "mudar", valor: e.target.value };
+      if (S.rev.erros[chave]) {
+        delete S.rev.erros[chave];
+        e.target.removeAttribute("aria-invalid");
+      }
+      return;
+    }
+    if (e.target.id === "rev-nota") S.rev.nota = e.target.value;
+  });
+  // Escolher a categoria de um lançamento no passo O que falta: grava na hora e entra no Desfazer da revisão.
+  document.addEventListener("change", async (e) => {
+    const id = e.target.dataset && e.target.dataset.revCat;
+    if (!id || !live() || !S.rev) return;
+    const x = S.lanc.find((l) => l.id === id);
+    if (!x) return;
+    const { id: _, ...dados } = x;
+    const ja = S.rev.cats.find((y) => y.id === id);
+    if (!ja) S.rev.cats.push({ id, antes: dados });
+    try {
+      await S.db.doc("lancamentos/" + id).set({ ...dados, cat: e.target.value });
+      $("rev-cat-msg").textContent = e.target.value
+        ? `“${x.desc}” agora é ${e.target.value}.`
+        : `“${x.desc}” voltou a ficar sem categoria.`;
+    } catch (err) {
+      if (!ja) S.rev.cats = S.rev.cats.filter((y) => y.id !== id);
+      $("rev-cat-msg").textContent = "Não deu para salvar agora. Tente de novo.";
     }
   });
 
@@ -3970,7 +4705,7 @@
   });
 }
 {
-  const VIEWS = ["inicio", "mes", "ano", "reserva", "atualizar"],
+  const VIEWS = ["inicio", "mes", "ano", "reserva", "atualizar", "revisao"],
     views = [...document.querySelectorAll("[data-view]")];
   let cur = null;
   const TITULOS = {
@@ -3979,6 +4714,7 @@
     ano: "Ano",
     reserva: "Reserva",
     atualizar: "Atualizar dados",
+    revisao: "Revisão do mês",
   };
   // Endereços antigos, de antes da Pepita: quem tem o link salvo cai na tela certa.
   const ANTIGAS = { geral: "inicio" };

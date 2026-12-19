@@ -80,7 +80,7 @@ describe("tela Início", () => {
       const pend = await visivel(page, "#ipend");
       assert.match(pend, /Tem 1 coisa grave para resolver/);
       assert.match(pend, /Grave: Conta Santander no cheque especial/);
-      assert.match(pend, /Mais 5 avisos/);
+      assert.match(pend, /Mais 6 avisos/); // inclui o convite para revisar novembro (fase 7)
       assert.equal(await page.locator("#ipend details.avisos-mais[open]").count(), 0);
     }));
 
