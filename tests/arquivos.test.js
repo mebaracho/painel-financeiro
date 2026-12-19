@@ -121,7 +121,7 @@ describe("OFX", () => {
       assert.match(c, /1 pagamento ou estorno \(R\$ 500,00\) fica de fora\./);
       assert.match(c, /Escolha a categoria \(1\)/);
       assert.match(c, /1 transação de antes de março de 2026 fica de fora: o painel começa aí\./);
-      assert.match(c, /os números de Extratos e faturas não mudam/);
+      assert.match(c, /Santander, cartão: o arquivo não diz em que mês a fatura vence, então o valor da fatura continua vindo do Fechar o mês\./);
       assert.equal(await conteudo(page, "[data-arq-gravar]"), "Gravar 1 lançamento");
     }));
 
@@ -207,8 +207,10 @@ describe("OFX", () => {
       assert.ok(await page.locator('#arquivos [data-arq-banco][value="inter"]').isChecked(), "a escolha continua visível para trocar");
       const c = await texto(page, "#arquivos .painel__corpo");
       assert.match(c, /Extrato da conta do Inter/);
-      assert.match(c, /1 entrada \(R\$ 1\.000,00\) não vira lançamento: salário e bolsa continuam no Fechar o mês\./);
-      assert.equal(await conteudo(page, "[data-arq-gravar]"), "Gravar 1 lançamento");
+      assert.match(c, /1 entrada \(R\$ 1\.000,00\) não vira lançamento: entra nos números do mês\./);
+      assert.match(c, /Números de dezembro de 2026/, "dezembro é o mês de agora: entra até o último dia do arquivo");
+      assert.match(c, /Inter, conta: o arquivo não tem novembro de 2026 inteiro/);
+      assert.equal(await conteudo(page, "[data-arq-gravar]"), "Gravar tudo");
     }));
 });
 

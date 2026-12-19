@@ -169,6 +169,7 @@
     reg: null, // Registrar gasto aberto: {passo, campos, erros, voltarPara, catTocada}
     arq: null, // Atualizar com arquivos aberto: {passo, arquivos, escolhas, bancos, erros, voltarPara}
     regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
+    entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -3470,7 +3471,7 @@
    O OFX, o extrato e a fatura do Santander em PDF e o extrato do Inter em CSV viram lançamentos; as contas de
    luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site ainda não conhece: ele
    oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao Claude (decidido por ela).
-   Os números do mês (Extratos e faturas) continuam vindo do Fechar o mês até a fase 8b. */
+   Fase 9: os extratos e as faturas também preenchem os números do Fechar o mês (Extratos e faturas). */
   const TITULOS_DOS_ARQUIVOS = [
     "Atualizar com arquivos",
     "Arquivo com senha",
@@ -3541,8 +3542,14 @@
       .filter((x) => x.data && Number.isFinite(x.valor) && x.valor !== 0);
     if (!transacoes.length) return null;
     const datas = transacoes.map((x) => x.data).sort();
+    const saldo = texto.split(/<LEDGERBAL>/i)[1];
+    const saldoFinal =
+      saldo && Number.isFinite(numeroOFX(campo(saldo, "BALAMT"))) && dia(campo(saldo, "DTASOF"))
+        ? { valor: numeroOFX(campo(saldo, "BALAMT")), data: dia(campo(saldo, "DTASOF")) }
+        : null;
     return {
       banco,
+      saldoFinal,
       cartao: /<CCSTMTRS>|<CREDITCARDMSGSRSV1>/i.test(texto),
       inicio: dia(campo(texto, "DTSTART")) || datas[0],
       fim: dia(campo(texto, "DTEND")) || datas[datas.length - 1],
@@ -3615,7 +3622,8 @@
       return m ? reais(m[1]) : null;
     };
     const iNome = sem.findIndex((l) => l === "nome");
-    const transacoes = [];
+    const transacoes = [],
+      saldos = [];
     let data = "",
       ultima = null;
     for (let i = inicioMov + 1; i < linhas.length; i++) {
@@ -3628,6 +3636,8 @@
         break;
       if (!s || linhaDePagina(s) || s === `${mesAno[1]}/${mesAno[2]}`) continue;
       if (/^saldo (em|anterior)\b/.test(s)) {
+        const m = linhas[i].match(new RegExp(`(${DINHEIRO.source})(-?)\\s*$`));
+        if (m) saldos.push((m[2] ? -1 : 1) * reais(m[1]));
         ultima = null;
         continue;
       }
@@ -3677,6 +3687,7 @@
       fim: ultimoDia(k),
       transacoes: transacoes.filter((t) => t.valor),
       totais: { entradas: total("total de creditos"), saidas: total("total de debitos") },
+      saldos: saldos.length ? { inicio: saldos[0], fim: saldos[saldos.length - 1] } : null,
       titular: iNome >= 0 ? linhas[iNome + 1] || "" : "",
     };
   }
@@ -3690,6 +3701,7 @@
     if (ini < 0 || iTotal < 0 || !sem.some((l) => l.includes("santander"))) return null;
     const venc = (linhas[iTotal + 1] || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
     if (!venc) return null;
+    const aPagar = (linhas[iTotal + 1] || "").match(new RegExp(`R\\$\\s*(${DINHEIRO.source})`));
     const vence = `${venc[3]}-${venc[2]}-${venc[1]}`,
       mes = vence.slice(0, 7);
     let fimDet = sem.findIndex((l, i) => i > ini && l.startsWith("resumo da fatura"));
@@ -3729,6 +3741,7 @@
       banco: "santander",
       cartao: true,
       vence,
+      totalAPagar: aPagar ? reais(aPagar[1]) : null,
       inicio: datas[0] || vence,
       fim: datas[datas.length - 1] || vence,
       transacoes: transacoes.filter((t) => t.valor),
@@ -3764,6 +3777,7 @@
       const v = (c[3] || "").match(new RegExp(`^(-?)(${DINHEIRO.source}|\\d+,\\d{2})$`));
       if (!d || !v) continue;
       const desc = [c[1], c[2]].filter(Boolean).join(" ").replace(/\s+/g, " ");
+      const saldo = (c[4] || "").match(new RegExp(`^(-?)(${DINHEIRO.source}|\\d+,\\d{2})$`));
       // "Pagamento Fatura - NOME": o nome no cartão é o da dona da conta.
       const dono = desc.match(/pagamento fatura\s*-\s*(.+)$/i);
       if (dono) titular = dono[1];
@@ -3772,6 +3786,7 @@
         data: `${d[3]}-${d[2]}-${d[1]}`,
         valor: (v[1] ? -1 : 1) * reais(v[2]),
         desc: desc || "Sem descrição",
+        ...(saldo ? { saldo: (saldo[1] ? -1 : 1) * reais(saldo[2]) } : {}),
       });
     }
     if (!transacoes.length) return null;
@@ -4117,30 +4132,43 @@
       antigas = 0;
     const faturas = { qtd: 0, valor: 0 },
       transferencias = { qtd: 0, valor: 0 };
+    // Cada linha do arquivo e o que ela é: os números do mês saem daqui (fase 9).
+    const movimentos = [];
     for (const t of a.ofx.transacoes) {
       // O painel começa em MIN. Na fatura em PDF, vale o mês da fatura (a parcela pode ser de compra antiga).
       if ((t.mes || t.data.slice(0, 7)) < MIN) {
         antigas++;
         continue;
       }
-      if (t.valor > 0) {
-        entradas += t.valor;
-        qtdEntradas++;
+      const valor = Math.round(Math.abs(t.valor) * 100) / 100;
+      // O dinheiro que passou de uma conta sua para outra, nos dois sentidos, fica de fora (decidido pela Madu).
+      if (!a.ofx.cartao && paraVoceMesma(t.desc, titular)) {
+        transferencias.qtd++;
+        transferencias.valor += valor;
+        movimentos.push({ t, valor, tipo: "voce" });
         continue;
       }
-      const valor = Math.round(-t.valor * 100) / 100;
-      if (!a.ofx.cartao) {
-        const fora = pagamentoDeFatura(t.desc)
-          ? faturas
-          : paraVoceMesma(t.desc, titular)
-            ? transferencias
-            : null;
-        if (fora) {
-          fora.qtd++;
-          fora.valor += valor;
-          continue;
-        }
+      if (t.valor > 0) {
+        entradas += valor;
+        qtdEntradas++;
+        const base = t.fitid || `${t.data}|${valor}|${t.desc}`;
+        vistos["entrada:" + base] = (vistos["entrada:" + base] || 0) + 1;
+        const n2 = vistos["entrada:" + base];
+        movimentos.push({
+          t,
+          valor,
+          tipo: "entrada",
+          chave: `${banco}:entrada:${base}${!t.fitid && n2 > 1 ? "#" + n2 : ""}`,
+        });
+        continue;
       }
+      if (!a.ofx.cartao && pagamentoDeFatura(t.desc)) {
+        faturas.qtd++;
+        faturas.valor += valor;
+        movimentos.push({ t, valor, tipo: "fatura" });
+        continue;
+      }
+      movimentos.push({ t, valor, tipo: "saida" });
       // Sem código no arquivo, a linha ganha um feito da data, do valor e da descrição.
       const base = t.fitid || `${t.data}|${valor}|${t.desc}`;
       vistos[base] = (vistos[base] || 0) + 1;
@@ -4189,6 +4217,7 @@
       antigas,
       faturas,
       transferencias,
+      movimentos,
     };
   }
   const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
@@ -4334,8 +4363,8 @@
       ) +
       linha(
         r.transferencias,
-        "transferência para você",
-        "transferências para você",
+        "transferência entre suas contas",
+        "transferências entre suas contas",
         "o dinheiro só passou de uma conta sua para outra. Se foi para a reserva, registre em Guardar.",
       )
     );
@@ -4365,6 +4394,178 @@
         )
         .join(" "),
     )} Pode faltar alguma linha. Confira no PDF antes de gravar.</p></div></div>`;
+  }
+  /* ---- Os números do mês (fase 9): o que os arquivos preenchem no Fechar o mês. O arquivo é o comprovante,
+     então vale sobre o que estava digitado, e o Conferir mostra o antes e o depois (decidido pela Madu). ---- */
+  const CAMPO_DA_FATURA = { santander: "santander", inter: "interCartao", bb: "bbCartao" };
+  const CAMPO_DO_SALDO = { santander: "saldoSantander", inter: "saldoInter", bb: "saldoBB" };
+  const CAMPO_DA_CONTA = { inter: "interConta", bb: "bbConta" }; // no Santander, a conta se divide em 4
+  const TIPOS_DE_ENTRADA = [
+    ["salario", "Salário"],
+    ["bolsa", "Bolsa"],
+    ["reembolso", "Reembolso das contas da casa"],
+    ["outras", "Outras (reserva, família)"],
+    ["nao", "Não contar"],
+  ];
+  // As saídas da conta do Santander, nos 4 campos do Fechar o mês, pela descrição.
+  const parteDaContaSantander = (desc) => {
+    const d = semAcento(desc);
+    if (/\bjuros\b|\biof\b|encargo/.test(d)) return "juros";
+    if (
+      /\bdeb(ito)?\.? aut|energia eletrica|conta (de )?(luz|gas|agua)|\bcomgas\b|\benel\b|sabesp/.test(
+        d,
+      )
+    )
+      return "casa";
+    if (/\bpix\b|\bcompra\b|debito (visa|elo|master)|cartao de debito|\btransf|\bted\b/.test(d))
+      return "pix";
+    return "outros";
+  };
+  // O que é uma entrada: a escolha feita agora; "crédito de salário" é Salário; senão, a escolha da última vez
+  // para a mesma descrição; senão, Outras.
+  const lembrancasDeEntrada = () =>
+    S.entradas && Array.isArray(S.entradas.lista) ? S.entradas.lista : [];
+  function tipoDaEntrada(e) {
+    if (S.arq && e.chave in S.arq.entradas) return S.arq.entradas[e.chave];
+    const d = semAcento(e.desc);
+    if (/salario|proventos|folha de pag/.test(d)) return "salario";
+    const lembrada = lembrancasDeEntrada().find((x) => x.chave === chaveDaRegra(e.desc));
+    if (lembrada && TIPOS_DE_ENTRADA.some(([t]) => t === lembrada.tipo)) return lembrada.tipo;
+    if (/\bbolsa\b|\bcnpq\b|\bcapes\b|\bfapesp\b/.test(d)) return "bolsa";
+    return "outras";
+  }
+  // Por mês: {campos, bancos (de cada entrada), entradas (para escolher o que é), ate (mês em andamento)}.
+  function numerosDosArquivos() {
+    const meses = {},
+      notas = [];
+    const mes = (k) => (meses[k] = meses[k] || { campos: {}, bancos: {}, entradas: [], ate: "" });
+    for (const a of ofxProntos()) {
+      const r = analisaOFX(a),
+        o = a.ofx;
+      if (!r.banco) continue;
+      const nome = `${NOME_DO_BANCO[r.banco]}, ${o.cartao ? "cartão" : "conta"}`;
+      if (o.cartao) {
+        if (o.vence && typeof o.totalAPagar === "number") {
+          if (o.vence.slice(0, 7) >= MIN)
+            mes(o.vence.slice(0, 7)).campos[CAMPO_DA_FATURA[r.banco]] = o.totalAPagar;
+        } else
+          notas.push(
+            `${nome}: o arquivo não diz em que mês a fatura vence, então o valor da fatura continua vindo do Fechar o mês.`,
+          );
+        continue;
+      }
+      for (let k = o.inicio.slice(0, 7); k <= o.fim.slice(0, 7); k = addM(k, 1)) {
+        if (k < MIN) continue;
+        // Um mês que já passou só entra inteiro. O mês de agora entra até o último dia do arquivo.
+        if (o.inicio > k + "-01" || (o.fim < ultimoDia(k) && k !== curKey)) {
+          notas.push(
+            `${nome}: o arquivo não tem ${porExtenso(k)} inteiro, então os números desse mês ficam como estão.`,
+          );
+          continue;
+        }
+        const M = mes(k);
+        if (k === curKey && o.fim < ultimoDia(k) && o.fim > M.ate) M.ate = o.fim;
+        const doMes = r.movimentos.filter((m) => m.t.data.slice(0, 7) === k);
+        const saidas = doMes.filter((m) => m.tipo === "saida");
+        if (r.banco === "santander") {
+          for (const c of ["casa", "pix", "juros", "outros"]) M.campos[c] = 0;
+          for (const m of saidas) M.campos[parteDaContaSantander(m.t.desc)] += m.valor;
+        } else M.campos[CAMPO_DA_CONTA[r.banco]] = saidas.reduce((soma, m) => soma + m.valor, 0);
+        // O saldo: o do extrato do Santander, o da última linha do mês no CSV ou o saldo final do OFX.
+        if (o.saldos && o.inicio.slice(0, 7) === k) {
+          M.campos.saldoSantanderIni = o.saldos.inicio;
+          M.campos[CAMPO_DO_SALDO[r.banco]] = o.saldos.fim;
+        } else if (o.saldoFinal && o.saldoFinal.data.slice(0, 7) === k)
+          M.campos[CAMPO_DO_SALDO[r.banco]] = o.saldoFinal.valor;
+        else {
+          const comSaldo = o.transacoes.filter((t) => t.data.slice(0, 7) === k && "saldo" in t);
+          if (comSaldo.length) {
+            // O CSV pode vir do mais novo para o mais antigo: vale a linha do último dia.
+            const ultimo = comSaldo.reduce((x, t) => (t.data > x.data ? t : x));
+            const doDia = comSaldo.filter((t) => t.data === ultimo.data);
+            const crescente = o.transacoes[0].data <= o.transacoes[o.transacoes.length - 1].data;
+            M.campos[CAMPO_DO_SALDO[r.banco]] = (
+              crescente ? doDia[doDia.length - 1] : doDia[0]
+            ).saldo;
+          }
+        }
+        for (const m of doMes.filter((x) => x.tipo === "entrada"))
+          M.entradas.push({
+            chave: m.chave,
+            data: m.t.data,
+            desc: m.t.desc,
+            valor: m.valor,
+            banco: r.banco,
+          });
+      }
+    }
+    // As entradas viram os campos Salário, Bolsa, Reembolso e Outras, com o banco onde caiu mais dinheiro.
+    for (const M of Object.values(meses)) {
+      const porBanco = {};
+      for (const e of M.entradas) {
+        const tipo = tipoDaEntrada(e);
+        if (tipo === "nao") continue;
+        M.campos[tipo] = (M.campos[tipo] || 0) + e.valor;
+        porBanco[tipo] = porBanco[tipo] || {};
+        porBanco[tipo][e.banco] = (porBanco[tipo][e.banco] || 0) + e.valor;
+      }
+      for (const [tipo, bancos] of Object.entries(porBanco))
+        M.bancos[tipo] = Object.entries(bancos).sort((x, y) => y[1] - x[1])[0][0];
+      for (const c of Object.keys(M.campos)) M.campos[c] = Math.round(M.campos[c] * 100) / 100;
+    }
+    return { meses, notas };
+  }
+  // O que muda no mês: só os campos com valor diferente do que estava (e os bancos das entradas).
+  function mudancasDoMes(k, M) {
+    const F = S.meses[k] || {};
+    const campos = Object.entries(M.campos).map(([id, valor]) => ({
+      id,
+      valor,
+      antes: typeof F[id] === "number" ? F[id] : null,
+    }));
+    const bancos = Object.entries(M.bancos).filter(([id, b]) => !F.bancos || F.bancos[id] !== b);
+    return {
+      campos,
+      muda:
+        campos.some((c) => c.antes === null || Math.abs(c.antes - c.valor) > 0.005) ||
+        bancos.length > 0,
+    };
+  }
+  function conferirNumeros(idx) {
+    const { meses, notas } = numerosDosArquivos();
+    const rotulo = (id) => {
+      const f = FIELDS.find((x) => x[0] === id);
+      return f[1] === "Entradas" ? f[2] : `${f[1]} · ${f[2]}`;
+    };
+    const secoes = Object.keys(meses)
+      .sort()
+      .map((k, i) => {
+        const M = meses[k],
+          { campos } = mudancasDoMes(k, M);
+        const linhas = campos
+          .map(({ id, valor, antes }) => {
+            const igual = antes !== null && Math.abs(antes - valor) < 0.005;
+            return `<tr><th scope="row">${esc(rotulo(id))}</th><td class="tabela__num" data-rotulo="Do arquivo">${esc(brl(valor))}</td><td class="tabela__num" data-rotulo="Antes">${antes === null ? `<span class="valor valor--sem-dados">sem valor</span>` : igual ? "igual" : esc(brl(antes))}</td></tr>`;
+          })
+          .join("");
+        const entradas = M.entradas.length
+          ? `<h4 class="arq__subtitulo">O que é cada entrada?</h4><ul class="lancamentos">${M.entradas
+              .map(
+                (e, j) =>
+                  `<li class="lancamento">${marcaDoMeio("Conta " + MEIO_DO_BANCO[e.banco])}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(e.desc)}</span><span class="lancamento__meta">${esc(`${+e.data.slice(8, 10)} ${nomeDoMes(e.data.slice(0, 7)).slice(0, 3)} · ${NOME_DO_BANCO[e.banco]}, conta`)}</span></span><span class="lancamento__valor valor">${esc(brl(e.valor))}</span><span class="lancamento__categoria arq__categoria"><span class="controle-selecao"><select class="controle" id="arq-entrada-${idx}-${i}-${j}" data-arq-entrada="${esc(e.chave)}" aria-label="O que é a entrada ${esc(e.desc)}">${TIPOS_DE_ENTRADA.map(([t, nome]) => `<option value="${t}"${tipoDaEntrada(e) === t ? " selected" : ""}>${esc(nome)}</option>`).join("")}</select></span></span></li>`,
+              )
+              .join("")}</ul>`
+          : "";
+        return (
+          `<section class="arq__doc" aria-label="Números de ${esc(porExtenso(k))}"><h3 class="arq__doc-titulo">Números de ${esc(porExtenso(k))}</h3>` +
+          `<p class="arquivo__meta">${esc(`Vão para o Fechar o mês${M.ate ? `, até ${diaEMes(M.ate)}` : ""}. O arquivo é o comprovante: vale sobre o que estava digitado.`)}</p>` +
+          `<div class="tabela-rolagem"><table class="tabela tabela--empilha"><caption class="sr-only">Os números de ${esc(porExtenso(k))} que vêm dos arquivos e o que estava antes</caption><thead><tr><th scope="col">Campo</th><th scope="col" class="tabela__num">Do arquivo</th><th scope="col" class="tabela__num">Antes</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
+          entradas +
+          `</section>`
+        );
+      })
+      .join("");
+    return secoes + notas.map((t) => `<p class="arquivo__meta">${esc(t)}</p>`).join("");
   }
   function conferirDocumento(a, idx) {
     const r = analisaOFX(a),
@@ -4405,7 +4606,7 @@
         ? `<p class="arquivo__meta">${esc(`${plural(r.antigas, "transação", "transações")} de antes de ${porExtenso(MIN)} ${r.antigas === 1 ? "fica" : "ficam"} de fora: o painel começa aí.`)}</p>`
         : "") +
       (r.qtdEntradas
-        ? `<p class="arquivo__meta">${esc(a.ofx.cartao ? `${plural(r.qtdEntradas, "pagamento ou estorno", "pagamentos ou estornos")} (${brl(r.entradas)}) ${r.qtdEntradas === 1 ? "fica" : "ficam"} de fora.` : `${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: salário e bolsa continuam no Fechar o mês.`)}</p>`
+        ? `<p class="arquivo__meta">${esc(a.ofx.cartao ? `${plural(r.qtdEntradas, "pagamento ou estorno", "pagamentos ou estornos")} (${brl(r.entradas)}) ${r.qtdEntradas === 1 ? "fica" : "ficam"} de fora.` : `${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: ${r.qtdEntradas === 1 ? "entra" : "entram"} nos números do mês.`)}</p>`
         : "") +
       foraDoExtrato(r) +
       conferenciaDosTotais(a) +
@@ -4544,15 +4745,21 @@
         docs
           .map((a) => (a.conta ? conferirConta(a, idx++) : conferirDocumento(a, idx++)))
           .join("") +
-        (extratos.length
-          ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> os números de Extratos e faturas não mudam.</p><p class="aviso__texto">Eles continuam vindo do Fechar o mês. Os arquivos explicam para onde foi o dinheiro.</p></div></div>`
-          : "") +
+        conferirNumeros(idx) +
         erroGeral;
       const contas = extratos.map((a) => analisaOFX(a)).filter((r) => r.banco);
       const novos = contas.reduce((s, r) => s + r.novos.length, 0),
         juntar = contas.reduce((s, r) => s + r.juntar.length, 0),
         contasNovas = docs.filter((a) => a.conta && analisaConta(a).nova);
+      const numeros = Object.entries(numerosDosArquivos().meses).filter(
+        ([k, M]) => mudancasDoMes(k, M).muda,
+      );
       const partes = [
+        numeros.length
+          ? numeros.length === 1
+            ? `os números de ${nomeDoMes(numeros[0][0])}`
+            : `os números de ${numeros.length} meses`
+          : "",
         novos ? plural(novos, "lançamento", "lançamentos") : "",
         contasNovas.length
           ? contasNovas.length === 1
@@ -4590,6 +4797,7 @@
       escolhas: {},
       bancos: {},
       meios: {},
+      entradas: {},
       erros: {},
       erro: "",
       senhaDe: null,
@@ -4695,6 +4903,16 @@
           origem: "arquivo",
         };
       });
+    // Os números do mês que mudam (fase 9) e o que é cada entrada, lembrado para a próxima vez.
+    const { meses: numeros } = numerosDosArquivos();
+    const mesesQueMudam = Object.keys(numeros)
+      .sort()
+      .filter((k) => mudancasDoMes(k, numeros[k]).muda);
+    const lembrancasAntes = lembrancasDeEntrada();
+    const lembrar = {};
+    for (const k of mesesQueMudam)
+      for (const e of numeros[k].entradas)
+        lembrar[chaveDaRegra(e.desc)] = { chave: chaveDaRegra(e.desc), tipo: tipoDaEntrada(e) };
     const agora = new Date().toISOString();
     const novos = [],
       juntados = [];
@@ -4736,6 +4954,26 @@
         await S.db.doc("config/compromissos").set({ ...C, contas: contasDaCasa().concat(luzes) });
         feitos.push(() => S.db.doc("config/compromissos").set(C));
       }
+      for (const k of mesesQueMudam) {
+        const antes = S.meses[k] ? structuredClone(S.meses[k]) : null,
+          M = numeros[k];
+        await S.db.doc("meses/" + k).set({
+          ...(antes || {}),
+          ...M.campos,
+          ...(Object.keys(M.bancos).length
+            ? { bancos: { ...((antes && antes.bancos) || {}), ...M.bancos } }
+            : {}),
+        });
+        feitos.push(() =>
+          antes ? S.db.doc("meses/" + k).set(antes) : S.db.doc("meses/" + k).delete(),
+        );
+      }
+      if (Object.keys(lembrar).length) {
+        await S.db.doc("config/entradas").set({
+          lista: lembrancasAntes.filter((x) => !lembrar[x.chave]).concat(Object.values(lembrar)),
+        });
+        feitos.push(() => S.db.doc("config/entradas").set({ lista: lembrancasAntes }));
+      }
       if (qtdRegras) {
         await S.db.doc("config/regras").set({
           lista: regrasAntes
@@ -4762,6 +5000,9 @@
         ? `${nomes} · ${plural(novos.length, "lançamento novo", "lançamentos novos")}`
         : "",
       qtdRegras ? plural(qtdRegras, "regra nova", "regras novas") : "",
+      mesesQueMudam.length
+        ? `números de ${listar(mesesQueMudam.map((k) => porExtenso(k)))} no Fechar o mês`
+        : "",
       luzes.length
         ? luzes.length === 1
           ? `${luzes[0].item.toLowerCase()} de ${brl(luzes[0].valor)} nos compromissos de ${porExtenso(luzes[0].vence.slice(0, 7))}`
@@ -4939,6 +5180,14 @@
     }
     if (e.target.dataset.arqCat !== undefined) {
       S.arq.escolhas[e.target.dataset.arqCat] = e.target.value;
+      return;
+    }
+    if (e.target.dataset.arqEntrada !== undefined) {
+      // Muda os números do mês: desenha de novo e devolve o foco ao mesmo seletor.
+      S.arq.entradas[e.target.dataset.arqEntrada] = e.target.value;
+      const id = e.target.id;
+      arquivosPainel();
+      if ($(id)) $(id).focus();
       return;
     }
     if (e.target.dataset.arqMeio !== undefined) {
@@ -6239,7 +6488,17 @@
             "Seus dados ainda não chegaram. Verifique a conexão e recarregue a página.";
       }
     }, 10000);
-    let got = { m: false, l: false, a: false, c: false, r: false, o: false, v: false, g: false };
+    let got = {
+      m: false,
+      l: false,
+      a: false,
+      c: false,
+      r: false,
+      o: false,
+      v: false,
+      g: false,
+      e: false,
+    };
     const done = (key) => {
       got[key] = true;
       if (Object.values(got).every(Boolean) && !S.ready) {
@@ -6289,6 +6548,10 @@
     db.doc("config/regras").onSnapshot((s) => {
       S.regras = s.exists ? s.data() : null;
       done("g");
+    }, err);
+    db.doc("config/entradas").onSnapshot((s) => {
+      S.entradas = s.exists ? s.data() : null;
+      done("e");
     }, err);
     db.doc("config/renda").onSnapshot((s) => {
       const r = s.exists ? s.data() : {};
