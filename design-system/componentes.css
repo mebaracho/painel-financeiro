@@ -819,3 +819,30 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .passos__texto { display: grid; }
 .passos__nome { font-weight: var(--peso-forte); }
 .passos__estado { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+
+/* ===================================================================
+   ÁREA DE SOLTAR ARQUIVOS
+   Onde a pessoa escolhe ou arrasta os arquivos do banco. O botão é o
+   caminho principal (funciona no celular e no teclado); arrastar é atalho.
+   Com um arquivo por cima, a borda e o fundo ficam rosa (.soltar--sobre).
+   =================================================================== */
+.soltar { display: grid; justify-items: center; gap: var(--espaco-1); padding: var(--espaco-5) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-bloco); background: var(--superficie); text-align: center; }
+.soltar--sobre { border-color: var(--acao); background: var(--acao-suave); }
+.soltar__icone { width: 32px; height: 32px; color: var(--acao); }
+.soltar__titulo { margin: 0; font-weight: var(--peso-forte); }
+.soltar__texto { margin: 0; color: var(--texto-suave); }
+.soltar .botao { margin-top: var(--espaco-2); }
+
+/* ===================================================================
+   LISTA DE ARQUIVOS
+   Cada arquivo enviado numa linha: ícone, nome, o que o site entendeu e
+   a situação num selo (Lido, Pede senha, Não deu), sempre com palavra.
+   Uma ação, quando houver, fica embaixo do texto.
+   =================================================================== */
+.arquivos { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--borda-largura) solid var(--borda); }
+.arquivo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--espaco-3); align-items: start; padding: var(--espaco-3) 0; border-bottom: var(--borda-largura) solid var(--borda); }
+.arquivo__icone { width: 24px; height: 24px; margin-top: 2px; color: var(--texto-suave); }
+.arquivo__texto { display: grid; gap: var(--espaco-fio); min-width: 0; }
+.arquivo__nome { font-weight: var(--peso-forte); overflow-wrap: anywhere; }
+.arquivo__meta { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.arquivo__acoes { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-3); }
