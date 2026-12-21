@@ -61,7 +61,7 @@ describe("login pelo link do e-mail (N9)", () => {
 });
 
 describe("rotas por endereço", () => {
-  const casos = [["#/inicio", "inicio", "Início"], ["#/geral", "inicio", "Início"], ["#/mes", "mes", "Mês"], ["#/atualizar", "atualizar", "Atualizar dados"], ["", "inicio", "Início"], ["#/nao-existe", "inicio", "Início"], ["#coisa-solta", "inicio", "Início"]];
+  const casos = [["#/inicio", "inicio", "Início"], ["#/geral", "inicio", "Início"], ["#/mes", "mes", "Mês"], ["#/fechar", "fechar", "Fechar o mês"], ["#/atualizar", "fechar", "Fechar o mês"], ["", "inicio", "Início"], ["#/nao-existe", "inicio", "Início"], ["#coisa-solta", "inicio", "Início"]];
   for (const [rota, tela, titulo] of casos) {
     it(`"${rota || "(sem endereço)"}" abre ${tela}, com o título certo na aba`, () =>
       comPagina({ docs, rota }, async ({ page }) => {
@@ -74,8 +74,8 @@ describe("rotas por endereço", () => {
     comPagina({ docs, rota: "#/inicio" }, async ({ page }) => {
       await page.locator(".navegacao--lateral a[href='#/mes']").click();
       await esperaTela(page, "mes");
-      await page.locator(".navegacao--lateral a[href='#/atualizar']").click();
-      await esperaTela(page, "atualizar");
+      await page.locator(".mes__atualizar").click();
+      await esperaTela(page, "fechar");
       await page.goBack();
       await esperaTela(page, "mes");
       await page.goBack();

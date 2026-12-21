@@ -41,7 +41,7 @@ const arquivo = (nome) => ({
   buffer: fs.readFileSync(path.join(__dirname, "arquivos", nome)),
 });
 async function envia(page, nome, senha) {
-  await page.click("[data-arquivos]");
+  await page.click(".mes__acoes [data-arquivos]");
   await page.setInputFiles("#arq-input", [arquivo(nome)]);
   await ate(() => page.locator('#arquivos .selo:has-text("Lendo")').count().then((c) => c === 0));
   if (senha) {

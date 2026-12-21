@@ -26,7 +26,7 @@ async function comPagina(opcoes, teste) {
   }
 }
 
-const ROTAS = ["#/inicio", "#/mes", "#/ano", "#/atualizar", "#/revisao"];
+const ROTAS = ["#/inicio", "#/mes", "#/ano", "#/fechar", "#/revisao"];
 const unicos = (lista) => [...new Set(lista)];
 
 // A Pepita só tem tema claro, de propósito: com o celular no modo escuro, o site continua igual (teste abaixo).

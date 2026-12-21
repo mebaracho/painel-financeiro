@@ -1,4 +1,4 @@
-// Regras "usar sempre para" (fase 8b): no Conferir do Atualizar com arquivos, a caixa "Usar sempre para X" faz a
+// Regras "usar sempre para" (fase 8b): no Conferir do Atualizar dados, a caixa "Usar sempre para X" faz a
 // descrição ir sempre para a categoria escolhida. Números, acentos e sinais não contam. As regras ficam em
 // config/regras, aparecem em "Suas regras" (com Mudar, Apagar e Desfazer) e valem também no Registrar gasto.
 // Tudo é inventado (tests/dados.js e o OFX daqui de baixo).
@@ -55,7 +55,7 @@ const FATURA = Buffer.from(
     "</BANKTRANLIST></CCSTMTRS></CREDITCARDMSGSRSV1></OFX>",
 );
 async function ateConferir(page) {
-  await page.click("[data-arquivos]");
+  await page.click(".mes__acoes [data-arquivos]");
   await page.setInputFiles("#arq-input", [{ name: "fatura.ofx", mimeType: "application/octet-stream", buffer: FATURA }]);
   await ate(() => page.locator('#arquivos .selo:has-text("Lido")').count().then((c) => c === 1));
   await page.click("[data-arq-continuar]");
@@ -143,7 +143,7 @@ describe("Suas regras", () => {
 
   it("sem regras, o link não aparece; com regras, mostra quantas e abre a lista", () =>
     comPagina({ docs: comRegras(DUAS) }, async ({ page }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       assert.equal(await texto(page, "[data-arq-regras]"), "Suas regras (2)");
       await page.click("[data-arq-regras]");
       assert.equal(await texto(page, "#arquivos-t"), "Suas regras");
@@ -152,13 +152,13 @@ describe("Suas regras", () => {
       assert.match(c, /Uber trip Vai sempre para Mobilidade/);
       assert.match(c, /Padaria do bairro Vai sempre para Alimentação \(necessidade\)/);
       await page.click('#arquivos .painel__pe [data-arq-regras-voltar]');
-      assert.equal(await texto(page, "#arquivos-t"), "Atualizar com arquivos");
+      assert.equal(await texto(page, "#arquivos-t"), "Atualizar dados");
       assert.equal(await page.evaluate(() => document.activeElement.hasAttribute("data-arq-regras")), true);
     }));
 
   it("Mudar troca a categoria, com Desfazer", () =>
     comPagina({ docs: comRegras(DUAS) }, async ({ page, valoresGravados }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       await page.click("[data-arq-regras]");
       await page.click('[aria-label="Mudar a regra de Uber trip"]');
       assert.equal(await page.evaluate(() => document.activeElement.id), "regra-cat");
@@ -176,7 +176,7 @@ describe("Suas regras", () => {
 
   it("Mudar sem categoria pede para escolher ou apagar; Cancelar fecha sem gravar", () =>
     comPagina({ docs: comRegras(DUAS) }, async ({ page, gravados }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       await page.click("[data-arq-regras]");
       await page.click('[aria-label="Mudar a regra de Uber trip"]');
       await page.selectOption("#regra-cat", "");
@@ -189,7 +189,7 @@ describe("Suas regras", () => {
 
   it("Apagar tira a regra, com Desfazer", () =>
     comPagina({ docs: comRegras(DUAS) }, async ({ page, valoresGravados }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       await page.click("[data-arq-regras]");
       await page.click('[aria-label="Apagar a regra de Uber trip"]');
       await ate(() => texto(page, "#regmsg").then((m) => m.includes("Regra apagada")));
@@ -205,7 +205,7 @@ describe("Suas regras", () => {
   for (const largura of [1280, 390])
     it(`fonte, alvos e contraste da lista em ${largura}px`, () =>
       comPagina({ docs: comRegras(DUAS), largura, altura: 844 }, async ({ page }) => {
-        await page.click("[data-arquivos]");
+        await page.click(".mes__acoes [data-arquivos]");
         await page.click("[data-arq-regras]");
         await page.click('[aria-label="Mudar a regra de Uber trip"]');
         const m = await page.evaluate(medirPagina);

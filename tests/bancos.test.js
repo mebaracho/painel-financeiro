@@ -1,4 +1,4 @@
-// Extratos e faturas em PDF e CSV (fase 8b): o Atualizar com arquivos lê o extrato e a fatura do Santander em
+// Extratos e faturas em PDF e CSV (fase 8b): o Atualizar dados lê o extrato e a fatura do Santander em
 // PDF e o extrato do Inter em CSV, e as contas de gás (Comgás) e de internet (Claro). Cada documento vira as
 // mesmas transações do OFX: o Conferir é o mesmo. O pagamento de fatura e o PIX para a própria dona da conta
 // ficam de fora; gás e internet viram compromissos, como a conta de luz (decidido pela Madu).
@@ -47,7 +47,7 @@ const arquivo = (nome) => ({
   buffer: fs.readFileSync(path.join(__dirname, "arquivos", nome)),
 });
 async function envia(page, nome, senha) {
-  await page.click("[data-arquivos]");
+  await page.click(".mes__acoes [data-arquivos]");
   await page.setInputFiles("#arq-input", [arquivo(nome)]);
   await ate(() => page.locator('#arquivos .selo:has-text("Lendo")').count().then((c) => c === 0));
   if (senha) {
@@ -239,7 +239,7 @@ describe("contas de gás e de internet", () => {
 
   it("as duas contas juntas: um botão só e as duas nos compromissos", () =>
     comPagina({}, async ({ page, valoresGravados }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       await page.setInputFiles("#arq-input", [arquivo("conta-de-gas.pdf"), arquivo("conta-de-internet.pdf")]);
       await ate(() => page.locator('#arquivos .selo:has-text("Lido")').count().then((c) => c === 2));
       await page.click("[data-arq-continuar]");
@@ -251,7 +251,7 @@ describe("contas de gás e de internet", () => {
 
   it("lançamentos e conta juntos: o botão diz Gravar tudo e grava os dois", () =>
     comPagina({}, async ({ page, valoresGravados }) => {
-      await page.click("[data-arquivos]");
+      await page.click(".mes__acoes [data-arquivos]");
       await page.setInputFiles("#arq-input", [arquivo("fatura-santander.pdf"), arquivo("conta-de-internet.pdf")]);
       await ate(() => page.locator('#arquivos .selo:has-text("Lido")').count().then((c) => c === 2));
       await page.click("[data-arq-continuar]");

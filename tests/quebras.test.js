@@ -32,7 +32,7 @@ for (const largura of LARGURAS_CELULAR) {
 
     it("mostra o status dos dados e o botão Sair, ao alcance do toque", () =>
       abrir(async ({ page }) => {
-        for (const rota of ["#/inicio", "#/mes", "#/atualizar"]) {
+        for (const rota of ["#/inicio", "#/mes", "#/fechar"]) {
           await page.evaluate((r) => (location.hash = r), rota);
           assert.equal(await page.isVisible("#sync"), true, `status invisível em ${rota}`);
           assert.equal(await page.isVisible("#logout"), true, `Sair invisível em ${rota}`);
@@ -156,9 +156,9 @@ describe("acessibilidade ao trocar de tela", () => {
       assert.match(await page.title(), /Mês/);
       const foco = await page.evaluate(() => document.activeElement.tagName + "#" + document.activeElement.id);
       assert.equal(foco, "H1#title");
-      await page.click('.navegacao--lateral a[href="#/atualizar"]');
-      await page.waitForFunction(() => document.querySelector('[data-view="atualizar"]').offsetParent);
-      assert.match(await page.title(), /Atualizar/);
+      await page.evaluate(() => (location.hash = "#/fechar"));
+      await page.waitForFunction(() => document.querySelector('[data-view="fechar"]').offsetParent);
+      assert.match(await page.title(), /^Fechar o mês · /);
       assert.match(await page.evaluate(() => document.activeElement.tagName), /^H[12]$/);
     }));
 

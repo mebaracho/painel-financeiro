@@ -274,7 +274,7 @@ describe("Livre para gastar e o extrato", () => {
     }));
 
   it("salvar o Fechar o mês anota quando foi salvo", () =>
-    comPagina({ rota: "#/atualizar" }, async (ctx) => {
+    comPagina({ rota: "#/fechar" }, async (ctx) => {
       await ctx.page.click("#fsave");
       assert.ok(await ate(() => ctx.valoresGravados["meses/2026-12"]));
       assert.match(ctx.valoresGravados["meses/2026-12"].atualizadoEm, /^\d{4}-\d{2}-\d{2}T/);

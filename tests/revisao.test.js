@@ -133,9 +133,13 @@ describe("passo 1: o que falta", () => {
   it("diz o que falta e leva ao Atualizar dados no mês da revisão", () =>
     comPagina({ docs: comNovembro(({ santander, ...f }) => f) }, async ({ page }) => {
       assert.match(await texto(page, "#rev-passo"), /Santander: falta a fatura/);
-      await page.click("[data-rev-mes]");
-      await page.waitForFunction(() => location.hash === "#/atualizar");
-      assert.match(await texto(page, "#ftitle"), /nov/i);
+      const botao = page.locator("[data-rev-mes]");
+      assert.match(await botao.innerText(), /^Atualizar dados de novembro/);
+      await botao.click();
+      await page.waitForFunction(() => !document.getElementById("arquivos").hidden);
+      assert.equal(await texto(page, "#arquivos-t"), "Atualizar dados");
+      assert.equal(await page.locator("[data-rev-mes]").getAttribute("aria-expanded"), "true");
+      assert.match(await page.textContent("#ftitle"), /nov/i, "o mês da tela vira o da revisão");
     }));
 
   it("lista o que ficou sem categoria e grava a categoria escolhida na hora", () =>
@@ -351,10 +355,10 @@ describe("concluir e desfazer", () => {
 
   it("salvar o Fechar o mês não apaga a revisão", () =>
     comPagina(
-      { rota: "#/atualizar", docs: comNovembro((f) => ({ ...f, revisao: { feita: "2026-12-05T12:00:00.000Z", decisoes: "Uma decisão." } })) },
+      { rota: "#/fechar", docs: comNovembro((f) => ({ ...f, revisao: { feita: "2026-12-05T12:00:00.000Z", decisoes: "Uma decisão." } })) },
       async (ctx) => {
         const { page } = ctx;
-        await page.click('#v-atualizar [data-passo="-1"]');
+        await page.click('#v-fechar [data-passo="-1"]');
         await page.click("#fsave");
         assert.ok(await ate(() => ctx.valoresGravados["meses/2026-11"]), "não salvou o mês");
         assert.equal(ctx.valoresGravados["meses/2026-11"].revisao.decisoes, "Uma decisão.");
