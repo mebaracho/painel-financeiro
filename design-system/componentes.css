@@ -267,7 +267,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .aviso--sucesso { --a-fundo: var(--sucesso-fundo); --a-borda: var(--sucesso-borda); --a-texto: var(--sucesso-texto); --a-acao: var(--sucesso-acao); --a-acao-hover: var(--sucesso-acao-hover); --a-hover: var(--fill-verde-hover); }
 .aviso--info    { --a-fundo: var(--info-fundo);    --a-borda: var(--info-borda);    --a-texto: var(--info-texto);    --a-acao: var(--info-acao);    --a-acao-hover: var(--info-acao-hover);    --a-hover: var(--fill-azul-hover); }
 .aviso__icone { flex: none; width: 24px; height: 24px; }
-.aviso__corpo { display: grid; justify-items: start; gap: var(--espaco-fio); min-width: 0; padding-top: 1px; }
+.aviso__corpo { flex: 1; display: grid; justify-items: start; gap: var(--espaco-fio); min-width: 0; padding-top: 1px; }
+/* Dispensar: o X no canto, com o alvo de 44px. Fica do lado do texto, sem cobrir nada. */
+.aviso__fechar { flex: none; margin: calc(var(--espaco-2) * -1) calc(var(--espaco-3) * -1) calc(var(--espaco-2) * -1) 0; }
 .aviso__titulo { margin: 0; font-weight: var(--peso-forte); line-height: var(--tipo-corpo-linha); }
 .aviso__nivel { font-weight: var(--peso-forte); }
 .aviso__texto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); }
