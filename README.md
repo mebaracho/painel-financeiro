@@ -15,7 +15,7 @@ A chave anon pode ficar pública. Quem protege os dados é a regra da tabela (RL
 
 ## Trazer os dados
 
-Entre no site com o link que chega por e-mail, vá em **Atualizar dados > Backup > Importar backup** e escolha o arquivo `painel-backup.json`. O backup **não** fica neste repositório.
+Entre no site com o link que chega por e-mail, vá em **Fechar o mês > Backup > Importar backup** (na tela Mês, em Digitar os números) e escolha o arquivo `painel-backup.json`. O backup **não** fica neste repositório.
 
 ## Backup
 

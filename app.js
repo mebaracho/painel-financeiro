@@ -167,7 +167,7 @@
     objEditando: null, // o objetivo com o formulário aberto: {id, campos, erros}
     resForm: null, // Guardar, Resgatar ou Dividir aberto: {tipo, campos, erros}
     reg: null, // Registrar gasto aberto: {passo, campos, erros, voltarPara, catTocada}
-    arq: null, // Atualizar com arquivos aberto: {passo, arquivos, escolhas, bancos, erros, voltarPara}
+    arq: null, // Atualizar dados aberto (o painel dos arquivos): {passo, arquivos, escolhas, bancos, erros, voltarPara}
     regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
     entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
     avisos: null, // config/avisos: {lista: [{c, k}]}, os avisos dispensados (menos os graves)
@@ -1398,7 +1398,7 @@
   const quandoDoMes = (k) => (k.slice(0, 4) === curKey.slice(0, 4) ? nomeDoMes(k) : porExtenso(k));
   // A categoria da última vez em que a mesma descrição (ou a mesma primeira palavra) apareceu.
   /* Regras "usar sempre para": a descrição, sem acento, números e sinais, vai sempre para a mesma categoria.
-     Assim "UBER *TRIP 1234" e "Uber trip 5678" caem na mesma regra. Nascem no Conferir do Atualizar com arquivos. */
+     Assim "UBER *TRIP 1234" e "Uber trip 5678" caem na mesma regra. Nascem no Conferir do Atualizar dados. */
   const chaveDaRegra = (desc) =>
     semAcento(desc)
       .replace(/[^a-z]+/g, " ")
@@ -2772,7 +2772,7 @@
     bloco("revisão do mês", "rev-passo", renderRevisao);
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
-  // Os seletores de mês (no Mês e no Atualizar dados) andam juntos: os dois mostram S.cur.
+  // Os seletores de mês (no Mês e no Fechar o mês) andam juntos: os dois mostram S.cur.
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-passo]");
     if (!b) return;
@@ -3507,7 +3507,7 @@
       .doc("config/compromissos")
       .set({ ...C, parcelas: (C.parcelas || []).filter((p) => p.id !== id) });
   }
-  /* ================= Atualizar com arquivos =================
+  /* ================= Atualizar dados =================
    O site lê no navegador os arquivos que o banco manda: OFX (formato padrão, igual em todos os bancos) e PDF
    (com a senha digitada na hora; a senha não é salva e não sai do aparelho). Painel à direita no computador e
    tela inteira no celular, como o Registrar gasto. Nada é gravado antes do Conferir.
@@ -3515,11 +3515,7 @@
    luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site ainda não conhece: ele
    oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao Claude (decidido por ela).
    Fase 9: os extratos e as faturas também preenchem os números do Fechar o mês (Extratos e faturas). */
-  const TITULOS_DOS_ARQUIVOS = [
-    "Atualizar com arquivos",
-    "Arquivo com senha",
-    "Conferir antes de gravar",
-  ];
+  const TITULOS_DOS_ARQUIVOS = ["Atualizar dados", "Arquivo com senha", "Conferir antes de gravar"];
   const NOME_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "Banco do Brasil" };
   const MEIO_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "BB" };
   const LIMITE_DO_ARQUIVO = 15 * 1024 * 1024;
@@ -4759,6 +4755,7 @@
         (regras().length
           ? `<button type="button" class="link-botao arq__regras" data-arq-regras>${icone("tag")}Suas regras (${regras().length})</button>`
           : "") +
+        `<a class="link-botao arq__digitar" href="#/fechar" data-arq-digitar>Prefere digitar? Fechar o mês ${icone("arrow-right")}</a>` +
         (A.arquivos.length
           ? `<section class="rev__secao" aria-labelledby="arq-lista-t"><h3 class="arq__subtitulo" id="arq-lista-t">Arquivos</h3><ul class="arquivos">${A.arquivos.map(linhaDoArquivo).join("")}</ul></section>`
           : "") +
@@ -5078,6 +5075,7 @@
     if (!S.arq || !e.target.closest("#arquivos")) return;
     const A = S.arq;
     if (e.target.closest("[data-arq-fechar]")) return fechaArquivos();
+    if (e.target.closest("[data-arq-digitar]")) return fechaArquivos(); // o link segue para o Fechar o mês
     if (e.target.closest("#arq-escolher")) return $("arq-input").click();
     if (e.target.closest("[data-arq-voltar]")) return passoDosArquivos(1);
     const tirar = e.target.closest("[data-arq-tirar]");
@@ -5752,7 +5750,7 @@
       fala(falta || pendentes ? "neutra" : "feliz", fraseInicial) +
       `<section class="rev__secao" aria-labelledby="rev-bancos-t">${subtitulo("Extratos e faturas", "rev-bancos-t")}<ul class="rev__lista">${linhas.join("")}</ul>` +
       (falta
-        ? `<a class="link-botao" href="#/atualizar" data-rev-mes>Atualizar ${esc(mes)} ${icone("arrow-right")}</a><p class="rev__nota">Dá para revisar mesmo assim: o que faltar aparece como “sem extrato”, nunca como zero.</p>`
+        ? `<button type="button" class="link-botao" data-arquivos data-rev-mes aria-expanded="false" aria-controls="arquivos">Atualizar dados de ${esc(mes)} ${icone("arrow-right")}</button><p class="rev__nota">Dá para revisar mesmo assim: o que faltar aparece como “sem extrato”, nunca como zero.</p>`
         : "") +
       `</section>` +
       `<section class="rev__secao" aria-labelledby="rev-semcat-t">${subtitulo(`Sem categoria (${pendentes})`, "rev-semcat-t")}${lista}` +
@@ -6238,8 +6236,14 @@
       return;
     }
     if (e.target.closest("[data-rev-mes]")) {
-      S.cur = r.k; // o Atualizar dados abre no mês da revisão
+      S.cur = r.k; // o mês da revisão vira o mês da tela
       render();
+      // O botão foi redesenhado: o painel passa a voltar para o novo.
+      const novo = $("rev-passo").querySelector("[data-rev-mes]");
+      if (S.arq && novo) {
+        S.arq.voltarPara = novo;
+        arquivosPainel();
+      }
       return;
     }
     if (e.target.closest("#rev-depois")) {
@@ -6696,7 +6700,7 @@
   });
 }
 {
-  const VIEWS = ["inicio", "mes", "ano", "reserva", "atualizar", "revisao"],
+  const VIEWS = ["inicio", "mes", "ano", "reserva", "fechar", "revisao"],
     views = [...document.querySelectorAll("[data-view]")];
   let cur = null;
   const TITULOS = {
@@ -6704,11 +6708,11 @@
     mes: "Mês",
     ano: "Ano",
     reserva: "Reserva",
-    atualizar: "Atualizar dados",
+    fechar: "Fechar o mês",
     revisao: "Revisão do mês",
   };
   // Endereços antigos, de antes da Pepita: quem tem o link salvo cai na tela certa.
-  const ANTIGAS = { geral: "inicio" };
+  const ANTIGAS = { geral: "inicio", atualizar: "fechar" };
   const NOME = document.querySelector(".navegacao__marca").textContent.trim();
   const show = (v, focar) => {
     if (ANTIGAS[v]) {
