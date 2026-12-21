@@ -85,15 +85,15 @@ for (const [nome, largura, altura] of [["computador", 1280, 900], ["celular", 39
         assert.match(await page.textContent("#mlabel"), /2028/);
       }, "#/mes"));
 
-    it("a tela Atualizar dados tem o seu seletor de mês, que anda junto com o do Mês", () =>
+    it("a tela Fechar o mês tem o seu seletor de mês, que anda junto com o do Mês", () =>
       abrir(async ({ page }) => {
-        assert.deepEqual(await telasVisiveis(page), ["atualizar"]);
-        const nome = page.locator("#v-atualizar [data-mes-nome]");
+        assert.deepEqual(await telasVisiveis(page), ["fechar"]);
+        const nome = page.locator("#v-fechar [data-mes-nome]");
         assert.equal(await nome.textContent(), "Dezembro de 2026");
-        await page.click('#v-atualizar [data-passo="-1"]');
+        await page.click('#v-fechar [data-passo="-1"]');
         assert.equal(await nome.textContent(), "Novembro de 2026");
         assert.equal(await page.textContent("#mlabel"), "Novembro de 2026");
-      }, "#/atualizar"));
+      }, "#/fechar"));
   });
 }
 
@@ -121,7 +121,7 @@ describe("importação de backup", () => {
   };
 
   it("grava todos os registros do arquivo e avisa quantos foram", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario(backupInventado()));
       await page.click("#bok"); // o resumo na tela pede o ok antes de gravar
       await page.waitForFunction(() => /Importados/.test(document.getElementById("bmsg").textContent));
@@ -130,14 +130,14 @@ describe("importação de backup", () => {
     }));
 
   it("recusa um arquivo que não é backup do painel", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario({ qualquer: "coisa" }));
       await page.waitForFunction(() => /não é um backup/.test(document.getElementById("bmsg").textContent));
       assert.deepEqual(gravados, []);
     }));
 
   it("recusa tudo se algum valor estiver fora do formato (texto no lugar de número)", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       const ruim = backupInventado();
       ruim.docs["meses/2026-03"] = { ...ruim.docs["meses/2026-03"], salario: "duas mil" };
       await page.setInputFiles("#bimp", arquivoTemporario(ruim));
@@ -147,7 +147,7 @@ describe("importação de backup", () => {
     }));
 
   it("recusa combinados com formato errado", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       const ruim = backupInventado(["config/metas"]);
       ruim.docs["config/metas"] = { ...ruim.docs["config/metas"], combinados: { "cartao:Inter": [{ de: "2027-01", valor: "muito" }] } };
       await page.setInputFiles("#bimp", arquivoTemporario(ruim));
@@ -157,7 +157,7 @@ describe("importação de backup", () => {
     }));
 
   it("recusa aportes com formato errado", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       const ruim = backupInventado(["config/metas"]);
       ruim.docs["config/metas"] = { ...ruim.docs["config/metas"], aportes: [{ de: "janeiro", valor: 10 }] };
       await page.setInputFiles("#bimp", arquivoTemporario(ruim));

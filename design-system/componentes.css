@@ -389,6 +389,9 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
 .navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
+/* Item que abre um painel em vez de trocar de tela (Atualizar dados): um botão com a mesma cara. Aberto, fica marcado. */
+button.navegacao__item { width: 100%; border: 0; background: none; font-family: inherit; text-align: start; cursor: pointer; }
+.navegacao__item[aria-expanded="true"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
 .navegacao__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: var(--espaco-3); bottom: var(--espaco-3); width: 4px; border-radius: var(--raio-pilula); background: var(--selecionado); }
 .navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-bloco); }
 .navegacao--barra .navegacao__marca { display: none; }
@@ -757,7 +760,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 
 /* ===================================================================
    PAINEL LATERAL
-   Para fluxos curtos em passos (Registrar gasto, Atualizar o mês).
+   Para fluxos curtos em passos (Registrar gasto, Atualizar dados).
    No computador abre à direita, com 440px, e a tela de origem fica à vista.
    No celular ocupa a tela inteira. O corpo rola por dentro; o rodapé com
    os botões fica sempre visível. Use role="dialog" e aria-labelledby.

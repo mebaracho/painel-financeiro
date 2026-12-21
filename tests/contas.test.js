@@ -1,4 +1,4 @@
-// Conta de luz (fase 8b): no Atualizar com arquivos, o PDF da conta da Enel vira um compromisso do mês do
+// Conta de luz (fase 8b): no Atualizar dados, o PDF da conta da Enel vira um compromisso do mês do
 // vencimento, com o valor exato. Ele aparece em "O que já está comprometido", desconta do Livre para gastar até o
 // vencimento e, se houver uma conta fixa de luz, entra no lugar dela só naquele mês (decidido pela Madu).
 // Tudo é inventado: os PDFs saem de tests/arquivos/gera-pdfs.py. Hoje é 11 de dezembro de 2026.
@@ -56,7 +56,7 @@ async function ate(cond) {
 }
 const pdf = (nome) => ({ name: nome, mimeType: "application/pdf", buffer: fs.readFileSync(path.join(__dirname, "arquivos", nome)) });
 async function envia(page, nome, senha) {
-  await page.click("[data-arquivos]");
+  await page.click(".mes__acoes [data-arquivos]");
   await page.setInputFiles("#arq-input", [pdf(nome)]);
   await ate(() => page.locator('#arquivos .selo:has-text("Lendo")').count().then((c) => c === 0));
   if (senha) {

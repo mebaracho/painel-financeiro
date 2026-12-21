@@ -1,4 +1,4 @@
-// Testes da Fase 5: tela Atualizar dados (formulário em grupos com rascunho, importação com resumo e desfazer).
+// Testes da Fase 5: tela Fechar o mês (antes Atualizar dados) (formulário em grupos com rascunho, importação com resumo e desfazer).
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -45,7 +45,7 @@ const backupMisto = () => ({
 
 describe("importação com resumo e desfazer (U23)", () => {
   it("mostra o resumo na tela, sem gravar nada e sem usar a janelinha do navegador", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario(backupMisto()));
       const resumo = page.locator("#bresumo");
       await resumo.waitFor({ state: "visible" });
@@ -61,7 +61,7 @@ describe("importação com resumo e desfazer (U23)", () => {
     }));
 
   it("cancelar não grava nada", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario(backupMisto()));
       await page.click("#bcancela");
       assert.equal(await page.locator("#bresumo").isHidden(), true);
@@ -70,7 +70,7 @@ describe("importação com resumo e desfazer (U23)", () => {
     }));
 
   it("importar grava tudo e desfazer devolve o que existia e apaga o que era novo", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados, apagados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados, apagados }) => {
       await page.setInputFiles("#bimp", arquivoTemporario(backupMisto()));
       await page.click("#bok");
       await page.waitForFunction(() => /Importados 4 registros/.test(document.getElementById("bmsg").textContent));
@@ -84,7 +84,7 @@ describe("importação com resumo e desfazer (U23)", () => {
 
 describe("formulário Fechar o mês em grupos (U22)", () => {
   it("cada grupo mostra quantos campos já têm valor", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       const grupo = page.locator('fieldset[data-grupo="Inter"]');
       assert.match(await grupo.locator(".cont").innerText(), /^2 de 3 preenchidos$/);
       await grupo.locator("input").nth(2).fill("10");
@@ -92,21 +92,21 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
     }));
 
   it("o que foi digitado não se perde quando a tela é redesenhada", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       await page.fill("#f_reembolso", "123");
       assert.match(await page.textContent("#fstatus"), /não foram salvas/);
       await page.evaluate(() => dispatchEvent(new Event("focus"))); // voltar para a aba recarrega os dados
       await page.waitForTimeout(400);
       assert.equal(await page.inputValue("#f_reembolso"), "123");
       // trocar de mês e voltar também mantém
-      await page.click('#v-atualizar [data-passo="-1"]');
+      await page.click('#v-fechar [data-passo="-1"]');
       assert.equal(await page.inputValue("#f_reembolso"), "");
-      await page.click('#v-atualizar [data-passo="1"]');
+      await page.click('#v-fechar [data-passo="1"]');
       assert.equal(await page.inputValue("#f_reembolso"), "123");
     }));
 
   it("não tira o cursor do campo em que a pessoa está digitando", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       await page.click("#f_reembolso");
       await page.keyboard.type("45");
       await page.evaluate(() => dispatchEvent(new Event("focus")));
@@ -117,7 +117,7 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
     }));
 
   it("descartar volta ao que está salvo", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       await page.fill("#f_reembolso", "99");
       await page.click("#fdescartar");
       assert.equal(await page.inputValue("#f_reembolso"), "");
@@ -125,7 +125,7 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
     }));
 
   it("valor inválido marca o campo e diz o que fazer; salvar limpa o aviso de rascunho", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page, gravados }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page, gravados }) => {
       await page.fill("#f_reembolso", "abc");
       await page.click("#fsave");
       assert.equal(await page.getAttribute("#f_reembolso", "aria-invalid"), "true");
@@ -141,12 +141,12 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
     }));
 
   it("a nota explica que em branco vira 'sem extrato', nunca zero", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       assert.match(await page.locator("#fechar .note").first().innerText(), /em branco.*sem extrato.*nunca zero/s);
     }));
 
   it("no celular os campos ficam em duas colunas e sem rolagem lateral", () =>
-    comPagina({ docs, rota: "#/atualizar", largura: 390 }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar", largura: 390 }, async ({ page }) => {
       const topos = await page.locator('fieldset[data-grupo="Santander"] .fields label').evaluateAll((l) => l.slice(0, 2).map((e) => Math.round(e.getBoundingClientRect().top)));
       assert.equal(topos[0], topos[1], "os dois primeiros campos deveriam estar lado a lado");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -154,10 +154,10 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
 });
 
 describe("lançamentos", () => {
-  it("saíram do Atualizar dados: o gasto é registrado pelo painel Registrar gasto", () =>
-    comPagina({ docs: comLancamentos(), rota: "#/atualizar" }, async ({ page }) => {
+  it("saíram do Fechar o mês: o gasto é registrado pelo painel Registrar gasto", () =>
+    comPagina({ docs: comLancamentos(), rota: "#/fechar" }, async ({ page }) => {
       assert.equal(await page.locator("#addf").count(), 0);
-      assert.equal(await page.locator("#v-atualizar h2", { hasText: "Lançamentos do mês" }).count(), 0);
+      assert.equal(await page.locator("#v-fechar h2", { hasText: "Lançamentos do mês" }).count(), 0);
     }));
 });
 
@@ -167,7 +167,7 @@ describe("renda base só como sugestão (Fase 6)", () => {
   const dezSemRenda = { ...docs, "meses/2026-12": semRenda };
 
   it("salário e bolsa vêm em branco, com a renda base oferecida para usar", () =>
-    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs: dezSemRenda, rota: "#/fechar" }, async ({ page }) => {
       assert.equal(await page.inputValue("#f_salario"), "");
       assert.equal(await page.inputValue("#f_bolsa"), "");
       const botao = page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ });
@@ -176,7 +176,7 @@ describe("renda base só como sugestão (Fase 6)", () => {
     }));
 
   it("clicar em 'usar' preenche o campo e conta como alteração não salva", () =>
-    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs: dezSemRenda, rota: "#/fechar" }, async ({ page }) => {
       await page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ }).click();
       assert.equal(await page.inputValue("#f_salario"), "2000");
       assert.match(await page.textContent("#fstatus"), /não foram salvas/);
@@ -184,7 +184,7 @@ describe("renda base só como sugestão (Fase 6)", () => {
     }));
 
   it("salvar sem usar a sugestão NÃO grava salário nem bolsa", () =>
-    comPagina({ docs: dezSemRenda, rota: "#/atualizar" }, async ({ page, valoresGravados }) => {
+    comPagina({ docs: dezSemRenda, rota: "#/fechar" }, async ({ page, valoresGravados }) => {
       await page.click("#fsave");
       await page.waitForFunction(() => /salvo/.test(document.getElementById("fmsg").textContent));
       const gravado = valoresGravados["meses/2026-12"];
@@ -193,7 +193,7 @@ describe("renda base só como sugestão (Fase 6)", () => {
     }));
 
   it("mês que já tem salário e bolsa não mostra sugestão", () =>
-    comPagina({ docs, rota: "#/atualizar" }, async ({ page }) => {
+    comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       assert.equal(await page.inputValue("#f_salario"), "2000");
       assert.equal(await page.locator(".sugestao").count(), 0);
     }));

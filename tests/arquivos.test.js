@@ -1,4 +1,4 @@
-// Atualizar com arquivos (fase 8a): o site lê no navegador o OFX e o PDF que o banco manda. O OFX vira
+// Atualizar dados (fase 8a): o site lê no navegador o OFX e o PDF que o banco manda. O OFX vira
 // lançamentos depois do Conferir, sem duplicar o que já estava; o PDF abre com a senha digitada na hora e, como
 // o site ainda não conhece o formato de nenhum banco, oferece "Copiar o texto sem números".
 // Tudo é inventado: os OFX estão aqui embaixo e os PDFs saem de tests/arquivos/gera-pdfs.py.
@@ -70,7 +70,7 @@ const arquivo = (name, buffer, mimeType = "application/octet-stream") => ({ name
 const pdf = (nome) => arquivo(nome, fs.readFileSync(path.join(__dirname, "arquivos", nome)), "application/pdf");
 
 async function abrePainel(page) {
-  await page.click("[data-arquivos]");
+  await page.click(".mes__acoes [data-arquivos]");
   await page.waitForSelector("#arquivos:not([hidden])");
 }
 async function envia(page, ...arquivos) {
@@ -82,13 +82,13 @@ async function envia(page, ...arquivos) {
 describe("abrir e fechar", () => {
   it("o botão do Mês abre o painel com o foco no título, e Esc fecha devolvendo o foco", () =>
     comPagina({}, async ({ page }) => {
-      assert.equal(await page.getAttribute("[data-arquivos]", "aria-expanded"), "false");
+      assert.equal(await page.getAttribute(".mes__acoes [data-arquivos]", "aria-expanded"), "false");
       await abrePainel(page);
       assert.equal(await page.evaluate(() => document.activeElement.id), "arquivos-t");
-      assert.equal(await conteudo(page, "#arquivos-t"), "Atualizar com arquivos");
+      assert.equal(await conteudo(page, "#arquivos-t"), "Atualizar dados");
       assert.match(await conteudo(page, "#arquivos"), /Passo 1 de 3/);
       assert.match(await conteudo(page, "#arquivos .soltar"), /PDF, OFX ou CSV/);
-      assert.equal(await page.getAttribute("[data-arquivos]", "aria-expanded"), "true");
+      assert.equal(await page.getAttribute(".mes__acoes [data-arquivos]", "aria-expanded"), "true");
       assert.ok(await page.evaluate(() => document.body.classList.contains("com-painel")));
       await page.keyboard.press("Escape");
       assert.ok(await page.locator("#arquivos").isHidden());
@@ -236,7 +236,7 @@ describe("PDF", () => {
       await page.fill("#arq-senha", "1234");
       await page.keyboard.press("Enter");
       await ate(() => page.locator("[data-arq-copiar]").count().then((c) => c > 0));
-      assert.equal(await conteudo(page, "#arquivos-t"), "Atualizar com arquivos");
+      assert.equal(await conteudo(page, "#arquivos-t"), "Atualizar dados");
       assert.match(await texto(page, "#arquivos .arquivo"), /Ainda não sei ler/);
       await page.click("[data-arq-copiar]");
       const copiado = await page.evaluate(() => window.__copiado);
@@ -317,4 +317,43 @@ describe("acessibilidade", () => {
           assert.equal(Math.round(r.width), 390, "no celular o painel ocupa a tela");
         }
       }));
+});
+
+// Um nome só (decidido pela Madu): "Atualizar dados" é o painel dos arquivos, aberto pelo menu e pelo Mês.
+// A tela que antes tinha esse nome passou a se chamar "Fechar o mês" (#/fechar), com o formulário e o Backup.
+describe("Atualizar dados: um lugar só", () => {
+  it("o item do menu é um botão que abre o painel e fica marcado enquanto ele está aberto", () =>
+    comPagina({ rota: "#/inicio" }, async ({ page }) => {
+      const item = page.locator(".navegacao--lateral button.navegacao__item[data-arquivos]");
+      assert.equal(await conteudo(page, ".navegacao--lateral button.navegacao__item[data-arquivos]"), "Atualizar dados");
+      assert.equal(await item.getAttribute("aria-expanded"), "false");
+      await item.click();
+      await page.waitForFunction(() => !document.getElementById("arquivos").hidden);
+      assert.equal(await conteudo(page, "#arquivos-t"), "Atualizar dados");
+      assert.equal(await item.getAttribute("aria-expanded"), "true");
+      const caixa = await item.boundingBox();
+      assert.ok(caixa.height >= 44, "alvo de 44px");
+      await page.click("[data-arq-fechar]");
+      assert.equal(await item.getAttribute("aria-expanded"), "false");
+    }));
+
+  it("no Mês, o botão se chama Atualizar dados e o outro leva a Digitar os números", () =>
+    comPagina({ rota: "#/mes" }, async ({ page }) => {
+      assert.equal(await conteudo(page, "#v-mes .mes__acoes [data-arquivos]"), "Atualizar dados");
+      assert.equal(await conteudo(page, "#v-mes .mes__atualizar"), "Digitar os números");
+      await page.click("#v-mes .mes__atualizar");
+      await page.waitForFunction(() => document.querySelector('[data-view="fechar"]').offsetParent);
+      assert.equal(await conteudo(page, "#v-fechar h1"), "Fechar o mês");
+    }));
+
+  it("Prefere digitar? fecha o painel e abre o Fechar o mês", () =>
+    comPagina({ rota: "#/mes" }, async ({ page }) => {
+      await page.click("#v-mes .mes__acoes [data-arquivos]");
+      await page.waitForFunction(() => !document.getElementById("arquivos").hidden);
+      await page.click("[data-arq-digitar]");
+      await page.waitForFunction(() => location.hash === "#/fechar");
+      await page.waitForFunction(() => document.querySelector('[data-view="fechar"]').offsetParent);
+      assert.equal(await page.evaluate(() => document.getElementById("arquivos").hidden), true);
+      assert.match(await page.title(), /^Fechar o mês · /);
+    }));
 });
