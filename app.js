@@ -170,6 +170,7 @@
     arq: null, // Atualizar com arquivos aberto: {passo, arquivos, escolhas, bancos, erros, voltarPara}
     regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
     entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
+    avisos: null, // config/avisos: {lista: [{c, k}]}, os avisos dispensados (menos os graves)
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -805,14 +806,47 @@
     in: ["info", "Para saber", "info"],
     ok: ["sucesso", "Tudo certo", "circle-check"],
   };
-  const avisoDS = (a, hoje = true) => {
+  /* Avisos dispensados. A chave nasce do mês, do nível e do texto: se o aviso passa a dizer outra coisa,
+     a chave muda e ele volta. O grave fica escondido só até fechar o site (sessionStorage); os outros
+     ficam guardados no banco (config/avisos), valendo em todo aparelho. */
+  const chaveDoAviso = (k, a) => {
+    let h = 5381;
+    for (const ch of `${k}|${a.lv}|${a.t}|${a.d || ""}`) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    return h.toString(36);
+  };
+  const GRAVES_ESCONDIDOS = "pepita:graves-escondidos";
+  const gravesEscondidos = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(GRAVES_ESCONDIDOS)) || [];
+    } catch (e) {
+      return [];
+    }
+  };
+  const guardaGraves = (lista) => {
+    try {
+      sessionStorage.setItem(GRAVES_ESCONDIDOS, JSON.stringify(lista));
+    } catch (e) {}
+  };
+  const avisosDispensados = () => (S.avisos && S.avisos.lista) || [];
+  const dispensado = (a) =>
+    a.lv === "hi"
+      ? gravesEscondidos().includes(a.k + ":" + a.c)
+      : avisosDispensados().some((x) => x.c === a.c && x.k === a.k);
+  const avisoDS = (a, hoje = true, foiDispensado = false) => {
     const [classe, palavra, ic] = NIVEL[a.lv];
-    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}</div></div>`;
+    const dados = `data-aviso-chave="${a.c}" data-aviso-mes="${a.k}" data-aviso-nivel="${a.lv}"`;
+    const voltar = foiDispensado
+      ? `<button type="button" class="link-botao" data-aviso-voltar ${dados}>Voltar a mostrar</button>`
+      : "";
+    const fechar = foiDispensado
+      ? ""
+      : `<button type="button" class="botao botao--discreto botao--icone aviso__fechar" data-aviso-dispensar ${dados} aria-label="${esc("Dispensar o aviso: " + a.t)}" title="${a.lv === "hi" ? "Dispensar até fechar o site" : "Dispensar"}">${icone("x")}</button>`;
+    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${fechar}</div>`;
   };
   function inicioPendencias(c) {
     const A = avisosDoMes(c),
       graves = A.filter((a) => a.lv === "hi"),
-      atencao = A.filter((a) => a.lv === "md");
+      atencao = A.filter((a) => a.lv === "md" && !dispensado(a));
     const [expressao, frase] = graves.length
       ? [
           "triste",
@@ -1866,7 +1900,9 @@
   }
 
   /* Os avisos do mês, do mesmo jeito que nas Pendências do Início: o grave inteiro, o resto em "Mais N avisos". */
-  function listaDeAvisos(A, hoje) {
+  function listaDeAvisos(todos, hoje) {
+    const A = todos.filter((a) => !dispensado(a)),
+      fora = todos.filter(dispensado);
     const aVista = A.filter((a) => a.lv === "hi").length
         ? A.filter((a) => a.lv === "hi")
         : A.slice(0, 1),
@@ -1883,7 +1919,10 @@
     return (
       `<div class="avisos">${aVista.map(aviso).join("")}` +
       (resto.length
-        ? `<details class="avisos-mais"><summary class="avisos-mais__resumo">${resto.length === 1 ? "Mais 1 aviso" : `Mais ${resto.length} avisos`} ${selos}</summary><div class="avisos-mais__lista">${resto.map(aviso).join("")}</div></details>`
+        ? `<details class="avisos-mais" data-avisos="mais"><summary class="avisos-mais__resumo">${resto.length === 1 ? "Mais 1 aviso" : `Mais ${resto.length} avisos`} ${selos}</summary><div class="avisos-mais__lista">${resto.map(aviso).join("")}</div></details>`
+        : "") +
+      (fora.length
+        ? `<details class="avisos-mais" data-avisos="dispensados"><summary class="avisos-mais__resumo">${fora.length === 1 ? "1 aviso dispensado" : `${fora.length} avisos dispensados`}</summary><div class="avisos-mais__lista">${fora.map((a) => avisoDS(a, hoje, true)).join("")}</div></details>`
         : "") +
       `</div>`
     );
@@ -2605,6 +2644,10 @@
         "#/revisao",
         rv.rascunho ? "Continuar a revisão" : "Revisar " + nomeDoMes(kr),
       );
+    for (const a of A) {
+      a.k = k;
+      a.c = chaveDoAviso(k, a);
+    }
     return A.sort((x, y) => ORDEM_DOS_AVISOS[x.lv] - ORDEM_DOS_AVISOS[y.lv]);
   }
   const ORDEM_DOS_AVISOS = { hi: 0, md: 1, ok: 2, in: 3 };
@@ -5309,6 +5352,88 @@
     };
     tempoDoDesfazer = setTimeout(some, fn ? 10000 : 4000);
   }
+  /* Dispensar um aviso (X) e Voltar a mostrar. A tela muda na hora; se o banco não gravar, volta como estava. */
+  async function mudaAviso(b, esconder) {
+    const { avisoChave: c, avisoMes: k, avisoNivel: lv } = b.dataset;
+    if (lv === "hi") {
+      const lista = gravesEscondidos().filter((x) => x !== k + ":" + c);
+      if (esconder) lista.push(k + ":" + c);
+      guardaGraves(lista);
+      render();
+      return;
+    }
+    const antes = avisosDispensados(),
+      limite = addM(curKey, -12),
+      lista = antes.filter((x) => !(x.c === c && x.k === k) && x.k >= limite);
+    if (esconder) lista.push({ c, k });
+    S.avisos = { lista };
+    render();
+    try {
+      await S.db.doc("config/avisos").set({ lista });
+    } catch (err) {
+      S.avisos = { lista: antes };
+      render();
+      throw err;
+    }
+  }
+  // Depois de redesenhar, o foco vai para o próximo X da mesma caixa (ou para a lista dos dispensados).
+  function focoDepoisDoAviso(caixa, i) {
+    const el = caixa && $(caixa);
+    if (!el) return;
+    const visiveis = (sel) =>
+      [...el.querySelectorAll(sel)].filter((x) =>
+        x.checkVisibility ? x.checkVisibility() : x.offsetParent,
+      );
+    const xs = visiveis("[data-aviso-dispensar]");
+    const alvo = xs[Math.min(i, xs.length - 1)] || visiveis("summary").pop();
+    if (alvo) alvo.focus();
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-aviso-dispensar], [data-aviso-voltar]");
+    if (!b) return;
+    const esconder = b.hasAttribute("data-aviso-dispensar"),
+      grave = b.dataset.avisoNivel === "hi",
+      caixa = b.closest("#ipend, #malerts"),
+      id = caixa ? caixa.id : null,
+      i = caixa ? [...caixa.querySelectorAll("[data-aviso-dispensar]")].indexOf(b) : 0,
+      abertos = caixa
+        ? [...caixa.querySelectorAll("details[data-avisos][open]")].map((d) => d.dataset.avisos)
+        : [];
+    const reabre = () => {
+      if (!id) return;
+      for (const nome of abertos) {
+        const d = $(id).querySelector(`details[data-avisos="${nome}"]`);
+        if (d) d.open = true;
+      }
+    };
+    const copia = { dataset: Object.assign({}, b.dataset) };
+    try {
+      await mudaAviso(copia, esconder);
+    } catch (err) {
+      reabre();
+      mostraDesfazer(
+        esconder ? "Não deu para dispensar agora" : "Não deu para mostrar de novo agora",
+        "Verifique a conexão e tente outra vez.",
+      );
+      return;
+    }
+    reabre();
+    if (esconder) focoDepoisDoAviso(id, Math.max(i, 0));
+    else focoDepoisDoAviso(id, 0);
+    const desfaz = () => mudaAviso(copia, !esconder).then(reabre);
+    if (!esconder) return mostraDesfazer("Aviso de volta", "Ele aparece de novo na lista.");
+    mostraDesfazer(
+      grave ? "Aviso escondido até você fechar o site" : "Aviso dispensado",
+      grave
+        ? "Ele volta na próxima visita, enquanto o problema continuar."
+        : "Ele volta se a situação mudar. Para ver de novo, abra os avisos dispensados.",
+      desfaz,
+      {
+        ok: ["Aviso de volta", "Ele aparece de novo na lista."],
+        erro: ["Não deu para desfazer agora", "Abra os avisos dispensados e use Voltar a mostrar."],
+      },
+    );
+  });
   document.addEventListener("click", async (e) => {
     const abrir = e.target.closest("[data-registrar]");
     if (abrir) {
@@ -6498,6 +6623,7 @@
       v: false,
       g: false,
       e: false,
+      x: false,
     };
     const done = (key) => {
       got[key] = true;
@@ -6552,6 +6678,10 @@
     db.doc("config/entradas").onSnapshot((s) => {
       S.entradas = s.exists ? s.data() : null;
       done("e");
+    }, err);
+    db.doc("config/avisos").onSnapshot((s) => {
+      S.avisos = s.exists ? s.data() : null;
+      done("x");
     }, err);
     db.doc("config/renda").onSnapshot((s) => {
       const r = s.exists ? s.data() : {};
