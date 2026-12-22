@@ -120,6 +120,7 @@ describe("ícones do design system (Lucide)", () => {
     assert.ok(svgs.length > 0);
     const problemas = [];
     for (const svg of svgs) {
+      if (/^<svg\b[^>]*\bdata-grafico\b/.test(svg)) continue; // desenho de gráfico (ex.: a rosca), não é ícone
       const nome = (svg.match(/data-icone="([^"]+)"/) || [])[1];
       if (!nome) { problemas.push("ícone sem data-icone: " + svg.slice(0, 80)); continue; }
       if (!(nome in arquivos)) { problemas.push("ícone fora da pasta icones: " + nome); continue; }

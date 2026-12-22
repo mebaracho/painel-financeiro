@@ -1,6 +1,8 @@
 // Conta de luz (fase 8b): no Atualizar dados, o PDF da conta da Enel vira um compromisso do mês do
 // vencimento, com o valor exato. Ele aparece em "O que já está comprometido", desconta do Livre para gastar até o
 // vencimento e, se houver uma conta fixa de luz, entra no lugar dela só naquele mês (decidido pela Madu).
+// A conta também é comprovante: entra em Necessidades › Contas da casa no mês do vencimento, e o pagamento que
+// chega pelo extrato não conta de novo (decidido pela Madu em 22/12).
 // Tudo é inventado: os PDFs saem de tests/arquivos/gera-pdfs.py. Hoje é 11 de dezembro de 2026.
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -79,7 +81,7 @@ describe("ler a conta de luz", () => {
       assert.match(c, /Valor R\$ 187,43/);
       assert.match(c, /Vence 15 de dezembro/);
       assert.match(c, /Débito automático na conta Santander: sai sozinha no dia 15\./);
-      assert.match(c, /Entra em O que já está comprometido, em dezembro de 2026/);
+      assert.match(c, /Entra em Necessidades, em Contas da casa, em dezembro de 2026/);
       assert.doesNotMatch(c, /Extratos e faturas não mudam/, "esse aviso é só para extratos");
       assert.equal(await texto(page, "[data-arq-gravar]"), "Gravar a conta de luz");
     }));
@@ -166,4 +168,24 @@ describe("a conta nos números", () => {
     comPagina({ rota: "#/inicio", docs: comCompromissos((c) => ({ ...c, contas: [{ ...CONTA, vence: "2026-12-10" }] })) }, async ({ page }) => {
       assert.match(await conteudo(page, "#imes"), /menos as contas que ainda vão sair \(R\$ 0,00\)/);
     }));
+
+  // A conta é comprovante: entra em Necessidades › Contas da casa no mês do vencimento (decidido pela Madu).
+  const contasDaCasaNoMes = async (page) => {
+    await page.locator("#grplist details.linha-detalhe", { hasText: "Necessidades" }).first().locator("summary").click();
+    return conteudo(page, "#grplist");
+  };
+  it("a conta da casa entra em Necessidades, em Contas da casa, no mês do vencimento", () =>
+    comPagina({ rota: "#/mes", docs: comCompromissos((c) => ({ ...c, contas: [CONTA] })) }, async ({ page }) => {
+      assert.match(await contasDaCasaNoMes(page), /Contas da casa\s*R\$\s?187,43/);
+    }));
+
+  it("quando o extrato traz o pagamento, a conta não conta duas vezes", () => {
+    const d = comCompromissos((c) => ({ ...c, contas: [CONTA] }));
+    d["lancamentos/deb-luz"] = { data: "2026-12-15", desc: "DEBITO AUT ENEL", valor: 187.43, cat: "Contas da casa", meio: "Pix/débito" };
+    return comPagina({ rota: "#/mes", docs: d }, async ({ page }) => {
+      const texto = await contasDaCasaNoMes(page);
+      assert.match(texto, /Contas da casa\s*R\$\s?187,43/);
+      assert.doesNotMatch(texto, /374,86/);
+    });
+  });
 });

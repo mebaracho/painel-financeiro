@@ -253,6 +253,21 @@ describe("passo 3: conferir e gravar", () => {
     }));
 });
 
+describe("Registrar gasto sem nada livre", () => {
+  it("diz em palavras que não sobra nada, sem o antes e depois em R$ 0,00", () => {
+    const d = comLancamentos();
+    d["meses/2026-12"] = { ...d["meses/2026-12"], santander: 6000 };
+    return comPagina({ docs: d }, async ({ page }) => {
+      await passo1(page, { desc: "Mercado" });
+      await banco(page, "Inter");
+      await seguir(page);
+      const t = await texto(page, "#registrar");
+      assert.match(t, /Dezembro já não tem nada livre para gastar: este gasto aumenta o que falta\./);
+      assert.doesNotMatch(t, /Livre para gastar em dezembro R\$/);
+    });
+  });
+});
+
 describe("Livre para gastar e o extrato", () => {
   const registrado = (quando) => {
     const d = comLancamentos();
@@ -299,7 +314,7 @@ describe("lançamento sem categoria na lista do Mês", () => {
     return comPagina({ docs: d, rota: "#/mes" }, async (ctx) => {
       const { page } = ctx;
       assert.match(await page.textContent("#malerts"), /1 gasto sem categoria/);
-      await page.selectOption('[data-cat-de="r1"]', "Cultura e lazer");
+      await page.selectOption('#mlanc [data-cat-de="r1"]', "Cultura e lazer");
       assert.ok(await ate(() => ctx.valoresGravados["lancamentos/r1"]));
       assert.equal(ctx.valoresGravados["lancamentos/r1"].cat, "Cultura e lazer");
       await page.waitForSelector("#mlmsg .undo");

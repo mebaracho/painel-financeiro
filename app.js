@@ -171,6 +171,7 @@
     regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
     entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
     avisos: null, // config/avisos: {lista: [{c, k}]}, os avisos dispensados (menos os graves)
+    semCatAberto: false, // a lista "Sem categoria" do Para onde foi está aberta
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -682,6 +683,9 @@
       livre: t.e - t.s - fixos - guardar - registrados,
     };
   }
+  // O Livre para gastar nunca é negativo: não dá para gastar o que não sobrou (decidido pela Madu). O quanto
+  // falta já aparece no Resultado do mês; a conta completa fica no "?".
+  const livreQueSobra = (livre) => Math.max(0, livre);
   // Um gasto registrado à mão depois do último Fechar o mês: o extrato ainda não tem (decidido pela Madu).
   const aindaSemExtrato = (x, f) =>
     !!x.registradoEm && !!f && (!f.atualizadoEm || x.registradoEm > f.atualizadoEm);
@@ -718,7 +722,55 @@
           ? `<span class="selo selo--aviso">${icone("triangle-alert")}Perto do limite</span>`
           : "";
     const resto = gasto > de ? "Passou " + brl(gasto - de) : "Faltam " + brl(de - gasto);
-    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
+    const passou = passouDoCombinado(gasto, de);
+    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${estiloDaBarra(gasto, de, pct)}"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
+  };
+
+  /* Passou do combinado: a barra inteira vira o gasto e --limite marca onde o combinado acaba, para mostrar
+     quanto passou, e não só uma barra cheia (pedido da Madu). Classe medidor--passou no design system. */
+  const passouDoCombinado = (gasto, de) => de > 0 && gasto > de;
+  const estiloDaBarra = (gasto, de, pct) =>
+    passouDoCombinado(gasto, de)
+      ? `--limite:${((de / gasto) * 100).toFixed(1)}%`
+      : `--pct:${Math.min(pct, 100)}%`;
+
+  /* Rosca: como um total se divide (as categorias de um grupo no Para onde foi, decidido pela Madu).
+     Até 5 fatias, da maior para a menor, em tons de lilás do mais escuro ao mais claro; o resto vira "Outras".
+     O desenho é só imagem (aria-hidden); a lista ao lado traz nome, valor e parte de cada fatia. */
+  const rosca = (itens) => {
+    const ord = [...itens].sort((a, b) => b[1] - a[1]);
+    const resto = ord.slice(4);
+    const fatias =
+      ord.length > 5
+        ? [
+            ...ord.slice(0, 4),
+            [`Outras (${resto.length})`, resto.reduce((a, [, v]) => a + v, 0), "outras"],
+          ]
+        : ord;
+    const total = fatias.reduce((a, [, v]) => a + v, 0) || 1;
+    const C = 2 * Math.PI * 40,
+      folga = fatias.length > 1 ? 1.5 : 0; // a falha entre as fatias, na cor do fundo
+    const parte = (v) => {
+      const p = Math.round((v / total) * 100);
+      return p === 0 && v > 0 ? "<1%" : p + "%";
+    };
+    let inicio = 0;
+    const desenho = fatias
+      .map(([nome, v, outras], i) => {
+        const tam = (v / total) * C,
+          traco = Math.max(tam - folga, 0.6);
+        const fatia = `<circle class="rosca__fatia rosca__fatia--${outras ? "outras" : i + 1}" cx="50" cy="50" r="40" stroke-dasharray="${traco.toFixed(2)} ${(C - traco).toFixed(2)}" stroke-dashoffset="${(-inicio).toFixed(2)}"><title>${esc(nome)}: ${esc(brl(v))} (${parte(v)})</title></circle>`;
+        inicio += tam;
+        return fatia;
+      })
+      .join("");
+    const lista = fatias
+      .map(
+        ([nome, v, outras], i) =>
+          `<li class="rosca__item rosca__item--${outras ? "outras" : i + 1}"><span class="rosca__amostra" aria-hidden="true"></span><span>${esc(nome)}</span><span class="rosca__valor valor">${esc(brl(v))}</span><span class="rosca__parte">${parte(v)}</span></li>`,
+      )
+      .join("");
+    return `<div class="rosca"><div class="rosca__grafico" aria-hidden="true"><svg data-grafico viewBox="0 0 100 100"><circle class="rosca__fundo" cx="50" cy="50" r="40"></circle>${desenho}</svg></div><ul class="rosca__lista">${lista}</ul></div>`;
   };
 
   // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
@@ -774,7 +826,7 @@
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.`;
+    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
@@ -784,7 +836,7 @@
     $("imes").innerHTML =
       fala(expressao, frase) +
       `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${valor(t.l, previsto)}</div>` +
-      `<div class="destaque"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(L.livre, true)}</div></div>` +
+      `<div class="destaque"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(livreQueSobra(L.livre), true)}</div></div>` +
       `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`;
   }
 
@@ -916,7 +968,8 @@
             : meta === null
               ? " medidor--sem-dados"
               : "";
-        return `<li class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__nome">${esc(o.nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(saldo))}</span> <span class="medidor__de">de ${meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`}</span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% da meta"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div></li>`;
+        // Cada objetivo é um link: abre a Reserva já no cartão dele.
+        return `<li><a class="medidor medidor--link${nivel}" href="#/reserva" data-objetivo="${esc(o.id)}"><div class="medidor__topo"><span class="medidor__nome">${esc(o.nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(saldo))}</span> <span class="medidor__de">de ${meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`}</span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% da meta"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div></a></li>`;
       });
     const reservaPorObjetivo = barras.length
       ? `<ul class="inicio__objetivos">${barras.join("")}</ul><p>${irPara("Ver a reserva", "#/reserva")}</p>`
@@ -946,7 +999,7 @@
         const atual = d.x === curKey ? ' aria-current="true"' : "",
           rotulo = `<span class="pares__rotulo">${esc(nomeDoMes(d.x).slice(0, 3))}</span>`;
         if (d.e === undefined)
-          return `<li class="pares__mes" data-k="${esc(d.x)}" role="img" aria-label="${esc(cap(lab(d.x)))}: sem extrato"${atual}><span class="pares__par"></span>${rotulo}</li>`;
+          return `<li><a class="pares__mes" href="#/mes" data-k="${esc(d.x)}" aria-label="${esc(cap(lab(d.x)))}: sem extrato. Abrir o mês"${atual}><span class="pares__par"></span>${rotulo}</a></li>`;
         const pe = d.ep > 0 || d.andamento,
           ps = d.andamento;
         if (pe) temPrevisto = true;
@@ -954,7 +1007,7 @@
         const t = `${cap(lab(d.x))}: entrou ${brl(d.e)}${pe ? " (previsto)" : ""}, saiu ${brl(d.s)}, ${dif < 0 ? "faltou" : "sobrou"} ${brl(Math.abs(dif))}`;
         const barra = (tipo, val, prev) =>
           `<span class="pares__barra pares__barra--${tipo}${prev ? " pares__barra--previsto" : ""}" style="--v:${(val / topo).toFixed(3)}"></span>`;
-        return `<li class="pares__mes" data-k="${esc(d.x)}" role="img" aria-label="${esc(t)}"${atual}><span class="pares__par">${barra("entrada", d.e, pe)}${barra("saida", d.s, ps)}</span>${rotulo}</li>`;
+        return `<li><a class="pares__mes" href="#/mes" data-k="${esc(d.x)}" aria-label="${esc(t)}. Abrir o mês" title="${esc(t)}"${atual}><span class="pares__par">${barra("entrada", d.e, pe)}${barra("saida", d.s, ps)}</span>${rotulo}</a></li>`;
       })
       .join("");
     const amostra = (classe, texto) =>
@@ -970,6 +1023,9 @@
       (temPrevisto
         ? `<p class="nota-previsto">Previsto: ${esc(listar(dados.filter((d) => d.ep > 0 || d.andamento).map((d) => nomeDoMes(d.x) + (d.andamento ? " ainda está em andamento" : " usa a renda base"))))}.</p>`
         : "");
+    // Cada mês tem pelo menos 44px; quando não cabem, a lista rola para o lado e começa no fim (o mês de hoje).
+    const lista = $("ipano").querySelector(".pares__lista");
+    if (lista) lista.scrollLeft = lista.scrollWidth;
   }
 
   /* ===== Reserva por objetivo (fase 5) =====
@@ -1654,9 +1710,13 @@
           corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Saldo do vale ${esc(c.vale)}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois">${esc(brl(antes - g.valor))}</span></p></div>`;
         }
       } else if (k === curKey && S.meses[curKey]) {
-        const antes = livreParaGastar(contextoDoMes(curKey)).livre,
-          depois = livreParaGastar(contextoDoMes(curKey, [g])).livre;
-        corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Livre para gastar em ${esc(nomeDoMes(curKey))}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois${depois < 0 ? " valor--negativo" : ""}">${esc(brl(depois))}</span></p></div>`;
+        const antes = livreQueSobra(livreParaGastar(contextoDoMes(curKey)).livre),
+          depois = livreQueSobra(livreParaGastar(contextoDoMes(curKey, [g])).livre);
+        // Já sem nada livre, o antes e o depois seriam iguais (R$ 0,00): diz isso em palavras.
+        corpo +=
+          antes > 0
+            ? `<div class="cartao reg__cartao"><p class="reg__rotulo">Livre para gastar em ${esc(nomeDoMes(curKey))}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois">${esc(brl(depois))}</span></p></div>`
+            : `<p class="mes__texto">${esc(cap(nomeDoMes(curKey)))} já não tem nada livre para gastar: este gasto aumenta o que falta.</p>`;
       } else if (k > curKey)
         corpo += `<p class="mes__texto">Cai em ${esc(quandoDoMes(k))}: o Livre para gastar de ${esc(nomeDoMes(curKey))} não muda.</p>`;
       corpo += erro("geral");
@@ -1721,17 +1781,44 @@
       L = S.lanc.concat(extra).filter((x) => mesDe(x) === k);
     const t = f ? tot(f) : { e: 0, s: 0, l: 0 };
     const sum = (fn) => L.filter(fn).reduce((a, x) => a + n(x.valor), 0);
+    const C = S.comp || { parcelas: [], fixos: [] };
+    const contas = contasSemLancamento(k, C, L),
+      somaDasContas = contas.reduce((a, x) => a + n(x.valor), 0);
     return {
       k,
       m,
       f,
       L,
       t,
-      fora: (c) => sum((x) => x.cat === c && !isCaju(x.meio)), // gasto de uma categoria fora do Caju
+      contas, // as contas da casa lidas dos arquivos que vencem no mês e ainda não têm lançamento
+      // gasto de uma categoria fora do Caju; as contas da casa sem lançamento contam em Contas da casa
+      fora: (c) =>
+        sum((x) => x.cat === c && !isCaju(x.meio)) + (c === "Contas da casa" ? somaDasContas : 0),
       caju: (c) => sum((x) => x.cat === c && isCaju(x.meio)), // gasto de uma categoria no Caju
       ob: f && f.obs ? String(f.obs) : "",
-      C: S.comp || { parcelas: [], fixos: [] },
+      C,
     };
+  }
+  /* As contas da casa (luz, gás, internet) lidas dos arquivos são comprovante: entram em Necessidades › Contas da
+     casa no mês do vencimento (decidido pela Madu). Quando o extrato traz o pagamento (um lançamento do mesmo valor,
+     até 7 dias do vencimento, em Contas da casa, sem categoria ou com o nome da empresa), vale só o lançamento. */
+  function contasSemLancamento(k, C, L) {
+    const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
+    return (C.contas || []).filter(
+      (x) =>
+        x.vence &&
+        x.vence.slice(0, 7) === k &&
+        !L.some(
+          (l) =>
+            !isCaju(l.meio) &&
+            Math.abs(n(l.valor) - n(x.valor)) < 0.005 &&
+            l.data &&
+            dias(l.data, x.vence) <= 7 &&
+            (l.cat === "Contas da casa" ||
+              !l.cat ||
+              semAcento(l.desc || "").includes(semAcento(x.empresa || "-"))),
+        ),
+    );
   }
   function ajustaAnos() {
     const ys = [
@@ -2044,7 +2131,9 @@
             : pct >= 80
               ? "aviso"
               : "";
-      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></span></span>`;
+      // O Futuro não "passa": guardar mais que o combinado é bom, então a barra só enche.
+      const passou = g !== "Futuro" && passouDoCombinado(gasto, de);
+      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
       const resumo = itens.length
         ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
         : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
@@ -2069,12 +2158,12 @@
     let html =
       linha(
         nec,
-        nec.itens.length ? lista(nec.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        nec.itens.length ? rosca(nec.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
         "sem lançamentos",
       ) +
       linha(
         des,
-        des.itens.length ? lista(des.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        des.itens.length ? rosca(des.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
         "sem lançamentos",
       ) +
       linha(
@@ -2084,15 +2173,26 @@
           : `<p class="mes__texto">Nada guardado na reserva em ${esc(mes)}.</p>`,
         "nada guardado ainda",
       );
-    // O que saiu do extrato e da fatura e ainda não tem lançamento.
-    const explicado = L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
-      (a, x) => a + n(x.valor),
-      0,
+    /* Duas coisas que ainda não dizem para onde foi o dinheiro, cada uma com o seu nome (decidido pela Madu):
+       os lançamentos sem categoria, que abrem com o seletor para escolher ali mesmo, e o que saiu do extrato e da
+       fatura e ainda não virou lançamento, que pede o arquivo do banco ou o Registrar gasto. */
+    const explicado =
+      L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
+        (a, x) => a + n(x.valor),
+        0,
+      ) + c.contas.reduce((a, x) => a + n(x.valor), 0);
+    const semCategoria = L.filter((x) => !isCaju(x.meio) && !x.cat).sort((a, b) =>
+      a.data < b.data ? 1 : a.data > b.data ? -1 : 0,
     );
-    const semCat = f ? t.s - explicado : 0;
-    if (f && semCat > 0.005)
-      html += `<div class="mes__semcat"><span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="valor">${esc(brl(semCat))}</span><span class="mes__texto">saíram e ainda não têm lançamento.</span>${irPara("Registrar gasto", "#addf", false)}</div>`;
-    $("grplist").innerHTML = `<div class="linhas">${html}</div>`;
+    const somaSemCategoria = semCategoria.reduce((a, x) => a + n(x.valor), 0);
+    if (semCategoria.length)
+      html += `<details class="linha-detalhe mes__semcat-lista" data-semcat${S.semCatAberto ? " open" : ""}><summary><span class="linha-detalhe__titulo"><span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span></span><span></span><span class="linha-detalhe__resumo"><b class="valor">${esc(brl(somaSemCategoria))}</b><span class="mes__sep"> · </span><span class="mes__partes">${esc(plural(semCategoria.length, "lançamento", "lançamentos"))}</span></span></summary><div class="linha-detalhe__corpo"><p class="mes__texto">Escolha a categoria de cada um para saber para onde foi o dinheiro.</p><ul class="lancamentos">${semCategoria.map((x) => itemDeLancamento(x, { seloSemCategoria: false })).join("")}</ul></div></details>`;
+    const semLancamento = f ? t.s - explicado - somaSemCategoria : 0;
+    if (f && semLancamento > 0.005)
+      html += `<div class="mes__semcat"><span class="selo selo--aviso">${icone("triangle-alert")}Sem lançamento</span><span class="valor">${esc(brl(semLancamento))}</span><span class="mes__texto">saíram dos bancos e ainda não viraram lançamento.</span><span class="mes__semcat-acoes"><button type="button" class="link-botao" data-arquivos aria-expanded="false" aria-controls="arquivos">Atualizar dados ${icone("arrow-right")}</button>${irPara("Registrar gasto", "#addf", false)}</span></div>`;
+    // A mensagem de "agora é tal categoria", com o Desfazer, fica fora da lista: ela some quando acaba.
+    $("grplist").innerHTML =
+      `<div class="linhas">${html}</div><p class="msg" id="mscmsg" role="status"></p>`;
   }
 
   /* Combinados (por enquanto só para ver): o teto de cada cartão, os combinados do Caju e o quanto guardar. */
@@ -2282,6 +2382,18 @@
             .join("")}</optgroup>`,
       )
       .join("")}</select>`;
+  /* Um lançamento na lista: a bolinha do banco, a descrição, a data e o meio, o valor e a categoria. Sem
+     categoria, o seletor deixa escolher ali mesmo. Usado pela lista do Mês e pelo "Sem categoria" do Para onde foi
+     (que já diz no título que é sem categoria: lá o selo não se repete). */
+  function itemDeLancamento(x, { seloSemCategoria = true } = {}) {
+    const d = String(x.data || ""),
+      dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
+    const marca = marcaDoMeio(x.meio);
+    const categoria = x.cat
+      ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
+      : `${seloSemCategoria ? `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>` : ""}<span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
+    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
+  }
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
     if (!L.length) {
@@ -2292,15 +2404,7 @@
       return;
     }
     const ordem = L.slice().sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
-    const item = (x) => {
-      const d = String(x.data || ""),
-        dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
-      const marca = marcaDoMeio(x.meio);
-      const categoria = x.cat
-        ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
-        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
-      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
-    };
+    const item = (x) => itemDeLancamento(x);
     const aVista = ordem.slice(0, 5),
       resto = ordem.slice(5);
     $("mlanc").innerHTML =
@@ -2790,6 +2894,24 @@
   };
   $("aanos").addEventListener("click", trocaAno);
   // Clicar numa coluna abre aquele mês: o link já leva para #/mes, aqui só se escolhe qual mês.
+  // O mesmo no Panorama do Início: cada mês de "Entradas e saídas por mês" abre aquele mês.
+  $("ipano").addEventListener("click", (e) => {
+    const c = e.target.closest(".pares__mes[data-k]");
+    if (c) {
+      S.cur = c.dataset.k;
+      render();
+    }
+    // E cada objetivo da "Reserva por objetivo" abre a Reserva já no cartão dele, com o foco no título.
+    const o = e.target.closest("[data-objetivo]");
+    const titulo = o && $("obj-" + o.dataset.objetivo);
+    if (titulo) {
+      e.preventDefault();
+      showView(titulo);
+      titulo.tabIndex = -1;
+      titulo.closest(".res__obj").scrollIntoView({ block: "start" });
+      titulo.focus({ preventScroll: true });
+    }
+  });
   $("ares").addEventListener("click", (e) => {
     const c = e.target.closest(".coluna[data-k]");
     if (c) {
@@ -4405,7 +4527,7 @@
       situacao = `<p class="arquivo__meta">Vence antes de ${porExtenso(MIN)}, quando o painel começa: fica de fora.</p>`;
     else
       situacao =
-        `<p class="arquivo__meta">Entra em O que já está comprometido, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato chegar, o pagamento entra como lançamento.</p>` +
+        `<p class="arquivo__meta">Entra em Necessidades, em Contas da casa, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato trouxer o pagamento, conta uma vez só.</p>` +
         (r.fixo
           ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> substitui a conta fixa “${esc(r.fixo.item)}” em ${esc(porExtenso(mesVence))}.</p><p class="aviso__texto">O valor da conta (${esc(brl(c.valor))}) entra no lugar do valor estimado (${esc(brl(n(r.fixo.valor)))}) só nesse mês.</p></div></div>`
           : "");
@@ -5678,22 +5800,47 @@
       },
     );
   });
-  // Lançamento sem categoria: escolher a categoria na lista do Mês.
+  // Lançamento sem categoria: escolher a categoria na lista do Mês ou no "Sem categoria" do Para onde foi.
+  // No Para onde foi, a lista continua aberta e o foco vai para o próximo lançamento sem categoria.
   document.addEventListener("change", async (e) => {
     const id = e.target.dataset && e.target.dataset.catDe;
     if (!id || !e.target.value || !live()) return;
     const x = S.lanc.find((l) => l.id === id);
     if (!x) return;
+    const noParaOndeFoi = !!e.target.closest("[data-semcat]");
+    const posicao = noParaOndeFoi
+      ? [...document.querySelectorAll("[data-semcat] [data-cat-de]")].indexOf(e.target)
+      : -1;
+    const msg = () => (noParaOndeFoi ? "mscmsg" : "mlmsg");
     const { id: _, ...dados } = x;
     try {
       await S.db.doc("lancamentos/" + id).set({ ...dados, cat: e.target.value });
-      undoMsg("mlmsg", `“${x.desc}” agora é ${e.target.value}.`, async () => {
+      if (noParaOndeFoi) {
+        const resto = document.querySelectorAll("[data-semcat] [data-cat-de]");
+        const proximo = resto[Math.min(posicao, resto.length - 1)];
+        if (proximo) proximo.focus();
+        else {
+          // Acabaram os sem categoria: o foco vai para o título do bloco.
+          const titulo = $("dinheiro-t");
+          titulo.setAttribute("tabindex", "-1");
+          titulo.focus({ preventScroll: true });
+        }
+      }
+      undoMsg(msg(), `“${x.desc}” agora é ${e.target.value}.`, async () => {
         await S.db.doc("lancamentos/" + id).set(dados);
       });
     } catch (err) {
-      $("mlmsg").textContent = "Não deu para salvar agora. Tente de novo.";
+      $(msg()).textContent = "Não deu para salvar agora. Tente de novo.";
     }
   });
+  // A lista "Sem categoria" do Para onde foi lembra se está aberta: escolher uma categoria redesenha a tela.
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      if (e.target.matches && e.target.matches("[data-semcat]")) S.semCatAberto = e.target.open;
+    },
+    true,
+  );
 
   /* ================= Revisão do mês =================
    Uma vez por mês, a dois, sobre o mês que acabou (o anterior ao de hoje). Tela própria, em 5 passos e o Pronto.

@@ -2,7 +2,7 @@
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
-const { docs, comRendaPrevista, comMesNegativo, comLancamentos } = require("./dados");
+const { docs, comRendaPrevista, comMesNegativo, comLancamentos, comObjetivos } = require("./dados");
 
 let servidor, url, navegador;
 before(async () => {
@@ -45,6 +45,19 @@ describe("tela Início", () => {
       assert.match(await visivel(page, "#imes .nota-previsto"), /em andamento/);
     }));
 
+  it("no vermelho, o Livre para gastar fica em R$ 0,00 e o ? diz quanto a conta deu", () =>
+    comPagina(
+      { docs: { ...comLancamentos(), "meses/2026-12": { ...comLancamentos()["meses/2026-12"], santander: 6000 } } },
+      async ({ page }) => {
+        const mes = await visivel(page, "#imes");
+        assert.match(mes, /Resultado do mês até hoje −\u2060?R\$\s?\d/, "o quanto falta fica no Resultado");
+        assert.match(mes, /Livre para gastar R\$\s?0,00/);
+        assert.equal(await page.locator("#imes .destaque:has-text('Livre para gastar') .valor--negativo").count(), 0);
+        await page.locator("#imes details.ajuda").last().locator("summary").click();
+        assert.match(await visivel(page, "#imes details.ajuda[open]"), /A conta dá −\u2060?R\$\s?[\d.]+,\d{2}: como não dá para gastar o que não sobrou, fica em R\$\s?0,00\./);
+      },
+    ));
+
   it("o ? do Livre para gastar mostra a conta com os números", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const ajudas = page.locator("#imes details.ajuda");
@@ -75,6 +88,18 @@ describe("tela Início", () => {
       assert.equal(await page.locator('#icomb a[href="#dinheiro"]').count(), 1);
     }));
 
+  it("combinado que passou: a barra inteira é o gasto e marca onde o combinado acaba", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const primeiro = page.locator("#icomb .medidor").first();
+      assert.match(await primeiro.getAttribute("class"), /medidor--passou/);
+      const barra = primeiro.locator(".medidor__barra");
+      const limite = parseFloat(await barra.evaluate((e) => e.style.getPropertyValue("--limite")));
+      assert.ok(limite > 0 && limite < 100, `o combinado deveria ser parte da barra, veio ${limite}%`);
+      const [larguraBarra, larguraTrilho] = await barra.evaluate((e) => [e.offsetWidth, e.parentElement.clientWidth]);
+      assert.equal(larguraBarra, larguraTrilho, "a barra de quem passou ocupa o trilho inteiro");
+      assert.match(await primeiro.locator('[role="meter"]').getAttribute("aria-label"), /passou R\$/);
+    }));
+
   it("pendências: o grave aparece inteiro e o resto fica em 'Mais N avisos'", () =>
     comPagina({ docs }, async ({ page }) => {
       const pend = await visivel(page, "#ipend");
@@ -93,6 +118,32 @@ describe("tela Início", () => {
       assert.match(pano, /Na reserva sem extrato/);
       assert.equal(await page.locator("#ipano .pares__mes").count(), 10); // março a dezembro
       assert.equal(await page.getAttribute("#ipano .pares__mes[aria-current]", "data-k"), "2026-12");
+    }));
+
+  it("panorama: clicar num mês abre aquele mês na tela Mês", () =>
+    comPagina({ docs }, async ({ page }) => {
+      await page.click('#ipano .pares__mes[data-k="2026-09"]');
+      await page.waitForFunction(() => location.hash === "#/mes");
+      assert.match(await visivel(page, "#mlabel"), /setembro/i);
+    }));
+
+  it("panorama no celular: cada mês tem pelo menos 44px e a lista começa no mês de hoje", () =>
+    comPagina({ docs, largura: 390 }, async ({ page }) => {
+      const larguras = await page.$$eval("#ipano .pares__mes", (e) => e.map((x) => x.getBoundingClientRect().width));
+      assert.ok(Math.min(...larguras) >= 44, `mês estreito demais: ${Math.min(...larguras)}px`);
+      const hoje = await page.$eval("#ipano .pares__mes[aria-current]", (e) => {
+        const r = e.getBoundingClientRect(), l = e.closest(".pares__lista").getBoundingClientRect();
+        return r.left >= l.left - 1 && r.right <= l.right + 1;
+      });
+      assert.ok(hoje, "o mês de hoje deveria aparecer sem rolar");
+    }));
+
+  it("reserva por objetivo: clicar num objetivo abre a Reserva no cartão dele", () =>
+    comPagina({ docs: comObjetivos() }, async ({ page }) => {
+      await page.click('#ipano [data-objetivo="passeio"]');
+      await page.waitForFunction(() => location.hash === "#/reserva");
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === "obj-passeio");
+      assert.equal(await page.$eval("#obj-passeio", (e) => e.textContent.trim()), "Passeio");
     }));
 
   it("resultado negativo do ano diz 'Faltou'", () =>
