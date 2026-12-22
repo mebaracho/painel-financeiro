@@ -159,6 +159,8 @@ Um nome por conceito, igual em todas as telas.
 | Resultado do mês até hoje | Saldo, disponível | Mês aberto (Início e Mês) |
 | Sobrou / Faltou | Resultado, saldo | Mês fechado e totais do ano |
 | Livre para gastar | Disponível, saldo | O que ainda dá para gastar no mês |
+| Combinado | (para grupo) | O quanto gastar por mês num cartão ou numa categoria (Combinados, Início, Revisão) |
+| Limite | Combinado | O valor de cada grupo (Necessidades, Desejos, Futuro) no Para onde foi e em "Limites dos grupos" na Revisão. Selos: "Passou do limite" e "Perto do limite" |
 | Saldo | (só para conta e vale) | O dinheiro numa conta de banco ou num vale do Caju |
 | Caju (benefícios) | Caju | Título do cartão dos vales |
 | No ritmo / Abaixo do ritmo / Sem prazo | Fora do prazo | Selo de prazo do objetivo |

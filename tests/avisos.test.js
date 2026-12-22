@@ -1,4 +1,5 @@
-// Avisos que dá para dispensar (decidido pela Madu): todo aviso do Início e do Mês ganha um X.
+// Avisos que dá para dispensar (decidido pela Madu): todo aviso das Pendências do Início ganha um X.
+// Os avisos aparecem só no Início: no Mês, cada bloco já mostra a sua parte.
 // - O grave (vermelho) some só até fechar o site: fica no sessionStorage e volta numa visita nova.
 // - Os outros ficam dispensados no banco (config/avisos), valendo em todo aparelho, e voltam quando
 //   passam a dizer outra coisa (a chave nasce do mês, do nível e do texto).
@@ -20,7 +21,7 @@ after(async () => {
 });
 
 async function comPagina(opcoes, teste) {
-  const ctx = await abrirPagina(navegador, url, { rota: "#/mes", docs: comLancamentos(), ...opcoes });
+  const ctx = await abrirPagina(navegador, url, { rota: "#/inicio", docs: comLancamentos(), ...opcoes });
   try {
     await ctx.page.waitForFunction(() => !document.body.classList.contains("carregando"));
     await teste(ctx);
@@ -34,7 +35,7 @@ async function ate(cond) {
   for (let i = 0; i < 60 && !(await cond()); i++) await new Promise((r) => setTimeout(r, 50));
   return cond();
 }
-// Os avisos de uma caixa (#malerts no Mês, #ipend no Início), separados em à vista e dispensados.
+// Os avisos das Pendências do Início (#ipend), separados em à vista e dispensados.
 const avisos = (page, caixa) =>
   page.evaluate((caixa_) => {
     const el = document.getElementById(caixa_);
@@ -69,10 +70,17 @@ const abreMais = (page, caixa) =>
   }, caixa);
 
 describe("Avisos com X", () => {
-  it("todo aviso do Mês tem um X que diz qual aviso some, com 44px de alvo", async () => {
+  it("os avisos ficam só no Início: o Mês não mostra nenhum", async () => {
+    await comPagina({ rota: "#/mes" }, async ({ page }) => {
+      assert.equal(await page.locator("#v-mes .aviso").count(), 0);
+      assert.equal(await page.locator("#malerts").count(), 0);
+    });
+  });
+
+  it("todo aviso do Início tem um X que diz qual aviso some, com 44px de alvo", async () => {
     await comPagina({}, async ({ page }) => {
       const r = await page.evaluate(() =>
-        [...document.querySelectorAll("#malerts .aviso")].map((a) => {
+        [...document.querySelectorAll("#ipend .aviso")].map((a) => {
           const x = a.querySelector("[data-aviso-dispensar]");
           const t = a.querySelector(".aviso__titulo").textContent.replace(/^[^:]+:\s*/, "").trim();
           return { t, rotulo: x && x.getAttribute("aria-label"), titulo: x && x.title };
@@ -82,18 +90,18 @@ describe("Avisos com X", () => {
       for (const a of r) assert.equal(a.rotulo, "Dispensar o aviso: " + a.t);
       assert.equal(r[0].titulo, "Dispensar até fechar o site", "o grave avisa que volta");
       assert.ok(r.slice(1).every((a) => a.titulo === "Dispensar"));
-      const caixa = await xDe(page, "malerts", "Conta Santander").boundingBox();
+      const caixa = await xDe(page, "ipend", "Conta Santander").boundingBox();
       assert.ok(caixa.width >= 44 && caixa.height >= 44, `X com ${caixa.width}x${caixa.height}`);
     });
   });
 
   it("dispensar um aviso de atenção guarda no banco, mostra Desfazer e põe o aviso nos dispensados", async () => {
     await comPagina({}, async ({ page, valoresGravados }) => {
-      const t = await primeiroDeAtencao(page, "malerts");
-      await abreMais(page, "malerts");
-      await xDe(page, "malerts", t).click();
+      const t = await primeiroDeAtencao(page, "ipend");
+      await abreMais(page, "ipend");
+      await xDe(page, "ipend", t).click();
       const msg = await mensagem(page, "Aviso dispensado");
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(!r.aVista.some((x) => x.includes(t)), "o aviso saiu da lista");
       assert.deepEqual(r.dispensados.map((x) => x.includes(t)), [true]);
       assert.equal(r.resumo, "1 aviso dispensado");
@@ -103,62 +111,60 @@ describe("Avisos com X", () => {
       assert.equal(lista[0].k, "2026-12");
       assert.match(lista[0].c, /^[0-9a-z]+$/);
       assert.match(msg, /Aviso dispensado.*volta se a situação mudar.*Desfazer/);
-      const abertos = await page.evaluate(() => [...document.querySelectorAll("#malerts details[data-avisos][open]")].map((d) => d.dataset.avisos));
+      const abertos = await page.evaluate(() => [...document.querySelectorAll("#ipend details[data-avisos][open]")].map((d) => d.dataset.avisos));
       assert.ok(abertos.includes("mais"), "a lista que estava aberta continua aberta");
       assert.equal(await page.evaluate(() => document.activeElement.hasAttribute("data-aviso-dispensar")), true, "o foco vai para o próximo X");
 
       await page.click("[data-reg-desfazer]");
       await ate(() => valoresGravados["config/avisos"].lista.length === 0);
       assert.deepEqual(valoresGravados["config/avisos"].lista, []);
-      const depois = await avisos(page, "malerts");
+      const depois = await avisos(page, "ipend");
       assert.ok(depois.aVista.some((x) => x.includes(t)), "Desfazer traz o aviso de volta");
       assert.equal(depois.resumo, "");
     });
   });
 
-  it("o dispensado continua escondido numa visita nova, no Início e no Mês, até dizer outra coisa", async () => {
+  it("o dispensado continua escondido numa visita nova, até dizer outra coisa", async () => {
     let guardado, t;
     await comPagina({}, async ({ page, valoresGravados }) => {
-      t = await primeiroDeAtencao(page, "malerts");
-      await abreMais(page, "malerts");
-      await xDe(page, "malerts", t).click();
+      t = await primeiroDeAtencao(page, "ipend");
+      await abreMais(page, "ipend");
+      await xDe(page, "ipend", t).click();
       await ate(() => !!valoresGravados["config/avisos"]);
       guardado = valoresGravados["config/avisos"];
     });
     const docs = { ...comLancamentos(), "config/avisos": guardado };
-    for (const [rota, caixa] of [["#/mes", "malerts"], ["#/inicio", "ipend"]]) {
-      await comPagina({ rota, docs }, async ({ page }) => {
-        const r = await avisos(page, caixa);
-        assert.ok(!r.aVista.some((x) => x.includes(t)), `${rota}: o aviso continua dispensado`);
-        assert.ok(r.dispensados.some((x) => x.includes(t)), `${rota}: está nos dispensados`);
-      });
-    }
+    await comPagina({ docs }, async ({ page }) => {
+      const r = await avisos(page, "ipend");
+      assert.ok(!r.aVista.some((x) => x.includes(t)), "o aviso continua dispensado");
+      assert.ok(r.dispensados.some((x) => x.includes(t)), "está nos dispensados");
+    });
     // A mesma chave guardada para outro texto (ou outro mês) não esconde nada: o aviso volta.
     const outro = { lista: guardado.lista.map((x) => ({ ...x, c: x.c + "z" })) };
     await comPagina({ docs: { ...comLancamentos(), "config/avisos": outro } }, async ({ page }) => {
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(r.aVista.some((x) => x.includes(t)), "com outro texto, o aviso aparece de novo");
       assert.equal(r.resumo, "");
     });
     const outroMes = { lista: guardado.lista.map((x) => ({ ...x, k: "2026-11" })) };
     await comPagina({ docs: { ...comLancamentos(), "config/avisos": outroMes } }, async ({ page }) => {
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(r.aVista.some((x) => x.includes(t)), "cada mês tem os seus avisos");
     });
   });
 
   it("Voltar a mostrar tira o aviso do banco", async () => {
     await comPagina({}, async ({ page, valoresGravados }) => {
-      const t = await primeiroDeAtencao(page, "malerts");
-      await abreMais(page, "malerts");
-      await xDe(page, "malerts", t).click();
+      const t = await primeiroDeAtencao(page, "ipend");
+      await abreMais(page, "ipend");
+      await xDe(page, "ipend", t).click();
       await mensagem(page, "Aviso dispensado");
-      await abreMais(page, "malerts");
-      await page.click('#malerts [data-aviso-voltar]');
+      await abreMais(page, "ipend");
+      await page.click('#ipend [data-aviso-voltar]');
       await ate(() => valoresGravados["config/avisos"].lista.length === 0);
       assert.deepEqual(valoresGravados["config/avisos"].lista, []);
       assert.match(await mensagem(page, "Aviso de volta"), /Aviso de volta/);
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(r.aVista.some((x) => x.includes(t)));
       assert.deepEqual(r.dispensados, []);
     });
@@ -166,8 +172,8 @@ describe("Avisos com X", () => {
 
   it("o grave some só até fechar o site: não grava no banco e volta numa visita nova", async () => {
     await comPagina({}, async ({ page, gravados }) => {
-      await xDe(page, "malerts", "Conta Santander").click();
-      let r = await avisos(page, "malerts");
+      await xDe(page, "ipend", "Conta Santander").click();
+      let r = await avisos(page, "ipend");
       assert.ok(!r.aVista.some((x) => x.includes("Conta Santander")));
       assert.ok(r.dispensados.some((x) => x.includes("Conta Santander")));
       assert.match(await mensagem(page, "Aviso escondido"), /Aviso escondido até você fechar o site.*próxima visita.*Desfazer/);
@@ -175,12 +181,12 @@ describe("Avisos com X", () => {
       // Recarregar a página é a mesma visita: continua escondido.
       await page.reload();
       await page.waitForFunction(() => !document.body.classList.contains("carregando"));
-      r = await avisos(page, "malerts");
+      r = await avisos(page, "ipend");
       assert.ok(!r.aVista.some((x) => x.includes("Conta Santander")), "recarregar não traz o grave de volta");
     });
     // Outra aba (outra visita): o grave volta.
     await comPagina({}, async ({ page }) => {
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(r.aVista[0].includes("Conta Santander"), "numa visita nova, o grave volta");
     });
   });
@@ -232,11 +238,11 @@ describe("Avisos com X", () => {
           ? r.fallback()
           : r.fulfill({ status: 500, contentType: "application/json", body: '{"message":"falhou"}' }),
       );
-      const t = await primeiroDeAtencao(page, "malerts");
-      await abreMais(page, "malerts");
-      await xDe(page, "malerts", t).click();
+      const t = await primeiroDeAtencao(page, "ipend");
+      await abreMais(page, "ipend");
+      await xDe(page, "ipend", t).click();
       assert.match(await mensagem(page, "Não deu"), /Não deu para dispensar agora.*conexão/);
-      const r = await avisos(page, "malerts");
+      const r = await avisos(page, "ipend");
       assert.ok(r.aVista.some((x) => x.includes(t)), "o aviso voltou para a lista");
       assert.deepEqual(r.dispensados, []);
       // O 500 foi provocado pelo teste: tira só ele da lista de erros do console.
