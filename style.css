@@ -115,6 +115,9 @@ input[aria-invalid=true]{border-color:var(--neg)}
 /* ================= Topo das telas novas ================= */
 .tela__topo{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--espaco-4);flex-wrap:wrap}
 .tela__titulo h1{margin:0}
+/* Um texto para quem toca na tela e outro para quem usa mouse ("Toque" ou "Clique"). */
+@media (hover:hover) and (pointer:fine){.so-toque{display:none}}
+@media not all and (hover:hover) and (pointer:fine){.so-clique{display:none}}
 .tela__periodo{margin:var(--espaco-1) 0 0;font-size:var(--tipo-grande);line-height:var(--tipo-grande-linha);color:var(--texto-suave)}
 
 /* ================= Ano ================= */
@@ -187,6 +190,8 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mes__periodo{display:flex;align-items:center;gap:var(--espaco-3);flex-wrap:wrap;margin-top:var(--espaco-2)}
 .mes__periodo .seletor-periodo__nome{font-size:var(--tipo-grande);line-height:var(--tipo-grande-linha);font-weight:var(--peso-forte)}
+#mstat{display:flex;align-items:center;gap:var(--espaco-3);flex-wrap:wrap}
+#mstat .tela__periodo{margin:0}
 .mes__texto{margin:0;color:var(--texto-suave)}
 .mes__acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espaco-3)}
 .mes__acoes .msg{margin:0}

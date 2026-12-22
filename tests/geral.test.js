@@ -230,7 +230,7 @@ describe("tela Ano: topo", () => {
   it("o h1 é Ano, com o período e o alternador de anos", () =>
     noAno({ docs }, async ({ page }) => {
       assert.equal(await texto(page, "#v-ano h1"), "Ano");
-      assert.equal(await texto(page, "#aperiodo"), "Março a dezembro de 2026 · dezembro em andamento");
+      assert.equal(await texto(page, "#aperiodo"), "Março a dezembro de 2026 · até hoje, dia 11");
       const anos = await page.$$eval("#aanos button", (b) => b.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
       assert.deepEqual(anos, ["2026*", "2027"]);
     }));
@@ -254,7 +254,7 @@ describe("tela Ano: entradas e saídas", () => {
       assert.match(await dif.getAttribute("title"), /Sobrou: R\$\s?7\.150/);
       assert.match(await texto(page, "#afluxo .fluxo__diferenca"), /Sobrou R\$\s?7\.150,00 no ano \(24% do que entrou\)/);
       assert.equal(await page.locator("#afluxo .fluxo__trilho .fluxo__parte--faltou").count(), 0);
-      assert.match(await texto(page, "#ano-fluxo-t"), /Entradas e saídas de 2026/);
+      assert.match(await texto(page, "#ano-fluxo-t"), /Entrou e saiu em 2026/);
     }));
 
   it("desenha um trecho 'faltou' quando saiu mais do que entrou", () =>
@@ -267,7 +267,7 @@ describe("tela Ano: entradas e saídas", () => {
   it("as saídas são divididas por banco, e o nome do banco aparece junto da cor", () =>
     noAno({ docs }, async ({ page }) => {
       const saidas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(2) .fluxo__trilho", "aria-label");
-      assert.match(saidas, /^Saídas: Santander, cartão R\$/);
+      assert.match(saidas, /^Saiu: Santander, cartão R\$/);
       assert.match(await texto(page, "#afluxo .legenda"), /Santander.*Inter.*Banco do Brasil/);
     }));
 
@@ -277,7 +277,7 @@ describe("tela Ano: entradas e saídas", () => {
       if (k.startsWith("meses/")) v.bancos = { salario: "santander", bolsa: "inter", outras: "bb" };
     return noAno({ docs: comBancos }, async ({ page }) => {
       const entradas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(1) .fluxo__trilho", "aria-label");
-      assert.match(entradas, /^Entradas: Santander, conta R\$.*Inter, conta R\$.*Banco do Brasil, conta R\$/);
+      assert.match(entradas, /^Entrou: Santander, conta R\$.*Inter, conta R\$.*Banco do Brasil, conta R\$/);
       assert.doesNotMatch(entradas, /sem banco/i);
       assert.equal(await page.locator("#afluxo .fluxo__linha:nth-child(1) .listrado-conta.banco--santander").count(), 1);
     });

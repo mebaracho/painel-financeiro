@@ -244,6 +244,11 @@ describe("com objetivos, o Guardar na reserva é a soma dos planos", () => {
       assert.ok(!opcoes.includes("Guardar na reserva"));
     }));
 
+  it("a data do topo é igual à do Início", () =>
+    comPagina({}, async ({ page }) => {
+      assert.equal(await visivel(page, "#rperiodo"), "Dezembro de 2026 · até hoje, dia 11");
+    }));
+
   it("no Início, o panorama mostra uma barra por objetivo", () =>
     comPagina({ rota: "#/inicio" }, async ({ page }) => {
       assert.equal(await page.locator("#ipano .inicio__objetivos .medidor").count(), 4);

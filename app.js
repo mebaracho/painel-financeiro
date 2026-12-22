@@ -368,7 +368,10 @@
       return;
     }
     const partes = [periodoDoAno(r, Y)];
-    if (r.incompletos.length) partes.push(listar(r.incompletos.map(nomeDoMes)) + " em andamento");
+    // No ano de hoje, a data é igual à das outras telas; um mês passado ainda aberto continua dito.
+    if (Y === curKey.slice(0, 4)) partes.push(ateHoje());
+    const abertos = r.incompletos.filter((x) => x !== curKey);
+    if (abertos.length) partes.push(listar(abertos.map(nomeDoMes)) + " em andamento");
     if (r.buracos.length) partes.push("sem números de " + listar(r.buracos));
     $("aperiodo").textContent = partes.join(" · ");
   }
@@ -471,11 +474,11 @@
    a entrada sem banco escolhido fica numa cor neutra. A diferença é desenhada:
    um trecho verde "sobrou" no fim das saídas, ou um trecho tracejado "faltou" no fim das entradas. */
   function anoFluxo(r, Y) {
-    $("ano-fluxo-t").textContent = "Entradas e saídas de " + Y;
+    $("ano-fluxo-t").textContent = "Entrou e saiu em " + Y;
     if (!r.ks.length) {
       $("afluxo").innerHTML = semDados(
         "Sem meses fechados em " + Y,
-        "Quando o primeiro mês fechar, as entradas e saídas aparecem aqui.",
+        "Quando o primeiro mês fechar, o que entrou e o que saiu aparece aqui.",
       );
       return;
     }
@@ -543,7 +546,7 @@
       A.res > 0 ? `Além disso, ${brl(A.res)} foram tirados da reserva.` : "",
     ].filter(Boolean);
     $("afluxo").innerHTML =
-      `<div class="fluxo">${linha("Entradas", ENTRADAS, A.e, A.ep > 0)}${linha("Saídas", SAIDAS, saiu, false)}${diferenca}</div>` +
+      `<div class="fluxo">${linha("Entrou", ENTRADAS, A.e, A.ep > 0)}${linha("Saiu", SAIDAS, saiu, false)}${diferenca}</div>` +
       `<ul class="legenda">${legenda}</ul>` +
       notas.map((t) => `<p class="ano__nota">${esc(t)}</p>`).join("") +
       (A.ep > 0
@@ -601,7 +604,7 @@
     const Y = String(S.year);
     bloco("anos", "aperiodo", () => anoTopo(resumoDoAno(Y), Y), "Período indisponível");
     bloco("resultado de cada mês", "ares", () => anoResultado(resumoDoAno(Y), k));
-    bloco("entradas e saídas", "afluxo", () => anoFluxo(resumoDoAno(Y), Y));
+    bloco("entrou e saiu", "afluxo", () => anoFluxo(resumoDoAno(Y), Y));
     bloco("já comprometido", "acomp", () => anoComprometido());
   }
   /* ================= Tela Início ================= */
@@ -808,9 +811,11 @@
   const medidorVazio = (nome, de, vazio) =>
     `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
 
+  /* A data no topo das telas, igual em todas: "Dezembro de 2026 · até hoje, dia 22". */
+  const ateHoje = () => `até hoje, dia ${today.getDate()}`;
+  const periodoDeHoje = () => `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · ${ateHoje()}`;
   function inicioTopo() {
-    $("iperiodo").textContent =
-      `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · até hoje, dia ${today.getDate()}`;
+    $("iperiodo").textContent = periodoDeHoje();
   }
 
   /* "Como está o mês": a frase da Pepita, o resultado até hoje e o livre para gastar. */
@@ -887,7 +892,7 @@
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
+    const conta = `O que entrou no mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
@@ -1062,7 +1067,7 @@
       (temPrevisto ? amostra("pares__barra--entrada pares__barra--previsto", "Previsto") : "");
     $("ipano").innerHTML =
       `<dl class="numeros inicio__numeros">${numeros}</dl>` +
-      `<div class="inicio__graficos"><figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Entradas e saídas por mês</figcaption><ul class="legenda">${legenda}</ul><div class="pares">${grade.join("")}<ul class="pares__lista">${colunas}</ul></div><p>${irPara("Ver o ano", "#/ano")}</p></figure>` +
+      `<div class="inicio__graficos"><figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Entrou e saiu por mês</figcaption><ul class="legenda">${legenda}</ul><div class="pares">${grade.join("")}<ul class="pares__lista">${colunas}</ul></div><p>${irPara("Ver o ano", "#/ano")}</p></figure>` +
       `<figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Reserva por objetivo</figcaption>${reservaPorObjetivo}</figure></div>` +
       (temPrevisto
         ? `<p class="nota-previsto">Previsto: ${esc(listar(dados.filter((d) => d.ep > 0 || d.andamento).map((d) => nomeDoMes(d.x) + (d.andamento ? " ainda está em andamento" : " usa a renda base"))))}.</p>`
@@ -1129,8 +1134,7 @@
   }
 
   function reservaTopo() {
-    $("rperiodo").textContent =
-      `Até hoje, ${today.getDate()} de ${nomeDoMes(curKey)} de ${curKey.slice(0, 4)}`;
+    $("rperiodo").textContent = periodoDeHoje();
   }
 
   function reservaSaldo() {
@@ -2045,7 +2049,7 @@
     const selo = !f
       ? `<span class="selo selo--sem-dados">Sem números</span>`
       : andamento && k === curKey
-        ? `<span class="selo selo--info">${icone("info")}Em aberto · até hoje, dia ${today.getDate()}</span>`
+        ? `<span class="tela__periodo">· ${ateHoje()}</span><span class="selo selo--info">${icone("info")}Em aberto</span>`
         : andamento
           ? `<span class="selo selo--info">${icone("info")}Em aberto</span>`
           : `<span class="selo selo--sucesso">${icone("circle-check")}Fechado</span>`;
@@ -2110,9 +2114,9 @@
       fala(expressao, frase) +
       // O que falta já está na frase da Pepita: o número do Saiu fica sem legenda (pedido da Madu).
       destaquesDoMes(
-        "Resultado: " + (t.l < 0 ? "faltou" : "sobrou"),
+        andamento ? "Resultado do mês até hoje" : t.l < 0 ? "Faltou" : "Sobrou",
         valorDestaque(
-          Math.abs(t.l),
+          andamento ? t.l : Math.abs(t.l),
           (previsto ? " valor--previsto" : "") + (t.l < 0 ? " valor--negativo" : ""),
         ),
         valorDestaque(t.e, t.ep > 0 ? " valor--previsto" : ""),
@@ -4844,8 +4848,8 @@
         0,
       );
     const partes = [
-      ["saidas", -1, a.ofx.cartao ? "Gastos" : "Saídas"],
-      ["entradas", 1, a.ofx.cartao ? "Pagamentos e estornos" : "Entradas"],
+      ["saidas", -1, a.ofx.cartao ? "Gastos" : "Saiu"],
+      ["entradas", 1, a.ofx.cartao ? "Pagamentos e estornos" : "Entrou"],
     ].filter(([k]) => typeof T[k] === "number");
     if (!partes.length) return "";
     const doc = a.ofx.cartao ? "a fatura" : "o extrato";

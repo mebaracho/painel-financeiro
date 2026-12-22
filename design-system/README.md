@@ -137,6 +137,27 @@ Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os
 - Quem liga "reduzir movimento" no aparelho não vê animações.
 - Só existe tema claro, de propósito.
 
+### 8. Vocabulário e voz
+Um nome por conceito, igual em todas as telas.
+
+| Use | Não use | Onde |
+|---|---|---|
+| Entrou | Entradas | Totais do que chegou (números, barras, legendas). "Entrada" fica só para um item: "O que é cada entrada?" |
+| Saiu | Saídas | Totais do que saiu |
+| Entrou e saiu em 2026 | Entradas e saídas | Título de gráfico |
+| Resultado do mês até hoje | Saldo, disponível | Mês aberto (Início e Mês) |
+| Sobrou / Faltou | Resultado, saldo | Mês fechado e totais do ano |
+| Livre para gastar | Disponível, saldo | O que ainda dá para gastar no mês |
+| Saldo | (só para conta e vale) | O dinheiro numa conta de banco ou num vale do Caju |
+| Caju (benefícios) | Caju | Título do cartão dos vales |
+| No ritmo / Abaixo do ritmo / Sem prazo | Fora do prazo | Selo de prazo do objetivo |
+| Prioridade | | Selo do objetivo prioritário (Reserva financeira) |
+| Toque (celular) / Clique (computador) | | Instrução para abrir algo |
+
+**Data no topo:** igual nas 4 telas, "Dezembro de 2026 · até hoje, dia 22". No Mês, o seletor diz o mês, e o "até hoje" só aparece no mês de hoje. No Ano, aparece o período do ano. O selo "Em aberto" fica só no Mês.
+
+**Voz da Pepita:** fala do mês ou da coisa, sem "você" no diagnóstico ("Dezembro está no vermelho", "A CNH está no ritmo"). "Você" só quando ela convida a agir ("vale olhar ele primeiro"). A fala cita só o problema mais grave. Sem travessão.
+
 ## Fontes
 
 São duas, as duas gratuitas e com licença livre (SIL Open Font License). Os arquivos ficam em `../fonts/`, com a licença de cada uma:
