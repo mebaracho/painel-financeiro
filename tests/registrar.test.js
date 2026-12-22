@@ -195,29 +195,33 @@ describe("passo 2: como pagou", () => {
 });
 
 describe("passo 3: conferir e gravar", () => {
-  it("mostra o resumo, o combinado e o Livre para gastar antes e depois", () =>
+  it("mostra o resumo e o Livre para gastar antes e depois", () =>
     comPagina({}, async ({ page }) => {
       await passo1(page, { desc: "Mercado" });
       await banco(page, "Inter");
       await seguir(page);
       assert.equal(await texto(page, "#registrar-t"), "Conferir");
       assert.match(await texto(page, "#registrar .reg__resumo"), /Quanto R\$ 64,00 Com o quê Mercado Categoria Alimentação \(necessidade\) Quando Hoje, 11 de dezembro Como pagou Inter, cartão, à vista/);
-      assert.match(await texto(page, "#registrar"), /Combinado de Necessidades: fica em R\$ 94,00 de R\$ 1\.500,00 em dezembro\./);
+      // Necessidades e Desejos não são combinados (o limite do grupo fica no Para onde foi).
+      assert.doesNotMatch(await texto(page, "#registrar"), /Combinado de Necessidades/);
       assert.match(await texto(page, "#registrar"), /Livre para gastar em dezembro R\$ 440,00 R\$ 376,00/);
       assert.match(await texto(page, "#registrar [type=submit]"), /Registrar R\$ 64,00/);
     }));
 
-  it("avisa quando vai passar do combinado, mas deixa registrar", () =>
-    comPagina({}, async ({ page }) => {
+  it("avisa quando vai passar do combinado da categoria, mas deixa registrar", () => {
+    const d = comLancamentos();
+    d["config/metas"] = { ...d["config/metas"], combinados: { "categoria:Cultura e lazer": [{ de: "2026-01", valor: 100 }] } };
+    return comPagina({ docs: d }, async ({ page }) => {
       await page.click("#iregistrar");
       await page.fill("#g-valor", "900");
       await page.fill("#g-desc", "Show");
       await page.selectOption("#g-cat", "Cultura e lazer");
       await seguir(page);
       await seguir(page);
-      assert.match(await texto(page, "#registrar .aviso"), /Atenção: Desejos vai passar do combinado\./);
+      assert.match(await texto(page, "#registrar .aviso"), /Atenção: Cultura e lazer vai passar do combinado\./);
       assert.equal(await page.isEnabled("#registrar [type=submit]"), true);
-    }));
+    });
+  });
 
   it("grava o lançamento, fecha o painel e dá para desfazer", () =>
     comPagina({}, async (ctx) => {

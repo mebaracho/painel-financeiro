@@ -82,13 +82,27 @@ describe("topo e como está o mês", () => {
     }));
 });
 
-describe("avisos do mês", () => {
-  it("o grave aparece inteiro e o resto vira 'Mais N avisos'", () =>
+// Os avisos ficam só nas Pendências do Início (decidido pela Madu): no Mês, cada bloco já mostra a sua parte.
+describe("avisos do mês (nas Pendências do Início)", () => {
+  const noInicio = (o, t) => comPagina({ rota: "#/inicio", ...o }, t);
+  // Dezembro sem nada fora do lugar, e novembro já revisado (senão aparece o convite da Revisão).
+  const mesSemProblema = (extra = {}) => {
+    const d = comMes("2026-12", { saldoSantander: 300, santander: 900, interCartao: 300, juros: 0, previsto: false, faltam: [], ...extra });
+    d["meses/2026-11"] = { ...d["meses/2026-11"], revisao: { feita: true } };
+    return d;
+  };
+
+  it("o Mês não mostra avisos", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
-      const visiveis = page.locator("#malerts .avisos > .aviso");
+      assert.equal(await page.locator("#mes-como .aviso").count(), 0);
+    }));
+
+  it("o grave aparece inteiro e o resto vira 'Mais N avisos'", () =>
+    noInicio({ docs: comLancamentos() }, async ({ page }) => {
+      const visiveis = page.locator("#ipend .avisos > .aviso");
       assert.equal(await visiveis.count(), 1);
       assert.ok(await visiveis.first().evaluate((e) => e.classList.contains("aviso--perigo")), "o aviso à vista deveria ser o grave");
-      const mais = page.locator("#malerts details.avisos-mais");
+      const mais = page.locator("#ipend details.avisos-mais");
       assert.match(await mais.locator("summary").innerText(), /^Mais \d+ avisos/);
       assert.equal(await mais.evaluate((e) => e.open), false, "a lista começa fechada");
       assert.ok((await mais.locator("summary").boundingBox()).height >= 44, "alvo de toque abaixo de 44px");
@@ -97,46 +111,41 @@ describe("avisos do mês", () => {
     }));
 
   it("a regra do Caju vira aviso quando é quebrada", () =>
-    comPagina({ docs: comLancamentos() }, async ({ page }) => {
-      await page.locator("#malerts details.avisos-mais summary").click();
-      assert.match(await visivel(page, "#malerts"), /Comida ou transporte fora do Caju/);
+    noInicio({ docs: comLancamentos() }, async ({ page }) => {
+      await page.locator("#ipend details.avisos-mais summary").click();
+      assert.match(await visivel(page, "#ipend"), /Comida ou transporte fora do Caju/);
     }));
 
-  it("um aviso leva à seção certa sem trocar o mês", () =>
-    comPagina({ docs }, async ({ page }) => {
-      await page.click("#prev");
-      const mais = page.locator("#malerts details.avisos-mais summary");
-      if (await mais.count()) await mais.click();
-      await page.locator("#malerts .link-botao", { hasText: "Ver o Santander" }).first().click();
+  it("um aviso leva à seção certa do Mês", () =>
+    noInicio({ docs }, async ({ page }) => {
+      await page.locator("#ipend .link-botao", { hasText: "Ver o Santander" }).first().click();
       assert.equal(await page.locator("#bancos-santander").isVisible(), true);
-      assert.equal(await visivel(page, "#mlabel"), "Novembro de 2026");
+      assert.equal(await visivel(page, "#mlabel"), "Dezembro de 2026");
     }));
 
   it("sem nada grave, só o primeiro aviso fica à vista", () =>
-    comPagina({ docs: comMes("2026-11", { saldoSantander: 300, santander: 900, interCartao: 300, resgate: 500 }) }, async ({ page }) => {
-      await page.click("#prev");
-      assert.equal(await page.locator("#malerts .aviso--perigo").count(), 0);
-      assert.equal(await page.locator("#malerts .avisos > .aviso").count(), 1);
-      assert.equal(await page.locator("#malerts .avisos > .aviso--aviso").count(), 1);
+    noInicio({ docs: mesSemProblema({ juros: 5, resgate: 500 }) }, async ({ page }) => {
+      assert.equal(await page.locator("#ipend .aviso--perigo").count(), 0);
+      assert.equal(await page.locator("#ipend .avisos > .aviso").count(), 1);
+      assert.equal(await page.locator("#ipend .avisos > .aviso--aviso").count(), 1);
     }));
 
   // Sem nada fora do lugar, não aparece aviso nenhum: o Resultado e a Pepita já dizem que está tudo bem
   // (decidido pela Madu: aviso não repete o que a tela já mostra).
   it("sem nada fora do lugar, não aparece aviso nenhum", () =>
-    comPagina({ docs: comMes("2026-11", { saldoSantander: 300, santander: 900, interCartao: 300, juros: 0 }) }, async ({ page }) => {
-      await page.click("#prev");
-      assert.equal(await page.locator("#malerts .aviso").count(), 0);
-      assert.equal(await page.locator("#malerts .avisos-mais").count(), 0);
+    noInicio({ docs: mesSemProblema() }, async ({ page }) => {
+      assert.equal(await page.locator("#ipend .aviso").count(), 0);
+      assert.equal(await page.locator("#ipend .avisos-mais").count(), 0);
     }));
 
   it("cheque especial e juros viram um aviso só, e os avisos não repetem o que a tela já mostra", () =>
-    comPagina({ docs }, async ({ page }) => {
-      const mais = page.locator("#malerts details.avisos-mais summary");
+    noInicio({ docs }, async ({ page }) => {
+      const mais = page.locator("#ipend details.avisos-mais summary");
       if (await mais.count()) await mais.click();
-      const avisos = await visivel(page, "#malerts");
+      const avisos = await visivel(page, "#ipend");
       assert.match(avisos, /Conta Santander no cheque especial.*R\$\s?5,00 de juros e IOF/s);
       assert.doesNotMatch(avisos, /Juros e IOF do cheque especial/);
-      for (const repetido of [/Saiu mais do que entrou/, /Vai faltar dinheiro/, /acima do teto/, /Já comprometido/, /está previst/, /sem categoria/, /Ainda faltam extratos/, /Nada fora do lugar/])
+      for (const repetido of [/Saiu mais do que entrou/, /Vai faltar dinheiro/, /acima do teto/, /Já comprometido/, /está previst/, /Nada fora do lugar/])
         assert.doesNotMatch(avisos, repetido);
     }));
 });

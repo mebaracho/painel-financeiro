@@ -83,9 +83,11 @@ describe("rotas por endereço", () => {
       assert.equal(await page.locator(".navegacao--lateral a[aria-current=page]").getAttribute("href"), "#/inicio");
     }));
 
-  it("um aviso que leva a outra parte da tela não troca de tela", () =>
-    comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
-      await page.locator("#malerts .aviso a").first().click();
+  // Os avisos ficam só nas Pendências do Início; o link de cada um leva à seção certa, na tela Mês.
+  it("um aviso das Pendências leva para a tela Mês", () =>
+    comPagina({ docs, rota: "#/inicio" }, async ({ page }) => {
+      await page.locator("#ipend .aviso a").first().click();
+      await esperaTela(page, "mes");
       assert.deepEqual(await telaAtual(page), ["mes"]);
       assert.equal(await page.evaluate(() => location.hash), "#/mes");
     }));

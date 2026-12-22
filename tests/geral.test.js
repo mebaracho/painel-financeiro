@@ -126,7 +126,9 @@ describe("tela Início", () => {
   it("combinados mais apertados: o mais estourado vem primeiro", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const nomes = await page.$$eval("#icomb .medidor__nome", (e) => e.map((x) => x.textContent.trim()));
-      assert.deepEqual(nomes.slice(0, 3), ["Cartão Santander", "Cartão Inter", "Necessidades"]);
+      assert.deepEqual(nomes.slice(0, 2), ["Cartão Santander", "Cartão Inter"]);
+      // Necessidades e Desejos não são combinados: o limite de cada grupo fica no Para onde foi.
+      assert.ok(!nomes.some((x) => x === "Necessidades" || x === "Desejos"), `grupo nos combinados: ${nomes}`);
       assert.match(await visivel(page, "#icomb"), /Passou do combinado/);
       assert.equal(await page.locator('#icomb a[href="#dinheiro"]').count(), 1);
     }));
@@ -149,7 +151,6 @@ describe("tela Início", () => {
         page.locator("#icomb .medidor", { has: page.locator(".medidor__nome", { hasText: nome }) }).first().getAttribute("class");
       assert.match(await classe("Cartão Santander"), /medidor--banco banco--santander/);
       assert.match(await classe("Cartão Inter"), /medidor--banco banco--inter/);
-      assert.doesNotMatch(await classe("Necessidades"), /medidor--banco/);
       // a situação continua no selo, com ícone e palavra
       assert.match(await visivel(page, "#icomb"), /Passou do combinado/);
     }));
@@ -407,10 +408,10 @@ describe("tela Ano: já comprometido", () => {
       assert.equal(await fev.locator(".lancamentos").isVisible(), true);
     }));
 
-  // O comprometido mora aqui: o Mês não repete em aviso (decidido pela Madu).
-  it("o Mês não repete o comprometido em aviso", () =>
-    comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
-      assert.equal(await page.locator('#malerts a[href="#ano-comprometido"]').count(), 0);
+  // O comprometido mora aqui: as Pendências não repetem em aviso (decidido pela Madu).
+  it("as Pendências não repetem o comprometido em aviso", () =>
+    comPagina({ docs, rota: "#/inicio" }, async ({ page }) => {
+      assert.equal(await page.locator('#ipend a[href="#ano-comprometido"]').count(), 0);
     }));
 });
 

@@ -202,8 +202,25 @@ describe("passo 3: combinados", () => {
       assert.match(t, /3 combinados passaram\. Decidam juntos o que fazer em dezembro\./);
       assert.equal(await page.locator(".rev__comb").count(), 3);
       assert.equal(await page.locator('.rev__comb [data-rev-acao="manter"][aria-pressed="true"]').count(), 3);
-      assert.match(await texto(page, ".rev__dentro summary"), /Os outros combinados 2 dentro · 1 sem dados/);
+      assert.match(await texto(page, ".rev__dentro summary"), /Os outros combinados e limites 2 dentro · 1 sem dados/);
+      assert.equal(await page.locator("#rev-limites").count(), 0);
     }));
+
+  it("um grupo que passou aparece à parte, em Limites dos grupos", () => {
+    const d = comRevisao();
+    d["config/metas"] = { ...d["config/metas"], grupos: { ...d["config/metas"].grupos, Desejos: 10 } };
+    return comPagina({ docs: d }, async ({ page }) => {
+      await passo(page, 3);
+      const t = await texto(page, "#rev-passo");
+      assert.match(t, /3 combinados e um limite de grupo passaram\. Decidam juntos o que fazer em dezembro\./);
+      assert.equal(await texto(page, "#rev-limites"), "Limites dos grupos");
+      const grupo = page.locator("#rev-limites + .rev__combs .rev__comb");
+      assert.equal(await grupo.count(), 1);
+      assert.match(limpa(await grupo.innerText()), /Desejos.*Passou do limite/);
+      await page.click('[data-rev-chave="grupo:Desejos"][data-rev-acao="mudar"]');
+      assert.match(await texto(page, "#rev-limites + .rev__combs .rev__novo"), /Novo limite para dezembro/);
+    });
+  });
 
   it("Mudar o valor abre o campo ali mesmo, com o valor de hoje e quando vale", () =>
     comPagina({}, async ({ page }) => {

@@ -172,11 +172,13 @@ describe("Novo combinado", () => {
 });
 
 describe("grupos do 50/30/20", () => {
-  it("mudam por um link dentro do grupo, sem Tirar", () =>
+  it("têm limite, não combinado: mudam por um link dentro do grupo, sem Tirar", () =>
     comPagina({}, async (ctx) => {
       const { page } = ctx;
       await page.click('#grplist details:has([data-editar="grupo:Desejos"]) summary');
+      assert.equal(await visivel(page, '[data-editar="grupo:Desejos"]'), "Mudar o limite de Desejos");
       await page.click('[data-editar="grupo:Desejos"]');
+      assert.match(await visivel(page, "#grplist [data-form-combinado]"), /Novo limite para janeiro/);
       assert.equal(await page.locator("#grplist [data-form-combinado]").count(), 1);
       assert.equal(await page.locator("[data-tirar-combinado]").count(), 0);
       assert.match(await visivel(page, "#grplist [data-form-combinado]"), /Hoje é R\$\s?900,00/);

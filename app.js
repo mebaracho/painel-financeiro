@@ -728,11 +728,7 @@
     const inter =
       f && has(f, "interCartao") ? f.interCartao : f && has(f, "inter") ? f.inter : null;
     if (inter !== null && m.tetoInter > 0) lista.push(["Cartão Inter", inter, m.tetoInter]);
-    for (const g of ["Necessidades", "Desejos"]) {
-      const cats = CATS.filter((c) => c[1] === g).map((c) => c[0]);
-      if (m.grupos[g] > 0 && L.some((x) => !isCaju(x.meio) && cats.includes(x.cat)))
-        lista.push([g, cats.reduce((a, c) => a + fora(c), 0), m.grupos[g]]);
-    }
+    // Necessidades e Desejos não são combinados: o limite de cada grupo fica no Para onde foi (decidido pela Madu).
     for (const [cat, de] of Object.entries(m.categorias || {}))
       if (L.some((x) => !isCaju(x.meio) && x.cat === cat)) lista.push([cat, fora(cat), de]);
     return lista
@@ -743,10 +739,10 @@
       .sort((a, b) => b.pct - a.pct);
   }
 
-  const medidor = ({ nome, gasto, de, pct, nivel }) => {
+  const medidor = ({ nome, gasto, de, pct, nivel, limite }) => {
     const selo =
       nivel === "perigo"
-        ? `<span class="selo selo--perigo">${icone("octagon-alert")}Passou do combinado</span>`
+        ? `<span class="selo selo--perigo">${icone("octagon-alert")}${limite ? "Passou do limite" : "Passou do combinado"}</span>`
         : nivel === "aviso"
           ? `<span class="selo selo--aviso">${icone("triangle-alert")}Perto do limite</span>`
           : "";
@@ -964,7 +960,7 @@
     return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${fechar}</div>`;
   };
   function inicioPendencias(c) {
-    const A = avisosDoMes(c, true),
+    const A = avisosDoMes(c),
       graves = A.filter((a) => a.lv === "hi"),
       atencao = A.filter((a) => a.lv === "md" && !dispensado(a));
     const [expressao, frase] = graves.length
@@ -1730,11 +1726,10 @@
           : "") +
         `</dl></div>`;
       if (!caju && g.cat) {
-        // O combinado mais próximo da categoria: o dela, se houver, ou o do grupo dela.
+        // O combinado da categoria, se houver (Necessidades e Desejos não são combinados).
         const antes = combinadosDoMes(contextoDoMes(k)),
-          depois = combinadosDoMes(contextoDoMes(k, [g])),
-          grupo = (CATS.find((x) => x[0] === g.cat) || [])[1];
-        const d = depois.find((x) => x.nome === g.cat) || depois.find((x) => x.nome === grupo);
+          depois = combinadosDoMes(contextoDoMes(k, [g]));
+        const d = depois.find((x) => x.nome === g.cat);
         if (d) {
           const a = antes.find((x) => x.nome === d.nome);
           const fica = `Fica em ${brl(d.gasto)} de ${brl(d.de)} em ${quandoDoMes(k)}.`;
@@ -2219,11 +2214,6 @@
       `<p class="mes__receber-total">${falta > 0 ? `Falta receber <b class="valor">${esc(brl(falta))}</b>` : "Tudo recebido."}</p>` +
       dica;
   }
-  function mesAvisos(c) {
-    const A = c.f ? avisosDoMes(c) : [];
-    $("malerts").innerHTML = A.length ? listaDeAvisos(A, false) : "";
-  }
-
   /* Extratos e faturas: uma linha por banco, com o que entrou e saiu da conta, a fatura do mês e o saldo. */
   function mesExtratos(c) {
     const { k, f } = c;
@@ -2272,7 +2262,7 @@
           );
         }
         fatura = celula(valorEm(v), partes.join(" · "));
-      } else fatura = celula(semExtrato(), irPara("Preencher", "#fechar", false));
+      } else fatura = celula(semExtrato());
       const saldo = has(f, b.saldo)
         ? valorEm(f[b.saldo], f[b.saldo] < 0 ? " valor--negativo" : "")
         : semExtrato();
@@ -2337,16 +2327,16 @@
             : pct >= 80
               ? "aviso"
               : "";
-      // O Futuro não "passa": guardar mais que o combinado é bom, então a barra só enche.
+      // O Futuro não "passa": guardar mais que o limite é bom, então a barra só enche.
       const passou = g !== "Futuro" && passouDoCombinado(gasto, de);
-      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
+      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do limite" : vazio}${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
       const resumo = itens.length
         ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
         : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
       const chave = "grupo:" + g;
       const mudar = editando(chave)
         ? formDoCombinado(c, chave, de)
-        : `<button type="button" class="link-botao" data-editar="${esc(chave)}" aria-expanded="false">${icone("pencil")}Mudar o combinado de ${esc(g)}</button>`;
+        : `<button type="button" class="link-botao" data-editar="${esc(chave)}" aria-expanded="false">${icone("pencil")}Mudar o limite de ${esc(g)}</button>`;
       return `<details class="linha-detalhe"${editando(chave) ? " open" : ""}><summary><span class="linha-detalhe__titulo">${esc(g)}</span>${trilho}<span class="linha-detalhe__resumo">${resumo}</span></summary><div class="linha-detalhe__corpo">${corpo}${mudar}</div></details>`;
     };
     const lista = (itens) =>
@@ -2430,7 +2420,7 @@
       (novo
         ? `<div class="campo"><label class="campo__rotulo" for="cb-alvo">Para o quê</label><span class="controle-selecao"><select class="controle" id="cb-alvo">${opcoes}</select></span></div>`
         : "") +
-      `<div class="campo"><label class="campo__rotulo" for="cb-valor">${novo ? "Quanto por mês" : `Novo combinado para ${esc(nomeDoMes(addM(c.k, 1)))}`}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="cb-valor" value="${esc(S.editando.valor || "")}" aria-describedby="cb-ajuda${erro ? " cb-erro" : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
+      `<div class="campo"><label class="campo__rotulo" for="cb-valor">${novo ? "Quanto por mês" : `Novo ${chave.startsWith("grupo:") ? "limite" : "combinado"} para ${esc(nomeDoMes(addM(c.k, 1)))}`}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" class="controle" id="cb-valor" value="${esc(S.editando.valor || "")}" aria-describedby="cb-ajuda${erro ? " cb-erro" : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
       `<p class="campo__ajuda" id="cb-ajuda">${esc(novo ? cap(quando) : `Hoje é ${brl(atual)}. O valor novo ${quando}`)}</p>` +
       (erro ? `<p class="campo__erro" id="cb-erro">${icone("circle-alert")}${esc(erro)}</p>` : "") +
       `</div><div class="mes__acoes"><button type="submit" class="botao">${novo ? "Criar combinado" : "Salvar"}</button><button type="button" class="botao botao--secundario" data-cancelar-combinado>Cancelar</button>` +
@@ -2756,12 +2746,11 @@
     };
   }
   /* Os avisos de um mês: hi (grave), md (atenção) e in (para saber), nesta ordem.
-   Cada um diz o que fazer (acao) e leva até a seção certa (h). Usados pelo Mês e pelas Pendências do Início.
-   Um aviso por assunto, só com o que a tela ainda não diz (decidido pela Madu): o resultado, os combinados que
-   passaram, o comprometido, a renda prevista e o mês sem números já aparecem nos próprios blocos. Os gastos sem
-   categoria e os extratos que faltam são pendências: ficam no Início (noInicio), porque no Mês o Para onde foi e
-   os Extratos e faturas já mostram. */
-  function avisosDoMes({ k, f, ob, fora, L = [], aReceber = [] }, noInicio = false) {
+   Cada um diz o que fazer (acao) e leva até a seção certa (h). Aparecem só nas Pendências do Início (decidido
+   pela Madu): no Mês, cada bloco já mostra a sua parte. Um aviso por assunto, só com o que a tela ainda não diz:
+   o resultado, os combinados que passaram, o comprometido, a renda prevista e o mês sem números já aparecem nos
+   próprios blocos. */
+  function avisosDoMes({ k, f, ob, fora, L = [], aReceber = [] }) {
     const A = [],
       add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
     if (f) {
@@ -2834,7 +2823,7 @@
           "Ver os lançamentos",
         );
       const semCat = semCategoriaDe(L).length;
-      if (noInicio && semCat)
+      if (semCat)
         add(
           "md",
           semCat === 1 ? "1 gasto sem categoria" : `${semCat} gastos sem categoria`,
@@ -2845,7 +2834,7 @@
         );
       // A parte de quem divide a casa que ainda não voltou: uma pendência para saber, só no Início.
       const falta = aReceber.filter((r) => !r.x.recebido).reduce((a, r) => a + r.valor, 0);
-      if (noInicio && falta > 0)
+      if (falta > 0)
         add(
           "in",
           `${brl(falta)} a receber de ${divisao().pessoa}`,
@@ -2855,7 +2844,7 @@
           "Ver o que falta receber",
         );
       const faltam = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
-      if (noInicio && f.previsto && faltam.length)
+      if (f.previsto && faltam.length)
         add(
           "md",
           "Ainda faltam extratos: " + listar(faltam),
@@ -2994,7 +2983,6 @@
     mesCompromissos(c);
     bloco("situação do mês", "mstat", () => mesTopo(c), "Situação indisponível");
     bloco("como está o mês", "mcomo", () => mesComo(c));
-    bloco("avisos", "malerts", () => mesAvisos(c));
     bloco("extratos e faturas", "mbancos", () => mesExtratos(c));
     bloco("fechar o mês", "mfechar-caixa", () => mesFechar(c));
     bloco("para onde foi", "grplist", () => mesGrupos(c));
@@ -5878,7 +5866,7 @@
     if (!b) return;
     const esconder = b.hasAttribute("data-aviso-dispensar"),
       grave = b.dataset.avisoNivel === "hi",
-      caixa = b.closest("#ipend, #malerts"),
+      caixa = b.closest("#ipend"),
       id = caixa ? caixa.id : null,
       i = caixa ? [...caixa.querySelectorAll("[data-aviso-dispensar]")].indexOf(b) : 0,
       abertos = caixa
@@ -6419,11 +6407,17 @@
       );
     const passaram = itens.filter(passou),
       outros = itens.filter((it) => !passou(it));
+    // Necessidades e Desejos têm limite, não combinado: aparecem à parte, em "Limites dos grupos".
+    const eGrupo = (it) => it.chave.startsWith("grupo:");
+    const combsQ = passaram.filter((it) => !eGrupo(it)).length,
+      gruposQ = passaram.length - combsQ;
+    const partes = [
+      combsQ && (combsQ === 1 ? "um combinado" : `${combsQ} combinados`),
+      gruposQ && (gruposQ === 1 ? "um limite de grupo" : `${gruposQ} limites de grupo`),
+    ].filter(Boolean);
     const frase = !passaram.length
-      ? `Todos os combinados de ${mes} ficaram dentro. Nada para decidir aqui.`
-      : passaram.length === 1
-        ? `Um combinado passou. Decidam juntos o que fazer em ${seguinte}.`
-        : `${passaram.length} combinados passaram. Decidam juntos o que fazer em ${seguinte}.`;
+      ? `Todos os combinados de ${mes} ficaram dentro${itens.some(eGrupo) ? ", e os limites dos grupos também" : ""}. Nada para decidir aqui.`
+      : `${cap(listar(partes))} ${passaram.length === 1 ? "passou" : "passaram"}. Decidam juntos o que fazer em ${seguinte}.`;
     const umMedidor = (it) => {
       const nome = nomeDoCombinado(it.chave);
       if (it.gasto === null) return medidorVazio(nome, it.de, it.vazio);
@@ -6434,6 +6428,7 @@
         de: it.de,
         pct,
         nivel: pct > 100 ? "perigo" : pct >= 80 ? "aviso" : "",
+        limite: eGrupo(it),
       });
     };
     const decisao = (it, i) => {
@@ -6453,7 +6448,7 @@
       const id = "rev-valor-" + i;
       return (
         alt +
-        `<div class="campo rev__novo"><label class="campo__rotulo" for="${id}">Novo combinado para ${esc(seguinte)}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input class="controle" id="${id}" inputmode="decimal" autocomplete="off" data-rev-valor="${esc(it.chave)}" value="${esc(e.valor)}" aria-describedby="${id}-ajuda${erro ? ` ${id}-erro` : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
+        `<div class="campo rev__novo"><label class="campo__rotulo" for="${id}">Novo ${eGrupo(it) ? "limite" : "combinado"} para ${esc(seguinte)}</label><span class="controle-prefixo"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input class="controle" id="${id}" inputmode="decimal" autocomplete="off" data-rev-valor="${esc(it.chave)}" value="${esc(e.valor)}" aria-describedby="${id}-ajuda${erro ? ` ${id}-erro` : ""}"${erro ? ' aria-invalid="true"' : ""}></span>` +
         (erro
           ? `<p class="campo__erro" id="${id}-erro">${icone("circle-alert")}${esc(erro)}</p>`
           : "") +
@@ -6464,11 +6459,15 @@
       semDadosQ = outros.length - dentro;
     return (
       fala(passaram.length ? "surpresa" : "feliz", frase) +
-      (passaram.length
-        ? `<div class="rev__combs">${passaram.map((it, i) => `<div class="rev__comb">${umMedidor(it)}${decisao(it, i)}</div>`).join("")}</div>`
+      (combsQ
+        ? `<div class="rev__combs">${passaram.map((it, i) => (eGrupo(it) ? "" : `<div class="rev__comb">${umMedidor(it)}${decisao(it, i)}</div>`)).join("")}</div>`
+        : "") +
+      (gruposQ
+        ? subtitulo("Limites dos grupos", "rev-limites") +
+          `<div class="rev__combs">${passaram.map((it, i) => (eGrupo(it) ? `<div class="rev__comb">${umMedidor(it)}${decisao(it, i)}</div>` : "")).join("")}</div>`
         : "") +
       (outros.length
-        ? `<details class="linha-detalhe rev__dentro"${passaram.length ? "" : " open"}><summary><span class="linha-detalhe__titulo">${passaram.length ? "Os outros combinados" : "Os combinados"}</span><span class="linha-detalhe__resumo">${esc([dentro && `${dentro} dentro`, semDadosQ && `${semDadosQ} sem dados`].filter(Boolean).join(" · "))}</span></summary><div class="linha-detalhe__corpo rev__combs">${outros.map(umMedidor).join("")}</div></details>`
+        ? `<details class="linha-detalhe rev__dentro"${passaram.length ? "" : " open"}><summary><span class="linha-detalhe__titulo">${passaram.length ? "Os outros" : "Os combinados"}${outros.some(eGrupo) ? (passaram.length ? " combinados e limites" : " e os limites") : passaram.length ? " combinados" : ""}</span><span class="linha-detalhe__resumo">${esc([dentro && `${dentro} dentro`, semDadosQ && `${semDadosQ} sem dados`].filter(Boolean).join(" · "))}</span></summary><div class="linha-detalhe__corpo rev__combs">${outros.map(umMedidor).join("")}</div></details>`
         : "")
     );
   }
