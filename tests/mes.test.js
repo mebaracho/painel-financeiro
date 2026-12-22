@@ -42,7 +42,8 @@ describe("topo e como está o mês", () => {
       const como = await visivel(page, "#mcomo");
       assert.match(como, /Dezembro está no azul até agora, mas ainda faltam contas da casa e fatura do BB/);
       assert.match(como, /Entrou R\$\s?3\.000,00/);
-      assert.match(como, /Saiu R\$\s?2\.510,00 Sem contas da casa e fatura do BB/);
+      assert.match(como, /Saiu R\$\s?2\.510,00/);
+      assert.doesNotMatch(como, /Saiu R\$\s?2\.510,00 Sem/); // o que falta fica só na frase da Pepita
       assert.match(como, /Resultado: sobrou R\$\s?490,00/);
       assert.equal(await page.locator("#mcomo img[src*='surpresa']").count(), 1);
       assert.equal(await page.locator("#mcomo .valor--previsto").count(), 1);

@@ -1992,7 +1992,8 @@
       fala(expressao, frase) +
       `<dl class="numeros">` +
       numero("Entrou", valorEm(t.e, t.ep > 0 ? " valor--previsto" : "")) +
-      numero("Saiu", valorEm(t.s), faltam.length ? "Sem " + listar(faltam) : "") +
+      // O que falta já está na frase da Pepita: o número do Saiu fica sem legenda (pedido da Madu).
+      numero("Saiu", valorEm(t.s)) +
       numero(
         "Resultado: " + (t.l < 0 ? "faltou" : "sobrou"),
         valorEm(
