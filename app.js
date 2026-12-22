@@ -814,6 +814,16 @@
   }
 
   /* "Como está o mês": a frase da Pepita, o resultado até hoje e o livre para gastar. */
+  /* O banco cuja conta está no negativo (no cheque especial), pelo saldo do Fechar o mês, ou null. */
+  function contaNoChequeEspecial(f) {
+    const conta = [
+      ["saldoSantander", "Santander"],
+      ["saldoInter", "Inter"],
+      ["saldoBB", "Banco do Brasil"],
+    ].find(([campo]) => has(f, campo) && n(f[campo]) < 0);
+    return conta ? conta[1] : null;
+  }
+
   function inicioMes(c) {
     const mes = nomeDoMes(curKey);
     $("inicio-mes-t").textContent = "Como está " + mes;
@@ -835,25 +845,45 @@
       perto = apertados.find((x) => x.nivel === "aviso");
     // Na frase, "o cartão Inter" e "Necessidades" leem melhor do que "Cartão Inter".
     const nome = (x) => x && x.nome.replace(/^Cartão /, "o cartão ");
+    /* A fala cita só o problema mais grave (decidido pela Madu): cheque especial, depois combinado estourado.
+       Fala do mês, sem "você"; o convite a agir ("vale olhar") é o único lugar com a pessoa. */
+    const cheque = contaNoChequeEspecial(f),
+      Mes = cap(mes);
     let expressao, frase;
     if (t.l < 0)
-      [expressao, frase] = ["triste", `${cap(mes)} está no vermelho: saiu mais do que entrou.`];
+      [expressao, frase] = cheque
+        ? [
+            "triste",
+            `${Mes} está no vermelho e a conta ${cheque} entrou no cheque especial. Esse é o primeiro ponto a resolver.`,
+          ]
+        : passou
+          ? [
+              "triste",
+              `${Mes} está no vermelho e ${nome(passou)} passou do combinado. Vale olhar ele primeiro.`,
+            ]
+          : ["triste", `${Mes} está no vermelho: saiu mais do que entrou.`];
+    else if (cheque)
+      [expressao, frase] = [
+        "triste",
+        `${Mes} está no azul, mas a conta ${cheque} entrou no cheque especial. Esse é o primeiro ponto a resolver.`,
+      ];
     else if (L.livre < 0)
       [expressao, frase] = [
         "triste",
-        `Você está no azul em ${mes}, mas as contas que ainda vão sair passam do que sobra.`,
+        `${Mes} está no azul, mas as contas que ainda vão sair passam do que sobra.`,
       ];
     else if (passou)
       [expressao, frase] = [
         "surpresa",
-        `Você está no azul em ${mes}, mas ${nome(passou)} passou do combinado.`,
+        `${Mes} está no azul, mas ${nome(passou)} passou do combinado. Vale olhar ele primeiro.`,
       ];
     else if (perto)
       [expressao, frase] = [
         "surpresa",
-        `Você está no azul em ${mes}, mas ${nome(perto)} está perto do combinado.`,
+        `${Mes} está no azul, mas ${nome(perto)} está perto do combinado.`,
       ];
-    else [expressao, frase] = ["feliz", `Você está no azul em ${mes}.`];
+    else
+      [expressao, frase] = ["feliz", `${Mes} está no azul e tudo dentro do combinado até agora.`];
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
@@ -963,10 +993,6 @@
       return;
     }
     const { A, saiu, sobra } = r;
-    const comReserva = Object.keys(S.meses)
-      .filter((x) => x >= MIN && x <= curKey && has(S.meses[x], "reserva"))
-      .sort()
-      .pop();
     const v = valorEm;
     const numeros =
       numero("Entrou", v(A.e, A.ep > 0 ? " valor--previsto" : "")) +
@@ -974,19 +1000,6 @@
       numero(
         sobra < 0 ? "Faltou" : "Sobrou",
         v(Math.abs(sobra), sobra < 0 ? " valor--negativo" : ""),
-      ) +
-      numero(
-        "Na reserva",
-        comReserva ? v(S.meses[comReserva].reserva) : semExtrato(),
-        comReserva
-          ? "saldo de " +
-              lab(comReserva) +
-              (objetivos().length
-                ? objetivos().length === 1
-                  ? ", em 1 objetivo"
-                  : `, em ${objetivos().length} objetivos`
-                : "")
-          : "",
       );
     // Reserva por objetivo: uma barra por objetivo, com o saldo e a meta.
     const media = mediaDoQueSai();

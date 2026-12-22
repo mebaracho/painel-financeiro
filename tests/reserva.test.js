@@ -247,7 +247,6 @@ describe("com objetivos, o Guardar na reserva é a soma dos planos", () => {
   it("no Início, o panorama mostra uma barra por objetivo", () =>
     comPagina({ rota: "#/inicio" }, async ({ page }) => {
       assert.equal(await page.locator("#ipano .inicio__objetivos .medidor").count(), 4);
-      assert.match(await visivel(page, "#ipano"), /saldo de dezembro 2026, em 4 objetivos/);
       assert.match(await visivel(page, "#ipano .inicio__objetivos"), /Curso R\$\s?700,00 de R\$\s?1\.000,00/);
     }));
 });

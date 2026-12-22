@@ -60,10 +60,16 @@ describe("tela Início", () => {
       assert.equal(await visivel(page, "#iperiodo"), "Dezembro de 2026 · até hoje, dia 11");
     }));
 
+  // Com a conta no positivo, a fala cita o combinado estourado (o cheque especial vem antes, no teste mais abaixo).
+  const semCheque = (extra = {}) => ({
+    ...comLancamentos(),
+    "meses/2026-12": { ...comLancamentos()["meses/2026-12"], saldoSantander: 100, ...extra },
+  });
   it("como está o mês: a Pepita, o Resultado e o Livre para gastar, os dois como previstos", () =>
-    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+    comPagina({ docs: semCheque() }, async ({ page }) => {
       const mes = await visivel(page, "#imes");
-      assert.match(mes, /Você está no azul em dezembro, mas o cartão Santander passou do combinado/);
+      assert.match(mes, /Dezembro está no azul, mas o cartão Santander passou do combinado\. Vale olhar ele primeiro\./);
+      assert.doesNotMatch(mes, /Você/, "a fala fala do mês, sem \"você\"");
       assert.match(mes, /Resultado do mês até hoje R\$\s?490,00/);
       assert.match(mes, /Livre para gastar R\$\s?440,00/);
       assert.equal(await page.locator("#imes .fala img[src*='surpresa']").count(), 1, "a Pepita fica surpresa");
@@ -73,11 +79,12 @@ describe("tela Início", () => {
 
   it("no vermelho, o Livre para gastar fica em R$ 0,00 e o ? diz quanto a conta deu", () =>
     comPagina(
-      { docs: { ...comLancamentos(), "meses/2026-12": { ...comLancamentos()["meses/2026-12"], santander: 6000 } } },
+      { docs: semCheque({ santander: 6000 }) },
       async ({ page }) => {
         const mes = await visivel(page, "#imes");
         assert.match(mes, /Resultado do mês até hoje −\u2060?R\$\s?\d/, "o quanto falta fica no Resultado");
         assert.match(mes, /Livre para gastar R\$\s?0,00/);
+        assert.match(mes, /Dezembro está no vermelho e o cartão Santander passou do combinado\. Vale olhar ele primeiro\./);
         assert.equal(await page.locator("#imes .destaque:has-text('Livre para gastar') .valor--negativo").count(), 0);
         await page.locator("#imes details.ajuda").last().locator("summary").click();
         assert.match(await visivel(page, "#imes details.ajuda[open]"), /A conta dá −\u2060?R\$\s?[\d.]+,\d{2}: como não dá para gastar o que não sobrou, fica em R\$\s?0,00\./);
@@ -147,13 +154,25 @@ describe("tela Início", () => {
       assert.equal(await page.locator("#ipend details.avisos-mais[open]").count(), 0);
     }));
 
+  it("a fala cita só o mais grave: o cheque especial vem antes do combinado, no vermelho e no azul", async () => {
+    const mes = comLancamentos()["meses/2026-12"];
+    const casos = [
+      [{ ...mes, santander: 6000, saldoSantander: -200 }, /^Dezembro está no vermelho e a conta Santander entrou no cheque especial\. Esse é o primeiro ponto a resolver\.$/],
+      [{ ...mes, saldoSantander: -200 }, /^Dezembro está no azul, mas a conta Santander entrou no cheque especial\. Esse é o primeiro ponto a resolver\.$/],
+    ];
+    for (const [m, frase] of casos)
+      await comPagina({ docs: { ...comLancamentos(), "meses/2026-12": m } }, async ({ page }) => {
+        assert.match(await visivel(page, "#imes .fala__balao"), frase);
+      });
+  });
+
   it("panorama do ano: os totais, uma coluna dupla por mês e o mês de hoje marcado", () =>
     comPagina({ docs }, async ({ page }) => {
       const pano = await visivel(page, "#ipano");
       assert.match(pano, /Entrou R\$\s?30\.000,00/);
       assert.match(pano, /Saiu R\$\s?22\.850,00/);
       assert.match(pano, /Sobrou R\$\s?7\.150,00/);
-      assert.match(pano, /Na reserva sem extrato/);
+      assert.doesNotMatch(pano, /Na reserva/, "o atalho Ir para a Reserva já cobre");
       assert.equal(await page.locator("#ipano .pares__mes").count(), 10); // março a dezembro
       assert.equal(await page.getAttribute("#ipano .pares__mes[aria-current]", "data-k"), "2026-12");
     }));

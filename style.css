@@ -156,6 +156,8 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .inicio__rotulo{display:flex;align-items:center;gap:var(--espaco-1);margin:calc((var(--alvo-minimo) - var(--tipo-grande-linha)) / -2) 0}
 /* Combinados e Pendências lado a lado no computador */
 .inicio__duas{display:grid;grid-template-columns:7fr 5fr;gap:var(--respiro-secao);align-items:stretch}
+/* As Pendências ficam do tamanho do que têm: não esticam até a altura dos Combinados. */
+#inicio-pendencias{align-self:start}
 .inicio__duas>.cartao{grid-template-rows:auto 1fr}
 .inicio__duas>.cartao>.cartao__corpo{align-content:start}
 /* Panorama: os dois gráficos lado a lado */
