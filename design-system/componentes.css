@@ -30,12 +30,14 @@
    <h1 class="tipo-titulo-1">, <h3 class="tipo-titulo-2">.
    Um título 1 por tela. Os títulos não pulam nível.
    - .tipo-destaque: o número mais importante da tela (um por tela).
+   - .tipo-numero: números secundários, perto do destaque (48px, sem encolher).
    - .tipo-titulo-1, -2, -3: título da tela, do cartão e de dentro do cartão.
    - .tipo-grande, .tipo-corpo, .tipo-pequeno: textos.
    - .tipo-suave: texto de apoio, na cor suave (não muda o tamanho).
    - .tipo-medida: limita a largura do parágrafo para a leitura não cansar.
    ===================================================================== */
 .tipo-destaque { font-family: var(--tipo-destaque-fonte); font-size: var(--tipo-destaque); line-height: var(--tipo-destaque-linha); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); font-variant-numeric: tabular-nums; }
+.tipo-numero { font-family: var(--tipo-numero-fonte); font-size: var(--tipo-numero); line-height: var(--tipo-numero-linha); font-weight: var(--tipo-numero-peso); letter-spacing: var(--tipo-numero-espaco); font-variant-numeric: tabular-nums; }
 .tipo-titulo-1 { font-family: var(--tipo-titulo-1-fonte); font-size: var(--tipo-titulo-1); line-height: var(--tipo-titulo-1-linha); font-weight: var(--tipo-titulo-1-peso); letter-spacing: var(--tipo-titulo-1-espaco); }
 .tipo-titulo-2 { font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); line-height: var(--tipo-titulo-2-linha); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); }
 .tipo-titulo-3 { font-family: var(--tipo-titulo-3-fonte); font-size: var(--tipo-titulo-3); line-height: var(--tipo-titulo-3-linha); font-weight: var(--tipo-titulo-3-peso); letter-spacing: var(--tipo-titulo-3-espaco); }
@@ -442,11 +444,14 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 /* ===================================================================
    NÚMERO EM DESTAQUE
    O número mais importante da tela (ex.: o resultado do mês),
-   com o rótulo em cima e uma nota embaixo.
+   com o rótulo em cima e uma nota embaixo. Um por tela.
+   --secundario: um número ao lado do destaque (ex.: Livre para gastar),
+   no estilo tipo-numero.
    =================================================================== */
 .destaque { display: grid; justify-items: start; gap: var(--espaco-1); margin: 0; }
 .destaque__rotulo { margin: 0; font-size: var(--tipo-grande); line-height: var(--tipo-grande-linha); font-weight: var(--peso-medio); color: var(--texto-suave); }
 .destaque__valor { margin: 0; font-family: var(--tipo-destaque-fonte); font-size: var(--tipo-destaque); font-weight: var(--tipo-destaque-peso); letter-spacing: var(--tipo-destaque-espaco); line-height: var(--tipo-destaque-linha); }
+.destaque--secundario .destaque__valor { font-family: var(--tipo-numero-fonte); font-size: var(--tipo-numero); font-weight: var(--tipo-numero-peso); letter-spacing: var(--tipo-numero-espaco); line-height: var(--tipo-numero-linha); }
 .destaque__valor.valor--sem-dados { font-family: var(--fonte-texto); font-weight: var(--peso-forte); font-size: var(--tipo-titulo-2); letter-spacing: 0; line-height: var(--tipo-titulo-2-linha); padding: var(--espaco-2) var(--espaco-4); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-controle); }
 .destaque__nota { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin: 0; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); color: var(--texto-suave); }
 

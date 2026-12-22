@@ -267,7 +267,7 @@
   --peso-normal: 400;
   --peso-medio: 500;   /* rótulos, botões, descrições */
   --peso-forte: 600;   /* títulos de cartão, valores */
-  --peso-extra: 700;   /* só o título da tela e o número em destaque */
+  --peso-extra: 700;   /* só o título da tela e os números grandes (destaque e número) */
 
   /* Largura máxima de um parágrafo: linhas mais longas cansam a leitura. */
   --medida-texto: 68ch;
@@ -280,6 +280,12 @@
   --tipo-destaque-fonte: var(--fonte-titulo);
   --tipo-destaque-peso: var(--peso-extra);
   --tipo-destaque-espaco: -0.03em;
+
+  --tipo-numero: var(--fonte-48);  /* números secundários, perto do destaque (o destaque é um por tela) */
+  --tipo-numero-linha: 1.1;
+  --tipo-numero-fonte: var(--fonte-titulo);
+  --tipo-numero-peso: var(--peso-extra);
+  --tipo-numero-espaco: -0.02em;
 
   --tipo-titulo-1: clamp(var(--fonte-32), 2.5vw + 22px, var(--fonte-48));  /* o título da tela (h1) */
   --tipo-titulo-1-linha: 1.1;

@@ -821,7 +821,7 @@
           "neutra",
           `Ainda não há números de ${mes}. Quando você preencher o mês, eu conto como ele está.`,
         ) +
-        `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${semExtrato(" destaque__valor")}</div><div class="destaque"><p class="destaque__rotulo">Livre para gastar</p>${semExtrato(" destaque__valor")}</div></div>` +
+        `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${semExtrato(" destaque__valor")}</div><div class="destaque destaque--secundario"><p class="destaque__rotulo">Livre para gastar</p>${semExtrato(" destaque__valor")}</div></div>` +
         `<p>${irPara("Fechar o mês", "#fechar")}</p>`;
       return;
     }
@@ -864,7 +864,7 @@
     $("imes").innerHTML =
       fala(expressao, frase) +
       `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${valor(t.l, previsto)}</div>` +
-      `<div class="destaque"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(livreQueSobra(L.livre), true)}</div></div>` +
+      `<div class="destaque destaque--secundario"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(livreQueSobra(L.livre), true)}</div></div>` +
       `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`;
   }
 
