@@ -100,6 +100,17 @@ describe("tela Início", () => {
       assert.match(await primeiro.locator('[role="meter"]').getAttribute("aria-label"), /passou R\$/);
     }));
 
+  it("o combinado de cada cartão tem a cor do banco", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const classe = (nome) =>
+        page.locator("#icomb .medidor", { has: page.locator(".medidor__nome", { hasText: nome }) }).first().getAttribute("class");
+      assert.match(await classe("Cartão Santander"), /medidor--banco banco--santander/);
+      assert.match(await classe("Cartão Inter"), /medidor--banco banco--inter/);
+      assert.doesNotMatch(await classe("Necessidades"), /medidor--banco/);
+      // a situação continua no selo, com ícone e palavra
+      assert.match(await visivel(page, "#icomb"), /Passou do combinado/);
+    }));
+
   it("pendências: o grave aparece inteiro e o resto fica em 'Mais N avisos'", () =>
     comPagina({ docs }, async ({ page }) => {
       const pend = await visivel(page, "#ipend");

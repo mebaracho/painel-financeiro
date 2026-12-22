@@ -475,10 +475,10 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
    Cada banco tem uma cor (--banco-*). Cartão: cor cheia. Conta: listrada.
    A cor sempre vem com o nome do banco escrito ao lado.
    =================================================================== */
-.banco--santander { --banco: var(--banco-santander); }
-.banco--inter     { --banco: var(--banco-inter); }
-.banco--bb        { --banco: var(--banco-bb); }
-.banco--caju      { --banco: var(--banco-caju); }
+.banco--santander { --banco: var(--banco-santander); --banco-forte: var(--banco-santander-forte); }
+.banco--inter     { --banco: var(--banco-inter); --banco-forte: var(--banco-inter-forte); }
+.banco--bb        { --banco: var(--banco-bb); --banco-forte: var(--banco-bb-forte); }
+.banco--caju      { --banco: var(--banco-caju); --banco-forte: var(--banco-caju-forte); }
 .marca-banco { flex: none; display: inline-block; width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--banco); }
 .marca-banco--conta, .listrado-conta { background: repeating-linear-gradient(45deg, var(--banco) 0 2.5px, color-mix(in srgb, var(--banco) 25%, transparent) 2.5px 5.5px); box-shadow: inset 0 0 0 1.5px var(--banco); }
 .legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: 0; padding: 0; list-style: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
@@ -507,7 +507,10 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 /* Passou do combinado: a barra inteira vira o quanto saiu. Até o combinado (--limite, a parte do total que ele é)
    fica na cor da situação; uma falha de 2px marca onde o combinado acaba; o que passou fica em coral escuro.
    Assim R$ 1.700 de R$ 400 mostra que passou mais de 4 vezes, em vez de só encher a barra. */
-.medidor--passou .medidor__barra { --limite: 100%; width: 100%; background: linear-gradient(to right, var(--c) 0 calc(var(--limite) - 1px), var(--superficie) calc(var(--limite) - 1px) calc(var(--limite) + 1px), var(--perigo-texto) calc(var(--limite) + 1px)); }
+.medidor--passou .medidor__barra { --limite: 100%; width: 100%; background: linear-gradient(to right, var(--c) 0 calc(var(--limite) - 1px), var(--superficie) calc(var(--limite) - 1px) calc(var(--limite) + 1px), var(--excesso, var(--perigo-texto)) calc(var(--limite) + 1px)); }
+/* Combinado de um cartão: a barra tem a cor do banco (com banco--santander, banco--inter...), e o que passou, o
+   tom escuro do banco. A situação fica no selo, com ícone e palavra (decidido pela Madu). */
+.medidor--banco { --c: var(--banco); --excesso: var(--banco-forte); }
 /* Medidor que é link (ex.: um objetivo no Início que abre a Reserva nele). */
 .medidor--link { padding-inline: var(--espaco-2); border-radius: var(--raio-controle); color: var(--texto); text-decoration: none; }
 .medidor--link:hover { background: var(--superficie-2); }
@@ -633,11 +636,14 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .rosca__amostra { width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--c); }
 .rosca__valor { font-variant-numeric: tabular-nums; text-align: right; }
 .rosca__parte { min-width: 4ch; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); text-align: right; font-variant-numeric: tabular-nums; }
-.rosca__fatia--1, .rosca__item--1 { --c: var(--grafico-fatia-1); }
-.rosca__fatia--2, .rosca__item--2 { --c: var(--grafico-fatia-2); }
-.rosca__fatia--3, .rosca__item--3 { --c: var(--grafico-fatia-3); }
-.rosca__fatia--4, .rosca__item--4 { --c: var(--grafico-fatia-4); }
-.rosca__fatia--5, .rosca__item--5 { --c: var(--grafico-fatia-5); }
+.rosca { --f1: var(--grafico-fatia-1); --f2: var(--grafico-fatia-2); --f3: var(--grafico-fatia-3); --f4: var(--grafico-fatia-4); --f5: var(--grafico-fatia-5); }
+/* Segunda rosca da tela, com outra cor: dois grupos lado a lado nunca têm as mesmas cores. */
+.rosca--petroleo { --f1: var(--grafico-fatia-petroleo-1); --f2: var(--grafico-fatia-petroleo-2); --f3: var(--grafico-fatia-petroleo-3); --f4: var(--grafico-fatia-petroleo-4); --f5: var(--grafico-fatia-petroleo-5); }
+.rosca__fatia--1, .rosca__item--1 { --c: var(--f1); }
+.rosca__fatia--2, .rosca__item--2 { --c: var(--f2); }
+.rosca__fatia--3, .rosca__item--3 { --c: var(--f3); }
+.rosca__fatia--4, .rosca__item--4 { --c: var(--f4); }
+.rosca__fatia--5, .rosca__item--5 { --c: var(--f5); }
 .rosca__fatia--outras, .rosca__item--outras { --c: var(--grafico-fatia-outras); }
 @media (max-width: 600px) {
   .rosca { grid-template-columns: minmax(0, 1fr); justify-items: center; }

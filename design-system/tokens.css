@@ -59,6 +59,19 @@
   --lilas-800: #4d3979;
   --lilas-900: #291b47;
 
+  /* Petróleo (só para gráficos: a segunda cor das roscas, decidido pela Madu). Mesmo contraste por passo que
+     o lilás, gerado em OKLCH (matiz 205). Não é cor de mensagem, de banco nem de ação. */
+  --petroleo-50: #eaf8fa;
+  --petroleo-100: #dbf2f5;
+  --petroleo-200: #b9e4e9;
+  --petroleo-300: #91d0d7;
+  --petroleo-400: #62b9c2;
+  --petroleo-500: #269ca8;
+  --petroleo-600: #037c86;
+  --petroleo-700: #06646c;
+  --petroleo-800: #034c53;
+  --petroleo-900: #00282c;
+
   /* Coral (perigo) */
   --coral-50: #fef4f1;
   --coral-100: #fee9e4;
@@ -203,6 +216,11 @@
   --banco-inter: var(--amarelo-500);
   --banco-bb: var(--azul-500);
   --banco-caju: var(--lilas-700);
+  /* O tom escuro de cada banco: o que passou do combinado de um cartão. */
+  --banco-santander-forte: var(--rosa-800);
+  --banco-inter-forte: var(--amarelo-800);
+  --banco-bb-forte: var(--azul-800);
+  --banco-caju-forte: var(--lilas-900);
 
   /* Gráficos */
   --grafico-grade: var(--borda);
@@ -219,6 +237,12 @@
   --grafico-fatia-4: var(--lilas-600);
   --grafico-fatia-5: var(--lilas-500);
   --grafico-fatia-outras: var(--neutro-500);
+  /* A segunda rosca da tela (rosca--petroleo), para dois grupos lado a lado não terem as mesmas cores. */
+  --grafico-fatia-petroleo-1: var(--petroleo-900);
+  --grafico-fatia-petroleo-2: var(--petroleo-800);
+  --grafico-fatia-petroleo-3: var(--petroleo-700);
+  --grafico-fatia-petroleo-4: var(--petroleo-600);
+  --grafico-fatia-petroleo-5: var(--petroleo-500);
 
   /* ---------- 3. Tipografia ---------- */
   /* 3a. Escala: os únicos tamanhos de letra do sistema.
