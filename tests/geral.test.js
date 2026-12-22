@@ -28,6 +28,23 @@ const texto = (page, sel) => page.textContent(sel).then((t) => t.replace(/\s+/g,
 const visivel = (page, sel) => page.innerText(sel).then((t) => t.replace(/\s+/g, " ").trim());
 
 describe("tela Início", () => {
+  it("um destaque por tela: só o Resultado usa tipo-destaque; o Livre para gastar usa tipo-numero (48px)", () =>
+    comPagina({ docs: comLancamentos(), largura: 1280 }, async ({ page }) => {
+      assert.equal(await page.locator("#imes .destaque:not(.destaque--secundario)").count(), 1);
+      const tamanho = (sel) =>
+        page.locator(sel).first().evaluate((el) => {
+          const c = getComputedStyle(el);
+          return { px: parseFloat(c.fontSize), peso: c.fontWeight, linha: parseFloat(c.lineHeight) / parseFloat(c.fontSize) };
+        });
+      const resultado = await tamanho("#imes .destaque:not(.destaque--secundario) .destaque__valor");
+      const livre = await tamanho("#imes .destaque--secundario .destaque__valor");
+      assert.match(await visivel(page, "#imes .destaque--secundario"), /Livre para gastar/);
+      assert.equal(livre.px, 48);
+      assert.equal(livre.peso, "700");
+      assert.ok(Math.abs(livre.linha - 1.1) < 0.01, "entrelinha 1,1");
+      assert.ok(resultado.px > livre.px, "o Resultado é maior que o Livre para gastar");
+    }));
+
   it("diz o mês de hoje e até que dia os números vão", () =>
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");

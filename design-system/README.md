@@ -67,6 +67,7 @@ Funciona em dois níveis, como as cores.
 | Estilo | Fonte | Tamanho / entrelinha | Peso | Para quê |
 |---|---|---|---|---|
 | `--tipo-destaque` | Bricolage Grotesque | 48 a 80px / 1,05 | 700 | O número mais importante da tela |
+| `--tipo-numero` | Bricolage Grotesque | 48px / 1,1 | 700 | Números secundários, perto do destaque |
 | `--tipo-titulo-1` | Bricolage Grotesque | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
 | `--tipo-titulo-2` | Bricolage Grotesque | 24 / 32px | 700 | Título de cartão (h2) e o nome "Pepita" no menu |
 | `--tipo-titulo-3` | Nunito | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
@@ -74,7 +75,9 @@ Funciona em dois níveis, como as cores.
 | `--tipo-corpo` | Nunito | 16 / 24px | 400 | Texto corrido, campos e botões |
 | `--tipo-pequeno` | Nunito | 14 / 20px | 400 | Notas, legendas, selos e datas |
 
-Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-numero`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+
+**Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`. No Início, só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
 
 ### 5. Espaços e raios
 Os dois seguem a mesma ideia das cores: uma **escala** de 4 em 4px e **papéis** com o nome do trabalho.
@@ -180,6 +183,11 @@ Esta lista compara o `style.css` atual com o design system e serve de guia para 
 | `.maisav` | `.avisos-mais` | Manter. |
 | `.chip`, `.tag` | `.selo` | Juntar: eram dois selos quase iguais. |
 | `.resumo-imp` | `.aviso--grande` | Juntar. |
+
+### Números
+| Hoje | Vira | Veredito e por quê |
+|---|---|---|
+| Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Mudar: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. Dois números do mesmo tamanho disputam o olhar. |
 
 ### Cartão e navegação
 | Hoje | Vira | Veredito e por quê |
