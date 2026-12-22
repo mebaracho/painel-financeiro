@@ -170,7 +170,7 @@
 }
 /* Com seta: leva a outra seção ou tela ("Ver o ano →"). A seta fica do tamanho do texto. */
 .link-botao { gap: var(--espaco-1); }
-.link-botao svg { flex: none; width: 18px; height: 18px; }
+.link-botao svg { flex: none; width: 20px; height: 20px; }
 .link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 
@@ -185,7 +185,7 @@
 .campo__opcional { font-weight: var(--peso-normal); color: var(--texto-suave); }
 .campo__ajuda { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .campo__erro { display: flex; align-items: flex-start; gap: var(--espaco-1); margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); color: var(--perigo-texto); }
-.campo__erro svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.campo__erro svg { flex: none; width: 20px; height: 20px; }
 
 /* O controle: caixa de texto, número, seleção e área de texto. */
 .controle {
@@ -320,7 +320,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 }
 .selo svg { flex: none; width: 16px; height: 16px; margin-left: -2px; }
 .selo--grande { padding: var(--espaco-2) var(--espaco-4); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
-.selo--grande svg { width: 18px; height: 18px; }
+.selo--grande svg { width: 20px; height: 20px; }
 .selo--perigo  { --s-fundo: var(--perigo-fundo);  --s-borda: var(--perigo-borda);  --s-texto: var(--perigo-texto); }
 .selo--aviso   { --s-fundo: var(--aviso-fundo);   --s-borda: var(--aviso-borda);   --s-texto: var(--aviso-texto); }
 .selo--sucesso { --s-fundo: var(--sucesso-fundo); --s-borda: var(--sucesso-borda); --s-texto: var(--sucesso-texto); }
@@ -389,7 +389,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .navegacao__marca img, .navegacao__marca svg { flex: none; }
 .navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
 .navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-detalhe); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
-.navegacao__item svg { flex: none; width: 22px; height: 22px; }
+.navegacao__item svg { flex: none; width: 24px; height: 24px; }
 .navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
 .navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
@@ -437,10 +437,12 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
    =================================================================== */
 .valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .valor--negativo { color: var(--perigo-texto); }
+/* Valor em reais no meio do texto: peso forte (600). O 700 fica só em títulos, tipo-destaque e tipo-numero. */
+b.valor, strong.valor { font-weight: var(--peso-forte); }
 .valor--previsto::after { content: "*"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
 /* Sem dados: uma pílula tracejada e menor, para nunca parecer um valor. */
 .valor--sem-dados { display: inline-block; box-sizing: border-box; padding: 1px var(--espaco-3); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-pilula); color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); font-variant-numeric: normal; }
-.nota-previsto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.nota-previsto { margin: 0; max-width: var(--medida-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .nota-previsto::before { content: "* "; color: var(--info-texto); font-weight: var(--peso-forte); }
 
 /* ===================================================================
@@ -465,7 +467,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--espaco-3); margin: 0; }
 .numeros__item { display: grid; align-content: start; gap: var(--espaco-fio); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); }
 .numeros__rotulo { font-size: var(--tipo-pequeno); color: var(--texto-suave); line-height: var(--tipo-pequeno-linha); }
-.numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
+.numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--peso-forte); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
 /* Sem dados: a pílula tracejada no tamanho do texto, centrada na altura do número. */
 .numeros__valor.valor--sem-dados { justify-self: start; align-self: center; margin: var(--espaco-1) 0; padding: var(--espaco-1) var(--espaco-3); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); letter-spacing: 0; }
 .numeros__nota { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
@@ -874,7 +876,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .passos__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .passos__item[aria-current="step"] { background: var(--acao-suave); }
 .passos__num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--raio-pilula); box-shadow: inset 0 0 0 var(--borda-largura) var(--borda-forte); font-weight: var(--peso-forte); color: var(--texto-suave); }
-.passos__num svg { width: 18px; height: 18px; }
+.passos__num svg { width: 20px; height: 20px; }
 .passos__item--feito .passos__num { background: var(--rosa-500); box-shadow: none; color: var(--texto); }
 .passos__item[aria-current="step"] .passos__num { background: var(--acao); box-shadow: none; color: var(--texto-sobre-acao); }
 .passos__texto { display: grid; }

@@ -266,8 +266,8 @@
   /* Pesos: as duas fontes têm todos estes. */
   --peso-normal: 400;
   --peso-medio: 500;   /* rótulos, botões, descrições */
-  --peso-forte: 600;   /* títulos de cartão, valores */
-  --peso-extra: 700;   /* só o título da tela e os números grandes (destaque e número) */
+  --peso-forte: 600;   /* valores em reais e subtítulos (h3) */
+  --peso-extra: 700;   /* só títulos (h1, h2), tipo-destaque e tipo-numero (o número secundário) */
 
   /* Largura máxima de um parágrafo: linhas mais longas cansam a leitura. */
   --medida-texto: 68ch;

@@ -54,6 +54,16 @@ describe("tela Início", () => {
       assert.equal(resultado, 48);
     }));
 
+  it("pesos: h1 em tipo-titulo-1 (700), valores comuns em 600 e a nota do previsto com no máximo 68 caracteres", () =>
+    comPagina({ docs }, async ({ page }) => {
+      const h1s = await page.$$eval("h1", (l) => l.map((h) => h.classList.contains("tipo-titulo-1")));
+      assert.ok(h1s.length >= 7 && h1s.every(Boolean), "todo h1 tem a classe tipo-titulo-1");
+      const estilo = (sel, prop) => page.locator(sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+      assert.equal(await estilo("[data-view=inicio] h1", "fontWeight"), "700");
+      assert.equal(await estilo("#ipano .numeros__valor", "fontWeight"), "600");
+      assert.notEqual(await estilo("#ipano .nota-previsto", "maxWidth"), "none");
+    }));
+
   it("diz o mês de hoje e até que dia os números vão", () =>
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");
