@@ -45,6 +45,9 @@
   ];
   // "Caju" sozinho é dos gastos antigos, antes de cada vale ter o seu nome.
   const isCaju = (meio) => /^Caju( |$)/.test(meio || "");
+  /* Os lançamentos sem categoria: uma fonte só para o Início, o Mês e a Revisão. O Caju fica fora,
+     porque é benefício e não entra no resultado do mês. */
+  const semCategoriaDe = (L) => L.filter((x) => !isCaju(x.meio) && !x.cat);
   const CAMPOS_DE_ENTRADA = ["salario", "bolsa", "reembolso", "outras"];
   const FIELDS = [
     ["salario", "Entradas", "Salário"],
@@ -2347,7 +2350,7 @@
         (a, x) => a + n(x.valor),
         0,
       ) + c.contas.reduce((a, x) => a + n(x.valor), 0);
-    const semCategoria = L.filter((x) => !isCaju(x.meio) && !x.cat).sort((a, b) =>
+    const semCategoria = semCategoriaDe(L).sort((a, b) =>
       a.data < b.data ? 1 : a.data > b.data ? -1 : 0,
     );
     const somaSemCategoria = semCategoria.reduce((a, x) => a + n(x.valor), 0);
@@ -2790,7 +2793,7 @@
           "#lancamentos",
           "Ver os lançamentos",
         );
-      const semCat = L.filter((x) => !x.cat && !isCaju(x.meio)).length;
+      const semCat = semCategoriaDe(L).length;
       if (noInicio && semCat)
         add(
           "md",
@@ -6271,8 +6274,9 @@
       }
     }
     const ids = new Set(r.cats.map((x) => x.id));
-    const semCat = L.filter((x) => !x.cat || ids.has(x.id));
-    const pendentes = semCat.filter((x) => !x.cat).length;
+    // Os que ainda estão sem categoria e os que ganharam uma agora, nesta Revisão (para dar para trocar).
+    const semCat = L.filter((x) => !isCaju(x.meio) && (!x.cat || ids.has(x.id)));
+    const pendentes = semCategoriaDe(L).length;
     const fraseInicial =
       falta || pendentes
         ? `Antes de olhar os números, vamos ver se ${mes} está completo.`

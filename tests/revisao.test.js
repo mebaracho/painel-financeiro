@@ -152,6 +152,15 @@ describe("passo 1: o que falta", () => {
       assert.match(await texto(page, "#rev-passo"), /Sem categoria \(1\)/);
       assert.equal(await page.inputValue("#rev-cat-n1"), "Outros", "o lançamento continua à vista com a escolha");
     }));
+
+  it("conta o sem categoria pela mesma regra do Início e do Mês: o Caju fica fora", () => {
+    const docs = comRevisao();
+    docs["lancamentos/n9"] = { data: "2026-11-25", desc: "Almoço", cat: "", meio: "Caju VR", valor: 32 };
+    return comPagina({ docs }, async ({ page }) => {
+      assert.match(await texto(page, "#rev-passo"), /Sem categoria \(2\)/);
+      assert.equal(await page.locator("#rev-cat-n9").count(), 0, "o lançamento do Caju não aparece na lista");
+    });
+  });
 });
 
 describe("passo 2: resultado", () => {
