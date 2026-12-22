@@ -896,7 +896,7 @@
     return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${fechar}</div>`;
   };
   function inicioPendencias(c) {
-    const A = avisosDoMes(c),
+    const A = avisosDoMes(c, true),
       graves = A.filter((a) => a.lv === "hi"),
       atencao = A.filter((a) => a.lv === "md" && !dispensado(a));
     const [expressao, frase] = graves.length
@@ -2015,7 +2015,8 @@
     );
   }
   function mesAvisos(c) {
-    $("malerts").innerHTML = c.f ? listaDeAvisos(avisosDoMes(c), false) : "";
+    const A = c.f ? avisosDoMes(c) : [];
+    $("malerts").innerHTML = A.length ? listaDeAvisos(A, false) : "";
   }
 
   /* Extratos e faturas: uma linha por banco, com o que entrou e saiu da conta, a fatura do mês e o saldo. */
@@ -2567,46 +2568,33 @@
       return it;
     };
   }
-  /* Os avisos de um mês: hi (grave), md (atenção), ok (tudo certo) e in (para saber), nesta ordem.
-   Cada um diz o que fazer (acao) e leva até a seção certa (h). Usados pelo Mês e pelas Pendências do Início. */
-  function avisosDoMes({ k, m, f, ob, fora, L = [] }) {
+  /* Os avisos de um mês: hi (grave), md (atenção) e in (para saber), nesta ordem.
+   Cada um diz o que fazer (acao) e leva até a seção certa (h). Usados pelo Mês e pelas Pendências do Início.
+   Um aviso por assunto, só com o que a tela ainda não diz (decidido pela Madu): o resultado, os combinados que
+   passaram, o comprometido, a renda prevista e o mês sem números já aparecem nos próprios blocos. Os gastos sem
+   categoria e os extratos que faltam são pendências: ficam no Início (noInicio), porque no Mês o Para onde foi e
+   os Extratos e faturas já mostram. */
+  function avisosDoMes({ k, f, ob, fora, L = [] }, noInicio = false) {
     const A = [],
       add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
-    if (!f && k <= curKey)
-      add(
-        "md",
-        `${cap(nomeDoMes(k))} ainda não tem números`,
-        "Preencha o mês com os extratos e as faturas para ver o resultado.",
-        "",
-        "#fechar",
-        "Fechar o mês",
-      );
     if (f) {
       const t2 = tot(f),
-        pv = !!f.previsto,
-        ab = !!f.aberto,
-        sfa = has(f, "saldoSantander") ? f.saldoSantander : null;
-      if (!ab && t2.l < 0)
-        add(
-          "hi",
-          pv ? "Vai faltar dinheiro este mês" : "Saiu mais do que entrou",
-          pv
-            ? "Para fechar no zero: cortar gastos até o fim do mês ou cobrir com outra entrada."
-            : "A diferença virou dívida no cheque especial ou saiu de outro lugar.",
-          "",
-          "#dinheiro",
-          "Ver para onde foi",
-        );
+        sfa = has(f, "saldoSantander") ? f.saldoSantander : null,
+        juros = n(f.juros);
+      // O cheque especial é um assunto só: o saldo negativo e os juros que ele já cobrou ficam no mesmo aviso.
       if (sfa !== null && sfa < 0)
         add(
           "hi",
           "Conta Santander no cheque especial",
-          `Hoje em ${brl(sfa)}. Juros de 8% ao mês sobre o que ficar negativo.`,
+          `Hoje em ${brl(sfa)}.` +
+            (juros > 0
+              ? ` Este mês, ${brl(juros)} de juros e IOF.`
+              : " Juros de 8% ao mês sobre o que ficar negativo."),
           "",
           "#bancos-santander",
           "Ver o Santander",
         );
-      if (n(f.juros) > 0)
+      else if (juros > 0)
         add(
           "md",
           "Juros e IOF do cheque especial",
@@ -2615,31 +2603,11 @@
           "#bancos-santander",
           "Ver o Santander",
         );
-      const fs = n(f.santander),
-        fi = has(f, "interCartao") ? n(f.interCartao) : n(f.inter);
-      if (fs > m.tetoSantander)
-        add(
-          "md",
-          "Fatura Santander acima do teto",
-          `Passou ${brl(fs - m.tetoSantander)} do teto proposto.`,
-          "",
-          "#combinados",
-          "Ver os combinados",
-        );
-      if (fi > m.tetoInter)
-        add(
-          "md",
-          "Fatura Inter acima do teto",
-          `Passou ${brl(fi - m.tetoInter)} do teto proposto.`,
-          "",
-          "#combinados",
-          "Ver os combinados",
-        );
       if (n(f.resgate) > 1)
         add(
-          "md",
+          "in",
           "Tirou dinheiro da reserva",
-          `${brl(n(f.resgate))} saíram. Não é gasto, mas a reserva diminuiu.`,
+          `${brl(n(f.resgate))} saíram da reserva. Não é gasto, mas a reserva diminuiu.`,
           "",
           "#combinados",
           "Ver os combinados",
@@ -2678,32 +2646,18 @@
           "#lancamentos",
           "Ver os lançamentos",
         );
-      const semCat = L.filter((x) => !x.cat).length;
-      if (semCat)
+      const semCat = L.filter((x) => !x.cat && !isCaju(x.meio)).length;
+      if (noInicio && semCat)
         add(
           "md",
           semCat === 1 ? "1 gasto sem categoria" : `${semCat} gastos sem categoria`,
-          "Escolha a categoria na lista de lançamentos para saber para onde foi o dinheiro.",
+          "Escolha a categoria em Para onde foi o dinheiro.",
           "",
-          "#lancamentos",
-          "Ver os lançamentos",
+          "#dinheiro",
+          "Escolher as categorias",
         );
-      const nk = addM(k, 1);
-      if (S.compFn && k >= curKey) {
-        const it = S.compFn(nk),
-          tt = it.reduce((a, x) => a + x.v, 0);
-        if (tt > 0)
-          add(
-            "in",
-            "Já comprometido em " + MES[+nk.slice(5) - 1].toLowerCase(),
-            `${brl(tt)} em faturas, parcelas e fixos que já estão marcados.`,
-            "",
-            "#ano-comprometido",
-            "Ver o que está comprometido",
-          );
-      }
       const faltam = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
-      if (f.previsto && faltam.length)
+      if (noInicio && f.previsto && faltam.length)
         add(
           "md",
           "Ainda faltam extratos: " + listar(faltam),
@@ -2712,26 +2666,6 @@
           "#fechar",
           "Fechar o mês",
         );
-      const prevista = [
-        has(f, "salario") || !RF.salario ? "" : "o salário",
-        has(f, "bolsa") || !RF.bolsa ? "" : "a bolsa",
-      ].filter(Boolean);
-      if (!f.aberto && prevista.length)
-        add(
-          "in",
-          `${cap(listar(prevista))} de ${nomeDoMes(k)} ${prevista.length > 1 ? "estão previstos" : prevista[0] === "o salário" ? "está previsto" : "está prevista"}`,
-          "O valor usado é o da renda base, até chegar o extrato.",
-          "",
-          "#fechar",
-          "Fechar o mês",
-        );
-      if (!A.some((a) => a.lv === "hi" || a.lv === "md"))
-        A.unshift({
-          lv: "ok",
-          t: "Nada fora do lugar",
-          d: "Sem cheque especial, sem juros e faturas dentro do teto.",
-          v: "",
-        });
     }
     // A revisão a dois do mês que acabou: aparece quando ele está fechado e ainda não foi revisado.
     const kr = addM(curKey, -1),
