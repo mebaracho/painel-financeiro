@@ -67,7 +67,7 @@ Funciona em dois níveis, como as cores.
 | Estilo | Fonte | Tamanho / entrelinha | Peso | Para quê |
 |---|---|---|---|---|
 | `--tipo-destaque` | Bricolage Grotesque | 48 a 80px / 1,05 | 700 | O número mais importante da tela |
-| `--tipo-numero` | Bricolage Grotesque | 48px / 1,1 | 700 | Números secundários, perto do destaque |
+| `--tipo-numero` | Bricolage Grotesque | 48px (32px no celular) / 1,1 | 700 | Números secundários, perto do destaque |
 | `--tipo-titulo-1` | Bricolage Grotesque | 32 a 48px / 1,1 | 700 | O título da tela (h1) |
 | `--tipo-titulo-2` | Bricolage Grotesque | 24 / 32px | 700 | Título de cartão (h2) e o nome "Pepita" no menu |
 | `--tipo-titulo-3` | Nunito | 20 / 28px | 600 | Subtítulo dentro do cartão (h3) |
@@ -75,7 +75,7 @@ Funciona em dois níveis, como as cores.
 | `--tipo-corpo` | Nunito | 16 / 24px | 400 | Texto corrido, campos e botões |
 | `--tipo-pequeno` | Nunito | 14 / 20px | 400 | Notas, legendas, selos e datas |
 
-Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-numero`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
+Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque, o número e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-numero`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
 
 **Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`. No Início, só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
 
