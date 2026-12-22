@@ -41,9 +41,9 @@ const mesAnterior = (page) => page.click("#prev");
 describe("lápis dos combinados", () => {
   it("cada combinado tem um lápis com o nome dele", () =>
     comPagina({}, async ({ page }) => {
-      for (const nome of ["Cartão Santander", "Cartão Inter", "Saúde no Caju", "Mobilidade no Caju", "Guardar na reserva"])
+      for (const nome of ["Cartão Santander", "Cartão Inter", "Guardar na reserva"])
         assert.equal(await page.locator(`#metlist [aria-label="Mudar o combinado de ${nome}"]`).count(), 1, nome);
-      assert.equal(await page.locator("#metlist [data-editar]").count(), 6, "5 lápis e o Novo combinado");
+      assert.equal(await page.locator("#metlist [data-editar]").count(), 4, "3 lápis e o Novo combinado");
     }));
 
   it("abre o formulário, diz a partir de quando vale e põe o foco no valor", () =>
@@ -94,14 +94,14 @@ describe("lápis dos combinados", () => {
   it("Tirar este combinado: some do mês seguinte em diante e continua no mês da tela", () =>
     comPagina({}, async (ctx) => {
       const { page } = ctx;
-      await page.click('[data-editar="caju:Saúde"]');
+      await page.click('[data-editar="cartao:Santander"]');
       await page.click("[data-tirar-combinado]");
       const m = await metasGravadas(page, ctx);
-      assert.deepEqual(m.combinados, { "caju:Saúde": [{ de: "2027-01", valor: null }] });
-      assert.match(await visivel(page, "#mcmsg"), /Saúde no Caju sai dos combinados a partir de janeiro de 2027/);
-      assert.match(await visivel(page, "#metlist"), /Saúde no Caju/);
+      assert.deepEqual(m.combinados, { "cartao:Santander": [{ de: "2027-01", valor: null }] });
+      assert.match(await visivel(page, "#mcmsg"), /Cartão Santander sai dos combinados a partir de janeiro de 2027/);
+      assert.match(await visivel(page, "#metlist"), /Cartão Santander/);
       await proximoMes(page);
-      assert.doesNotMatch(await visivel(page, "#metlist"), /Saúde no Caju/);
+      assert.doesNotMatch(await visivel(page, "#metlist"), /Cartão Santander/);
     }));
 
   it("Cancelar e Esc fecham o formulário e devolvem o foco ao lápis", () =>
@@ -145,8 +145,8 @@ describe("Novo combinado", () => {
       assert.equal(await page.evaluate(() => document.activeElement.id), "cb-alvo");
       const opcoes = await page.$$eval("#cb-alvo option", (os) => os.map((o) => o.textContent));
       assert.ok(opcoes.includes("Vestimenta"));
-      assert.ok(opcoes.includes("Alimentação (desejo) no Caju"));
-      for (const ja of ["Cartão Santander", "Cartão Inter", "Saúde no Caju", "Guardar na reserva"])
+      assert.ok(!opcoes.some((o) => o.includes("Caju")), "os vales do Caju não viram combinado");
+      for (const ja of ["Cartão Santander", "Cartão Inter", "Guardar na reserva"])
         assert.ok(!opcoes.includes(ja), ja + " já tem combinado");
       assert.match(await visivel(page, "[data-form-combinado]"), /Vale a partir de janeiro de 2027; dezembro não muda\./);
       assert.equal(await page.locator("[data-tirar-combinado]").count(), 0);
