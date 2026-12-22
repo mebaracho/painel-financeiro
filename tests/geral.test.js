@@ -88,6 +88,18 @@ describe("tela Início", () => {
       assert.equal(await page.locator('#icomb a[href="#dinheiro"]').count(), 1);
     }));
 
+  it("combinado que passou: a barra inteira é o gasto e marca onde o combinado acaba", () =>
+    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+      const primeiro = page.locator("#icomb .medidor").first();
+      assert.match(await primeiro.getAttribute("class"), /medidor--passou/);
+      const barra = primeiro.locator(".medidor__barra");
+      const limite = parseFloat(await barra.evaluate((e) => e.style.getPropertyValue("--limite")));
+      assert.ok(limite > 0 && limite < 100, `o combinado deveria ser parte da barra, veio ${limite}%`);
+      const [larguraBarra, larguraTrilho] = await barra.evaluate((e) => [e.offsetWidth, e.parentElement.clientWidth]);
+      assert.equal(larguraBarra, larguraTrilho, "a barra de quem passou ocupa o trilho inteiro");
+      assert.match(await primeiro.locator('[role="meter"]').getAttribute("aria-label"), /passou R\$/);
+    }));
+
   it("pendências: o grave aparece inteiro e o resto fica em 'Mais N avisos'", () =>
     comPagina({ docs }, async ({ page }) => {
       const pend = await visivel(page, "#ipend");

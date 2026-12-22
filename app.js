@@ -722,8 +722,17 @@
           ? `<span class="selo selo--aviso">${icone("triangle-alert")}Perto do limite</span>`
           : "";
     const resto = gasto > de ? "Passou " + brl(gasto - de) : "Faltam " + brl(de - gasto);
-    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
+    const passou = passouDoCombinado(gasto, de);
+    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${estiloDaBarra(gasto, de, pct)}"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
   };
+
+  /* Passou do combinado: a barra inteira vira o gasto e --limite marca onde o combinado acaba, para mostrar
+     quanto passou, e não só uma barra cheia (pedido da Madu). Classe medidor--passou no design system. */
+  const passouDoCombinado = (gasto, de) => de > 0 && gasto > de;
+  const estiloDaBarra = (gasto, de, pct) =>
+    passouDoCombinado(gasto, de)
+      ? `--limite:${((de / gasto) * 100).toFixed(1)}%`
+      : `--pct:${Math.min(pct, 100)}%`;
 
   // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
   const medidorVazio = (nome, de, vazio) =>
@@ -2052,7 +2061,9 @@
             : pct >= 80
               ? "aviso"
               : "";
-      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></span></span>`;
+      // O Futuro não "passa": guardar mais que o combinado é bom, então a barra só enche.
+      const passou = g !== "Futuro" && passouDoCombinado(gasto, de);
+      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do combinado" : vazio}${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
       const resumo = itens.length
         ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
         : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
