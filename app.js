@@ -2052,6 +2052,14 @@
     $("mstat").innerHTML = selo;
   }
 
+  /* O topo do Mês: um destaque por tela. O Resultado usa tipo-destaque; Entrou e Saiu, tipo-numero. */
+  const valorDestaque = (v, classe = "") =>
+    `<p class="destaque__valor valor${classe}">${esc(brl(v))}</p>`;
+  const destaquesDoMes = (rotulo, resultado, entrou, saiu) =>
+    `<div class="mes__destaques"><div class="destaque mes__resultado"><p class="destaque__rotulo">${esc(rotulo)}</p>${resultado}</div>` +
+    `<div class="destaque destaque--secundario"><p class="destaque__rotulo">Entrou</p>${entrou}</div>` +
+    `<div class="destaque destaque--secundario"><p class="destaque__rotulo">Saiu</p>${saiu}</div></div>`;
+
   /* "Como está o mês": a frase da Pepita, o que entrou, o que saiu, o resultado e os avisos do mês. */
   function mesComo(c) {
     const { k, f, t } = c,
@@ -2065,7 +2073,12 @@
             ? `${cap(mes)} ainda não começou. Os números aparecem quando você preencher o mês.`
             : `Ainda não há números de ${mes}. Quando você preencher o mês, eu conto como ele está.`,
         ) +
-        `<dl class="numeros">${numero("Entrou", semExtrato())}${numero("Saiu", semExtrato())}${numero("Resultado", semExtrato())}</dl>`;
+        destaquesDoMes(
+          "Resultado",
+          semExtrato(" destaque__valor"),
+          semExtrato(" destaque__valor"),
+          semExtrato(" destaque__valor"),
+        );
       return;
     }
     const andamento = emAndamento(f),
@@ -2095,18 +2108,16 @@
     if (andamento) porque.push("o mês ainda está em andamento");
     $("mcomo").innerHTML =
       fala(expressao, frase) +
-      `<dl class="numeros">` +
-      numero("Entrou", valorEm(t.e, t.ep > 0 ? " valor--previsto" : "")) +
       // O que falta já está na frase da Pepita: o número do Saiu fica sem legenda (pedido da Madu).
-      numero("Saiu", valorEm(t.s)) +
-      numero(
+      destaquesDoMes(
         "Resultado: " + (t.l < 0 ? "faltou" : "sobrou"),
-        valorEm(
+        valorDestaque(
           Math.abs(t.l),
           (previsto ? " valor--previsto" : "") + (t.l < 0 ? " valor--negativo" : ""),
         ),
+        valorDestaque(t.e, t.ep > 0 ? " valor--previsto" : ""),
+        valorDestaque(t.s),
       ) +
-      `</dl>` +
       (previsto && porque.length
         ? `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`
         : "");

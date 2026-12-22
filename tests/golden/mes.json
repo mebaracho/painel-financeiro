@@ -11,7 +11,7 @@
    "fundo": ""
   },
   "mcomo": {
-   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Maio fechou no azul.</p></div><dl class=\"numeros\"><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Entrou</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;3.000,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Saiu</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;2.160,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Resultado: sobrou</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;840,00</span></dd></div></dl>",
+   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Maio fechou no azul.</p></div><div class=\"mes__destaques\"><div class=\"destaque mes__resultado\"><p class=\"destaque__rotulo\">Resultado: sobrou</p><p class=\"destaque__valor valor\">R$&nbsp;840,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Entrou</p><p class=\"destaque__valor valor\">R$&nbsp;3.000,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Saiu</p><p class=\"destaque__valor valor\">R$&nbsp;2.160,00</p></div></div>",
    "oculto": false,
    "fundo": ""
   },
@@ -133,7 +133,7 @@
    "fundo": ""
   },
   "mcomo": {
-   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/surpresa.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Dezembro está no azul até agora, mas ainda faltam contas da casa e fatura do BB.</p></div><dl class=\"numeros\"><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Entrou</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;3.000,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Saiu</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;2.510,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Resultado: sobrou</dt><dd class=\"numeros__valor\"><span class=\"valor valor--previsto\">R$&nbsp;490,00</span></dd></div></dl><p class=\"nota-previsto\">Previsto: o mês ainda está em andamento.</p>",
+   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/surpresa.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Dezembro está no azul até agora, mas ainda faltam contas da casa e fatura do BB.</p></div><div class=\"mes__destaques\"><div class=\"destaque mes__resultado\"><p class=\"destaque__rotulo\">Resultado: sobrou</p><p class=\"destaque__valor valor valor--previsto\">R$&nbsp;490,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Entrou</p><p class=\"destaque__valor valor\">R$&nbsp;3.000,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Saiu</p><p class=\"destaque__valor valor\">R$&nbsp;2.510,00</p></div></div><p class=\"nota-previsto\">Previsto: o mês ainda está em andamento.</p>",
    "oculto": false,
    "fundo": ""
   },
@@ -255,7 +255,7 @@
    "fundo": ""
   },
   "mcomo": {
-   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Janeiro está no azul até agora.</p></div><dl class=\"numeros\"><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Entrou</dt><dd class=\"numeros__valor\"><span class=\"valor valor--previsto\">R$&nbsp;2.900,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Saiu</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;800,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Resultado: sobrou</dt><dd class=\"numeros__valor\"><span class=\"valor valor--previsto\">R$&nbsp;2.100,00</span></dd></div></dl><p class=\"nota-previsto\">Previsto: o salário de janeiro ainda não tem extrato, a bolsa de janeiro ainda não tem extrato e o mês ainda está em andamento.</p>",
+   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Janeiro está no azul até agora.</p></div><div class=\"mes__destaques\"><div class=\"destaque mes__resultado\"><p class=\"destaque__rotulo\">Resultado: sobrou</p><p class=\"destaque__valor valor valor--previsto\">R$&nbsp;2.100,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Entrou</p><p class=\"destaque__valor valor valor--previsto\">R$&nbsp;2.900,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Saiu</p><p class=\"destaque__valor valor\">R$&nbsp;800,00</p></div></div><p class=\"nota-previsto\">Previsto: o salário de janeiro ainda não tem extrato, a bolsa de janeiro ainda não tem extrato e o mês ainda está em andamento.</p>",
    "oculto": false,
    "fundo": ""
   },
@@ -377,7 +377,7 @@
    "fundo": ""
   },
   "mcomo": {
-   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/neutra.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Fevereiro ainda não começou. Os números aparecem quando você preencher o mês.</p></div><dl class=\"numeros\"><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Entrou</dt><dd class=\"numeros__valor\"><span class=\"valor valor--sem-dados\">sem extrato</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Saiu</dt><dd class=\"numeros__valor\"><span class=\"valor valor--sem-dados\">sem extrato</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Resultado</dt><dd class=\"numeros__valor\"><span class=\"valor valor--sem-dados\">sem extrato</span></dd></div></dl>",
+   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/neutra.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Fevereiro ainda não começou. Os números aparecem quando você preencher o mês.</p></div><div class=\"mes__destaques\"><div class=\"destaque mes__resultado\"><p class=\"destaque__rotulo\">Resultado</p><span class=\"valor valor--sem-dados destaque__valor\">sem extrato</span></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Entrou</p><span class=\"valor valor--sem-dados destaque__valor\">sem extrato</span></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Saiu</p><span class=\"valor valor--sem-dados destaque__valor\">sem extrato</span></div></div>",
    "oculto": false,
    "fundo": ""
   },
@@ -499,7 +499,7 @@
    "fundo": ""
   },
   "mcomo": {
-   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Março fechou no azul.</p></div><dl class=\"numeros\"><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Entrou</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;3.000,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Saiu</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;2.060,00</span></dd></div><div class=\"numeros__item\"><dt class=\"numeros__rotulo\">Resultado: sobrou</dt><dd class=\"numeros__valor\"><span class=\"valor\">R$&nbsp;940,00</span></dd></div></dl>",
+   "html": "<div class=\"fala\"><img class=\"fala__pepita\" src=\"pepita/feliz.svg\" alt=\"\" width=\"96\" height=\"96\"><p class=\"fala__balao\">Março fechou no azul.</p></div><div class=\"mes__destaques\"><div class=\"destaque mes__resultado\"><p class=\"destaque__rotulo\">Resultado: sobrou</p><p class=\"destaque__valor valor\">R$&nbsp;940,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Entrou</p><p class=\"destaque__valor valor\">R$&nbsp;3.000,00</p></div><div class=\"destaque destaque--secundario\"><p class=\"destaque__rotulo\">Saiu</p><p class=\"destaque__valor valor\">R$&nbsp;2.060,00</p></div></div>",
    "oculto": false,
    "fundo": ""
   },

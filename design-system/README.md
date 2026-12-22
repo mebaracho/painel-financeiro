@@ -77,7 +77,11 @@ Funciona em dois níveis, como as cores.
 
 Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque, o número e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-numero`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
 
-**Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`. No Início, só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
+**Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`.
+- **Início:** só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
+- **Mês:** o Resultado é o destaque; Entrou e Saiu usam `tipo-numero`.
+- **Ano:** não tem destaque, de propósito. O gráfico é o elemento principal.
+- **Reserva:** o total na reserva é o destaque.
 
 ### 5. Espaços e raios
 Os dois seguem a mesma ideia das cores: uma **escala** de 4 em 4px e **papéis** com o nome do trabalho.
@@ -188,6 +192,8 @@ Esta lista compara o `style.css` atual com o design system e serve de guia para 
 | Hoje | Vira | Veredito e por quê |
 |---|---|---|
 | Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Mudar: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. Dois números do mesmo tamanho disputam o olhar. |
+| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Mudar: o Resultado é o destaque da tela; Entrou e Saiu usam `tipo-numero`. |
+| Ano | nenhum `.destaque` | Ano não tem destaque, o gráfico é o elemento principal. |
 
 ### Cartão e navegação
 | Hoje | Vira | Veredito e por quê |

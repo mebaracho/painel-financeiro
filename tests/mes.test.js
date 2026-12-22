@@ -49,6 +49,15 @@ describe("topo e como está o mês", () => {
       assert.equal(await page.locator("#mcomo .valor--previsto").count(), 1);
     }));
 
+  it("um destaque por tela: o Resultado usa tipo-destaque; Entrou e Saiu usam tipo-numero", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await page.locator("#mcomo .destaque:not(.destaque--secundario)").count(), 1);
+      assert.match(await visivel(page, "#mcomo .destaque:not(.destaque--secundario)"), /^Resultado/);
+      const px = (sel) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      assert.equal(await px("#mcomo .destaque--secundario .destaque__valor"), 48);
+      assert.ok((await px("#mcomo .mes__resultado .destaque__valor")) > 48);
+    }));
+
   it("mês fechado: a Pepita fica feliz e o selo diz Fechado", () =>
     comPagina({ docs: comMes("2026-11", { saldoSantander: 300, juros: 0, santander: 900, interCartao: 300 }) }, async ({ page }) => {
       await page.click("#prev");

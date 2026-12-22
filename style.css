@@ -153,6 +153,11 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .inicio__destaques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--espaco-6);padding:var(--espaco-2) 0}
 .inicio__destaques .destaque{align-content:start;min-width:0}
 .inicio__destaques .destaque+.destaque{padding-left:var(--espaco-6);border-left:var(--borda-largura) solid var(--borda)}
+/* Topo do Mês: o Resultado numa linha, Entrou e Saiu embaixo, lado a lado e separados por um fio */
+.mes__destaques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--espaco-4) var(--espaco-6);padding:var(--espaco-2) 0}
+.mes__destaques .destaque{align-content:start;min-width:0}
+.mes__resultado{grid-column:1/-1;padding-bottom:var(--espaco-4);border-bottom:var(--borda-largura) solid var(--borda)}
+.mes__destaques .destaque--secundario+.destaque--secundario{padding-left:var(--espaco-6);border-left:var(--borda-largura) solid var(--borda)}
 .inicio__rotulo{display:flex;align-items:center;gap:var(--espaco-1);margin:calc((var(--alvo-minimo) - var(--tipo-grande-linha)) / -2) 0}
 /* Combinados e Pendências lado a lado no computador */
 .inicio__duas{display:grid;grid-template-columns:7fr 5fr;gap:var(--respiro-secao);align-items:stretch}
@@ -171,6 +176,8 @@ input[aria-invalid=true]{border-color:var(--neg)}
  .inicio .tela__topo .botao{align-self:flex-start}
  .inicio__destaques{grid-template-columns:minmax(0,1fr);gap:var(--espaco-4)}
  .inicio__destaques .destaque+.destaque{padding:var(--espaco-4) 0 0;border-left:0;border-top:var(--borda-largura) solid var(--borda)}
+ .mes__destaques{grid-template-columns:minmax(0,1fr)}
+ .mes__destaques .destaque--secundario+.destaque--secundario{padding:var(--espaco-4) 0 0;border-left:0;border-top:var(--borda-largura) solid var(--borda)}
 }
 
 /* ================= Mês ================= */
