@@ -683,6 +683,9 @@
       livre: t.e - t.s - fixos - guardar - registrados,
     };
   }
+  // O Livre para gastar nunca é negativo: não dá para gastar o que não sobrou (decidido pela Madu). O quanto
+  // falta já aparece no Resultado do mês; a conta completa fica no "?".
+  const livreQueSobra = (livre) => Math.max(0, livre);
   // Um gasto registrado à mão depois do último Fechar o mês: o extrato ainda não tem (decidido pela Madu).
   const aindaSemExtrato = (x, f) =>
     !!x.registradoEm && !!f && (!f.atualizadoEm || x.registradoEm > f.atualizadoEm);
@@ -775,7 +778,7 @@
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.`;
+    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
@@ -785,7 +788,7 @@
     $("imes").innerHTML =
       fala(expressao, frase) +
       `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${valor(t.l, previsto)}</div>` +
-      `<div class="destaque"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(L.livre, true)}</div></div>` +
+      `<div class="destaque"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(livreQueSobra(L.livre), true)}</div></div>` +
       `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`;
   }
 
@@ -1655,9 +1658,13 @@
           corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Saldo do vale ${esc(c.vale)}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois">${esc(brl(antes - g.valor))}</span></p></div>`;
         }
       } else if (k === curKey && S.meses[curKey]) {
-        const antes = livreParaGastar(contextoDoMes(curKey)).livre,
-          depois = livreParaGastar(contextoDoMes(curKey, [g])).livre;
-        corpo += `<div class="cartao reg__cartao"><p class="reg__rotulo">Livre para gastar em ${esc(nomeDoMes(curKey))}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois${depois < 0 ? " valor--negativo" : ""}">${esc(brl(depois))}</span></p></div>`;
+        const antes = livreQueSobra(livreParaGastar(contextoDoMes(curKey)).livre),
+          depois = livreQueSobra(livreParaGastar(contextoDoMes(curKey, [g])).livre);
+        // Já sem nada livre, o antes e o depois seriam iguais (R$ 0,00): diz isso em palavras.
+        corpo +=
+          antes > 0
+            ? `<div class="cartao reg__cartao"><p class="reg__rotulo">Livre para gastar em ${esc(nomeDoMes(curKey))}</p><p class="reg__antes-depois"><span class="valor reg__antes">${esc(brl(antes))}</span>${icone("arrow-right")}<span class="valor valor--previsto reg__depois">${esc(brl(depois))}</span></p></div>`
+            : `<p class="mes__texto">${esc(cap(nomeDoMes(curKey)))} já não tem nada livre para gastar: este gasto aumenta o que falta.</p>`;
       } else if (k > curKey)
         corpo += `<p class="mes__texto">Cai em ${esc(quandoDoMes(k))}: o Livre para gastar de ${esc(nomeDoMes(curKey))} não muda.</p>`;
       corpo += erro("geral");

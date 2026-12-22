@@ -45,6 +45,19 @@ describe("tela Início", () => {
       assert.match(await visivel(page, "#imes .nota-previsto"), /em andamento/);
     }));
 
+  it("no vermelho, o Livre para gastar fica em R$ 0,00 e o ? diz quanto a conta deu", () =>
+    comPagina(
+      { docs: { ...comLancamentos(), "meses/2026-12": { ...comLancamentos()["meses/2026-12"], santander: 6000 } } },
+      async ({ page }) => {
+        const mes = await visivel(page, "#imes");
+        assert.match(mes, /Resultado do mês até hoje −\u2060?R\$\s?\d/, "o quanto falta fica no Resultado");
+        assert.match(mes, /Livre para gastar R\$\s?0,00/);
+        assert.equal(await page.locator("#imes .destaque:has-text('Livre para gastar') .valor--negativo").count(), 0);
+        await page.locator("#imes details.ajuda").last().locator("summary").click();
+        assert.match(await visivel(page, "#imes details.ajuda[open]"), /A conta dá −\u2060?R\$\s?[\d.]+,\d{2}: como não dá para gastar o que não sobrou, fica em R\$\s?0,00\./);
+      },
+    ));
+
   it("o ? do Livre para gastar mostra a conta com os números", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const ajudas = page.locator("#imes details.ajuda");

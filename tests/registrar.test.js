@@ -253,6 +253,21 @@ describe("passo 3: conferir e gravar", () => {
     }));
 });
 
+describe("Registrar gasto sem nada livre", () => {
+  it("diz em palavras que não sobra nada, sem o antes e depois em R$ 0,00", () => {
+    const d = comLancamentos();
+    d["meses/2026-12"] = { ...d["meses/2026-12"], santander: 6000 };
+    return comPagina({ docs: d }, async ({ page }) => {
+      await passo1(page, { desc: "Mercado" });
+      await banco(page, "Inter");
+      await seguir(page);
+      const t = await texto(page, "#registrar");
+      assert.match(t, /Dezembro já não tem nada livre para gastar: este gasto aumenta o que falta\./);
+      assert.doesNotMatch(t, /Livre para gastar em dezembro R\$/);
+    });
+  });
+});
+
 describe("Livre para gastar e o extrato", () => {
   const registrado = (quando) => {
     const d = comLancamentos();
