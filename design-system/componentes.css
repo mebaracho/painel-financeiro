@@ -614,6 +614,38 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 }
 
 /* ===================================================================
+   ROSCA
+   Como um total se divide (ex.: as categorias de um grupo). Até 5 fatias;
+   o resto vira "Outras". A lista ao lado diz o
+   nome, o valor e a parte de cada fatia, na mesma ordem e com a mesma cor.
+   O total não vai no meio: ele já aparece na linha de cima (sem repetir número).
+   O desenho é aria-hidden: quem lê a tela usa a lista.
+   =================================================================== */
+.rosca { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--espaco-5); }
+.rosca__grafico { width: 148px; aspect-ratio: 1; }
+.rosca__grafico svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.rosca__fundo { fill: none; stroke: var(--superficie-2); stroke-width: 16; }
+.rosca__fatia { fill: none; stroke: var(--c); stroke-width: 16; transition: stroke-width .15s; }
+.rosca__fatia:hover { stroke-width: 19; }
+.rosca__lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.rosca__item { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; align-items: center; gap: var(--espaco-3); padding: var(--espaco-2) 0; border-top: var(--borda-largura) solid var(--borda); }
+.rosca__item:first-child { border-top: 0; }
+.rosca__amostra { width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--c); }
+.rosca__valor { font-variant-numeric: tabular-nums; text-align: right; }
+.rosca__parte { min-width: 4ch; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); text-align: right; font-variant-numeric: tabular-nums; }
+.rosca__fatia--1, .rosca__item--1 { --c: var(--grafico-fatia-1); }
+.rosca__fatia--2, .rosca__item--2 { --c: var(--grafico-fatia-2); }
+.rosca__fatia--3, .rosca__item--3 { --c: var(--grafico-fatia-3); }
+.rosca__fatia--4, .rosca__item--4 { --c: var(--grafico-fatia-4); }
+.rosca__fatia--5, .rosca__item--5 { --c: var(--grafico-fatia-5); }
+.rosca__fatia--outras, .rosca__item--outras { --c: var(--grafico-fatia-outras); }
+@media (max-width: 600px) {
+  .rosca { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .rosca__lista { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .rosca__fatia { transition: none; } }
+
+/* ===================================================================
    LINHA COM DETALHES
    Um resumo numa linha (ex.: um mês dos próximos 6) que abre para
    mostrar os detalhes. Funciona sem JavaScript (é um <details>).

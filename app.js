@@ -734,6 +734,45 @@
       ? `--limite:${((de / gasto) * 100).toFixed(1)}%`
       : `--pct:${Math.min(pct, 100)}%`;
 
+  /* Rosca: como um total se divide (as categorias de um grupo no Para onde foi, decidido pela Madu).
+     Até 5 fatias, da maior para a menor, em tons de lilás do mais escuro ao mais claro; o resto vira "Outras".
+     O desenho é só imagem (aria-hidden); a lista ao lado traz nome, valor e parte de cada fatia. */
+  const rosca = (itens) => {
+    const ord = [...itens].sort((a, b) => b[1] - a[1]);
+    const resto = ord.slice(4);
+    const fatias =
+      ord.length > 5
+        ? [
+            ...ord.slice(0, 4),
+            [`Outras (${resto.length})`, resto.reduce((a, [, v]) => a + v, 0), "outras"],
+          ]
+        : ord;
+    const total = fatias.reduce((a, [, v]) => a + v, 0) || 1;
+    const C = 2 * Math.PI * 40,
+      folga = fatias.length > 1 ? 1.5 : 0; // a falha entre as fatias, na cor do fundo
+    const parte = (v) => {
+      const p = Math.round((v / total) * 100);
+      return p === 0 && v > 0 ? "<1%" : p + "%";
+    };
+    let inicio = 0;
+    const desenho = fatias
+      .map(([nome, v, outras], i) => {
+        const tam = (v / total) * C,
+          traco = Math.max(tam - folga, 0.6);
+        const fatia = `<circle class="rosca__fatia rosca__fatia--${outras ? "outras" : i + 1}" cx="50" cy="50" r="40" stroke-dasharray="${traco.toFixed(2)} ${(C - traco).toFixed(2)}" stroke-dashoffset="${(-inicio).toFixed(2)}"><title>${esc(nome)}: ${esc(brl(v))} (${parte(v)})</title></circle>`;
+        inicio += tam;
+        return fatia;
+      })
+      .join("");
+    const lista = fatias
+      .map(
+        ([nome, v, outras], i) =>
+          `<li class="rosca__item rosca__item--${outras ? "outras" : i + 1}"><span class="rosca__amostra" aria-hidden="true"></span><span>${esc(nome)}</span><span class="rosca__valor valor">${esc(brl(v))}</span><span class="rosca__parte">${parte(v)}</span></li>`,
+      )
+      .join("");
+    return `<div class="rosca"><div class="rosca__grafico" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="rosca__fundo" cx="50" cy="50" r="40"></circle>${desenho}</svg></div><ul class="rosca__lista">${lista}</ul></div>`;
+  };
+
   // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
   const medidorVazio = (nome, de, vazio) =>
     `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
@@ -2092,12 +2131,12 @@
     let html =
       linha(
         nec,
-        nec.itens.length ? lista(nec.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        nec.itens.length ? rosca(nec.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
         "sem lançamentos",
       ) +
       linha(
         des,
-        des.itens.length ? lista(des.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
+        des.itens.length ? rosca(des.itens) : `<p class="mes__texto">${esc(semLanc)}</p>`,
         "sem lançamentos",
       ) +
       linha(

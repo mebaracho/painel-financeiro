@@ -211,6 +211,14 @@
   --grafico-negativo: var(--coral-500);
   --grafico-entrada: var(--verde-500);   /* colunas em par: o que entrou no mês */
   --grafico-saida: var(--lilas-600);     /* colunas em par: o que saiu no mês (4,7:1 contra o fundo) */
+  /* Rosca: as fatias são tons de lilás, da maior (mais escura) para a menor; todas com 3:1 ou mais contra o fundo.
+     O nome e o valor de cada fatia ficam na lista ao lado, então a cor nunca é a única pista. */
+  --grafico-fatia-1: var(--lilas-900);
+  --grafico-fatia-2: var(--lilas-800);
+  --grafico-fatia-3: var(--lilas-700);
+  --grafico-fatia-4: var(--lilas-600);
+  --grafico-fatia-5: var(--lilas-500);
+  --grafico-fatia-outras: var(--neutro-500);
 
   /* ---------- 3. Tipografia ---------- */
   /* 3a. Escala: os únicos tamanhos de letra do sistema.
