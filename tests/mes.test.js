@@ -200,6 +200,18 @@ describe("extratos e faturas", () => {
 });
 
 describe("para onde foi e combinados", () => {
+  it("explica que conta pelos lançamentos, e o Saiu pelas contas e faturas", () =>
+    comPagina({}, async ({ page }) => {
+      assert.equal(
+        await visivel(page, "#dinheiro .mes__base"),
+        "Aqui contamos o que você gastou nos lançamentos. Em “Saiu”, o que saiu das contas e faturas.",
+      );
+      assert.equal(
+        await page.$eval("#dinheiro .mes__base", (e) => getComputedStyle(e).fontSize),
+        "14px",
+      );
+    }));
+
   it("cada grupo abre numa rosca com as categorias, e Necessidades e Desejos têm cores diferentes", () => {
     const d = comLancamentos();
     d["lancamentos/z1"] = { data: "2026-12-04", desc: "LOJA INVENTADA", valor: 80, cat: "Vestimenta", meio: "Cartão Inter" };
