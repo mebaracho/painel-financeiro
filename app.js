@@ -171,6 +171,7 @@
     regras: null, // config/regras: {lista: [{chave, desc, cat}]}, as regras "usar sempre para"
     entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
     avisos: null, // config/avisos: {lista: [{c, k}]}, os avisos dispensados (menos os graves)
+    semCatAberto: false, // a lista "Sem categoria" do Para onde foi está aberta
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -2084,15 +2085,25 @@
           : `<p class="mes__texto">Nada guardado na reserva em ${esc(mes)}.</p>`,
         "nada guardado ainda",
       );
-    // O que saiu do extrato e da fatura e ainda não tem lançamento.
+    /* Duas coisas que ainda não dizem para onde foi o dinheiro, cada uma com o seu nome (decidido pela Madu):
+       os lançamentos sem categoria, que abrem com o seletor para escolher ali mesmo, e o que saiu do extrato e da
+       fatura e ainda não virou lançamento, que pede o arquivo do banco ou o Registrar gasto. */
     const explicado = L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
       (a, x) => a + n(x.valor),
       0,
     );
-    const semCat = f ? t.s - explicado : 0;
-    if (f && semCat > 0.005)
-      html += `<div class="mes__semcat"><span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="valor">${esc(brl(semCat))}</span><span class="mes__texto">saíram e ainda não têm lançamento.</span>${irPara("Registrar gasto", "#addf", false)}</div>`;
-    $("grplist").innerHTML = `<div class="linhas">${html}</div>`;
+    const semCategoria = L.filter((x) => !isCaju(x.meio) && !x.cat).sort((a, b) =>
+      a.data < b.data ? 1 : a.data > b.data ? -1 : 0,
+    );
+    const somaSemCategoria = semCategoria.reduce((a, x) => a + n(x.valor), 0);
+    if (semCategoria.length)
+      html += `<details class="linha-detalhe mes__semcat-lista" data-semcat${S.semCatAberto ? " open" : ""}><summary><span class="linha-detalhe__titulo"><span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span></span><span></span><span class="linha-detalhe__resumo"><b class="valor">${esc(brl(somaSemCategoria))}</b><span class="mes__sep"> · </span><span class="mes__partes">${esc(plural(semCategoria.length, "lançamento", "lançamentos"))}</span></span></summary><div class="linha-detalhe__corpo"><p class="mes__texto">Escolha a categoria de cada um para saber para onde foi o dinheiro.</p><ul class="lancamentos">${semCategoria.map((x) => itemDeLancamento(x, { seloSemCategoria: false })).join("")}</ul></div></details>`;
+    const semLancamento = f ? t.s - explicado - somaSemCategoria : 0;
+    if (f && semLancamento > 0.005)
+      html += `<div class="mes__semcat"><span class="selo selo--aviso">${icone("triangle-alert")}Sem lançamento</span><span class="valor">${esc(brl(semLancamento))}</span><span class="mes__texto">saíram dos bancos e ainda não viraram lançamento.</span><span class="mes__semcat-acoes"><button type="button" class="link-botao" data-arquivos aria-expanded="false" aria-controls="arquivos">Atualizar dados ${icone("arrow-right")}</button>${irPara("Registrar gasto", "#addf", false)}</span></div>`;
+    // A mensagem de "agora é tal categoria", com o Desfazer, fica fora da lista: ela some quando acaba.
+    $("grplist").innerHTML =
+      `<div class="linhas">${html}</div><p class="msg" id="mscmsg" role="status"></p>`;
   }
 
   /* Combinados (por enquanto só para ver): o teto de cada cartão, os combinados do Caju e o quanto guardar. */
@@ -2282,6 +2293,18 @@
             .join("")}</optgroup>`,
       )
       .join("")}</select>`;
+  /* Um lançamento na lista: a bolinha do banco, a descrição, a data e o meio, o valor e a categoria. Sem
+     categoria, o seletor deixa escolher ali mesmo. Usado pela lista do Mês e pelo "Sem categoria" do Para onde foi
+     (que já diz no título que é sem categoria: lá o selo não se repete). */
+  function itemDeLancamento(x, { seloSemCategoria = true } = {}) {
+    const d = String(x.data || ""),
+      dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
+    const marca = marcaDoMeio(x.meio);
+    const categoria = x.cat
+      ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
+      : `${seloSemCategoria ? `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>` : ""}<span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
+    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
+  }
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
     if (!L.length) {
@@ -2292,15 +2315,7 @@
       return;
     }
     const ordem = L.slice().sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
-    const item = (x) => {
-      const d = String(x.data || ""),
-        dia = d ? `${+d.slice(8, 10)} ${nomeDoMes(d.slice(0, 7)).slice(0, 3)}` : "";
-      const marca = marcaDoMeio(x.meio);
-      const categoria = x.cat
-        ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
-        : `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span><span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
-      return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
-    };
+    const item = (x) => itemDeLancamento(x);
     const aVista = ordem.slice(0, 5),
       resto = ordem.slice(5);
     $("mlanc").innerHTML =
@@ -5678,22 +5693,47 @@
       },
     );
   });
-  // Lançamento sem categoria: escolher a categoria na lista do Mês.
+  // Lançamento sem categoria: escolher a categoria na lista do Mês ou no "Sem categoria" do Para onde foi.
+  // No Para onde foi, a lista continua aberta e o foco vai para o próximo lançamento sem categoria.
   document.addEventListener("change", async (e) => {
     const id = e.target.dataset && e.target.dataset.catDe;
     if (!id || !e.target.value || !live()) return;
     const x = S.lanc.find((l) => l.id === id);
     if (!x) return;
+    const noParaOndeFoi = !!e.target.closest("[data-semcat]");
+    const posicao = noParaOndeFoi
+      ? [...document.querySelectorAll("[data-semcat] [data-cat-de]")].indexOf(e.target)
+      : -1;
+    const msg = () => (noParaOndeFoi ? "mscmsg" : "mlmsg");
     const { id: _, ...dados } = x;
     try {
       await S.db.doc("lancamentos/" + id).set({ ...dados, cat: e.target.value });
-      undoMsg("mlmsg", `“${x.desc}” agora é ${e.target.value}.`, async () => {
+      if (noParaOndeFoi) {
+        const resto = document.querySelectorAll("[data-semcat] [data-cat-de]");
+        const proximo = resto[Math.min(posicao, resto.length - 1)];
+        if (proximo) proximo.focus();
+        else {
+          // Acabaram os sem categoria: o foco vai para o título do bloco.
+          const titulo = $("dinheiro-t");
+          titulo.setAttribute("tabindex", "-1");
+          titulo.focus({ preventScroll: true });
+        }
+      }
+      undoMsg(msg(), `“${x.desc}” agora é ${e.target.value}.`, async () => {
         await S.db.doc("lancamentos/" + id).set(dados);
       });
     } catch (err) {
-      $("mlmsg").textContent = "Não deu para salvar agora. Tente de novo.";
+      $(msg()).textContent = "Não deu para salvar agora. Tente de novo.";
     }
   });
+  // A lista "Sem categoria" do Para onde foi lembra se está aberta: escolher uma categoria redesenha a tela.
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      if (e.target.matches && e.target.matches("[data-semcat]")) S.semCatAberto = e.target.open;
+    },
+    true,
+  );
 
   /* ================= Revisão do mês =================
    Uma vez por mês, a dois, sobre o mês que acabou (o anterior ao de hoje). Tela própria, em 5 passos e o Pronto.

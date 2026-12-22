@@ -299,7 +299,7 @@ describe("lançamento sem categoria na lista do Mês", () => {
     return comPagina({ docs: d, rota: "#/mes" }, async (ctx) => {
       const { page } = ctx;
       assert.match(await page.textContent("#malerts"), /1 gasto sem categoria/);
-      await page.selectOption('[data-cat-de="r1"]', "Cultura e lazer");
+      await page.selectOption('#mlanc [data-cat-de="r1"]', "Cultura e lazer");
       assert.ok(await ate(() => ctx.valoresGravados["lancamentos/r1"]));
       assert.equal(ctx.valoresGravados["lancamentos/r1"].cat, "Cultura e lazer");
       await page.waitForSelector("#mlmsg .undo");

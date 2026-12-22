@@ -165,7 +165,7 @@ describe("extratos e faturas", () => {
 });
 
 describe("para onde foi e combinados", () => {
-  it("os grupos do 50/30/20 abrem com as categorias, e o que não tem lançamento é sem categoria", () =>
+  it("os grupos do 50/30/20 abrem com as categorias, e o que não virou lançamento é sem lançamento", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       assert.equal(await page.locator("#grplist details.linha-detalhe").count(), 3);
       const nec = page.locator("#grplist details.linha-detalhe").first();
@@ -173,7 +173,45 @@ describe("para onde foi e combinados", () => {
       await nec.locator("summary").click();
       assert.match(await visivel(page, "#grplist details[open]"), /Mobilidade R\$\s?30,00/);
       assert.doesNotMatch(await visivel(page, "#grplist details[open]"), /Alimentação/, "o que foi pago com o Caju fica de fora");
-      assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem categoria R\$\s?2\.480,00/);
+      assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem lançamento R\$\s?2\.480,00 saíram dos bancos e ainda não viraram lançamento/);
+      assert.equal(await page.locator("#grplist [data-semcat]").count(), 0, "sem lançamento sem categoria, a lista não aparece");
+      assert.equal(await page.locator("#grplist .mes__semcat [data-arquivos]").count(), 1, "o Atualizar dados está ali");
+    }));
+
+  // Dois lançamentos sem categoria (inventados) e um do Caju, que fica fora do Para onde foi.
+  const comSemCategoria = () => ({
+    ...comLancamentos(),
+    "lancamentos/s1": { data: "2026-12-07", desc: "LOJA SEM CATEGORIA", meio: "Cartão Inter", valor: 50 },
+    "lancamentos/s2": { data: "2026-12-02", desc: "PADARIA SEM CATEGORIA", meio: "Pix/débito", valor: 30 },
+    "lancamentos/s3": { data: "2026-12-03", desc: "ALMOCO NO VALE", meio: "Caju VR", valor: 25 },
+  });
+
+  it("separa os lançamentos sem categoria do que ainda não virou lançamento", () =>
+    comPagina({ docs: comSemCategoria() }, async ({ page }) => {
+      const lista = page.locator("#grplist [data-semcat]");
+      assert.match(await visivel(page, "#grplist [data-semcat] summary"), /Sem categoria R\$\s?80,00 · 2 lançamentos/);
+      assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem lançamento R\$\s?2\.400,00/, "a soma dos sem categoria sai daqui");
+      await lista.locator("summary").click();
+      const descricoes = await lista.locator(".lancamento__descricao").allInnerTexts();
+      assert.deepEqual(descricoes, ["LOJA SEM CATEGORIA", "PADARIA SEM CATEGORIA"], "do mais novo para o mais antigo, sem o Caju");
+      assert.equal(await lista.locator(".selo").count(), 1, "o selo fica só no título, não se repete em cada linha");
+    }));
+
+  it("escolher a categoria ali mesmo grava, deixa a lista aberta e leva o foco ao próximo", () =>
+    comPagina({ docs: comSemCategoria() }, async ({ page, valoresGravados }) => {
+      await page.click("#grplist [data-semcat] summary");
+      await page.selectOption('#grplist [data-cat-de="s1"]', "Vestimenta");
+      await page.waitForFunction(() => /agora é Vestimenta/.test(document.getElementById("mscmsg").textContent));
+      assert.equal(valoresGravados["lancamentos/s1"].cat, "Vestimenta");
+      assert.equal(await page.locator("#grplist [data-semcat][open]").count(), 1, "a lista continua aberta");
+      assert.match(await visivel(page, "#grplist [data-semcat] summary"), /Sem categoria R\$\s?30,00 · 1 lançamento/);
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.catDe), "s2", "o foco vai para o próximo");
+      assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem lançamento R\$\s?2\.400,00/, "o que não virou lançamento não muda");
+
+      await page.selectOption('#grplist [data-cat-de="s2"]', "Alimentação (desejo)");
+      await page.waitForFunction(() => !document.querySelector("#grplist [data-semcat]"));
+      assert.equal(await page.evaluate(() => document.activeElement.id), "dinheiro-t", "acabou: o foco vai para o título do bloco");
+      assert.match(await visivel(page, "#mscmsg"), /agora é Alimentação \(desejo\)\. Desfazer/);
     }));
 
   it("os combinados mostram o teto dos cartões, os do Caju e o quanto guardar", () =>
