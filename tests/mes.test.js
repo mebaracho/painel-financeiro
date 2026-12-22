@@ -32,7 +32,7 @@ describe("topo e como está o mês", () => {
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("#v-mes h1"), "Mês");
       assert.equal(await visivel(page, "#mlabel"), "Dezembro de 2026");
-      assert.match(await visivel(page, "#mstat"), /^· até hoje, dia 11 Em aberto$/);
+      assert.match(await visivel(page, "#mstat"), /^·? ?até hoje, dia 11 Em aberto$/);
       assert.equal(await page.isVisible("#v-mes .tela__topo [data-registrar]"), true);
     }));
 

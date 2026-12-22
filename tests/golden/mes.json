@@ -128,7 +128,7 @@
    "fundo": ""
   },
   "mstat": {
-   "html": "<span class=\"tela__periodo\">· até hoje, dia 11</span><span class=\"selo selo--info\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 16v-4\"></path><path d=\"M12 8h.01\"></path></svg>Em aberto</span>",
+   "html": "<span class=\"tela__periodo\"><span class=\"mes__sep\" aria-hidden=\"true\">· </span>até hoje, dia 11</span><span class=\"selo selo--info\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"M12 16v-4\"></path><path d=\"M12 8h.01\"></path></svg>Em aberto</span>",
    "oculto": false,
    "fundo": ""
   },

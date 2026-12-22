@@ -190,6 +190,8 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .mes__periodo .seletor-periodo__nome{font-size:var(--tipo-grande);line-height:var(--tipo-grande-linha);font-weight:var(--peso-forte)}
 #mstat{display:flex;align-items:center;gap:var(--espaco-3);flex-wrap:wrap}
 #mstat .tela__periodo{margin:0}
+/* No celular, o "até hoje" desce para a linha de baixo: o ponto que separa do seletor some. */
+@media(max-width:600px){.mes__sep{display:none}}
 .mes__texto{margin:0;color:var(--texto-suave)}
 .mes__acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espaco-3)}
 .mes__acoes .msg{margin:0}

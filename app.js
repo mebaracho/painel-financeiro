@@ -2061,7 +2061,7 @@
     const selo = !f
       ? `<span class="selo selo--sem-dados">Sem números</span>`
       : andamento && k === curKey
-        ? `<span class="tela__periodo">· ${ateHoje()}</span><span class="selo selo--info">${icone("info")}Em aberto</span>`
+        ? `<span class="tela__periodo"><span class="mes__sep" aria-hidden="true">· </span>${ateHoje()}</span><span class="selo selo--info">${icone("info")}Em aberto</span>`
         : andamento
           ? `<span class="selo selo--info">${icone("info")}Em aberto</span>`
           : `<span class="selo selo--sucesso">${icone("circle-check")}Fechado</span>`;
