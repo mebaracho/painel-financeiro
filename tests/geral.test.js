@@ -2,7 +2,7 @@
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
-const { docs, comRendaPrevista, comMesNegativo, comLancamentos } = require("./dados");
+const { docs, comRendaPrevista, comMesNegativo, comLancamentos, comObjetivos } = require("./dados");
 
 let servidor, url, navegador;
 before(async () => {
@@ -118,6 +118,32 @@ describe("tela Início", () => {
       assert.match(pano, /Na reserva sem extrato/);
       assert.equal(await page.locator("#ipano .pares__mes").count(), 10); // março a dezembro
       assert.equal(await page.getAttribute("#ipano .pares__mes[aria-current]", "data-k"), "2026-12");
+    }));
+
+  it("panorama: clicar num mês abre aquele mês na tela Mês", () =>
+    comPagina({ docs }, async ({ page }) => {
+      await page.click('#ipano .pares__mes[data-k="2026-09"]');
+      await page.waitForFunction(() => location.hash === "#/mes");
+      assert.match(await visivel(page, "#mlabel"), /setembro/i);
+    }));
+
+  it("panorama no celular: cada mês tem pelo menos 44px e a lista começa no mês de hoje", () =>
+    comPagina({ docs, largura: 390 }, async ({ page }) => {
+      const larguras = await page.$$eval("#ipano .pares__mes", (e) => e.map((x) => x.getBoundingClientRect().width));
+      assert.ok(Math.min(...larguras) >= 44, `mês estreito demais: ${Math.min(...larguras)}px`);
+      const hoje = await page.$eval("#ipano .pares__mes[aria-current]", (e) => {
+        const r = e.getBoundingClientRect(), l = e.closest(".pares__lista").getBoundingClientRect();
+        return r.left >= l.left - 1 && r.right <= l.right + 1;
+      });
+      assert.ok(hoje, "o mês de hoje deveria aparecer sem rolar");
+    }));
+
+  it("reserva por objetivo: clicar num objetivo abre a Reserva no cartão dele", () =>
+    comPagina({ docs: comObjetivos() }, async ({ page }) => {
+      await page.click('#ipano [data-objetivo="passeio"]');
+      await page.waitForFunction(() => location.hash === "#/reserva");
+      await page.waitForFunction(() => document.activeElement && document.activeElement.id === "obj-passeio");
+      assert.equal(await page.$eval("#obj-passeio", (e) => e.textContent.trim()), "Passeio");
     }));
 
   it("resultado negativo do ano diz 'Faltou'", () =>

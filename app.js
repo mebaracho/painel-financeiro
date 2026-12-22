@@ -929,7 +929,8 @@
             : meta === null
               ? " medidor--sem-dados"
               : "";
-        return `<li class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__nome">${esc(o.nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(saldo))}</span> <span class="medidor__de">de ${meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`}</span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% da meta"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div></li>`;
+        // Cada objetivo é um link: abre a Reserva já no cartão dele.
+        return `<li><a class="medidor medidor--link${nivel}" href="#/reserva" data-objetivo="${esc(o.id)}"><div class="medidor__topo"><span class="medidor__nome">${esc(o.nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(saldo))}</span> <span class="medidor__de">de ${meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`}</span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% da meta"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div></a></li>`;
       });
     const reservaPorObjetivo = barras.length
       ? `<ul class="inicio__objetivos">${barras.join("")}</ul><p>${irPara("Ver a reserva", "#/reserva")}</p>`
@@ -959,7 +960,7 @@
         const atual = d.x === curKey ? ' aria-current="true"' : "",
           rotulo = `<span class="pares__rotulo">${esc(nomeDoMes(d.x).slice(0, 3))}</span>`;
         if (d.e === undefined)
-          return `<li class="pares__mes" data-k="${esc(d.x)}" role="img" aria-label="${esc(cap(lab(d.x)))}: sem extrato"${atual}><span class="pares__par"></span>${rotulo}</li>`;
+          return `<li><a class="pares__mes" href="#/mes" data-k="${esc(d.x)}" aria-label="${esc(cap(lab(d.x)))}: sem extrato. Abrir o mês"${atual}><span class="pares__par"></span>${rotulo}</a></li>`;
         const pe = d.ep > 0 || d.andamento,
           ps = d.andamento;
         if (pe) temPrevisto = true;
@@ -967,7 +968,7 @@
         const t = `${cap(lab(d.x))}: entrou ${brl(d.e)}${pe ? " (previsto)" : ""}, saiu ${brl(d.s)}, ${dif < 0 ? "faltou" : "sobrou"} ${brl(Math.abs(dif))}`;
         const barra = (tipo, val, prev) =>
           `<span class="pares__barra pares__barra--${tipo}${prev ? " pares__barra--previsto" : ""}" style="--v:${(val / topo).toFixed(3)}"></span>`;
-        return `<li class="pares__mes" data-k="${esc(d.x)}" role="img" aria-label="${esc(t)}"${atual}><span class="pares__par">${barra("entrada", d.e, pe)}${barra("saida", d.s, ps)}</span>${rotulo}</li>`;
+        return `<li><a class="pares__mes" href="#/mes" data-k="${esc(d.x)}" aria-label="${esc(t)}. Abrir o mês" title="${esc(t)}"${atual}><span class="pares__par">${barra("entrada", d.e, pe)}${barra("saida", d.s, ps)}</span>${rotulo}</a></li>`;
       })
       .join("");
     const amostra = (classe, texto) =>
@@ -983,6 +984,9 @@
       (temPrevisto
         ? `<p class="nota-previsto">Previsto: ${esc(listar(dados.filter((d) => d.ep > 0 || d.andamento).map((d) => nomeDoMes(d.x) + (d.andamento ? " ainda está em andamento" : " usa a renda base"))))}.</p>`
         : "");
+    // Cada mês tem pelo menos 44px; quando não cabem, a lista rola para o lado e começa no fim (o mês de hoje).
+    const lista = $("ipano").querySelector(".pares__lista");
+    if (lista) lista.scrollLeft = lista.scrollWidth;
   }
 
   /* ===== Reserva por objetivo (fase 5) =====
@@ -2823,6 +2827,24 @@
   };
   $("aanos").addEventListener("click", trocaAno);
   // Clicar numa coluna abre aquele mês: o link já leva para #/mes, aqui só se escolhe qual mês.
+  // O mesmo no Panorama do Início: cada mês de "Entradas e saídas por mês" abre aquele mês.
+  $("ipano").addEventListener("click", (e) => {
+    const c = e.target.closest(".pares__mes[data-k]");
+    if (c) {
+      S.cur = c.dataset.k;
+      render();
+    }
+    // E cada objetivo da "Reserva por objetivo" abre a Reserva já no cartão dele, com o foco no título.
+    const o = e.target.closest("[data-objetivo]");
+    const titulo = o && $("obj-" + o.dataset.objetivo);
+    if (titulo) {
+      e.preventDefault();
+      showView(titulo);
+      titulo.tabIndex = -1;
+      titulo.closest(".res__obj").scrollIntoView({ block: "start" });
+      titulo.focus({ preventScroll: true });
+    }
+  });
   $("ares").addEventListener("click", (e) => {
     const c = e.target.closest(".coluna[data-k]");
     if (c) {

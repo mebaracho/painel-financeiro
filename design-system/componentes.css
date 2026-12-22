@@ -508,6 +508,10 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
    fica na cor da situação; uma falha de 2px marca onde o combinado acaba; o que passou fica em coral escuro.
    Assim R$ 1.700 de R$ 400 mostra que passou mais de 4 vezes, em vez de só encher a barra. */
 .medidor--passou .medidor__barra { --limite: 100%; width: 100%; background: linear-gradient(to right, var(--c) 0 calc(var(--limite) - 1px), var(--superficie) calc(var(--limite) - 1px) calc(var(--limite) + 1px), var(--perigo-texto) calc(var(--limite) + 1px)); }
+/* Medidor que é link (ex.: um objetivo no Início que abre a Reserva nele). */
+.medidor--link { padding-inline: var(--espaco-2); border-radius: var(--raio-controle); color: var(--texto); text-decoration: none; }
+.medidor--link:hover { background: var(--superficie-2); }
+.medidor--link:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .medidor--sem-dados .medidor__trilho { background: transparent; box-shadow: none; border: var(--borda-largura) dashed var(--borda-forte); box-sizing: border-box; }
 
 /* ===================================================================
@@ -589,8 +593,11 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .pares__linha { --y: 0; position: absolute; left: 0; right: 0; bottom: calc(28px + var(--y) * var(--altura)); border-top: 1px dashed var(--grafico-grade); }
 .pares__linha > span { position: absolute; right: calc(100% + var(--espaco-2)); top: -10px; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); white-space: nowrap; }
 .pares__linha--zero { border-top: 1.5px solid var(--grafico-zero); }
-.pares__lista { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.pares__mes { position: relative; display: grid; grid-template-rows: var(--altura) 28px; justify-items: center; border-radius: var(--raio-controle); }
+/* Cada mês é um link para ele, com pelo menos 44px de largura; quando não cabem, a lista rola para o lado. */
+.pares__lista { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--alvo-minimo), 1fr); margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; }
+.pares__mes { position: relative; display: grid; grid-template-rows: var(--altura) 28px; justify-items: center; height: 100%; border-radius: var(--raio-controle); color: var(--texto); text-decoration: none; }
+.pares__mes:hover { background: var(--superficie-2); }
+.pares__mes:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: calc(var(--anel-foco) * -1); }
 .pares__mes[aria-current="true"] { background: var(--selecionado-suave); }
 .pares__par { display: flex; align-items: flex-end; gap: var(--espaco-fio); height: 100%; }
 .pares__barra { --v: 0; width: clamp(6px, 1.1vw, 14px); height: max(calc(var(--v) * 100%), 2px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
