@@ -172,6 +172,9 @@
     entradas: null, // config/entradas: {lista: [{chave, tipo}]}, o que é cada entrada (Salário, Bolsa...)
     avisos: null, // config/avisos: {lista: [{c, k}]}, os avisos dispensados (menos os graves)
     semCatAberto: false, // a lista "Sem categoria" do Para onde foi está aberta
+    divisao: null, // config/divisao: {pessoa, minhaParte}, com quem as contas da casa são divididas (só no banco)
+    editandoDivisao: false, // o formulário "Dividir as contas da casa" está aberto
+    erroDivisao: null, // {campo: mensagem} do formulário da divisão
   };
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
@@ -1784,6 +1787,20 @@
     const C = S.comp || { parcelas: [], fixos: [] };
     const contas = contasSemLancamento(k, C, L),
       somaDasContas = contas.reduce((a, x) => a + n(x.valor), 0);
+    /* Contas da casa divididas (decidido pela Madu): só a parte dela conta em Contas da casa; a parte da outra
+       pessoa fica A receber. Vale para a conta ainda sem lançamento e para o pagamento que veio pelo extrato. */
+    const d = divisao(),
+      aReceber = d
+        ? contasDoMes(k, C).map((x) => {
+            const l = lancamentoDaConta(x, L);
+            return {
+              x,
+              valor: parteDoOutro(x, d),
+              emContasDaCasa: !l || l.cat === "Contas da casa",
+            };
+          })
+        : [],
+      somaDoOutro = aReceber.filter((r) => r.emContasDaCasa).reduce((a, r) => a + r.valor, 0);
     return {
       k,
       m,
@@ -1791,9 +1808,12 @@
       L,
       t,
       contas, // as contas da casa lidas dos arquivos que vencem no mês e ainda não têm lançamento
-      // gasto de uma categoria fora do Caju; as contas da casa sem lançamento contam em Contas da casa
+      aReceber, // a parte da outra pessoa em cada conta da casa do mês: [{x, valor, emContasDaCasa}]
+      // gasto de uma categoria fora do Caju; as contas da casa sem lançamento contam em Contas da casa,
+      // menos a parte de quem divide a casa
       fora: (c) =>
-        sum((x) => x.cat === c && !isCaju(x.meio)) + (c === "Contas da casa" ? somaDasContas : 0),
+        sum((x) => x.cat === c && !isCaju(x.meio)) +
+        (c === "Contas da casa" ? somaDasContas - somaDoOutro : 0),
       caju: (c) => sum((x) => x.cat === c && isCaju(x.meio)), // gasto de uma categoria no Caju
       ob: f && f.obs ? String(f.obs) : "",
       C,
@@ -1802,24 +1822,34 @@
   /* As contas da casa (luz, gás, internet) lidas dos arquivos são comprovante: entram em Necessidades › Contas da
      casa no mês do vencimento (decidido pela Madu). Quando o extrato traz o pagamento (um lançamento do mesmo valor,
      até 7 dias do vencimento, em Contas da casa, sem categoria ou com o nome da empresa), vale só o lançamento. */
-  function contasSemLancamento(k, C, L) {
+  const contasDoMes = (k, C) =>
+    (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === k);
+  function lancamentoDaConta(x, L) {
     const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
-    return (C.contas || []).filter(
-      (x) =>
-        x.vence &&
-        x.vence.slice(0, 7) === k &&
-        !L.some(
-          (l) =>
-            !isCaju(l.meio) &&
-            Math.abs(n(l.valor) - n(x.valor)) < 0.005 &&
-            l.data &&
-            dias(l.data, x.vence) <= 7 &&
-            (l.cat === "Contas da casa" ||
-              !l.cat ||
-              semAcento(l.desc || "").includes(semAcento(x.empresa || "-"))),
-        ),
+    return L.find(
+      (l) =>
+        !isCaju(l.meio) &&
+        Math.abs(n(l.valor) - n(x.valor)) < 0.005 &&
+        l.data &&
+        dias(l.data, x.vence) <= 7 &&
+        (l.cat === "Contas da casa" ||
+          !l.cat ||
+          semAcento(l.desc || "").includes(semAcento(x.empresa || "-"))),
     );
   }
+  const contasSemLancamento = (k, C, L) =>
+    contasDoMes(k, C).filter((x) => !lancamentoDaConta(x, L));
+  /* Com quem as contas da casa (luz, gás e internet lidas dos arquivos) são divididas. O nome e as partes só
+     existem no banco (config/divisao), nunca no código. minhaParte é a parte da Madu, em %. */
+  function divisao() {
+    const d = S.divisao,
+      minha = d ? n(d.minhaParte) : 0;
+    return d && String(d.pessoa || "").trim() && minha > 0 && minha < 100
+      ? { pessoa: String(d.pessoa).trim(), minha }
+      : null;
+  }
+  const parteDoOutro = (x, d) => Math.round(n(x.valor) * (100 - d.minha)) / 100;
+  const porcento = (v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
   function ajustaAnos() {
     const ys = [
       ...new Set(
@@ -2013,6 +2043,58 @@
         : "") +
       `</div>`
     );
+  }
+  /* "A receber" (decidido pela Madu): a parte de quem divide a casa em cada conta da casa do mês, com "Recebi".
+     O resultado do mês continua vindo do extrato: o débito inteiro sai, e o que a pessoa devolve entra como
+     Reembolso das contas da casa. Sem conta da casa no mês, o cartão some. */
+  function mesAReceber(c) {
+    const { k, f, C } = c,
+      mes = nomeDoMes(k),
+      contas = contasDoMes(k, C),
+      d = divisao();
+    $("receber").hidden = !contas.length;
+    if (!contas.length) {
+      $("mreceber").innerHTML = "";
+      return;
+    }
+    if (!d || S.editandoDivisao) {
+      const atual = S.divisao || {};
+      const erro = S.erroDivisao || {};
+      const campo = (id, rotulo, valor, ajuda, extra = "") =>
+        `<div class="campo"><label class="campo__rotulo" for="${id}">${rotulo}</label><input class="controle" id="${id}" value="${esc(valor)}"${extra}${erro[id] ? ` aria-invalid="true" aria-describedby="${id}-erro"` : ajuda ? ` aria-describedby="${id}-ajuda"` : ""}>${erro[id] ? `<p class="campo__erro" id="${id}-erro">${icone("circle-alert")}${esc(erro[id])}</p>` : ajuda ? `<p class="campo__ajuda" id="${id}-ajuda">${esc(ajuda)}</p>` : ""}</div>`;
+      $("mreceber").innerHTML =
+        `<form class="mes__divisao" id="divisao-form" novalidate><p class="mes__texto">Luz, gás e internet lidas dos arquivos podem ser divididas com quem mora com você. A sua parte entra em Contas da casa; a outra fica a receber.</p>` +
+        campo("dv-pessoa", "Com quem você divide", atual.pessoa || "", "", ' autocomplete="off"') +
+        campo(
+          "dv-minha",
+          "A sua parte (%)",
+          atual.minhaParte ? String(atual.minhaParte).replace(".", ",") : "",
+          "A outra pessoa fica com o resto.",
+          ' inputmode="decimal" autocomplete="off"',
+        ) +
+        `<div class="mes__acoes"><button type="submit" class="botao">Salvar a divisão</button>${d ? '<button type="button" class="botao botao--secundario" data-divisao-cancelar>Cancelar</button>' : ""}</div></form>`;
+      return;
+    }
+    const linhas = contas
+      .map((x) => {
+        const valor = parteDoOutro(x, d);
+        const acao = x.recebido
+          ? `<span class="selo selo--sucesso">${icone("circle-check")}Recebido</span><button type="button" class="link-botao" data-receber="${esc(x.chave)}" data-receber-volta>Desmarcar</button>`
+          : `<button type="button" class="botao botao--secundario" data-receber="${esc(x.chave)}">Recebi</button>`;
+        return `<li class="mes__receber-item"><span><span class="mes__receber-nome">${esc(`${x.item} (${x.empresa})`)}</span><span class="mes__receber-meta">vence ${esc(diaEMes(x.vence))} · ${esc(brl(n(x.valor)))} no total</span></span><span class="valor">${esc(brl(valor))}</span><span class="mes__receber-acao">${acao}</span></li>`;
+      })
+      .join("");
+    const falta = contas.filter((x) => !x.recebido).reduce((a, x) => a + parteDoOutro(x, d), 0);
+    const reembolso = f ? n(f.reembolso) : 0;
+    const dica =
+      falta > 0 && reembolso > 0
+        ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> entrou ${esc(brl(reembolso))} de reembolso das contas da casa em ${esc(mes)}</p><p class="aviso__texto">Se foi de ${esc(d.pessoa)}, marque as contas como recebidas.</p></div></div>`
+        : "";
+    $("mreceber").innerHTML =
+      `<p class="mes__texto">${esc(d.pessoa)} fica com ${porcento(100 - d.minha)} de cada conta da casa; a sua parte (${porcento(d.minha)}) está em Contas da casa. <button type="button" class="link-botao" data-divisao-mudar>${icone("pencil")}Mudar a divisão</button></p>` +
+      `<ul class="mes__receber">${linhas}</ul>` +
+      `<p class="mes__receber-total">${falta > 0 ? `Falta receber <b class="valor">${esc(brl(falta))}</b>` : "Tudo recebido."}</p>` +
+      dica;
   }
   function mesAvisos(c) {
     const A = c.f ? avisosDoMes(c) : [];
@@ -2574,7 +2656,7 @@
    passaram, o comprometido, a renda prevista e o mês sem números já aparecem nos próprios blocos. Os gastos sem
    categoria e os extratos que faltam são pendências: ficam no Início (noInicio), porque no Mês o Para onde foi e
    os Extratos e faturas já mostram. */
-  function avisosDoMes({ k, f, ob, fora, L = [] }, noInicio = false) {
+  function avisosDoMes({ k, f, ob, fora, L = [], aReceber = [] }, noInicio = false) {
     const A = [],
       add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
     if (f) {
@@ -2655,6 +2737,17 @@
           "",
           "#dinheiro",
           "Escolher as categorias",
+        );
+      // A parte de quem divide a casa que ainda não voltou: uma pendência para saber, só no Início.
+      const falta = aReceber.filter((r) => !r.x.recebido).reduce((a, r) => a + r.valor, 0);
+      if (noInicio && falta > 0)
+        add(
+          "in",
+          `${brl(falta)} a receber de ${divisao().pessoa}`,
+          `A parte que cabe a ${divisao().pessoa} nas contas da casa de ${nomeDoMes(k)}.`,
+          "",
+          "#receber",
+          "Ver o que falta receber",
         );
       const faltam = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
       if (noInicio && f.previsto && faltam.length)
@@ -2801,6 +2894,7 @@
     bloco("fechar o mês", "mfechar-caixa", () => mesFechar(c));
     bloco("para onde foi", "grplist", () => mesGrupos(c));
     bloco("combinados", "metlist", () => mesCombinados(c));
+    bloco("a receber", "mreceber", () => mesAReceber(c));
     bloco("lançamentos do mês", "mlanc", () => mesListaDeLancamentos(c));
     bloco("Caju", "cajulist", () => mesCaju(c));
     bloco("notas do mês", "mconfirmar", () => mesNotas(c));
@@ -2810,6 +2904,100 @@
     bloco("revisão do mês", "rev-passo", renderRevisao);
     bloco("formulários", "ffields", () => mesFormularios(c));
   }
+
+  /* ---- A receber: a divisão das contas da casa e o "Recebi" ---- */
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "divisao-form") return;
+    e.preventDefault();
+    const pessoa = $("dv-pessoa").value.trim(),
+      minha = Number($("dv-minha").value.replace("%", "").replace(",", ".").trim());
+    const erro = {};
+    if (!pessoa) erro["dv-pessoa"] = "Escreva com quem você divide as contas.";
+    if (!(minha > 0 && minha < 100))
+      erro["dv-minha"] = "Escreva a sua parte: um número entre 0 e 100, como 40 ou 40,5.";
+    if (Object.keys(erro).length) {
+      S.erroDivisao = erro;
+      $("dv-pessoa").value = pessoa;
+      render();
+      $(Object.keys(erro)[0]).focus();
+      return;
+    }
+    const antes = S.divisao;
+    S.erroDivisao = null;
+    S.editandoDivisao = false;
+    try {
+      await S.db.doc("config/divisao").set({ pessoa, minhaParte: minha });
+      S.divisao = { pessoa, minhaParte: minha };
+      render();
+      mostraDesfazer(
+        "Divisão salva",
+        `${pessoa} fica com ${porcento(100 - minha)} de cada conta da casa.`,
+        antes
+          ? async () => {
+              await S.db.doc("config/divisao").set(antes);
+              S.divisao = antes;
+              render();
+            }
+          : null,
+        {
+          ok: ["Divisão desfeita", "A divisão voltou a ser como era."],
+          erro: ["Não deu para desfazer agora", "Mude a divisão de novo em A receber."],
+        },
+      );
+    } catch (err) {
+      console.error(err);
+      S.editandoDivisao = true;
+      render();
+      mostraDesfazer("Não deu para salvar a divisão", "Confira a conexão e tente de novo.", null);
+    }
+  });
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-divisao-mudar]")) {
+      S.editandoDivisao = true;
+      render();
+      $("dv-pessoa").focus();
+      return;
+    }
+    if (e.target.closest("[data-divisao-cancelar]")) {
+      S.editandoDivisao = false;
+      S.erroDivisao = null;
+      render();
+      $("receber-t").focus();
+      return;
+    }
+    const b = e.target.closest("[data-receber]");
+    if (!b) return;
+    const chave = b.dataset.receber,
+      recebido = !b.hasAttribute("data-receber-volta");
+    const antes = (S.comp && S.comp.contas) || [];
+    const depois = antes.map((x) =>
+      x.chave === chave ? { ...x, recebido: recebido ? hojeISO() : "" } : x,
+    );
+    const conta = antes.find((x) => x.chave === chave);
+    try {
+      await S.db.doc("config/compromissos").set({ ...S.comp, contas: depois });
+      S.comp = { ...S.comp, contas: depois };
+      render();
+      const alvo = document.querySelector(`[data-receber="${CSS.escape(chave)}"]`);
+      if (alvo) alvo.focus();
+      mostraDesfazer(
+        recebido ? "Marcado como recebido" : "Voltou para a receber",
+        conta ? `${conta.item} (${conta.empresa})` : "",
+        async () => {
+          await S.db.doc("config/compromissos").set({ ...S.comp, contas: antes });
+          S.comp = { ...S.comp, contas: antes };
+          render();
+        },
+        {
+          ok: ["Desfeito", "A conta voltou a ser como era."],
+          erro: ["Não deu para desfazer agora", "Use o botão da conta em A receber."],
+        },
+      );
+    } catch (err) {
+      console.error(err);
+      mostraDesfazer("Não deu para marcar agora", "Confira a conexão e tente de novo.", null);
+    }
+  });
   // Os seletores de mês (no Mês e no Fechar o mês) andam juntos: os dois mostram S.cur.
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-passo]");
@@ -6802,6 +6990,7 @@
       g: false,
       e: false,
       x: false,
+      d: false,
     };
     const done = (key) => {
       got[key] = true;
@@ -6860,6 +7049,10 @@
     db.doc("config/avisos").onSnapshot((s) => {
       S.avisos = s.exists ? s.data() : null;
       done("x");
+    }, err);
+    db.doc("config/divisao").onSnapshot((s) => {
+      S.divisao = s.exists ? s.data() : null;
+      done("d");
     }, err);
     db.doc("config/renda").onSnapshot((s) => {
       const r = s.exists ? s.data() : {};

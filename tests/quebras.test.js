@@ -58,7 +58,7 @@ for (const largura of LARGURAS_CELULAR) {
       abrir(async ({ page }) => {
         for (const rota of ["#/inicio", "#/mes", "#/ano"]) {
           await page.evaluate((r) => (location.hash = r), rota);
-          const balao = "[data-view]:not([hidden]) :is(details.help, details.ajuda)";
+          const balao = "[data-view]:not([hidden]) :is(details.help, details.ajuda):not([hidden] *)"; // cartões escondidos (ex.: A receber sem conta) ficam de fora
           const total = await page.locator(balao).count();
           assert.ok(total > 0);
           for (let i = 0; i < total; i++) {
