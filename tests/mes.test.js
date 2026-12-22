@@ -180,6 +180,18 @@ describe("extratos e faturas", () => {
 });
 
 describe("para onde foi e combinados", () => {
+  it("cada grupo abre numa rosca com as categorias, e Necessidades e Desejos têm cores diferentes", () => {
+    const d = comLancamentos();
+    d["lancamentos/z1"] = { data: "2026-12-04", desc: "LOJA INVENTADA", valor: 80, cat: "Vestimenta", meio: "Cartão Inter" };
+    return comPagina({ docs: d }, async ({ page }) => {
+      for (const g of ["Necessidades", "Desejos"])
+        await page.locator("#grplist details.linha-detalhe", { hasText: g }).first().locator("summary").click();
+      const roscas = await page.$$eval("#grplist .rosca", (e) => e.map((x) => x.className));
+      assert.deepEqual(roscas, ["rosca", "rosca rosca--petroleo"]);
+      assert.match(await visivel(page, "#grplist"), /Vestimenta\s*R\$\s?80,00\s*100%/);
+    });
+  });
+
   it("os grupos do 50/30/20 abrem com as categorias, e o que não virou lançamento é sem lançamento", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       assert.equal(await page.locator("#grplist details.linha-detalhe").count(), 3);
