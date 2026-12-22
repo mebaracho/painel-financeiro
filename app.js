@@ -3146,26 +3146,36 @@
   // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
   function mkdb(sb, uid) {
     let cache = {},
-      loaded = false;
+      loaded = false,
+      lendo = null, // a leitura em andamento: quem pedir de novo espera por ela, sem outra chamada
+      lidoEm = 0;
     const subs = [];
+    // Cada parte dos dados atualiza o seu pedaço e, no fim, a tela é desenhada uma vez só (antes eram 11).
+    const db = { depois: null };
     const fire = () => {
-      if (loaded)
-        subs.forEach((f) => {
-          try {
-            f();
-          } catch (e) {
-            console.error("Erro ao desenhar o painel:", e);
-          }
-        });
+      if (!loaded) return;
+      for (const f of subs.concat(db.depois || [])) {
+        try {
+          f();
+        } catch (e) {
+          console.error("Erro ao desenhar o painel:", e);
+        }
+      }
     };
-    const load = async () => {
-      const { data, error } = await sb.from("docs").select("path,data");
-      if (error) throw error;
-      cache = {};
-      data.forEach((r) => (cache[r.path] = r.data));
-      loaded = true;
-      fire();
-    };
+    const load = () =>
+      (lendo ||= (async () => {
+        const { data, error } = await sb.from("docs").select("path,data");
+        if (error) throw error;
+        cache = {};
+        data.forEach((r) => (cache[r.path] = r.data));
+        loaded = true;
+        lidoEm = Date.now();
+        fire();
+      })().finally(() => (lendo = null)));
+    // Ao voltar para a janela, lê de novo (para ver o que mudou em outro aparelho), mas não se acabou de ler.
+    const RELER_DEPOIS_DE = 60000;
+    const reload = () =>
+      Date.now() - lidoEm < RELER_DEPOIS_DE ? lendo || Promise.resolve() : load();
     const put = async (path, d) => {
       const { error } = await sb
         .from("docs")
@@ -3184,8 +3194,9 @@
       Object.keys(cache)
         .filter((p) => p.startsWith(name + "/") && p.split("/").length === 2)
         .map((p) => ({ id: p.slice(name.length + 1), data: () => cache[p] }));
-    return {
+    return Object.assign(db, {
       load,
+      reload,
       all: () => Object.assign({}, cache),
       put,
       collection: (name) => ({
@@ -3206,7 +3217,7 @@
         set: (d) => put(path, d),
         delete: () => del(path),
       }),
-    };
+    });
   }
   const gate = (t, u) => {
     $("gate").hidden = false;
@@ -7226,14 +7237,20 @@
       x: false,
       d: false,
     };
+    let desenhar = false;
     const done = (key) => {
       got[key] = true;
       if (Object.values(got).every(Boolean) && !S.ready) {
         S.ready = true;
         clearTimeout(timer);
         $("sync").textContent = "Dados sincronizados";
-        render();
-      } else if (S.ready) render();
+      }
+      if (S.ready) desenhar = true;
+    };
+    db.depois = () => {
+      if (!desenhar) return;
+      desenhar = false;
+      render();
     };
     const err = (e) => {
       clearTimeout(timer);
@@ -7295,7 +7312,7 @@
       done("r");
     }, err);
     db.load().catch(err);
-    addEventListener("focus", () => db.load().catch(() => {}));
+    addEventListener("focus", () => db.reload().catch(() => {}));
   })().catch(() => {
     $("sync").textContent = "Não foi possível ler os dados agora.";
   });
