@@ -91,6 +91,8 @@
   /* Valor negativo usa o sinal de menos de verdade (−) preso ao número: U+2060 impede a quebra de linha entre eles. */
   const sinal = (t) => t.replace(/^-/, "\u2212\u2060");
   const brl = (v) => sinal(fmt.format(v || 0));
+  /* Dinheiro em centavos inteiros: o valor que aparece na tela é o mesmo usado nas contas (399,996 vira 400,00). */
+  const emCentavos = (v) => Math.round(n(v) * 100) / 100;
   const fmt0 = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -191,7 +193,7 @@
       mud = (S.metas || {}).combinados || {};
     const valor = (chave, antes) => {
       const u = ultimaAte(mud[chave], k);
-      return u ? (u.valor === null ? 0 : n(u.valor)) : n(antes);
+      return emCentavos(u ? (u.valor === null ? 0 : u.valor) : antes);
     };
     const chaves = (prefixo) =>
       Object.keys(mud)
@@ -668,12 +670,13 @@
   /* O combinado de reserva do mês: o último aporte do cronograma que já começou. */
   const aporteDoMes = (m, k) => {
     // Com objetivos cadastrados, o combinado de guardar é a soma do que cada objetivo pede no mês (decidido pela Madu).
-    if (objetivos().length) return objetivos().reduce((a, o) => a + planoDoObjetivo(o, k), 0);
+    if (objetivos().length)
+      return emCentavos(objetivos().reduce((a, o) => a + planoDoObjetivo(o, k), 0));
     const ap = (m.aportes || DEF.aportes)
       .filter((a) => a.de <= k)
       .sort((a, b) => (a.de < b.de ? -1 : 1))
       .pop();
-    return ap ? n(ap.valor) : 0;
+    return ap ? emCentavos(ap.valor) : 0;
   };
 
   /* Livre para gastar (decidido pela Madu): entradas do mês − o que já saiu − contas fixas que ainda vão
@@ -746,11 +749,13 @@
         : nivel === "aviso"
           ? `<span class="selo selo--aviso">${icone("triangle-alert")}Perto do limite</span>`
           : "";
-    const resto = gasto > de ? "Passou " + brl(gasto - de) : "Faltam " + brl(de - gasto);
+    const resto = passouDoCombinado(gasto, de)
+      ? "Passou " + brl(emCentavos(gasto) - emCentavos(de))
+      : "Faltam " + brl(emCentavos(de) - emCentavos(gasto));
     const passou = passouDoCombinado(gasto, de),
       banco = BANCO_DO_COMBINADO[nome];
     // O combinado de um cartão tem a cor do banco; a situação fica no selo (decidido pela Madu).
-    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}${banco ? ` medidor--banco banco--${banco}` : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${estiloDaBarra(gasto, de, pct)}"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
+    return `<div class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}${banco ? ` medidor--banco banco--${banco}` : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado${passou ? ", passou " + esc(brl(emCentavos(gasto) - emCentavos(de))) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${estiloDaBarra(gasto, de, pct)}"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
   };
 
   const BANCO_DO_COMBINADO = {
@@ -760,7 +765,7 @@
   };
   /* Passou do combinado: a barra inteira vira o gasto e --limite marca onde o combinado acaba, para mostrar
      quanto passou, e não só uma barra cheia (pedido da Madu). Classe medidor--passou no design system. */
-  const passouDoCombinado = (gasto, de) => de > 0 && gasto > de;
+  const passouDoCombinado = (gasto, de) => de > 0 && emCentavos(gasto) > emCentavos(de);
   const estiloDaBarra = (gasto, de, pct) =>
     passouDoCombinado(gasto, de)
       ? `--limite:${((de / gasto) * 100).toFixed(1)}%`
@@ -2329,7 +2334,7 @@
               : "";
       // O Futuro não "passa": guardar mais que o limite é bom, então a barra só enche.
       const passou = g !== "Futuro" && passouDoCombinado(gasto, de);
-      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do limite" : vazio}${passou ? ", passou " + esc(brl(gasto - de)) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
+      const trilho = `<span class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}"><span class="medidor__trilho" role="meter" aria-label="${esc(g)}: ${itens.length ? pct + "% do limite" : vazio}${passou ? ", passou " + esc(brl(emCentavos(gasto) - emCentavos(de))) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${passou ? estiloDaBarra(gasto, de, pct) : `--pct:${Math.min(pct, 100)}%`}"></span></span></span>`;
       const resumo = itens.length
         ? `<b class="valor">${esc(brl(gasto))}</b>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`
         : `<span class="mes__vazio">${esc(vazio)}</span>${de > 0 ? `<span class="mes__sep"> · </span><span class="mes__partes">de ${esc(brl(de))}</span>` : ""}`;
@@ -2491,7 +2496,7 @@
       const pct = Math.round((gasto / de) * 100);
       if (guardar) {
         const feito = gasto >= de;
-        return `<div class="medidor"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado" : "Faltam " + esc(brl(de - gasto))}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
+        return `<div class="medidor"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${feito ? "Guardado" : "Faltam " + esc(brl(emCentavos(de) - emCentavos(gasto)))}</span>${feito ? `<span class="selo selo--sucesso">${icone("circle-check")}Feito</span>` : ""}</div></div>`;
       }
       return medidor({
         nome,
@@ -6239,7 +6244,8 @@
   }
   const passou = (it) => it.gasto !== null && it.gasto > it.de + 0.005;
   const escolhaDe = (r, chave) => r.escolhas[chave] || { acao: "manter", valor: "" };
-  const valorNovo = (e) => (e.acao === "mudar" ? parse(e.valor) : null);
+  const valorNovo = (e) =>
+    e.acao === "mudar" && parse(e.valor) !== null ? emCentavos(parse(e.valor)) : null;
   const valorInvalido = (e) => e.acao === "mudar" && !(valorNovo(e) > 0);
   // As decisões que já vêm escritas no passo do mês seguinte, a partir do que vocês escolheram nos Combinados.
   function decisoesDasEscolhas(r, itens) {
@@ -7053,6 +7059,7 @@
     }
   }
   async function salvaCombinado(chave, valor, msg) {
+    if (valor !== null) valor = emCentavos(valor); // grava em centavos inteiros
     const de = addM(S.cur, 1),
       antes = S.metas || {},
       depois = Object.assign({}, antes),

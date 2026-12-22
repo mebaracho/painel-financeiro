@@ -238,3 +238,37 @@ describe("no celular", () => {
       }
     }));
 });
+
+describe("centavos inteiros", () => {
+  // O valor que aparece é o mesmo usado na conta: 399,995 aparece como R$ 400,00, então conta como 400,00.
+  it("um combinado guardado com fração de centavo conta como aparece", () => {
+    const d = comMetas({ tetoInter: 399.995 });
+    d["meses/2026-12"] = { ...d["meses/2026-12"], interCartao: 1748.98 };
+    return comPagina({ rota: "#/inicio", docs: d }, async ({ page }) => {
+      const inter = page.locator("#icomb .medidor", { has: page.locator(".medidor__nome", { hasText: "Cartão Inter" }) });
+      const t = (await inter.innerText()).replace(/\s+/g, " ");
+      assert.match(t, /R\$\s?1\.748,98 de R\$\s?400,00/);
+      assert.match(t, /Passou R\$\s?1\.348,98/);
+    });
+  });
+
+  it("o valor digitado é gravado em centavos inteiros", () =>
+    comPagina({}, async (ctx) => {
+      const { page } = ctx;
+      await page.click('[data-editar="cartao:Inter"]');
+      await page.fill("#cb-valor", "449,995");
+      await page.click("[data-form-combinado] [type=submit]");
+      const m = await metasGravadas(page, ctx);
+      assert.deepEqual(m.combinados, { "cartao:Inter": [{ de: "2027-01", valor: 450 }] });
+    }));
+
+  it("a soma dos grupos continua igual à renda", () => {
+    const renda = 3012;
+    const d = comMetas({ grupos: { Necessidades: renda * 0.5, Desejos: renda * 0.3, Futuro: renda * 0.2 } });
+    return comPagina({ docs: d }, async ({ page }) => {
+      const de = await page.$$eval("#grplist .medidor__trilho[aria-valuemax]", (e) => e.map((x) => +x.getAttribute("aria-valuemax")));
+      assert.equal(de.length, 3);
+      assert.equal(Math.round(de.reduce((a, x) => a + x, 0) * 100) / 100, renda);
+    });
+  });
+});
