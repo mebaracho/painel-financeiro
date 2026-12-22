@@ -345,6 +345,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .cartao { display: grid; gap: var(--respiro-bloco); padding: var(--respiro-cartao); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); background: var(--superficie); min-width: 0; }
 .cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
 .cartao__titulo { margin: 0; font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); }
+/* Cartão dentro de uma seção que já tem título (h2): o título do cartão é um h3, em tipo-titulo-3. */
+.cartao__titulo--3 { font-family: var(--tipo-titulo-3-fonte); font-size: var(--tipo-titulo-3); font-weight: var(--tipo-titulo-3-peso); line-height: var(--tipo-titulo-3-linha); letter-spacing: var(--tipo-titulo-3-espaco); }
 .cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
 .cartao__corpo > p { margin: 0; }
 

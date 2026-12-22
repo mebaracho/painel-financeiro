@@ -221,6 +221,7 @@ Esta lista compara o `style.css` atual com o design system e serve de guia para 
 |---|---|---|
 | `.box` | `.cartao` | Mudar: fica branco sobre o fundo, com borda e raio vindos de token. |
 | `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Manter. |
+| h3 dos objetivos na Reserva em `.cartao__titulo` | `.cartao__titulo--3` | Mudar: dentro da seção "Para que você está guardando" (h2 em tipo-titulo-2), o nome do objetivo é h3 em tipo-titulo-3 (Nunito 20px, 600). |
 | `.erro-bloco` | Aviso perigo dentro do `.cartao` | Manter o comportamento. |
 | `.carregando` | `.esqueleto` | Manter. |
 | `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Juntar e mudar: hoje tem cores escritas direto no código. |

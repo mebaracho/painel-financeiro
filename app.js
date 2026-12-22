@@ -1121,13 +1121,20 @@
     const saldo = saldoDoObjetivo(o),
       meta = metaDoObjetivo(o, media),
       plano = planoDoObjetivo(o, curKey);
-    const s = { o, saldo, meta, plano, pct: meta > 0 ? Math.round((saldo / meta) * 100) : 0 };
+    const s = {
+      o,
+      saldo,
+      meta,
+      plano,
+      pct: meta > 0 ? Math.round((saldo / meta) * 100) : 0,
+      prioridade: !!o.seisMeses,
+    };
     if (meta === null) return { ...s, estado: "sem-meta" };
     if (meta > 0 && saldo >= meta) return { ...s, estado: "chegou" };
     const falta = Math.max(0, meta - saldo);
     s.chega = plano > 0 ? addM(curKey, Math.ceil(falta / plano)) : null;
-    if (o.seisMeses) return { ...s, estado: "prioridade" };
-    if (!o.prazo) return { ...s, estado: "sem-prazo" };
+    // A Reserva financeira (6 meses do que sai) é a prioridade e não tem prazo.
+    if (o.seisMeses || !o.prazo) return { ...s, estado: "sem-prazo" };
     const meses = Math.max(1, mesesEntre(curKey, o.prazo));
     s.precisa = Math.ceil(falta / meses);
     return { ...s, estado: s.chega && s.chega <= o.prazo ? "no-prazo" : "fora-do-prazo" };
@@ -1168,14 +1175,14 @@
         [expressao, frase] = [
           "surpresa",
           (ok.length
-            ? `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo. `
+            ? `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no ritmo. `
             : "") +
             `${listar(fora.map(nome))} ${fora.length > 1 ? "precisam" : "precisa"} de mais por mês para chegar a tempo.`,
         ];
       else if (ok.length)
         [expressao, frase] = [
           "feliz",
-          `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo.`,
+          `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no ritmo.`,
         ];
       else [expressao, frase] = ["feliz", "Cada real guardado tem um objetivo."];
     }
@@ -1228,18 +1235,21 @@
         : "");
   }
 
-  // A situação de um objetivo num selo, sempre com ícone e palavra. Usado pela Reserva e pela Revisão.
+  /* A situação de um objetivo em selos, sempre com ícone e palavra, em dois eixos: a prioridade (só a Reserva
+     financeira) e o ritmo até o prazo. Usado pela Reserva e pela Revisão. */
   const SELOS_DO_OBJETIVO = {
     chegou: ["sucesso", "circle-check", "Chegou na meta"],
-    "no-prazo": ["sucesso", "circle-check", "No prazo"],
-    "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
-    prioridade: ["info", "info", "Prioridade"],
+    "no-prazo": ["sucesso", "circle-check", "No ritmo"],
+    "fora-do-prazo": ["aviso", "triangle-alert", "Abaixo do ritmo"],
   };
-  const seloDoObjetivo = (estado) => {
+  const seloDoObjetivo = ({ estado, prioridade }) => {
     const sl = SELOS_DO_OBJETIVO[estado];
-    return sl
-      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
-      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+    return (
+      (prioridade ? `<span class="selo selo--info">${icone("info")}Prioridade</span>` : "") +
+      (sl
+        ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
+        : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`)
+    );
   };
   function cartaoDoObjetivo(s, media) {
     const { o, saldo, meta, plano, pct, estado } = s;
@@ -1250,7 +1260,7 @@
       : o.prazo
         ? "Até " + porExtenso(o.prazo)
         : "Prazo a definir";
-    const selo = seloDoObjetivo(estado);
+    const selo = `<span class="res__selos">${seloDoObjetivo(s)}</span>`;
     const porMes = plano > 0 ? brl(plano) + " por mês" : "sem plano por mês";
     const notas = [];
     if (o.seisMeses && media && saldo > 0)
@@ -1276,7 +1286,7 @@
     const valorMeta = meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`;
     const aberto = editandoObjetivo(o.id);
     return (
-      `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
+      `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo cartao__titulo--3" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
       `<div class="cartao__corpo"><div class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__valor"><span class="valor res__obj-saldo">${esc(brl(saldo))}</span> <span class="medidor__de">de ${valorMeta}</span></span>${selo}</div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% guardado"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${meta === null ? "" : pct + "% guardado · "}${esc(porMes)}</span></div></div>` +
       (notas.length ? `<p class="res__obj-nota">${esc(notas.join(" "))}</p>` : "") +
       movimentosDoObjetivo(o) +
@@ -6471,10 +6481,10 @@
       fora = lista.filter((s) => s.estado === "fora-do-prazo").map((s) => s.o.nome);
     const sobreObjetivos = fora.length
       ? noPrazo.length
-        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo; ${listar(fora)} não.`
-        : ` ${listar(fora)} ${fora.length > 1 ? "estão" : "está"} fora do prazo.`
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no ritmo; ${listar(fora)} não.`
+        : ` ${listar(fora)} ${fora.length > 1 ? "estão" : "está"} abaixo do ritmo.`
       : noPrazo.length
-        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo.`
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no ritmo.`
         : "";
     const [expressao, frase] =
       guardado === null
@@ -6499,7 +6509,7 @@
           .map((s) => {
             const ic = (ICONES_DO_OBJETIVO.find((x) => x[0] === s.o.icone) ||
               ICONES_DO_OBJETIVO[0])[0];
-            return `<li class="rev__obj"><span class="rev__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(ic)}</span>${esc(s.o.nome)}</span>${seloDoObjetivo(s.estado)}</li>`;
+            return `<li class="rev__obj"><span class="rev__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(ic)}</span>${esc(s.o.nome)}</span><span class="res__selos">${seloDoObjetivo(s)}</span></li>`;
           })
           .join("")}</ul>`
       : `<p class="rev__nota">Ainda não há objetivos. Dá para criar um na tela Reserva.</p>`;

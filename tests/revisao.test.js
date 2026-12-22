@@ -231,9 +231,9 @@ describe("passos 4 e 5: reserva e o mês seguinte", () => {
     comPagina({}, async ({ page }) => {
       await passo(page, 4);
       const t = await texto(page, "#rev-passo");
-      assert.match(t, /Vocês guardaram R\$ 300,00 em novembro\. Curso continua no prazo; Passeio não\./);
+      assert.match(t, /Vocês guardaram R\$ 300,00 em novembro\. Curso continua no ritmo; Passeio não\./);
       assert.match(t, /Guardado em novembro R\$ 300,00 de R\$ 300,00/);
-      assert.match(await texto(page, ".rev__objs"), /Segurança Prioridade Curso No prazo Passeio Fora do prazo Sofá Sem prazo/);
+      assert.match(await texto(page, ".rev__objs"), /Segurança Prioridade Sem prazo Curso No ritmo Passeio Abaixo do ritmo Sofá Sem prazo/);
       assert.equal(await page.getAttribute('#rev-passo a:has-text("Ajustar Passeio")', "href"), "#/reserva");
     }));
 

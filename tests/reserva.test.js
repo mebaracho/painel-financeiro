@@ -51,10 +51,10 @@ describe("tela Reserva", () => {
       assert.match(t, /Sem objetivo R\$\s?1\.000,00 ainda não dividido entre os objetivos/);
     }));
 
-  it("a Pepita diz quem está no prazo e quem precisa de mais", () =>
+  it("a Pepita diz quem está no ritmo e quem precisa de mais", () =>
     comPagina({}, async ({ page }) => {
       assert.equal(await page.getAttribute("#rsaldo .fala__pepita", "src"), "pepita/surpresa.svg");
-      assert.match(await visivel(page, "#rsaldo .fala__balao"), /^Curso está no prazo\. Passeio precisa de mais por mês para chegar a tempo\.$/);
+      assert.match(await visivel(page, "#rsaldo .fala__balao"), /^Curso está no ritmo\. Passeio precisa de mais por mês para chegar a tempo\.$/);
     }));
 });
 
@@ -63,7 +63,7 @@ describe("objetivos", () => {
     comPagina({}, async ({ page }) => {
       const t = await cartao(page, "Segurança");
       assert.match(t, /6 meses do que sai em média \(R\$\s?2\.260,00 por mês\)/);
-      assert.match(t, /R\$\s?1\.000,00 de R\$\s?13\.560,00 Prioridade/);
+      assert.match(t, /R\$\s?1\.000,00 de R\$\s?13\.560,00 Prioridade Sem prazo/);
       assert.match(t, /7% guardado · R\$\s?150,00 por mês/);
       assert.match(t, /Hoje cobre 13 dias sem renda\. Com R\$\s?150,00 por mês, completa em dezembro de 2033\./);
     }));
@@ -75,14 +75,15 @@ describe("objetivos", () => {
       assert.ok(icones.every((q) => q > 0), "ícone vazio");
     }));
 
-  it("no prazo, fora do prazo e sem prazo", () =>
+  it("no ritmo, abaixo do ritmo e sem prazo; Fora do prazo não existe mais", () =>
     comPagina({}, async ({ page }) => {
       const curso = await cartao(page, "Curso");
       assert.match(curso, /Até junho de 2027/);
-      assert.match(curso, /R\$\s?700,00 de R\$\s?1\.000,00 No prazo/);
+      assert.match(curso, /R\$\s?700,00 de R\$\s?1\.000,00 No ritmo/);
       assert.match(curso, /Com R\$\s?100,00 por mês, chega em março de 2027\./);
       const passeio = await cartao(page, "Passeio");
-      assert.match(passeio, /Fora do prazo/);
+      assert.match(passeio, /Abaixo do ritmo/);
+      assert.doesNotMatch(passeio, /Fora do prazo/);
       assert.match(passeio, /só chega em outubro de 2034\. Para chegar em dezembro de 2027, guarde R\$\s?392,00 por mês\./);
       assert.equal(await page.locator('.res__obj:has(h3:text-is("Passeio")) .medidor--aviso').count(), 1);
       const sofa = await cartao(page, "Sofá");
@@ -242,6 +243,17 @@ describe("com objetivos, o Guardar na reserva é a soma dos planos", () => {
       await page.click('[data-editar="novo"]');
       const opcoes = await page.$$eval("#cb-alvo option", (os) => os.map((o) => o.textContent));
       assert.ok(!opcoes.includes("Guardar na reserva"));
+    }));
+
+  it("h2 da seção em tipo-titulo-2 e os nomes dos objetivos (h3) em tipo-titulo-3", () =>
+    comPagina({}, async ({ page }) => {
+      const estilo = (sel) =>
+        page.locator(sel).first().evaluate((el) => {
+          const c = getComputedStyle(el);
+          return `${parseFloat(c.fontSize)} ${c.fontWeight} ${c.fontFamily.split(",")[0].replace(/"/g, "")}`;
+        });
+      assert.equal(await estilo("#objetivos-t"), "24 700 Bricolage Grotesque");
+      assert.equal(await estilo("#robjs h3"), "20 600 Nunito");
     }));
 
   it("a data do topo é igual à do Início", () =>

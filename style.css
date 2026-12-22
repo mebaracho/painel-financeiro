@@ -284,13 +284,15 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .res{display:grid;gap:var(--respiro-secao)}
 .res[hidden]{display:none}
 .res .cartao,.res__objetivos{scroll-margin-top:var(--espaco-4)}
-.h-secao{margin:0;padding-inline:var(--respiro-cartao);font-family:var(--tipo-titulo-2-fonte);font-size:var(--tipo-titulo-2);line-height:var(--tipo-titulo-2-linha);font-weight:var(--tipo-titulo-2-peso)}
+.h-secao{margin:0;padding-inline:var(--respiro-cartao)}
 .res__saldo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--espaco-7);align-items:center}
 .res__numeros{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .res__objetivos{display:grid;gap:var(--espaco-4)}
 .res__lista{display:grid;gap:var(--respiro-secao)}
 .res__grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--respiro-secao);align-items:start}
 .res__obj>.cartao__corpo{align-content:start}
+/* Os selos do objetivo: prioridade e ritmo, lado a lado */
+.res__selos{display:flex;flex-wrap:wrap;gap:var(--respiro-grupo);justify-content:flex-end}
 .res__obj-nome{display:flex;align-items:center;gap:var(--espaco-3);min-width:0}
 .res__obj-icone{flex:none;display:grid;place-items:center;width:var(--alvo-minimo);height:var(--alvo-minimo);border-radius:var(--raio-pilula);background:var(--destaque);color:var(--lilas-800)}
 .res__obj-icone svg{width:22px;height:22px}
