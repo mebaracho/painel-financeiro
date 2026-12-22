@@ -193,7 +193,7 @@ describe("passo 3: combinados", () => {
       assert.match(t, /3 combinados passaram\. Decidam juntos o que fazer em dezembro\./);
       assert.equal(await page.locator(".rev__comb").count(), 3);
       assert.equal(await page.locator('.rev__comb [data-rev-acao="manter"][aria-pressed="true"]').count(), 3);
-      assert.match(await texto(page, ".rev__dentro summary"), /Os outros combinados 2 dentro · 3 sem dados/);
+      assert.match(await texto(page, ".rev__dentro summary"), /Os outros combinados 2 dentro · 1 sem dados/);
     }));
 
   it("Mudar o valor abre o campo ali mesmo, com o valor de hoje e quando vale", () =>

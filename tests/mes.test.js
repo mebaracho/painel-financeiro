@@ -93,7 +93,8 @@ describe("avisos do mês", () => {
   it("um aviso leva à seção certa sem trocar o mês", () =>
     comPagina({ docs }, async ({ page }) => {
       await page.click("#prev");
-      await page.locator("#malerts details.avisos-mais summary").click();
+      const mais = page.locator("#malerts details.avisos-mais summary");
+      if (await mais.count()) await mais.click();
       await page.locator("#malerts .link-botao", { hasText: "Ver o Santander" }).first().click();
       assert.equal(await page.locator("#bancos-santander").isVisible(), true);
       assert.equal(await visivel(page, "#mlabel"), "Novembro de 2026");
@@ -107,11 +108,24 @@ describe("avisos do mês", () => {
       assert.equal(await page.locator("#malerts .avisos > .aviso--aviso").count(), 1);
     }));
 
-  it("sem nada fora do lugar, aparece só o aviso de tudo certo", () =>
+  // Sem nada fora do lugar, não aparece aviso nenhum: o Resultado e a Pepita já dizem que está tudo bem
+  // (decidido pela Madu: aviso não repete o que a tela já mostra).
+  it("sem nada fora do lugar, não aparece aviso nenhum", () =>
     comPagina({ docs: comMes("2026-11", { saldoSantander: 300, santander: 900, interCartao: 300, juros: 0 }) }, async ({ page }) => {
       await page.click("#prev");
-      assert.equal(await page.locator("#malerts .avisos > .aviso--sucesso").count(), 1);
+      assert.equal(await page.locator("#malerts .aviso").count(), 0);
       assert.equal(await page.locator("#malerts .avisos-mais").count(), 0);
+    }));
+
+  it("cheque especial e juros viram um aviso só, e os avisos não repetem o que a tela já mostra", () =>
+    comPagina({ docs }, async ({ page }) => {
+      const mais = page.locator("#malerts details.avisos-mais summary");
+      if (await mais.count()) await mais.click();
+      const avisos = await visivel(page, "#malerts");
+      assert.match(avisos, /Conta Santander no cheque especial.*R\$\s?5,00 de juros e IOF/s);
+      assert.doesNotMatch(avisos, /Juros e IOF do cheque especial/);
+      for (const repetido of [/Saiu mais do que entrou/, /Vai faltar dinheiro/, /acima do teto/, /Já comprometido/, /está previst/, /sem categoria/, /Ainda faltam extratos/, /Nada fora do lugar/])
+        assert.doesNotMatch(avisos, repetido);
     }));
 });
 
@@ -214,11 +228,11 @@ describe("para onde foi e combinados", () => {
       assert.match(await visivel(page, "#mscmsg"), /agora é Alimentação \(desejo\)\. Desfazer/);
     }));
 
-  it("os combinados mostram o teto dos cartões, os do Caju e o quanto guardar", () =>
+  it("os combinados mostram o teto dos cartões e o quanto guardar, sem os vales do Caju", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const comb = await visivel(page, "#metlist");
       assert.match(comb, /Cartão Santander R\$\s?1\.380,00 de R\$\s?1\.200,00/);
-      assert.match(comb, /Saúde no Caju combinado de R\$\s?200,00 sem lançamentos/);
+      assert.doesNotMatch(comb, /Caju/, "os combinados antigos do Caju ficam guardados, mas não aparecem");
       assert.match(comb, /Guardar na reserva R\$\s?100,00 de R\$\s?50,00/);
       assert.match(await visivel(page, "#grplist"), /Futuro R\$\s?100,00/, "o guardado é o mesmo no Para onde foi");
     }));

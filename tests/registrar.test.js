@@ -313,7 +313,7 @@ describe("lançamento sem categoria na lista do Mês", () => {
     d["lancamentos/r1"] = { data: "2026-12-10", desc: "Presente", cat: "", meio: "Conta Inter", valor: 50, registradoEm: "2026-12-10T12:00:00.000Z" };
     return comPagina({ docs: d, rota: "#/mes" }, async (ctx) => {
       const { page } = ctx;
-      assert.match(await page.textContent("#malerts"), /1 gasto sem categoria/);
+      assert.match(await page.textContent("#grplist"), /Sem categoria/); // no Mês, o Para onde foi mostra (não vira aviso)
       await page.selectOption('#mlanc [data-cat-de="r1"]', "Cultura e lazer");
       assert.ok(await ate(() => ctx.valoresGravados["lancamentos/r1"]));
       assert.equal(ctx.valoresGravados["lancamentos/r1"].cat, "Cultura e lazer");
