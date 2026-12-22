@@ -45,6 +45,15 @@ describe("tela Início", () => {
       assert.ok(resultado.px > livre.px, "o Resultado é maior que o Livre para gastar");
     }));
 
+  it("no celular o Livre para gastar encolhe para 32px e continua menor que o Resultado", () =>
+    comPagina({ docs: comLancamentos(), largura: 390 }, async ({ page }) => {
+      const px = (sel) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      const resultado = await px("#imes .destaque:not(.destaque--secundario) .destaque__valor");
+      const livre = await px("#imes .destaque--secundario .destaque__valor");
+      assert.equal(livre, 32);
+      assert.equal(resultado, 48);
+    }));
+
   it("diz o mês de hoje e até que dia os números vão", () =>
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");
