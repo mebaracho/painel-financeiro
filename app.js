@@ -456,7 +456,7 @@
       (vals.some((v) => v >= 0) ? amostra("background:var(--grafico-positivo)", "Sobrou") : "") +
       (vals.some((v) => v < 0) ? amostra("background:var(--grafico-negativo)", "Faltou") : "") +
       (andamento.length || renda.length
-        ? amostra("--c:var(--texto-suave)", "Ainda pode mudar", " listrado-previsto")
+        ? amostra("--c:var(--texto-suave)", "Ainda pode mudar", " tracejado-previsto")
         : "");
     const pode = [
       ...andamento.map((d) => nomeDoMes(d.x) + " está em andamento"),
@@ -470,8 +470,8 @@
   }
 
   /* "Entradas e saídas": duas barras na mesma escala, as duas divididas por banco (cartão cheio, conta listrada).
-   As entradas chegam na conta, então são listradas; a renda prevista tem a listra fina e a borda tracejada, e
-   a entrada sem banco escolhido fica numa cor neutra. A diferença é desenhada:
+   As entradas chegam na conta, então são listradas (a entrada sem banco escolhido também, numa cor neutra);
+   a renda prevista fica só com o contorno tracejado. A diferença é desenhada:
    um trecho verde "sobrou" no fim das saídas, ou um trecho tracejado "faltou" no fim das entradas. */
   function anoFluxo(r, Y) {
     $("ano-fluxo-t").textContent = "Entrou e saiu em " + Y;
@@ -489,13 +489,13 @@
       `<span class="fluxo__parte ${classe}" style="--tam:${tam(v)}" title="${esc(nome)}: ${esc(brl(v))}"></span>`;
     const ENTRADAS = [
       ["banco--santander listrado-conta", "Santander, conta", ent.santander.v],
-      ["banco--santander listrado-previsto", "Santander, renda prevista", ent.santander.p],
+      ["banco--santander tracejado-previsto", "Santander, renda prevista", ent.santander.p],
       ["banco--inter listrado-conta", "Inter, conta", ent.inter.v],
-      ["banco--inter listrado-previsto", "Inter, renda prevista", ent.inter.p],
+      ["banco--inter tracejado-previsto", "Inter, renda prevista", ent.inter.p],
       ["banco--bb listrado-conta", "Banco do Brasil, conta", ent.bb.v],
-      ["banco--bb listrado-previsto", "Banco do Brasil, renda prevista", ent.bb.p],
-      ["ano__entrada", "Sem banco escolhido", ent.sem.v],
-      ["ano__entrada listrado-previsto", "Sem banco escolhido, renda prevista", ent.sem.p],
+      ["banco--bb tracejado-previsto", "Banco do Brasil, renda prevista", ent.bb.p],
+      ["ano__entrada listrado-conta", "Sem banco escolhido", ent.sem.v],
+      ["ano__entrada tracejado-previsto", "Sem banco escolhido, renda prevista", ent.sem.p],
       ["fluxo__parte--faltou", "Faltou", -sobra],
     ].filter((x) => x[2] > 0);
     const SAIDAS = [
@@ -522,7 +522,9 @@
       ["bb", "Banco do Brasil", temBB || A.bx > 0],
     ];
     const entrou = (c) => ent[c].v + ent[c].p > 0;
+    // A legenda começa dizendo o que cada marca quer dizer; cada banco mostra as suas duas marcas ao lado do nome.
     const legenda =
+      `<li class="legenda__item legenda__chave">Cheio é cartão, listrado é conta:</li>` +
       bancos
         .filter((b) => b[2] || entrou(b[0]))
         .map(
@@ -531,10 +533,10 @@
         )
         .join("") +
       (entrou("sem")
-        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada" aria-hidden="true"></span>Entrada sem banco escolhido</li>`
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-conta" aria-hidden="true"></span>Entrada sem banco escolhido</li>`
         : "") +
       (A.ep > 0
-        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-previsto" aria-hidden="true"></span>Previsto</li>`
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada tracejado-previsto" aria-hidden="true"></span>Tracejado é previsto</li>`
         : "");
     const semExtrato = bancos.filter((b) => !b[2]).map((b) => b[1]);
     const notas = [

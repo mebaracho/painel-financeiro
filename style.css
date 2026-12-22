@@ -131,7 +131,6 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .ano .linha-detalhe>summary{grid-template-columns:140px minmax(60px,1fr) minmax(320px,auto)}
 .ano__trilho{height:10px}
 .ano__trilho .medidor__barra{background:var(--destaque-forte)}
-.ano .linha-detalhe__corpo .lancamentos{max-width:640px}
 .ano .linha-detalhe__corpo .lancamento:last-child{border-bottom:0}
 .ano__sem-banco{visibility:hidden}
 @media(max-width:600px){

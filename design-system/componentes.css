@@ -492,10 +492,12 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .marca-banco--conta, .listrado-conta { background: repeating-linear-gradient(45deg, var(--banco) 0 2.5px, color-mix(in srgb, var(--banco) 25%, transparent) 2.5px 5.5px); box-shadow: inset 0 0 0 1.5px var(--banco); }
 .legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: 0; padding: 0; list-style: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
 .legenda__item { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+/* Primeiro item, sem amostra: diz o que as marcas querem dizer ("Cheio é cartão, listrado é conta:"). */
+.legenda__chave { font-weight: var(--peso-medio); }
 .legenda__item .marca-banco + .marca-banco { margin-left: calc(var(--espaco-1) * -1); }
 
-/* Previsto em gráfico: listrado sobre transparente, com contorno tracejado. */
-.listrado-previsto { background: repeating-linear-gradient(45deg, var(--c, var(--banco)) 0 1.5px, transparent 1.5px 6px); outline: 2px dashed var(--c, var(--banco)); outline-offset: -2px; }
+/* Previsto em gráfico: só o contorno tracejado, sem listras, para não parecer a conta (listrada). */
+.tracejado-previsto { background: transparent; outline: 2px dashed var(--c, var(--banco)); outline-offset: -2px; }
 
 /* ===================================================================
    MEDIDOR
@@ -539,7 +541,7 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .fluxo__total { font-weight: var(--peso-forte); text-align: right; }
 .fluxo__trilho { display: flex; gap: var(--espaco-fio); height: 28px; }
 .fluxo__parte { --tam: 0%; flex: 0 1 var(--tam); min-width: 4px; }
-:where(.fluxo__parte) { background: var(--banco); } /* :where deixa as listras (conta e previsto) ganharem */
+:where(.fluxo__parte) { background: var(--banco); } /* :where deixa a listra da conta e o tracejado do previsto ganharem */
 .fluxo__parte:first-child { border-radius: var(--raio-marca) 0 0 var(--raio-marca); }
 .fluxo__parte:last-child { border-radius: 0 var(--raio-marca) var(--raio-marca) 0; }
 .fluxo__parte:only-child { border-radius: var(--raio-marca); }
@@ -575,7 +577,7 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .coluna__area { position: absolute; left: 0; right: 0; top: var(--espaco-6); height: var(--altura); }
 .coluna__barra { --c: var(--grafico-positivo); position: absolute; left: 50%; width: min(60%, 40px); transform: translateX(-50%); bottom: calc(var(--zero) * 100%); height: max(calc(var(--v) * 100%), 3px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
 .coluna--negativa .coluna__barra { --c: var(--grafico-negativo); bottom: calc((var(--zero) - var(--v)) * 100%); border-radius: 0 0 var(--raio-marca) var(--raio-marca); }
-.coluna--previsto .coluna__barra { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.coluna--previsto .coluna__barra { background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
 .coluna__valor { position: absolute; left: calc(var(--espaco-1) * -1); right: calc(var(--espaco-1) * -1); text-align: center; font-size: var(--tipo-pequeno); font-weight: var(--peso-medio); line-height: var(--tipo-pequeno-linha); bottom: calc(var(--espaco-7) + (var(--zero) + var(--v)) * var(--altura) + 4px); }
 .coluna--negativa .coluna__valor { bottom: calc(var(--espaco-7) + (var(--zero) - var(--v)) * var(--altura) - 24px); }
 .coluna__mes { position: absolute; left: 0; right: 0; bottom: var(--espaco-1); text-align: center; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
@@ -596,7 +598,7 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 /* ===================================================================
    COLUNAS EM PAR (entradas e saídas de cada mês)
    Duas barras por mês, lado a lado, na mesma escala: entrou (verde) e
-   saiu (lilás). Previsto fica listrado. A legenda vem sempre junto, e
+   saiu (lilás). Previsto fica só com o contorno tracejado. A legenda vem sempre junto, e
    cada mês tem um aria-label com os dois valores escritos.
    --altura: altura do gráfico. Em cada linha da grade, --y: onde ela
    fica (0 a 1). Em cada barra, --v: o tamanho (0 a 1).
@@ -615,11 +617,11 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .pares__barra { --v: 0; width: clamp(6px, 1.1vw, 14px); height: max(calc(var(--v) * 100%), 2px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
 .pares__barra--entrada { --c: var(--grafico-entrada); }
 .pares__barra--saida { --c: var(--grafico-saida); }
-.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.pares__barra--previsto { background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
 .pares__rotulo { align-self: center; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .pares__mes[aria-current="true"] .pares__rotulo { color: var(--selecionado); font-weight: var(--peso-forte); }
 .pares__amostra { flex: none; width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--c); }
-.pares__amostra.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); }
+.pares__amostra.pares__barra--previsto { background: transparent; }
 @media (max-width: 600px) {
   .pares { --altura: 140px; margin-left: 48px; }
   .pares__barra { width: 9px; }

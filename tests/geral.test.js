@@ -278,7 +278,7 @@ describe("tela Ano: entradas e saídas", () => {
     noAno({ docs }, async ({ page }) => {
       const saidas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(2) .fluxo__trilho", "aria-label");
       assert.match(saidas, /^Saiu: Santander, cartão R\$/);
-      assert.match(await texto(page, "#afluxo .legenda"), /Santander.*Inter.*Banco do Brasil/);
+      assert.match(await texto(page, "#afluxo .legenda"), /^Cheio é cartão, listrado é conta:\s*Santander.*Inter.*Banco do Brasil/);
     }));
 
   it("as entradas também são divididas pelo banco de cada entrada", () => {
@@ -424,7 +424,13 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
 
   it("as entradas do Ano têm um trecho listrado e a nota de previsto", () =>
     noAno({ docs: comRendaPrevista() }, async ({ page }) => {
-      assert.equal(await page.locator("#afluxo .fluxo__linha:first-child .listrado-previsto").count(), 1, "trecho previsto na barra Entradas");
+      assert.equal(await page.locator("#afluxo .fluxo__linha:first-child .tracejado-previsto").count(), 1, "trecho previsto na barra Entrou");
+      const previsto = await page.locator("#afluxo .legenda .tracejado-previsto").evaluate((el) => {
+        const c = getComputedStyle(el);
+        return { fundo: c.backgroundImage, contorno: c.outlineStyle };
+      });
+      assert.deepEqual(previsto, { fundo: "none", contorno: "dashed" }, "previsto: só o contorno tracejado, sem listras");
+      assert.match(await texto(page, "#afluxo .legenda"), /Tracejado é previsto/);
       assert.match(await texto(page, "#afluxo .nota-previsto"), /Previsto: R\$\s?2\.900,00 de renda/);
     }));
 
@@ -444,6 +450,6 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
 
   it("sem nada previsto, não aparece aviso de renda prevista", () =>
     noAno({ docs }, async ({ page }) => {
-      assert.equal(await page.locator("#afluxo .listrado-previsto").count(), 0);
+      assert.equal(await page.locator("#afluxo .tracejado-previsto").count(), 0);
     }));
 });
