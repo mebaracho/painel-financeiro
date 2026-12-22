@@ -770,7 +770,7 @@
           `<li class="rosca__item rosca__item--${outras ? "outras" : i + 1}"><span class="rosca__amostra" aria-hidden="true"></span><span>${esc(nome)}</span><span class="rosca__valor valor">${esc(brl(v))}</span><span class="rosca__parte">${parte(v)}</span></li>`,
       )
       .join("");
-    return `<div class="rosca"><div class="rosca__grafico" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="rosca__fundo" cx="50" cy="50" r="40"></circle>${desenho}</svg></div><ul class="rosca__lista">${lista}</ul></div>`;
+    return `<div class="rosca"><div class="rosca__grafico" aria-hidden="true"><svg data-grafico viewBox="0 0 100 100"><circle class="rosca__fundo" cx="50" cy="50" r="40"></circle>${desenho}</svg></div><ul class="rosca__lista">${lista}</ul></div>`;
   };
 
   // Um combinado ainda sem dados no mês: a barra vazia e o "sem extrato" ou "sem lançamentos", nunca zero.
