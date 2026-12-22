@@ -259,6 +259,14 @@
       res: 0,
       apl: 0,
     };
+    // Entradas por banco (o banco escolhido para cada entrada no "Fechar o mês"); "sem" = sem banco escolhido.
+    // Em cada banco, "v" é o que tem comprovante e "p" a renda prevista.
+    const ent = {
+      santander: { v: 0, p: 0 },
+      inter: { v: 0, p: 0 },
+      bb: { v: 0, p: 0 },
+      sem: { v: 0, p: 0 },
+    };
     let temInter = false,
       temBB = false;
     for (const x of ks) {
@@ -280,13 +288,19 @@
       for (const q of ["casa", "pix", "juros", "outros"]) A[q] += n(f[q]);
       A.res += n(f.resgate);
       A.apl += n(f.aplicado);
+      for (const id of CAMPOS_DE_ENTRADA) {
+        const e = valorDaEntrada(f, id);
+        if (!e || !e.v) continue;
+        const b = (f.bancos || {})[id];
+        ent[b in ent && b !== "sem" ? b : "sem"][e.prev ? "p" : "v"] += e.v;
+      }
     }
     const saiu = A.sc + A.so + A.ic + A.io + A.ix + A.bc + A.bo + A.bx;
     const buracos = [];
     for (let m = ks[0]; ks.length && m < ks[ks.length - 1]; m = addM(m, 1))
       if (!ks.includes(m)) buracos.push(nomeDoMes(m));
     const incompletos = ks.filter((x) => S.meses[x].previsto);
-    return { ks, A, saiu, sobra: A.e - saiu, temInter, temBB, buracos, incompletos };
+    return { ks, A, ent, saiu, sobra: A.e - saiu, temInter, temBB, buracos, incompletos };
   }
 
   /* Os botões de ano do alternador da tela Ano. */
@@ -449,8 +463,9 @@
       (pode.length ? `<p class="nota-previsto">Ainda pode mudar: ${esc(listar(pode))}.</p>` : "");
   }
 
-  /* "Entradas e saídas": duas barras na mesma escala. As saídas são divididas por banco (cartão cheio, conta
-   listrada); as entradas não têm banco guardado, então ficam numa cor neutra. A diferença é desenhada:
+  /* "Entradas e saídas": duas barras na mesma escala, as duas divididas por banco (cartão cheio, conta listrada).
+   As entradas chegam na conta, então são listradas; a renda prevista tem a listra fina e a borda tracejada, e
+   a entrada sem banco escolhido fica numa cor neutra. A diferença é desenhada:
    um trecho verde "sobrou" no fim das saídas, ou um trecho tracejado "faltou" no fim das entradas. */
   function anoFluxo(r, Y) {
     $("ano-fluxo-t").textContent = "Entradas e saídas de " + Y;
@@ -461,14 +476,20 @@
       );
       return;
     }
-    const { A, saiu, sobra, temInter, temBB } = r;
+    const { A, ent, saiu, sobra, temInter, temBB } = r;
     const escala = Math.max(A.e, saiu, 1),
       tam = (v) => ((v / escala) * 100).toFixed(2) + "%";
     const parte = ([classe, nome, v]) =>
       `<span class="fluxo__parte ${classe}" style="--tam:${tam(v)}" title="${esc(nome)}: ${esc(brl(v))}"></span>`;
     const ENTRADAS = [
-      ["ano__entrada", "Entradas com comprovante", A.e - A.ep],
-      ["ano__entrada listrado-previsto", "Renda prevista, sem comprovante", A.ep],
+      ["banco--santander listrado-conta", "Santander, conta", ent.santander.v],
+      ["banco--santander listrado-previsto", "Santander, renda prevista", ent.santander.p],
+      ["banco--inter listrado-conta", "Inter, conta", ent.inter.v],
+      ["banco--inter listrado-previsto", "Inter, renda prevista", ent.inter.p],
+      ["banco--bb listrado-conta", "Banco do Brasil, conta", ent.bb.v],
+      ["banco--bb listrado-previsto", "Banco do Brasil, renda prevista", ent.bb.p],
+      ["ano__entrada", "Sem banco escolhido", ent.sem.v],
+      ["ano__entrada listrado-previsto", "Sem banco escolhido, renda prevista", ent.sem.p],
       ["fluxo__parte--faltou", "Faltou", -sobra],
     ].filter((x) => x[2] > 0);
     const SAIDAS = [
@@ -494,21 +515,27 @@
       ["inter", "Inter", temInter || A.ix > 0],
       ["bb", "Banco do Brasil", temBB || A.bx > 0],
     ];
+    const entrou = (c) => ent[c].v + ent[c].p > 0;
     const legenda =
-      `<li class="legenda__item"><span class="fluxo__amostra ano__entrada" aria-hidden="true"></span>Entradas</li>` +
       bancos
-        .filter((b) => b[2])
+        .filter((b) => b[2] || entrou(b[0]))
         .map(
           ([c, nome]) =>
             `<li class="legenda__item banco--${c}"><span class="marca-banco" aria-hidden="true"></span><span class="marca-banco marca-banco--conta" aria-hidden="true"></span>${nome}</li>`,
         )
         .join("") +
+      (entrou("sem")
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada" aria-hidden="true"></span>Entrada sem banco escolhido</li>`
+        : "") +
       (A.ep > 0
         ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-previsto" aria-hidden="true"></span>Previsto</li>`
         : "");
     const semExtrato = bancos.filter((b) => !b[2]).map((b) => b[1]);
     const notas = [
       semExtrato.length ? `${listar(semExtrato)}: sem extrato em ${Y}.` : "",
+      entrou("sem")
+        ? `${brl(ent.sem.v + ent.sem.p)} de entradas ainda sem banco escolhido: escolha o banco de cada entrada no Fechar o mês.`
+        : "",
       A.apl > 0 ? `Além disso, ${brl(A.apl)} foram guardados na reserva.` : "",
       A.res > 0 ? `Além disso, ${brl(A.res)} foram tirados da reserva.` : "",
     ].filter(Boolean);
@@ -536,7 +563,7 @@
       else if (x.src === "parcela")
         meta = `Parcela ${x.parcela[0]} de ${x.parcela[1]} · ${nome}, cartão`;
       else if (x.src === "conta")
-        meta = `Conta que chegou · vence dia ${+x.vence.slice(8, 10)}${x.meio ? ` · débito automático, ${x.meio}` : ""}`;
+        meta = `Conta que chegou · vence dia ${+x.vence.slice(8, 10)}${x.minha ? ` · sua parte (${porcento(x.minha)}) de ${brl(x.total)}` : ""}${x.meio ? ` · débito automático, ${x.meio}` : ""}`;
       else
         meta =
           (x.src === "var" ? "Todo mês, valor estimado" : "Todo mês") +
@@ -2577,14 +2604,18 @@
               }),
             );
       }
-      // As contas lidas dos arquivos (conta de luz): no mês do vencimento, no lugar da conta fixa que substituem.
+      // As contas lidas dos arquivos (luz, gás e internet): no mês do vencimento, no lugar da conta fixa que
+      // substituem. Com a divisão da casa, entra só a sua parte; a da outra pessoa fica em "A receber".
       const contas = (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === mk);
       const substituidos = new Set(contas.map((x) => x.substitui).filter(Boolean));
+      const d = divisao();
       for (const x of contas)
         it.push({
           t: x.item,
           nome: `${x.item} (${x.empresa})`,
-          v: n(x.valor),
+          v: d ? Math.round((n(x.valor) - parteDoOutro(x, d)) * 100) / 100 : n(x.valor),
+          total: n(x.valor),
+          minha: d ? d.minha : null,
           b: "",
           meio: x.meio ? nomeDoMeio(x.meio) : "",
           src: "conta",
@@ -6283,9 +6314,11 @@
         ? "fatura"
         : x.src === "parcela" && x.parcela
           ? `parcela ${x.parcela[0]} de ${x.parcela[1]}`
-          : x.b
-            ? BANCO[x.b][1]
-            : x.meio || "conta fixa";
+          : x.src === "conta" && x.minha
+            ? `sua parte (${porcento(x.minha)}) de ${brl(x.total)}`
+            : x.b
+              ? BANCO[x.b][1]
+              : x.meio || "conta fixa";
     const lista = aVista.length
       ? `<ul class="rev__comps">${aVista
           .map(
