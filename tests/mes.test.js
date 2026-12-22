@@ -176,11 +176,11 @@ describe("para onde foi e combinados", () => {
       assert.match(await visivel(page, "#grplist .mes__semcat"), /Sem categoria R\$\s?2\.480,00/);
     }));
 
-  it("os combinados mostram o teto dos cartões, os do Caju e o quanto guardar", () =>
+  it("os combinados mostram o teto dos cartões e o quanto guardar, sem os vales do Caju", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const comb = await visivel(page, "#metlist");
       assert.match(comb, /Cartão Santander R\$\s?1\.380,00 de R\$\s?1\.200,00/);
-      assert.match(comb, /Saúde no Caju combinado de R\$\s?200,00 sem lançamentos/);
+      assert.doesNotMatch(comb, /Caju/, "os combinados antigos do Caju ficam guardados, mas não aparecem");
       assert.match(comb, /Guardar na reserva R\$\s?100,00 de R\$\s?50,00/);
       assert.match(await visivel(page, "#grplist"), /Futuro R\$\s?100,00/, "o guardado é o mesmo no Para onde foi");
     }));

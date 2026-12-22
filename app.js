@@ -77,13 +77,6 @@
     ecommerce: 0,
     aportes: [],
     grupos: { Necessidades: 0, Desejos: 0, Futuro: 0 },
-    caju: {
-      Saúde: 0,
-      Mobilidade: 0,
-      "Alimentação (necessidade)": 0,
-      "Alimentação (desejo)": 0,
-      "Cultura e assinaturas": 0,
-    },
   };
   const $ = (id) => document.getElementById(id);
   const esc = (s) =>
@@ -175,12 +168,12 @@
   const metas = () =>
     Object.assign({}, DEF, S.metas || {}, {
       grupos: Object.assign({}, DEF.grupos, (S.metas || {}).grupos || {}),
-      caju: Object.assign({}, DEF.caju, (S.metas || {}).caju || {}),
     });
   /* Um combinado pode mudar de valor com o tempo. O valor novo vale do mês seguinte ao que está na tela
    (decidido pela Madu). config/metas.combinados guarda, para cada combinado, as mudanças {de: AAAA-MM, valor};
    valor null quer dizer "tirado". O valor de um mês é o da última mudança até ele. Sem mudança, vale o valor
-   de antes (tetoSantander, tetoInter, grupos e caju). */
+   de antes (tetoSantander, tetoInter e grupos). Os combinados antigos do Caju continuam guardados no banco,
+   mas não aparecem mais. */
   const ultimaAte = (lista, k) =>
     (lista || [])
       .filter((x) => x.de <= k)
@@ -202,8 +195,6 @@
     m.grupos = Object.fromEntries(
       Object.entries(m.grupos).map(([g, v]) => [g, valor("grupo:" + g, v)]),
     );
-    const caju = Object.assign(Object.fromEntries(chaves("caju:").map((c) => [c, 0])), m.caju);
-    m.caju = Object.fromEntries(Object.entries(caju).map(([c, v]) => [c, valor("caju:" + c, v)]));
     m.categorias = {};
     for (const c of chaves("categoria:")) {
       const v = valor("categoria:" + c, 0);
@@ -1728,7 +1719,6 @@
       L,
       t,
       fora: (c) => sum((x) => x.cat === c && !isCaju(x.meio)), // gasto de uma categoria fora do Caju
-      caju: (c) => sum((x) => x.cat === c && isCaju(x.meio)), // gasto de uma categoria no Caju
       ob: f && f.obs ? String(f.obs) : "",
       C: S.comp || { parcelas: [], fixos: [] },
     };
@@ -2095,21 +2085,13 @@
     $("grplist").innerHTML = `<div class="linhas">${html}</div>`;
   }
 
-  /* Combinados (por enquanto só para ver): o teto de cada cartão, os combinados do Caju e o quanto guardar. */
-  /* Combinados do Caju: o nome que aparece e as categorias que contam para cada um. */
-  const DO_CAJU = {
-    Saúde: ["Saúde"],
-    Mobilidade: ["Mobilidade"],
-    "Alimentação (necessidade)": ["Alimentação (necessidade)"],
-    "Alimentação (desejo)": ["Alimentação (desejo)"],
-    "Cultura e assinaturas": ["Assinaturas", "Cultura e lazer"],
-  };
+  /* Combinados: o teto de cada cartão, os de categoria e de grupo e o quanto guardar. Os vales do Caju não
+     entram: são limites fixos que a empresa põe (decidido pela Madu); o saldo de cada vale fica no bloco Caju. */
   // O nome de um combinado a partir da chave guardada no banco ("cartao:Inter", "categoria:Vestimenta"...).
   const nomeDoCombinado = (chave) => {
     const [tipo, alvo] = [chave.slice(0, chave.indexOf(":")), chave.slice(chave.indexOf(":") + 1)];
     if (chave === "guardar") return "Guardar na reserva";
     if (tipo === "cartao") return "Cartão " + alvo;
-    if (tipo === "caju") return alvo + " no Caju";
     return alvo;
   };
   const proximoMes = (k) => {
@@ -2161,12 +2143,6 @@
           .filter(([, v]) => !(v > 0))
           .map(([b]) => "cartao:" + b),
       ) +
-      grupo(
-        "No Caju",
-        Object.keys(DO_CAJU)
-          .filter((x) => !(m.caju[x] > 0))
-          .map((x) => "caju:" + x),
-      ) +
       grupo("Reserva", aporteDoMes(m, k) > 0 || objetivos().length ? [] : ["guardar"])
     );
   }
@@ -2176,10 +2152,10 @@
   };
   const editando = (chave) => S.editando && S.editando.chave === chave;
 
-  /* Os combinados de cartão, de categoria e do Caju de um mês: [chave, gasto (null = sem dados), combinado, texto sem dados].
+  /* Os combinados de cartão e de categoria de um mês: [chave, gasto (null = sem dados), combinado, texto sem dados].
    Usados pela tela Mês e pela Revisão. */
   function itensDosCombinados(c) {
-    const { m, f, L, caju, fora } = c;
+    const { m, f, L, fora } = c;
     const itens = [];
     const fatura = (campos) => {
       for (const x of campos) if (f && has(f, x)) return f[x];
@@ -2192,17 +2168,6 @@
     for (const [cat, de] of Object.entries(m.categorias)) {
       const tem = L.some((x) => !isCaju(x.meio) && x.cat === cat);
       itens.push(["categoria:" + cat, tem ? fora(cat) : null, de, "sem lançamentos"]);
-    }
-    for (const [nome, de] of Object.entries(m.caju)) {
-      if (!(n(de) > 0)) continue;
-      const cats = DO_CAJU[nome] || [nome];
-      const tem = L.some((x) => isCaju(x.meio) && cats.includes(x.cat));
-      itens.push([
-        "caju:" + nome,
-        tem ? cats.reduce((a, x) => a + caju(x), 0) : null,
-        n(de),
-        "sem lançamentos",
-      ]);
     }
     return itens;
   }
