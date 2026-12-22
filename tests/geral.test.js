@@ -54,16 +54,32 @@ describe("tela Início", () => {
       assert.equal(resultado, 48);
     }));
 
+  it("pesos: h1 em tipo-titulo-1 (700), valores comuns em 600 e a nota do previsto com no máximo 68 caracteres", () =>
+    comPagina({ docs }, async ({ page }) => {
+      const h1s = await page.$$eval("h1", (l) => l.map((h) => h.classList.contains("tipo-titulo-1")));
+      assert.ok(h1s.length >= 7 && h1s.every(Boolean), "todo h1 tem a classe tipo-titulo-1");
+      const estilo = (sel, prop) => page.locator(sel).first().evaluate((el, p) => getComputedStyle(el)[p], prop);
+      assert.equal(await estilo("[data-view=inicio] h1", "fontWeight"), "700");
+      assert.equal(await estilo("#ipano .numeros__valor", "fontWeight"), "600");
+      assert.notEqual(await estilo("#ipano .nota-previsto", "maxWidth"), "none");
+    }));
+
   it("diz o mês de hoje e até que dia os números vão", () =>
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("[data-view=inicio] h1"), "Início");
       assert.equal(await visivel(page, "#iperiodo"), "Dezembro de 2026 · até hoje, dia 11");
     }));
 
+  // Com a conta no positivo, a fala cita o combinado estourado (o cheque especial vem antes, no teste mais abaixo).
+  const semCheque = (extra = {}) => ({
+    ...comLancamentos(),
+    "meses/2026-12": { ...comLancamentos()["meses/2026-12"], saldoSantander: 100, ...extra },
+  });
   it("como está o mês: a Pepita, o Resultado e o Livre para gastar, os dois como previstos", () =>
-    comPagina({ docs: comLancamentos() }, async ({ page }) => {
+    comPagina({ docs: semCheque() }, async ({ page }) => {
       const mes = await visivel(page, "#imes");
-      assert.match(mes, /Você está no azul em dezembro, mas o cartão Santander passou do combinado/);
+      assert.match(mes, /Dezembro está no azul, mas o cartão Santander passou do combinado\. Vale olhar ele primeiro\./);
+      assert.doesNotMatch(mes, /Você/, "a fala fala do mês, sem \"você\"");
       assert.match(mes, /Resultado do mês até hoje R\$\s?490,00/);
       assert.match(mes, /Livre para gastar R\$\s?440,00/);
       assert.equal(await page.locator("#imes .fala img[src*='surpresa']").count(), 1, "a Pepita fica surpresa");
@@ -73,11 +89,12 @@ describe("tela Início", () => {
 
   it("no vermelho, o Livre para gastar fica em R$ 0,00 e o ? diz quanto a conta deu", () =>
     comPagina(
-      { docs: { ...comLancamentos(), "meses/2026-12": { ...comLancamentos()["meses/2026-12"], santander: 6000 } } },
+      { docs: semCheque({ santander: 6000 }) },
       async ({ page }) => {
         const mes = await visivel(page, "#imes");
         assert.match(mes, /Resultado do mês até hoje −\u2060?R\$\s?\d/, "o quanto falta fica no Resultado");
         assert.match(mes, /Livre para gastar R\$\s?0,00/);
+        assert.match(mes, /Dezembro está no vermelho e o cartão Santander passou do combinado\. Vale olhar ele primeiro\./);
         assert.equal(await page.locator("#imes .destaque:has-text('Livre para gastar') .valor--negativo").count(), 0);
         await page.locator("#imes details.ajuda").last().locator("summary").click();
         assert.match(await visivel(page, "#imes details.ajuda[open]"), /A conta dá −\u2060?R\$\s?[\d.]+,\d{2}: como não dá para gastar o que não sobrou, fica em R\$\s?0,00\./);
@@ -147,13 +164,25 @@ describe("tela Início", () => {
       assert.equal(await page.locator("#ipend details.avisos-mais[open]").count(), 0);
     }));
 
+  it("a fala cita só o mais grave: o cheque especial vem antes do combinado, no vermelho e no azul", async () => {
+    const mes = comLancamentos()["meses/2026-12"];
+    const casos = [
+      [{ ...mes, santander: 6000, saldoSantander: -200 }, /^Dezembro está no vermelho e a conta Santander entrou no cheque especial\. Esse é o primeiro ponto a resolver\.$/],
+      [{ ...mes, saldoSantander: -200 }, /^Dezembro está no azul, mas a conta Santander entrou no cheque especial\. Esse é o primeiro ponto a resolver\.$/],
+    ];
+    for (const [m, frase] of casos)
+      await comPagina({ docs: { ...comLancamentos(), "meses/2026-12": m } }, async ({ page }) => {
+        assert.match(await visivel(page, "#imes .fala__balao"), frase);
+      });
+  });
+
   it("panorama do ano: os totais, uma coluna dupla por mês e o mês de hoje marcado", () =>
     comPagina({ docs }, async ({ page }) => {
       const pano = await visivel(page, "#ipano");
       assert.match(pano, /Entrou R\$\s?30\.000,00/);
       assert.match(pano, /Saiu R\$\s?22\.850,00/);
       assert.match(pano, /Sobrou R\$\s?7\.150,00/);
-      assert.match(pano, /Na reserva sem extrato/);
+      assert.doesNotMatch(pano, /Na reserva/, "o atalho Ir para a Reserva já cobre");
       assert.equal(await page.locator("#ipano .pares__mes").count(), 10); // março a dezembro
       assert.equal(await page.getAttribute("#ipano .pares__mes[aria-current]", "data-k"), "2026-12");
     }));
@@ -211,7 +240,7 @@ describe("tela Ano: topo", () => {
   it("o h1 é Ano, com o período e o alternador de anos", () =>
     noAno({ docs }, async ({ page }) => {
       assert.equal(await texto(page, "#v-ano h1"), "Ano");
-      assert.equal(await texto(page, "#aperiodo"), "Março a dezembro de 2026 · dezembro em andamento");
+      assert.equal(await texto(page, "#aperiodo"), "Março a dezembro de 2026 · até hoje, dia 11");
       const anos = await page.$$eval("#aanos button", (b) => b.map((x) => `${x.textContent}${x.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
       assert.deepEqual(anos, ["2026*", "2027"]);
     }));
@@ -235,7 +264,7 @@ describe("tela Ano: entradas e saídas", () => {
       assert.match(await dif.getAttribute("title"), /Sobrou: R\$\s?7\.150/);
       assert.match(await texto(page, "#afluxo .fluxo__diferenca"), /Sobrou R\$\s?7\.150,00 no ano \(24% do que entrou\)/);
       assert.equal(await page.locator("#afluxo .fluxo__trilho .fluxo__parte--faltou").count(), 0);
-      assert.match(await texto(page, "#ano-fluxo-t"), /Entradas e saídas de 2026/);
+      assert.match(await texto(page, "#ano-fluxo-t"), /Entrou e saiu em 2026/);
     }));
 
   it("desenha um trecho 'faltou' quando saiu mais do que entrou", () =>
@@ -248,8 +277,8 @@ describe("tela Ano: entradas e saídas", () => {
   it("as saídas são divididas por banco, e o nome do banco aparece junto da cor", () =>
     noAno({ docs }, async ({ page }) => {
       const saidas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(2) .fluxo__trilho", "aria-label");
-      assert.match(saidas, /^Saídas: Santander, cartão R\$/);
-      assert.match(await texto(page, "#afluxo .legenda"), /Santander.*Inter.*Banco do Brasil/);
+      assert.match(saidas, /^Saiu: Santander, cartão R\$/);
+      assert.match(await texto(page, "#afluxo .legenda"), /^Cheio é cartão, listrado é conta:\s*Santander.*Inter.*Banco do Brasil/);
     }));
 
   it("as entradas também são divididas pelo banco de cada entrada", () => {
@@ -258,7 +287,7 @@ describe("tela Ano: entradas e saídas", () => {
       if (k.startsWith("meses/")) v.bancos = { salario: "santander", bolsa: "inter", outras: "bb" };
     return noAno({ docs: comBancos }, async ({ page }) => {
       const entradas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(1) .fluxo__trilho", "aria-label");
-      assert.match(entradas, /^Entradas: Santander, conta R\$.*Inter, conta R\$.*Banco do Brasil, conta R\$/);
+      assert.match(entradas, /^Entrou: Santander, conta R\$.*Inter, conta R\$.*Banco do Brasil, conta R\$/);
       assert.doesNotMatch(entradas, /sem banco/i);
       assert.equal(await page.locator("#afluxo .fluxo__linha:nth-child(1) .listrado-conta.banco--santander").count(), 1);
     });
@@ -395,7 +424,13 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
 
   it("as entradas do Ano têm um trecho listrado e a nota de previsto", () =>
     noAno({ docs: comRendaPrevista() }, async ({ page }) => {
-      assert.equal(await page.locator("#afluxo .fluxo__linha:first-child .listrado-previsto").count(), 1, "trecho previsto na barra Entradas");
+      assert.equal(await page.locator("#afluxo .fluxo__linha:first-child .tracejado-previsto").count(), 1, "trecho previsto na barra Entrou");
+      const previsto = await page.locator("#afluxo .legenda .tracejado-previsto").evaluate((el) => {
+        const c = getComputedStyle(el);
+        return { fundo: c.backgroundImage, contorno: c.outlineStyle };
+      });
+      assert.deepEqual(previsto, { fundo: "none", contorno: "dashed" }, "previsto: só o contorno tracejado, sem listras");
+      assert.match(await texto(page, "#afluxo .legenda"), /Tracejado é previsto/);
       assert.match(await texto(page, "#afluxo .nota-previsto"), /Previsto: R\$\s?2\.900,00 de renda/);
     }));
 
@@ -415,6 +450,6 @@ describe("renda prevista (N2): o que não tem comprovante aparece como previsto"
 
   it("sem nada previsto, não aparece aviso de renda prevista", () =>
     noAno({ docs }, async ({ page }) => {
-      assert.equal(await page.locator("#afluxo .listrado-previsto").count(), 0);
+      assert.equal(await page.locator("#afluxo .tracejado-previsto").count(), 0);
     }));
 });

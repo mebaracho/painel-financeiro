@@ -131,11 +131,11 @@ describe("valores negativos", () => {
 });
 
 describe("títulos honestos", () => {
-  it("o Ano diz o período somado e que o último mês está em andamento", () =>
+  it("o Ano diz o período somado e até que dia, como as outras telas", () =>
     comPagina({ docs, rota: "#/ano" }, async ({ page }) => {
       const periodo = await page.textContent("#aperiodo");
       assert.match(periodo, /^Março a dezembro de 2026/);
-      assert.match(periodo, /dezembro em andamento/);
+      assert.match(periodo, /· até hoje, dia 11$/);
     }));
 
   it("dá para saber quando faltam meses no meio do período", () => {

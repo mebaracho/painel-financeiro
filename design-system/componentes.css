@@ -170,7 +170,7 @@
 }
 /* Com seta: leva a outra seção ou tela ("Ver o ano →"). A seta fica do tamanho do texto. */
 .link-botao { gap: var(--espaco-1); }
-.link-botao svg { flex: none; width: 18px; height: 18px; }
+.link-botao svg { flex: none; width: 20px; height: 20px; }
 .link-botao:hover { color: var(--acao-hover); text-decoration-thickness: 2.5px; }
 .link-botao:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 
@@ -185,7 +185,7 @@
 .campo__opcional { font-weight: var(--peso-normal); color: var(--texto-suave); }
 .campo__ajuda { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .campo__erro { display: flex; align-items: flex-start; gap: var(--espaco-1); margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); color: var(--perigo-texto); }
-.campo__erro svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.campo__erro svg { flex: none; width: 20px; height: 20px; }
 
 /* O controle: caixa de texto, número, seleção e área de texto. */
 .controle {
@@ -320,7 +320,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 }
 .selo svg { flex: none; width: 16px; height: 16px; margin-left: -2px; }
 .selo--grande { padding: var(--espaco-2) var(--espaco-4); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
-.selo--grande svg { width: 18px; height: 18px; }
+.selo--grande svg { width: 20px; height: 20px; }
 .selo--perigo  { --s-fundo: var(--perigo-fundo);  --s-borda: var(--perigo-borda);  --s-texto: var(--perigo-texto); }
 .selo--aviso   { --s-fundo: var(--aviso-fundo);   --s-borda: var(--aviso-borda);   --s-texto: var(--aviso-texto); }
 .selo--sucesso { --s-fundo: var(--sucesso-fundo); --s-borda: var(--sucesso-borda); --s-texto: var(--sucesso-texto); }
@@ -345,6 +345,8 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .cartao { display: grid; gap: var(--respiro-bloco); padding: var(--respiro-cartao); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-cartao); background: var(--superficie); min-width: 0; }
 .cartao__cabeca { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
 .cartao__titulo { margin: 0; font-family: var(--tipo-titulo-2-fonte); font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); line-height: var(--tipo-titulo-2-linha); letter-spacing: var(--tipo-titulo-2-espaco); }
+/* Cartão dentro de uma seção que já tem título (h2): o título do cartão é um h3, em tipo-titulo-3. */
+.cartao__titulo--3 { font-family: var(--tipo-titulo-3-fonte); font-size: var(--tipo-titulo-3); font-weight: var(--tipo-titulo-3-peso); line-height: var(--tipo-titulo-3-linha); letter-spacing: var(--tipo-titulo-3-espaco); }
 .cartao__corpo { display: grid; gap: var(--espaco-3); min-width: 0; }
 .cartao__corpo > p { margin: 0; }
 
@@ -387,7 +389,7 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .navegacao__marca img, .navegacao__marca svg { flex: none; }
 .navegacao__lista { display: grid; gap: var(--espaco-1); margin: 0; padding: 0; list-style: none; }
 .navegacao__item { position: relative; display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); padding: 0 var(--espaco-3); border-radius: var(--raio-detalhe); color: var(--texto-suave); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); text-decoration: none; transition: background-color .15s; }
-.navegacao__item svg { flex: none; width: 22px; height: 22px; }
+.navegacao__item svg { flex: none; width: 24px; height: 24px; }
 .navegacao__item:hover { background: var(--superficie-2); color: var(--texto); }
 .navegacao__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .navegacao__item[aria-current="page"] { background: var(--selecionado-suave); color: var(--selecionado); font-weight: var(--peso-forte); }
@@ -435,10 +437,12 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
    =================================================================== */
 .valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .valor--negativo { color: var(--perigo-texto); }
+/* Valor em reais no meio do texto: peso forte (600). O 700 fica só em títulos, tipo-destaque e tipo-numero. */
+b.valor, strong.valor { font-weight: var(--peso-forte); }
 .valor--previsto::after { content: "*"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
 /* Sem dados: uma pílula tracejada e menor, para nunca parecer um valor. */
 .valor--sem-dados { display: inline-block; box-sizing: border-box; padding: 1px var(--espaco-3); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-pilula); color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); font-variant-numeric: normal; }
-.nota-previsto { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
+.nota-previsto { margin: 0; max-width: var(--medida-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .nota-previsto::before { content: "* "; color: var(--info-texto); font-weight: var(--peso-forte); }
 
 /* ===================================================================
@@ -463,7 +467,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--espaco-3); margin: 0; }
 .numeros__item { display: grid; align-content: start; gap: var(--espaco-fio); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-bloco); background: var(--superficie); }
 .numeros__rotulo { font-size: var(--tipo-pequeno); color: var(--texto-suave); line-height: var(--tipo-pequeno-linha); }
-.numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--tipo-titulo-2-peso); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
+.numeros__valor { margin: 0; font-size: var(--tipo-titulo-2); font-weight: var(--peso-forte); letter-spacing: var(--tipo-titulo-2-espaco); line-height: var(--tipo-titulo-2-linha); }
 /* Sem dados: a pílula tracejada no tamanho do texto, centrada na altura do número. */
 .numeros__valor.valor--sem-dados { justify-self: start; align-self: center; margin: var(--espaco-1) 0; padding: var(--espaco-1) var(--espaco-3); font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); letter-spacing: 0; }
 .numeros__nota { margin: 0; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
@@ -488,10 +492,12 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .marca-banco--conta, .listrado-conta { background: repeating-linear-gradient(45deg, var(--banco) 0 2.5px, color-mix(in srgb, var(--banco) 25%, transparent) 2.5px 5.5px); box-shadow: inset 0 0 0 1.5px var(--banco); }
 .legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-2) var(--espaco-4); margin: 0; padding: 0; list-style: none; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
 .legenda__item { display: inline-flex; align-items: center; gap: var(--espaco-2); }
+/* Primeiro item, sem amostra: diz o que as marcas querem dizer ("Cheio é cartão, listrado é conta:"). */
+.legenda__chave { font-weight: var(--peso-medio); }
 .legenda__item .marca-banco + .marca-banco { margin-left: calc(var(--espaco-1) * -1); }
 
-/* Previsto em gráfico: listrado sobre transparente, com contorno tracejado. */
-.listrado-previsto { background: repeating-linear-gradient(45deg, var(--c, var(--banco)) 0 1.5px, transparent 1.5px 6px); outline: 2px dashed var(--c, var(--banco)); outline-offset: -2px; }
+/* Previsto em gráfico: só o contorno tracejado, sem listras, para não parecer a conta (listrada). */
+.tracejado-previsto { background: transparent; outline: 2px dashed var(--c, var(--banco)); outline-offset: -2px; }
 
 /* ===================================================================
    MEDIDOR
@@ -535,7 +541,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .fluxo__total { font-weight: var(--peso-forte); text-align: right; }
 .fluxo__trilho { display: flex; gap: var(--espaco-fio); height: 28px; }
 .fluxo__parte { --tam: 0%; flex: 0 1 var(--tam); min-width: 4px; }
-:where(.fluxo__parte) { background: var(--banco); } /* :where deixa as listras (conta e previsto) ganharem */
+:where(.fluxo__parte) { background: var(--banco); } /* :where deixa a listra da conta e o tracejado do previsto ganharem */
 .fluxo__parte:first-child { border-radius: var(--raio-marca) 0 0 var(--raio-marca); }
 .fluxo__parte:last-child { border-radius: 0 var(--raio-marca) var(--raio-marca) 0; }
 .fluxo__parte:only-child { border-radius: var(--raio-marca); }
@@ -571,7 +577,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .coluna__area { position: absolute; left: 0; right: 0; top: var(--espaco-6); height: var(--altura); }
 .coluna__barra { --c: var(--grafico-positivo); position: absolute; left: 50%; width: min(60%, 40px); transform: translateX(-50%); bottom: calc(var(--zero) * 100%); height: max(calc(var(--v) * 100%), 3px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
 .coluna--negativa .coluna__barra { --c: var(--grafico-negativo); bottom: calc((var(--zero) - var(--v)) * 100%); border-radius: 0 0 var(--raio-marca) var(--raio-marca); }
-.coluna--previsto .coluna__barra { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.coluna--previsto .coluna__barra { background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
 .coluna__valor { position: absolute; left: calc(var(--espaco-1) * -1); right: calc(var(--espaco-1) * -1); text-align: center; font-size: var(--tipo-pequeno); font-weight: var(--peso-medio); line-height: var(--tipo-pequeno-linha); bottom: calc(var(--espaco-7) + (var(--zero) + var(--v)) * var(--altura) + 4px); }
 .coluna--negativa .coluna__valor { bottom: calc(var(--espaco-7) + (var(--zero) - var(--v)) * var(--altura) - 24px); }
 .coluna__mes { position: absolute; left: 0; right: 0; bottom: var(--espaco-1); text-align: center; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
@@ -592,7 +598,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 /* ===================================================================
    COLUNAS EM PAR (entradas e saídas de cada mês)
    Duas barras por mês, lado a lado, na mesma escala: entrou (verde) e
-   saiu (lilás). Previsto fica listrado. A legenda vem sempre junto, e
+   saiu (lilás). Previsto fica só com o contorno tracejado. A legenda vem sempre junto, e
    cada mês tem um aria-label com os dois valores escritos.
    --altura: altura do gráfico. Em cada linha da grade, --y: onde ela
    fica (0 a 1). Em cada barra, --v: o tamanho (0 a 1).
@@ -611,11 +617,11 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .pares__barra { --v: 0; width: clamp(6px, 1.1vw, 14px); height: max(calc(var(--v) * 100%), 2px); border-radius: var(--raio-marca) var(--raio-marca) 0 0; background: var(--c); }
 .pares__barra--entrada { --c: var(--grafico-entrada); }
 .pares__barra--saida { --c: var(--grafico-saida); }
-.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); outline: var(--borda-largura) dashed var(--c); outline-offset: calc(var(--borda-largura) * -1); }
+.pares__barra--previsto { background: transparent; outline: 2px dashed var(--c); outline-offset: -2px; }
 .pares__rotulo { align-self: center; font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .pares__mes[aria-current="true"] .pares__rotulo { color: var(--selecionado); font-weight: var(--peso-forte); }
 .pares__amostra { flex: none; width: 14px; height: 14px; border-radius: var(--raio-marca); background: var(--c); }
-.pares__amostra.pares__barra--previsto { background: repeating-linear-gradient(45deg, var(--c) 0 2.5px, transparent 2.5px 6px); }
+.pares__amostra.pares__barra--previsto { background: transparent; }
 @media (max-width: 600px) {
   .pares { --altura: 140px; margin-left: 48px; }
   .pares__barra { width: 9px; }
@@ -872,7 +878,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .passos__item:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; }
 .passos__item[aria-current="step"] { background: var(--acao-suave); }
 .passos__num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--raio-pilula); box-shadow: inset 0 0 0 var(--borda-largura) var(--borda-forte); font-weight: var(--peso-forte); color: var(--texto-suave); }
-.passos__num svg { width: 18px; height: 18px; }
+.passos__num svg { width: 20px; height: 20px; }
 .passos__item--feito .passos__num { background: var(--rosa-500); box-shadow: none; color: var(--texto); }
 .passos__item[aria-current="step"] .passos__num { background: var(--acao); box-shadow: none; color: var(--texto-sobre-acao); }
 .passos__texto { display: grid; }

@@ -32,7 +32,7 @@ describe("topo e como está o mês", () => {
     comPagina({ docs }, async ({ page }) => {
       assert.equal(await page.textContent("#v-mes h1"), "Mês");
       assert.equal(await visivel(page, "#mlabel"), "Dezembro de 2026");
-      assert.match(await visivel(page, "#mstat"), /Em aberto · até hoje, dia 11/);
+      assert.match(await visivel(page, "#mstat"), /^·? ?até hoje, dia 11 Em aberto$/);
       assert.equal(await page.isVisible("#v-mes .tela__topo [data-registrar]"), true);
     }));
 
@@ -44,9 +44,18 @@ describe("topo e como está o mês", () => {
       assert.match(como, /Entrou R\$\s?3\.000,00/);
       assert.match(como, /Saiu R\$\s?2\.510,00/);
       assert.doesNotMatch(como, /Saiu R\$\s?2\.510,00 Sem/); // o que falta fica só na frase da Pepita
-      assert.match(como, /Resultado: sobrou R\$\s?490,00/);
+      assert.match(como, /Resultado do mês até hoje R\$\s?490,00/);
       assert.equal(await page.locator("#mcomo img[src*='surpresa']").count(), 1);
       assert.equal(await page.locator("#mcomo .valor--previsto").count(), 1);
+    }));
+
+  it("um destaque por tela: o Resultado usa tipo-destaque; Entrou e Saiu usam tipo-numero", () =>
+    comPagina({ docs }, async ({ page }) => {
+      assert.equal(await page.locator("#mcomo .destaque:not(.destaque--secundario)").count(), 1);
+      assert.match(await visivel(page, "#mcomo .destaque:not(.destaque--secundario)"), /^Resultado/);
+      const px = (sel) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      assert.equal(await px("#mcomo .destaque--secundario .destaque__valor"), 48);
+      assert.ok((await px("#mcomo .mes__resultado .destaque__valor")) > 48);
     }));
 
   it("mês fechado: a Pepita fica feliz e o selo diz Fechado", () =>
@@ -54,6 +63,8 @@ describe("topo e como está o mês", () => {
       await page.click("#prev");
       assert.match(await visivel(page, "#mstat"), /Fechado/);
       assert.match(await visivel(page, "#mcomo"), /Novembro fechou no azul/);
+      assert.match(await visivel(page, "#mcomo .mes__resultado"), /^Sobrou R\$/, "mês fechado diz Sobrou, não Resultado");
+      assert.doesNotMatch(await visivel(page, "#mstat"), /até hoje/, "o \"até hoje\" é só do mês de hoje");
       assert.equal(await page.locator("#mcomo img[src*='feliz']").count(), 1);
     }));
 

@@ -60,7 +60,7 @@ Perigo, aviso, sucesso e informação sempre vêm com uma palavra e um ícone de
 ### 4. Tipografia
 Funciona em dois níveis, como as cores.
 
-**Escala.** São os 9 únicos tamanhos de letra: `--fonte-14`, `16`, `20`, `24`, `32`, `40`, `48`, `64` e `80` (o número é o tamanho em px). Cada passo cresce mais ou menos 1,25 vez, arredondado para múltiplos de 4px. Cada tamanho tem a sua entrelinha (`--entrelinha-14` = 20px, `--entrelinha-16` = 24px e assim por diante). Os pesos são `--peso-normal` (400), `--peso-medio` (500), `--peso-forte` (600) e `--peso-extra` (700).
+**Escala.** São os 9 únicos tamanhos de letra: `--fonte-14`, `16`, `20`, `24`, `32`, `40`, `48`, `64` e `80` (o número é o tamanho em px). Cada passo cresce mais ou menos 1,25 vez, arredondado para múltiplos de 4px. Cada tamanho tem a sua entrelinha (`--entrelinha-14` = 20px, `--entrelinha-16` = 24px e assim por diante). Os pesos são `--peso-normal` (400), `--peso-medio` (500), `--peso-forte` (600) e `--peso-extra` (700). O 700 fica só em títulos (h1 e h2), `tipo-destaque` e `tipo-numero`. Valores comuns em reais (listas, números de apoio, valor no meio da frase) usam 600. O h1 de toda tela leva a classe `.tipo-titulo-1`.
 
 **Estilos.** O nome do trabalho de cada texto. É o que os componentes usam:
 
@@ -77,7 +77,11 @@ Funciona em dois níveis, como as cores.
 
 Cada estilo tem `-linha` (entrelinha) e os títulos têm também `-fonte`, `-peso` e `-espaco` (espaçamento entre letras). O destaque, o número e o título 1 encolhem sozinhos no celular. No HTML, as classes `.tipo-destaque`, `.tipo-numero`, `.tipo-titulo-1` … `.tipo-pequeno` aplicam o estilo; `.tipo-suave` deixa o texto na cor suave e `.tipo-medida` limita o parágrafo a uns 68 caracteres por linha.
 
-**Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`. No Início, só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
+**Regra:** um `tipo-destaque` por tela; números secundários usam `tipo-numero`.
+- **Início:** só "Resultado do mês até hoje" é destaque; "Livre para gastar" usa `tipo-numero` (`.destaque--secundario`).
+- **Mês:** o Resultado é o destaque; Entrou e Saiu usam `tipo-numero`.
+- **Ano:** não tem destaque, de propósito. O gráfico é o elemento principal.
+- **Reserva:** o total na reserva é o destaque.
 
 ### 5. Espaços e raios
 Os dois seguem a mesma ideia das cores: uma **escala** de 4 em 4px e **papéis** com o nome do trabalho.
@@ -112,6 +116,17 @@ Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px
 
 O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
 
+**Exceções de medida** (ficam em px de propósito):
+
+| Onde | Medida | Por quê |
+|---|---|---|
+| Marca do banco e amostras de legenda | 14px | É a marca do banco: pequena para caber ao lado do nome, sempre junto da palavra. |
+| Visto da caixa de marcar | 18px | É o desenho dentro da caixa de 24px, não um ícone solto. |
+| Ponta do balão da Pepita | 18px | É a forma do balão, não um ícone. |
+| Ponto "agora" do progresso da Revisão | 36px de largura | É a forma alongada do ponto atual, não um espaço. |
+| Barra mínima de gráfico | 3px | Garante que um valor pequeno continue visível. |
+| Ícone na ajuda do Registrar gasto | -3px (vertical-align) | Ajuste óptico para alinhar o ícone com a linha do texto. |
+
 ### 6. Ícones
 Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
 
@@ -132,6 +147,27 @@ Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os
 - O estado desabilitado fica tracejado e continua legível, nunca só mais apagado.
 - Quem liga "reduzir movimento" no aparelho não vê animações.
 - Só existe tema claro, de propósito.
+
+### 8. Vocabulário e voz
+Um nome por conceito, igual em todas as telas.
+
+| Use | Não use | Onde |
+|---|---|---|
+| Entrou | Entradas | Totais do que chegou (números, barras, legendas). "Entrada" fica só para um item: "O que é cada entrada?" |
+| Saiu | Saídas | Totais do que saiu |
+| Entrou e saiu em 2026 | Entradas e saídas | Título de gráfico |
+| Resultado do mês até hoje | Saldo, disponível | Mês aberto (Início e Mês) |
+| Sobrou / Faltou | Resultado, saldo | Mês fechado e totais do ano |
+| Livre para gastar | Disponível, saldo | O que ainda dá para gastar no mês |
+| Saldo | (só para conta e vale) | O dinheiro numa conta de banco ou num vale do Caju |
+| Caju (benefícios) | Caju | Título do cartão dos vales |
+| No ritmo / Abaixo do ritmo / Sem prazo | Fora do prazo | Selo de prazo do objetivo |
+| Prioridade | | Selo do objetivo prioritário (Reserva financeira) |
+| Toque (celular) / Clique (computador) | | Instrução para abrir algo |
+
+**Data no topo:** igual nas 4 telas, "Dezembro de 2026 · até hoje, dia 22". No Mês, o seletor diz o mês, e o "até hoje" só aparece no mês de hoje. No Ano, aparece o período do ano. O selo "Em aberto" fica só no Mês.
+
+**Voz da Pepita:** fala do mês ou da coisa, sem "você" no diagnóstico ("Dezembro está no vermelho", "A CNH está no ritmo"). "Você" só quando ela convida a agir ("vale olhar ele primeiro"). A fala cita só o problema mais grave. Sem travessão.
 
 ## Fontes
 
@@ -188,12 +224,15 @@ Esta lista compara o `style.css` atual com o design system e serve de guia para 
 | Hoje | Vira | Veredito e por quê |
 |---|---|---|
 | Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Mudar: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. Dois números do mesmo tamanho disputam o olhar. |
+| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Mudar: o Resultado é o destaque da tela; Entrou e Saiu usam `tipo-numero`. |
+| Ano | nenhum `.destaque` | Ano não tem destaque, o gráfico é o elemento principal. |
 
 ### Cartão e navegação
 | Hoje | Vira | Veredito e por quê |
 |---|---|---|
 | `.box` | `.cartao` | Mudar: fica branco sobre o fundo, com borda e raio vindos de token. |
 | `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Manter. |
+| h3 dos objetivos na Reserva em `.cartao__titulo` | `.cartao__titulo--3` | Mudar: dentro da seção "Para que você está guardando" (h2 em tipo-titulo-2), o nome do objetivo é h3 em tipo-titulo-3 (Nunito 20px, 600). |
 | `.erro-bloco` | Aviso perigo dentro do `.cartao` | Manter o comportamento. |
 | `.carregando` | `.esqueleto` | Manter. |
 | `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Juntar e mudar: hoje tem cores escritas direto no código. |

@@ -152,6 +152,15 @@ describe("passo 1: o que falta", () => {
       assert.match(await texto(page, "#rev-passo"), /Sem categoria \(1\)/);
       assert.equal(await page.inputValue("#rev-cat-n1"), "Outros", "o lançamento continua à vista com a escolha");
     }));
+
+  it("conta o sem categoria pela mesma regra do Início e do Mês: o Caju fica fora", () => {
+    const docs = comRevisao();
+    docs["lancamentos/n9"] = { data: "2026-11-25", desc: "Almoço", cat: "", meio: "Caju VR", valor: 32 };
+    return comPagina({ docs }, async ({ page }) => {
+      assert.match(await texto(page, "#rev-passo"), /Sem categoria \(2\)/);
+      assert.equal(await page.locator("#rev-cat-n9").count(), 0, "o lançamento do Caju não aparece na lista");
+    });
+  });
 });
 
 describe("passo 2: resultado", () => {
@@ -222,9 +231,9 @@ describe("passos 4 e 5: reserva e o mês seguinte", () => {
     comPagina({}, async ({ page }) => {
       await passo(page, 4);
       const t = await texto(page, "#rev-passo");
-      assert.match(t, /Vocês guardaram R\$ 300,00 em novembro\. Curso continua no prazo; Passeio não\./);
+      assert.match(t, /Vocês guardaram R\$ 300,00 em novembro\. Curso continua no ritmo; Passeio não\./);
       assert.match(t, /Guardado em novembro R\$ 300,00 de R\$ 300,00/);
-      assert.match(await texto(page, ".rev__objs"), /Segurança Prioridade Curso No prazo Passeio Fora do prazo Sofá Sem prazo/);
+      assert.match(await texto(page, ".rev__objs"), /Segurança Prioridade Sem prazo Curso No ritmo Passeio Abaixo do ritmo Sofá Sem prazo/);
       assert.equal(await page.getAttribute('#rev-passo a:has-text("Ajustar Passeio")', "href"), "#/reserva");
     }));
 

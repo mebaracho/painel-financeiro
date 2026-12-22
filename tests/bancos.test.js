@@ -75,7 +75,7 @@ describe("extrato da conta do Santander em PDF", () => {
       assert.match(c, /1 entrada \(R\$ 3\.000,00\) não vira lançamento: entra nos números do mês\./);
       assert.match(c, /1 pagamento de fatura \(R\$ 1\.800,00\) fica de fora: os gastos do cartão vêm da fatura\./);
       assert.match(c, /2 transferências entre suas contas \(R\$ 450,00\) ficam de fora: o dinheiro só passou de uma conta sua para outra\. Se foi para a reserva, registre em Guardar\./);
-      assert.match(c, /Confere: a soma das linhas bate com o extrato\. Saídas R\$ 2\.774,73 e entradas R\$ 3\.150,00\./);
+      assert.match(c, /Confere: a soma das linhas bate com o extrato\. Saiu R\$ 2\.774,73 e entrou R\$ 3\.150,00\./);
       for (const desc of ["PIX ENVIADO Loja Inventada Ltda", "JUROS SALDO UTILIZ ATE LIMITE", "IOF ADICIONAL - AUTOMATICO", "DEBITO AUT. CTA ENERGIA ELETRICA ENEL ENERGIA", "PIX ENVIADO PADARIA EXEMPLO"])
         assert.ok(c.includes(desc), `faltou ${desc}`);
       assert.doesNotMatch(c, /CNPJ|PERIODO|CARTAO VISA|ENEL \| 123/, "detalhes e o quadro de débito automático não viram gasto");
@@ -102,7 +102,7 @@ describe("extrato da conta do Santander em PDF", () => {
       await page.click("[data-arq-continuar]");
       const aviso = await texto(page, "#arquivos .aviso--aviso");
       assert.match(aviso, /Atenção: a soma das linhas não bate com o extrato\./);
-      assert.match(aviso, /Saídas: o extrato diz R\$ 2\.700,00 e o site leu R\$ 2\.774,73\. Pode faltar alguma linha\. Confira no PDF antes de gravar\./);
+      assert.match(aviso, /Saiu: o extrato diz R\$ 2\.700,00 e o site leu R\$ 2\.774,73\. Pode faltar alguma linha\. Confira no PDF antes de gravar\./);
     }));
 });
 

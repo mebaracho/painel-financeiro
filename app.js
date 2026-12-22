@@ -45,6 +45,9 @@
   ];
   // "Caju" sozinho é dos gastos antigos, antes de cada vale ter o seu nome.
   const isCaju = (meio) => /^Caju( |$)/.test(meio || "");
+  /* Os lançamentos sem categoria: uma fonte só para o Início, o Mês e a Revisão. O Caju fica fora,
+     porque é benefício e não entra no resultado do mês. */
+  const semCategoriaDe = (L) => L.filter((x) => !isCaju(x.meio) && !x.cat);
   const CAMPOS_DE_ENTRADA = ["salario", "bolsa", "reembolso", "outras"];
   const FIELDS = [
     ["salario", "Entradas", "Salário"],
@@ -365,7 +368,10 @@
       return;
     }
     const partes = [periodoDoAno(r, Y)];
-    if (r.incompletos.length) partes.push(listar(r.incompletos.map(nomeDoMes)) + " em andamento");
+    // No ano de hoje, a data é igual à das outras telas; um mês passado ainda aberto continua dito.
+    if (Y === curKey.slice(0, 4)) partes.push(ateHoje());
+    const abertos = r.incompletos.filter((x) => x !== curKey);
+    if (abertos.length) partes.push(listar(abertos.map(nomeDoMes)) + " em andamento");
     if (r.buracos.length) partes.push("sem números de " + listar(r.buracos));
     $("aperiodo").textContent = partes.join(" · ");
   }
@@ -450,7 +456,7 @@
       (vals.some((v) => v >= 0) ? amostra("background:var(--grafico-positivo)", "Sobrou") : "") +
       (vals.some((v) => v < 0) ? amostra("background:var(--grafico-negativo)", "Faltou") : "") +
       (andamento.length || renda.length
-        ? amostra("--c:var(--texto-suave)", "Ainda pode mudar", " listrado-previsto")
+        ? amostra("--c:var(--texto-suave)", "Ainda pode mudar", " tracejado-previsto")
         : "");
     const pode = [
       ...andamento.map((d) => nomeDoMes(d.x) + " está em andamento"),
@@ -464,15 +470,15 @@
   }
 
   /* "Entradas e saídas": duas barras na mesma escala, as duas divididas por banco (cartão cheio, conta listrada).
-   As entradas chegam na conta, então são listradas; a renda prevista tem a listra fina e a borda tracejada, e
-   a entrada sem banco escolhido fica numa cor neutra. A diferença é desenhada:
+   As entradas chegam na conta, então são listradas (a entrada sem banco escolhido também, numa cor neutra);
+   a renda prevista fica só com o contorno tracejado. A diferença é desenhada:
    um trecho verde "sobrou" no fim das saídas, ou um trecho tracejado "faltou" no fim das entradas. */
   function anoFluxo(r, Y) {
-    $("ano-fluxo-t").textContent = "Entradas e saídas de " + Y;
+    $("ano-fluxo-t").textContent = "Entrou e saiu em " + Y;
     if (!r.ks.length) {
       $("afluxo").innerHTML = semDados(
         "Sem meses fechados em " + Y,
-        "Quando o primeiro mês fechar, as entradas e saídas aparecem aqui.",
+        "Quando o primeiro mês fechar, o que entrou e o que saiu aparece aqui.",
       );
       return;
     }
@@ -483,13 +489,13 @@
       `<span class="fluxo__parte ${classe}" style="--tam:${tam(v)}" title="${esc(nome)}: ${esc(brl(v))}"></span>`;
     const ENTRADAS = [
       ["banco--santander listrado-conta", "Santander, conta", ent.santander.v],
-      ["banco--santander listrado-previsto", "Santander, renda prevista", ent.santander.p],
+      ["banco--santander tracejado-previsto", "Santander, renda prevista", ent.santander.p],
       ["banco--inter listrado-conta", "Inter, conta", ent.inter.v],
-      ["banco--inter listrado-previsto", "Inter, renda prevista", ent.inter.p],
+      ["banco--inter tracejado-previsto", "Inter, renda prevista", ent.inter.p],
       ["banco--bb listrado-conta", "Banco do Brasil, conta", ent.bb.v],
-      ["banco--bb listrado-previsto", "Banco do Brasil, renda prevista", ent.bb.p],
-      ["ano__entrada", "Sem banco escolhido", ent.sem.v],
-      ["ano__entrada listrado-previsto", "Sem banco escolhido, renda prevista", ent.sem.p],
+      ["banco--bb tracejado-previsto", "Banco do Brasil, renda prevista", ent.bb.p],
+      ["ano__entrada listrado-conta", "Sem banco escolhido", ent.sem.v],
+      ["ano__entrada tracejado-previsto", "Sem banco escolhido, renda prevista", ent.sem.p],
       ["fluxo__parte--faltou", "Faltou", -sobra],
     ].filter((x) => x[2] > 0);
     const SAIDAS = [
@@ -516,7 +522,9 @@
       ["bb", "Banco do Brasil", temBB || A.bx > 0],
     ];
     const entrou = (c) => ent[c].v + ent[c].p > 0;
+    // A legenda começa dizendo o que cada marca quer dizer; cada banco mostra as suas duas marcas ao lado do nome.
     const legenda =
+      `<li class="legenda__item legenda__chave">Cheio é cartão, listrado é conta:</li>` +
       bancos
         .filter((b) => b[2] || entrou(b[0]))
         .map(
@@ -525,10 +533,10 @@
         )
         .join("") +
       (entrou("sem")
-        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada" aria-hidden="true"></span>Entrada sem banco escolhido</li>`
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-conta" aria-hidden="true"></span>Entrada sem banco escolhido</li>`
         : "") +
       (A.ep > 0
-        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada listrado-previsto" aria-hidden="true"></span>Previsto</li>`
+        ? `<li class="legenda__item"><span class="fluxo__amostra ano__entrada tracejado-previsto" aria-hidden="true"></span>Tracejado é previsto</li>`
         : "");
     const semExtrato = bancos.filter((b) => !b[2]).map((b) => b[1]);
     const notas = [
@@ -540,7 +548,7 @@
       A.res > 0 ? `Além disso, ${brl(A.res)} foram tirados da reserva.` : "",
     ].filter(Boolean);
     $("afluxo").innerHTML =
-      `<div class="fluxo">${linha("Entradas", ENTRADAS, A.e, A.ep > 0)}${linha("Saídas", SAIDAS, saiu, false)}${diferenca}</div>` +
+      `<div class="fluxo">${linha("Entrou", ENTRADAS, A.e, A.ep > 0)}${linha("Saiu", SAIDAS, saiu, false)}${diferenca}</div>` +
       `<ul class="legenda">${legenda}</ul>` +
       notas.map((t) => `<p class="ano__nota">${esc(t)}</p>`).join("") +
       (A.ep > 0
@@ -598,7 +606,7 @@
     const Y = String(S.year);
     bloco("anos", "aperiodo", () => anoTopo(resumoDoAno(Y), Y), "Período indisponível");
     bloco("resultado de cada mês", "ares", () => anoResultado(resumoDoAno(Y), k));
-    bloco("entradas e saídas", "afluxo", () => anoFluxo(resumoDoAno(Y), Y));
+    bloco("entrou e saiu", "afluxo", () => anoFluxo(resumoDoAno(Y), Y));
     bloco("já comprometido", "acomp", () => anoComprometido());
   }
   /* ================= Tela Início ================= */
@@ -805,12 +813,24 @@
   const medidorVazio = (nome, de, vazio) =>
     `<div class="medidor medidor--sem-dados"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="medidor__de">combinado de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${esc(vazio)}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="0"><span class="medidor__barra" style="--pct:0%"></span></div><div class="medidor__pe"><span class="valor valor--sem-dados">${esc(vazio)}</span></div></div>`;
 
+  /* A data no topo das telas, igual em todas: "Dezembro de 2026 · até hoje, dia 22". */
+  const ateHoje = () => `até hoje, dia ${today.getDate()}`;
+  const periodoDeHoje = () => `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · ${ateHoje()}`;
   function inicioTopo() {
-    $("iperiodo").textContent =
-      `${cap(nomeDoMes(curKey))} de ${curKey.slice(0, 4)} · até hoje, dia ${today.getDate()}`;
+    $("iperiodo").textContent = periodoDeHoje();
   }
 
   /* "Como está o mês": a frase da Pepita, o resultado até hoje e o livre para gastar. */
+  /* O banco cuja conta está no negativo (no cheque especial), pelo saldo do Fechar o mês, ou null. */
+  function contaNoChequeEspecial(f) {
+    const conta = [
+      ["saldoSantander", "Santander"],
+      ["saldoInter", "Inter"],
+      ["saldoBB", "Banco do Brasil"],
+    ].find(([campo]) => has(f, campo) && n(f[campo]) < 0);
+    return conta ? conta[1] : null;
+  }
+
   function inicioMes(c) {
     const mes = nomeDoMes(curKey);
     $("inicio-mes-t").textContent = "Como está " + mes;
@@ -832,29 +852,49 @@
       perto = apertados.find((x) => x.nivel === "aviso");
     // Na frase, "o cartão Inter" e "Necessidades" leem melhor do que "Cartão Inter".
     const nome = (x) => x && x.nome.replace(/^Cartão /, "o cartão ");
+    /* A fala cita só o problema mais grave (decidido pela Madu): cheque especial, depois combinado estourado.
+       Fala do mês, sem "você"; o convite a agir ("vale olhar") é o único lugar com a pessoa. */
+    const cheque = contaNoChequeEspecial(f),
+      Mes = cap(mes);
     let expressao, frase;
     if (t.l < 0)
-      [expressao, frase] = ["triste", `${cap(mes)} está no vermelho: saiu mais do que entrou.`];
+      [expressao, frase] = cheque
+        ? [
+            "triste",
+            `${Mes} está no vermelho e a conta ${cheque} entrou no cheque especial. Esse é o primeiro ponto a resolver.`,
+          ]
+        : passou
+          ? [
+              "triste",
+              `${Mes} está no vermelho e ${nome(passou)} passou do combinado. Vale olhar ele primeiro.`,
+            ]
+          : ["triste", `${Mes} está no vermelho: saiu mais do que entrou.`];
+    else if (cheque)
+      [expressao, frase] = [
+        "triste",
+        `${Mes} está no azul, mas a conta ${cheque} entrou no cheque especial. Esse é o primeiro ponto a resolver.`,
+      ];
     else if (L.livre < 0)
       [expressao, frase] = [
         "triste",
-        `Você está no azul em ${mes}, mas as contas que ainda vão sair passam do que sobra.`,
+        `${Mes} está no azul, mas as contas que ainda vão sair passam do que sobra.`,
       ];
     else if (passou)
       [expressao, frase] = [
         "surpresa",
-        `Você está no azul em ${mes}, mas ${nome(passou)} passou do combinado.`,
+        `${Mes} está no azul, mas ${nome(passou)} passou do combinado. Vale olhar ele primeiro.`,
       ];
     else if (perto)
       [expressao, frase] = [
         "surpresa",
-        `Você está no azul em ${mes}, mas ${nome(perto)} está perto do combinado.`,
+        `${Mes} está no azul, mas ${nome(perto)} está perto do combinado.`,
       ];
-    else [expressao, frase] = ["feliz", `Você está no azul em ${mes}.`];
+    else
+      [expressao, frase] = ["feliz", `${Mes} está no azul e tudo dentro do combinado até agora.`];
     const previsto = t.ep > 0 || !!f.previsto;
     const valor = (v, prev) =>
       `<p class="destaque__valor valor${prev ? " valor--previsto" : ""}${v < 0 ? " valor--negativo" : ""}">${esc(brl(v))}</p>`;
-    const conta = `Entradas do mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
+    const conta = `O que entrou no mês (${brl(L.entrou)}) menos o que já saiu (${brl(L.saiu)}), menos as contas que ainda vão sair (${brl(L.fixos)}), menos o que falta guardar na reserva (${brl(L.guardar)})${L.registrados > 0 ? `, menos os gastos registrados que o extrato ainda não tem (${brl(L.registrados)})` : ""}.${L.livre < 0 ? ` A conta dá ${brl(L.livre)}: como não dá para gastar o que não sobrou, fica em ${brl(0)}.` : ""}`;
     const porque = [];
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
@@ -960,10 +1000,6 @@
       return;
     }
     const { A, saiu, sobra } = r;
-    const comReserva = Object.keys(S.meses)
-      .filter((x) => x >= MIN && x <= curKey && has(S.meses[x], "reserva"))
-      .sort()
-      .pop();
     const v = valorEm;
     const numeros =
       numero("Entrou", v(A.e, A.ep > 0 ? " valor--previsto" : "")) +
@@ -971,19 +1007,6 @@
       numero(
         sobra < 0 ? "Faltou" : "Sobrou",
         v(Math.abs(sobra), sobra < 0 ? " valor--negativo" : ""),
-      ) +
-      numero(
-        "Na reserva",
-        comReserva ? v(S.meses[comReserva].reserva) : semExtrato(),
-        comReserva
-          ? "saldo de " +
-              lab(comReserva) +
-              (objetivos().length
-                ? objetivos().length === 1
-                  ? ", em 1 objetivo"
-                  : `, em ${objetivos().length} objetivos`
-                : "")
-          : "",
       );
     // Reserva por objetivo: uma barra por objetivo, com o saldo e a meta.
     const media = mediaDoQueSai();
@@ -1046,7 +1069,7 @@
       (temPrevisto ? amostra("pares__barra--entrada pares__barra--previsto", "Previsto") : "");
     $("ipano").innerHTML =
       `<dl class="numeros inicio__numeros">${numeros}</dl>` +
-      `<div class="inicio__graficos"><figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Entradas e saídas por mês</figcaption><ul class="legenda">${legenda}</ul><div class="pares">${grade.join("")}<ul class="pares__lista">${colunas}</ul></div><p>${irPara("Ver o ano", "#/ano")}</p></figure>` +
+      `<div class="inicio__graficos"><figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Entrou e saiu por mês</figcaption><ul class="legenda">${legenda}</ul><div class="pares">${grade.join("")}<ul class="pares__lista">${colunas}</ul></div><p>${irPara("Ver o ano", "#/ano")}</p></figure>` +
       `<figure class="inicio__grafico"><figcaption class="inicio__grafico-titulo">Reserva por objetivo</figcaption>${reservaPorObjetivo}</figure></div>` +
       (temPrevisto
         ? `<p class="nota-previsto">Previsto: ${esc(listar(dados.filter((d) => d.ep > 0 || d.andamento).map((d) => nomeDoMes(d.x) + (d.andamento ? " ainda está em andamento" : " usa a renda base"))))}.</p>`
@@ -1100,21 +1123,27 @@
     const saldo = saldoDoObjetivo(o),
       meta = metaDoObjetivo(o, media),
       plano = planoDoObjetivo(o, curKey);
-    const s = { o, saldo, meta, plano, pct: meta > 0 ? Math.round((saldo / meta) * 100) : 0 };
+    const s = {
+      o,
+      saldo,
+      meta,
+      plano,
+      pct: meta > 0 ? Math.round((saldo / meta) * 100) : 0,
+      prioridade: !!o.seisMeses,
+    };
     if (meta === null) return { ...s, estado: "sem-meta" };
     if (meta > 0 && saldo >= meta) return { ...s, estado: "chegou" };
     const falta = Math.max(0, meta - saldo);
     s.chega = plano > 0 ? addM(curKey, Math.ceil(falta / plano)) : null;
-    if (o.seisMeses) return { ...s, estado: "prioridade" };
-    if (!o.prazo) return { ...s, estado: "sem-prazo" };
+    // A Reserva financeira (6 meses do que sai) é a prioridade e não tem prazo.
+    if (o.seisMeses || !o.prazo) return { ...s, estado: "sem-prazo" };
     const meses = Math.max(1, mesesEntre(curKey, o.prazo));
     s.precisa = Math.ceil(falta / meses);
     return { ...s, estado: s.chega && s.chega <= o.prazo ? "no-prazo" : "fora-do-prazo" };
   }
 
   function reservaTopo() {
-    $("rperiodo").textContent =
-      `Até hoje, ${today.getDate()} de ${nomeDoMes(curKey)} de ${curKey.slice(0, 4)}`;
+    $("rperiodo").textContent = periodoDeHoje();
   }
 
   function reservaSaldo() {
@@ -1148,14 +1177,14 @@
         [expressao, frase] = [
           "surpresa",
           (ok.length
-            ? `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo. `
+            ? `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no ritmo. `
             : "") +
             `${listar(fora.map(nome))} ${fora.length > 1 ? "precisam" : "precisa"} de mais por mês para chegar a tempo.`,
         ];
       else if (ok.length)
         [expressao, frase] = [
           "feliz",
-          `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no prazo.`,
+          `${listar(ok.map(nome))} ${ok.length > 1 ? "estão" : "está"} no ritmo.`,
         ];
       else [expressao, frase] = ["feliz", "Cada real guardado tem um objetivo."];
     }
@@ -1208,18 +1237,21 @@
         : "");
   }
 
-  // A situação de um objetivo num selo, sempre com ícone e palavra. Usado pela Reserva e pela Revisão.
+  /* A situação de um objetivo em selos, sempre com ícone e palavra, em dois eixos: a prioridade (só a Reserva
+     financeira) e o ritmo até o prazo. Usado pela Reserva e pela Revisão. */
   const SELOS_DO_OBJETIVO = {
     chegou: ["sucesso", "circle-check", "Chegou na meta"],
-    "no-prazo": ["sucesso", "circle-check", "No prazo"],
-    "fora-do-prazo": ["aviso", "triangle-alert", "Fora do prazo"],
-    prioridade: ["info", "info", "Prioridade"],
+    "no-prazo": ["sucesso", "circle-check", "No ritmo"],
+    "fora-do-prazo": ["aviso", "triangle-alert", "Abaixo do ritmo"],
   };
-  const seloDoObjetivo = (estado) => {
+  const seloDoObjetivo = ({ estado, prioridade }) => {
     const sl = SELOS_DO_OBJETIVO[estado];
-    return sl
-      ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
-      : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`;
+    return (
+      (prioridade ? `<span class="selo selo--info">${icone("info")}Prioridade</span>` : "") +
+      (sl
+        ? `<span class="selo selo--${sl[0]}">${icone(sl[1])}${sl[2]}</span>`
+        : `<span class="selo selo--sem-dados">${estado === "sem-meta" ? "Sem meta" : "Sem prazo"}</span>`)
+    );
   };
   function cartaoDoObjetivo(s, media) {
     const { o, saldo, meta, plano, pct, estado } = s;
@@ -1230,7 +1262,7 @@
       : o.prazo
         ? "Até " + porExtenso(o.prazo)
         : "Prazo a definir";
-    const selo = seloDoObjetivo(estado);
+    const selo = `<span class="res__selos">${seloDoObjetivo(s)}</span>`;
     const porMes = plano > 0 ? brl(plano) + " por mês" : "sem plano por mês";
     const notas = [];
     if (o.seisMeses && media && saldo > 0)
@@ -1256,7 +1288,7 @@
     const valorMeta = meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`;
     const aberto = editandoObjetivo(o.id);
     return (
-      `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
+      `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo cartao__titulo--3" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
       `<div class="cartao__corpo"><div class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__valor"><span class="valor res__obj-saldo">${esc(brl(saldo))}</span> <span class="medidor__de">de ${valorMeta}</span></span>${selo}</div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% guardado"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${meta === null ? "" : pct + "% guardado · "}${esc(porMes)}</span></div></div>` +
       (notas.length ? `<p class="res__obj-nota">${esc(notas.join(" "))}</p>` : "") +
       movimentosDoObjetivo(o) +
@@ -2029,12 +2061,20 @@
     const selo = !f
       ? `<span class="selo selo--sem-dados">Sem números</span>`
       : andamento && k === curKey
-        ? `<span class="selo selo--info">${icone("info")}Em aberto · até hoje, dia ${today.getDate()}</span>`
+        ? `<span class="tela__periodo"><span class="mes__sep" aria-hidden="true">· </span>${ateHoje()}</span><span class="selo selo--info">${icone("info")}Em aberto</span>`
         : andamento
           ? `<span class="selo selo--info">${icone("info")}Em aberto</span>`
           : `<span class="selo selo--sucesso">${icone("circle-check")}Fechado</span>`;
     $("mstat").innerHTML = selo;
   }
+
+  /* O topo do Mês: um destaque por tela. O Resultado usa tipo-destaque; Entrou e Saiu, tipo-numero. */
+  const valorDestaque = (v, classe = "") =>
+    `<p class="destaque__valor valor${classe}">${esc(brl(v))}</p>`;
+  const destaquesDoMes = (rotulo, resultado, entrou, saiu) =>
+    `<div class="mes__destaques"><div class="destaque mes__resultado"><p class="destaque__rotulo">${esc(rotulo)}</p>${resultado}</div>` +
+    `<div class="destaque destaque--secundario"><p class="destaque__rotulo">Entrou</p>${entrou}</div>` +
+    `<div class="destaque destaque--secundario"><p class="destaque__rotulo">Saiu</p>${saiu}</div></div>`;
 
   /* "Como está o mês": a frase da Pepita, o que entrou, o que saiu, o resultado e os avisos do mês. */
   function mesComo(c) {
@@ -2049,7 +2089,12 @@
             ? `${cap(mes)} ainda não começou. Os números aparecem quando você preencher o mês.`
             : `Ainda não há números de ${mes}. Quando você preencher o mês, eu conto como ele está.`,
         ) +
-        `<dl class="numeros">${numero("Entrou", semExtrato())}${numero("Saiu", semExtrato())}${numero("Resultado", semExtrato())}</dl>`;
+        destaquesDoMes(
+          "Resultado",
+          semExtrato(" destaque__valor"),
+          semExtrato(" destaque__valor"),
+          semExtrato(" destaque__valor"),
+        );
       return;
     }
     const andamento = emAndamento(f),
@@ -2079,18 +2124,16 @@
     if (andamento) porque.push("o mês ainda está em andamento");
     $("mcomo").innerHTML =
       fala(expressao, frase) +
-      `<dl class="numeros">` +
-      numero("Entrou", valorEm(t.e, t.ep > 0 ? " valor--previsto" : "")) +
       // O que falta já está na frase da Pepita: o número do Saiu fica sem legenda (pedido da Madu).
-      numero("Saiu", valorEm(t.s)) +
-      numero(
-        "Resultado: " + (t.l < 0 ? "faltou" : "sobrou"),
-        valorEm(
-          Math.abs(t.l),
+      destaquesDoMes(
+        andamento ? "Resultado do mês até hoje" : t.l < 0 ? "Faltou" : "Sobrou",
+        valorDestaque(
+          andamento ? t.l : Math.abs(t.l),
           (previsto ? " valor--previsto" : "") + (t.l < 0 ? " valor--negativo" : ""),
         ),
+        valorDestaque(t.e, t.ep > 0 ? " valor--previsto" : ""),
+        valorDestaque(t.s),
       ) +
-      `</dl>` +
       (previsto && porque.length
         ? `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`
         : "");
@@ -2347,7 +2390,7 @@
         (a, x) => a + n(x.valor),
         0,
       ) + c.contas.reduce((a, x) => a + n(x.valor), 0);
-    const semCategoria = L.filter((x) => !isCaju(x.meio) && !x.cat).sort((a, b) =>
+    const semCategoria = semCategoriaDe(L).sort((a, b) =>
       a.data < b.data ? 1 : a.data > b.data ? -1 : 0,
     );
     const somaSemCategoria = semCategoria.reduce((a, x) => a + n(x.valor), 0);
@@ -2790,7 +2833,7 @@
           "#lancamentos",
           "Ver os lançamentos",
         );
-      const semCat = L.filter((x) => !x.cat && !isCaju(x.meio)).length;
+      const semCat = semCategoriaDe(L).length;
       if (noInicio && semCat)
         add(
           "md",
@@ -4817,8 +4860,8 @@
         0,
       );
     const partes = [
-      ["saidas", -1, a.ofx.cartao ? "Gastos" : "Saídas"],
-      ["entradas", 1, a.ofx.cartao ? "Pagamentos e estornos" : "Entradas"],
+      ["saidas", -1, a.ofx.cartao ? "Gastos" : "Saiu"],
+      ["entradas", 1, a.ofx.cartao ? "Pagamentos e estornos" : "Entrou"],
     ].filter(([k]) => typeof T[k] === "number");
     if (!partes.length) return "";
     const doc = a.ofx.cartao ? "a fatura" : "o extrato";
@@ -6271,8 +6314,9 @@
       }
     }
     const ids = new Set(r.cats.map((x) => x.id));
-    const semCat = L.filter((x) => !x.cat || ids.has(x.id));
-    const pendentes = semCat.filter((x) => !x.cat).length;
+    // Os que ainda estão sem categoria e os que ganharam uma agora, nesta Revisão (para dar para trocar).
+    const semCat = L.filter((x) => !isCaju(x.meio) && (!x.cat || ids.has(x.id)));
+    const pendentes = semCategoriaDe(L).length;
     const fraseInicial =
       falta || pendentes
         ? `Antes de olhar os números, vamos ver se ${mes} está completo.`
@@ -6439,10 +6483,10 @@
       fora = lista.filter((s) => s.estado === "fora-do-prazo").map((s) => s.o.nome);
     const sobreObjetivos = fora.length
       ? noPrazo.length
-        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo; ${listar(fora)} não.`
-        : ` ${listar(fora)} ${fora.length > 1 ? "estão" : "está"} fora do prazo.`
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no ritmo; ${listar(fora)} não.`
+        : ` ${listar(fora)} ${fora.length > 1 ? "estão" : "está"} abaixo do ritmo.`
       : noPrazo.length
-        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no prazo.`
+        ? ` ${listar(noPrazo)} ${noPrazo.length > 1 ? "continuam" : "continua"} no ritmo.`
         : "";
     const [expressao, frase] =
       guardado === null
@@ -6467,7 +6511,7 @@
           .map((s) => {
             const ic = (ICONES_DO_OBJETIVO.find((x) => x[0] === s.o.icone) ||
               ICONES_DO_OBJETIVO[0])[0];
-            return `<li class="rev__obj"><span class="rev__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(ic)}</span>${esc(s.o.nome)}</span>${seloDoObjetivo(s.estado)}</li>`;
+            return `<li class="rev__obj"><span class="rev__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(ic)}</span>${esc(s.o.nome)}</span><span class="res__selos">${seloDoObjetivo(s)}</span></li>`;
           })
           .join("")}</ul>`
       : `<p class="rev__nota">Ainda não há objetivos. Dá para criar um na tela Reserva.</p>`;
