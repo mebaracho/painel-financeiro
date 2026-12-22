@@ -2586,16 +2586,31 @@
     const item = (x) => itemDeLancamento(x);
     const aVista = ordem.slice(0, 5),
       resto = ordem.slice(5);
+    // Os outros lançamentos só entram na tela quando o "Ver os outros" abre (com 90, a página fica leve).
+    // Eles continuam nos totais e nos combinados, que vêm de todos os lançamentos do mês.
+    const aberto = S.lancAberto === k;
+    restoDosLancamentos = () => resto.map(item).join("");
     $("mlanc").innerHTML =
       `<ul class="lancamentos">${aVista.map(item).join("")}</ul>` +
       (resto.length
-        ? `<details class="mes__mais"><summary class="link-botao">Ver ${resto.length === 1 ? "o outro lançamento" : `os outros ${resto.length} lançamentos`}</summary><ul class="lancamentos">${resto.map(item).join("")}</ul></details>`
+        ? `<details class="mes__mais" data-lanc-mais${aberto ? " open" : ""}><summary class="link-botao">Ver ${resto.length === 1 ? "o outro lançamento" : `os outros ${resto.length} lançamentos`}</summary><ul class="lancamentos">${aberto ? restoDosLancamentos() : ""}</ul></details>`
         : "");
   }
+  let restoDosLancamentos = () => "";
+  $("mlanc").addEventListener(
+    "toggle",
+    (e) => {
+      const d = e.target;
+      if (!d.matches || !d.matches("[data-lanc-mais]")) return;
+      S.lancAberto = d.open ? S.cur : null;
+      const ul = d.querySelector(".lancamentos");
+      if (d.open && !ul.children.length) ul.innerHTML = restoDosLancamentos();
+    },
+    true,
+  );
 
   /* Caju: o saldo de cada vale (copiado do app do Caju no "Fechar o mês") e quanto saiu de cada um no mês. */
-  function mesCaju({ k, f, L }) {
-    const mes = nomeDoMes(k);
+  function mesCaju({ f, L }) {
     $("mcaju-texto").textContent =
       `Saldo de cada vale ${emAndamento(f) || !f ? "hoje" : "no fim do mês"}. Fica fora do resultado do mês.`;
     const gasto = (meio) => L.filter((x) => x.meio === meio).reduce((a, x) => a + n(x.valor), 0);
@@ -2613,7 +2628,7 @@
         has(f, campo)
           ? valorEm(n(f[campo]) - pendente, pendente > 0 ? " valor--previsto" : "")
           : semExtrato(),
-        g > 0 ? `gastou ${brl(g)} em ${mes}` : `nada lançado em ${mes}`,
+        g > 0 ? `gastou ${brl(g)}` : "nada lançado", // o mês já está no topo da tela
       );
     }).join("");
     const semVale = gasto("Caju");
