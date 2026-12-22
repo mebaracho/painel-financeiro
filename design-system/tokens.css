@@ -281,7 +281,7 @@
   --tipo-destaque-peso: var(--peso-extra);
   --tipo-destaque-espaco: -0.03em;
 
-  --tipo-numero: var(--fonte-48);  /* números secundários, perto do destaque (o destaque é um por tela) */
+  --tipo-numero: var(--fonte-48);  /* números secundários, perto do destaque (o destaque é um por tela); 32px no celular */
   --tipo-numero-linha: 1.1;
   --tipo-numero-fonte: var(--fonte-titulo);
   --tipo-numero-peso: var(--peso-extra);
@@ -362,9 +362,11 @@
   --sombra-flutuante: 0 8px 24px rgb(44 33 30 / 0.1);
 }
 
-/* No celular os espaços grandes encolhem; os pequenos ficam iguais. */
+/* No celular os espaços grandes encolhem; os pequenos ficam iguais.
+   O número secundário também encolhe, para continuar menor que o destaque. */
 @media (max-width: 600px) {
   :root {
+    --tipo-numero: var(--fonte-32);
     --respiro-cartao: var(--espaco-4);
     --respiro-secao: var(--espaco-5);
     --respiro-tela: var(--espaco-4);
