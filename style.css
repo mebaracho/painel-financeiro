@@ -196,6 +196,14 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .mes .linha-detalhe>summary{grid-template-columns:max-content minmax(80px,1fr) auto}
 .mes .linha-detalhe .medidor{display:block}
 .mes__cats{display:grid;margin:0;padding:0;list-style:none}
+.mes__divisao{display:grid;gap:var(--espaco-4)}
+.mes__receber{display:grid;margin:var(--espaco-3) 0 0;padding:0;list-style:none}
+.mes__receber-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--espaco-3);padding:var(--espaco-3) 0;border-top:var(--borda-largura) solid var(--borda)}
+.mes__receber-item:first-child{border-top:0}
+.mes__receber-item>span:first-child{display:grid}
+.mes__receber-meta{font-size:var(--tipo-pequeno);line-height:var(--tipo-pequeno-linha);color:var(--texto-suave)}
+.mes__receber-acao{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--espaco-2)}
+.mes__receber-total{margin:var(--espaco-3) 0 0;text-align:right}
 .mes__cat{display:flex;justify-content:space-between;gap:var(--espaco-3);padding:var(--espaco-2) 0;border-top:1px solid var(--borda)}
 .mes__cat:first-child{border-top:0}
 .mes__semcat{display:flex;align-items:center;gap:var(--espaco-2) var(--espaco-3);flex-wrap:wrap;padding-top:var(--espaco-3)}
@@ -234,7 +242,7 @@ input[aria-invalid=true]{border-color:var(--neg)}
  .mes .tela__topo>.botao{align-self:flex-start}
  .mes__fechar{flex-direction:column;align-items:stretch;padding:var(--espaco-4)}
  .mes__fechar .botao{align-self:flex-start}
- .mes__semcat-acoes{margin-left:0}
+ .mes__semcat-acoes{margin-left:0}.mes__receber-item{grid-template-columns:minmax(0,1fr) auto}.mes__receber-acao{grid-column:1/-1;justify-content:flex-start}
  .mes__vales{gap:var(--espaco-2)}
  .mes__vales .numeros__item{padding:var(--espaco-3)}
  /* o grupo em 3 linhas: nome e valor, a barra, o combinado */

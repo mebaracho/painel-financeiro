@@ -105,7 +105,8 @@ describe("tela Início", () => {
       const pend = await visivel(page, "#ipend");
       assert.match(pend, /Tem 1 coisa grave para resolver/);
       assert.match(pend, /Grave: Conta Santander no cheque especial/);
-      assert.match(pend, /Mais 6 avisos/); // inclui o convite para revisar novembro (fase 7)
+      assert.match(pend, /Hoje em −\u2060?R\$\s?50,00\. Este mês, R\$\s?5,00 de juros e IOF/);
+      assert.match(pend, /Mais 2 avisos/); // os extratos que faltam e o convite para revisar novembro (fase 7)
       assert.equal(await page.locator("#ipend details.avisos-mais[open]").count(), 0);
     }));
 
@@ -320,10 +321,10 @@ describe("tela Ano: já comprometido", () => {
       assert.equal(await fev.locator(".lancamentos").isVisible(), true);
     }));
 
-  it("o aviso do Mês leva até aqui", () =>
+  // O comprometido mora aqui: o Mês não repete em aviso (decidido pela Madu).
+  it("o Mês não repete o comprometido em aviso", () =>
     comPagina({ docs, rota: "#/mes" }, async ({ page }) => {
-      const link = page.locator('#malerts a[href="#ano-comprometido"]');
-      assert.ok((await link.count()) >= 1, "o aviso de comprometido não aponta para a tela Ano");
+      assert.equal(await page.locator('#malerts a[href="#ano-comprometido"]').count(), 0);
     }));
 });
 

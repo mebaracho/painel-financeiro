@@ -19,16 +19,15 @@ const comParcelasQuebradas = { ...docs, "config/compromissos": { parcelas: {}, f
 
 describe("erro por bloco", () => {
   it("um bloco quebrado mostra aviso com saída e não derruba o resto", async () => {
-    const { page, erros } = await abrirPagina(navegador, url, { docs: comParcelasQuebradas, rota: "#/mes" });
+    const { page, erros } = await abrirPagina(navegador, url, { docs: comParcelasQuebradas, rota: "#/ano" });
     try {
-      const aviso = page.locator("#malerts .erro-bloco");
-      assert.equal(await aviso.count(), 1, "o bloco de avisos deveria mostrar o aviso de erro");
+      const aviso = page.locator("#acomp .erro-bloco");
+      assert.equal(await aviso.count(), 1, "o bloco do comprometido deveria mostrar o aviso de erro");
       assert.match(await aviso.innerText(), /Não deu para mostrar/);
       assert.equal(await aviso.getByRole("button", { name: "Tentar de novo" }).count(), 1, "falta a saída (Tentar de novo)");
       // o resto da tela segue desenhado
-      assert.match(await page.locator("#title").innerText(), /\S/);
-      assert.equal(await page.locator("#mbancos tr").count(), 3, "os bancos deveriam continuar na tela");
-      assert.ok((await page.locator("#metlist > *").count()) > 0, "os combinados deveriam continuar na tela");
+      assert.match(await page.locator("#v-ano h1").innerText(), /\S/);
+      assert.ok((await page.locator("#ares .coluna").count()) > 0, "o resultado de cada mês deveria continuar na tela");
       // o erro técnico vai para o console (para quem for investigar), não some em silêncio
       assert.ok(erros.some((e) => /Erro no bloco/.test(e)), "o erro deveria ser registrado no console");
       // o botão tem o tamanho mínimo de toque
@@ -36,7 +35,7 @@ describe("erro por bloco", () => {
       assert.ok(caixa.height >= 44, `botão com ${caixa.height}px de altura`);
       // clicar em "Tentar de novo" redesenha sem travar a página
       await aviso.getByRole("button").click();
-      assert.equal(await page.locator("#malerts .erro-bloco").count(), 1);
+      assert.equal(await page.locator("#acomp .erro-bloco").count(), 1);
     } finally {
       await page.close();
     }
