@@ -220,6 +220,7 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .mes__receber-total{margin:var(--espaco-3) 0 0;text-align:right}
 .mes__cat{display:flex;justify-content:space-between;gap:var(--espaco-3);padding:var(--espaco-2) 0;border-top:1px solid var(--borda)}
 .mes__cat:first-child{border-top:0}
+.mes__base{margin:0;max-width:var(--medida-texto);color:var(--texto-suave)}
 .mes__semcat{display:flex;align-items:center;gap:var(--espaco-2) var(--espaco-3);flex-wrap:wrap;padding-top:var(--espaco-3)}
 .mes__semcat-acoes{display:flex;flex-wrap:wrap;gap:var(--espaco-2) var(--espaco-4);margin-left:auto}
 .mes__semcat-lista .lancamentos{margin-top:var(--espaco-2)}
