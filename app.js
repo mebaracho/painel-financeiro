@@ -1609,6 +1609,7 @@
       `<div class="campo"><span class="campo__rotulo" id="${id}">${esc(rotulo)}</span><div class="alternador" role="group" aria-labelledby="${id}">${opcoes.map(([v, t]) => `<button type="button" class="alternador__opcao" data-reg-campo="${campo}" data-valor="${v}" aria-pressed="${c[campo] === v}">${esc(t)}</button>`).join("")}</div></div>`;
     const aviso = (tipo, ic, titulo, texto, nivel = "") =>
       `<div class="aviso aviso--${tipo}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo">${nivel ? `<span class="aviso__nivel">${nivel}</span> ` : ""}${esc(titulo)}</p>${texto ? `<p class="aviso__texto">${esc(texto)}</p>` : ""}</div></div>`;
+    if (R.editar) return editarPainel(R, el, { erro, desc, alternador });
     const n3 = TITULOS_DO_REGISTRO.length;
     const progresso = `<div class="progresso"><span class="progresso__texto">Passo ${R.passo} de ${n3}</span><span class="progresso__pontos" aria-hidden="true">${TITULOS_DO_REGISTRO.map((_, i) => `<span class="progresso__ponto${i + 1 < R.passo ? " progresso__ponto--feito" : ""}${i + 1 === R.passo ? " progresso__ponto--agora" : ""}"></span>`).join("")}</span></div>`;
     let corpo = "",
@@ -1759,6 +1760,60 @@
       `<div class="painel__cab">${voltar}<h2 class="painel__titulo" id="registrar-t" tabindex="-1">${TITULOS_DO_REGISTRO[R.passo - 1]}</h2><button type="button" class="botao botao--discreto botao--icone" data-reg-fechar aria-label="Fechar sem registrar" title="Fechar sem registrar">${icone("x")}</button></div>` +
       `<div class="painel__corpo">${progresso}${corpo}</div>` +
       `<div class="painel__pe">${pe}</div></form>`;
+    el.hidden = false;
+  }
+
+  /* Editar lançamento: o mesmo painel do Registrar gasto, numa tela só e já preenchido. O que veio do extrato ou
+     da fatura (pelo Atualizar dados) só muda o nome e a categoria: valor, dia e banco são do comprovante.
+     Parcelado também não muda valor, dia nem banco, porque as outras parcelas dependem deles. */
+  function editarPainel(R, el, { erro, desc, alternador }) {
+    const c = R.campos,
+      x = R.editar.antes,
+      trava = R.editar.trava;
+    const opcoes = (g) =>
+      `<optgroup label="${g}">${CATS.filter((y) => y[1] === g)
+        .map((y) => `<option${c.cat === y[0] ? " selected" : ""}>${esc(y[0])}</option>`)
+        .join("")}</optgroup>`;
+    const linha = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+    let corpo =
+      `<div class="campo"><label class="campo__rotulo" for="g-desc">Com o quê</label><input type="text" autocomplete="off" class="controle" id="g-desc" data-reg-texto="desc" value="${esc(c.desc)}"${desc("desc")}>${erro("desc")}</div>` +
+      `<div class="campo"><label class="campo__rotulo" for="g-cat">Categoria</label><span class="controle-selecao"><select class="controle" id="g-cat" data-reg-texto="cat" aria-describedby="g-cat-ajuda"><option value=""${c.cat ? "" : " selected"}>Sem categoria</option>${opcoes("Necessidades")}${opcoes("Desejos")}</select></span><p class="campo__ajuda" id="g-cat-ajuda" aria-live="polite">${ajudaDaCategoria(R)}</p></div>`;
+    if (trava) {
+      const dia = x.data
+        ? `${+x.data.slice(8, 10)} de ${nomeDoMes(x.data.slice(0, 7))}`
+        : "sem data";
+      corpo +=
+        `<div class="cartao reg__cartao"><dl class="reg__resumo">` +
+        linha("Quanto", `<span class="valor">${esc(brl(n(x.valor)))}</span>`) +
+        linha("Quando", esc(dia)) +
+        linha(
+          "Como pagou",
+          `<span class="tabela__banco">${marcaDoMeio(x.meio)}${esc(nomeDoMeio(x.meio))}</span>`,
+        ) +
+        (Array.isArray(x.parcela)
+          ? linha("Parcela", esc(`${x.parcela[0]} de ${x.parcela[1]}`))
+          : "") +
+        `</dl></div><p class="reg__lembra">${icone("lock")}${esc(trava)}</p>`;
+    } else {
+      const opcao = ([id, nome]) =>
+        `<label class="opcao"><input type="radio" name="g-banco" value="${id}" data-reg-campo="banco"${c.banco === id ? " checked" : ""}><span class="marca-banco banco--${id}" aria-hidden="true"></span><span>${esc(nome)}</span></label>`;
+      corpo +=
+        `<div class="campo"><label class="campo__rotulo" for="g-valor">Quanto foi</label><span class="controle-prefixo reg__valor"><span class="controle-prefixo__sinal" aria-hidden="true">R$</span><input type="text" inputmode="decimal" autocomplete="off" class="controle" id="g-valor" data-reg-texto="valor" value="${esc(c.valor)}"${desc("valor")}></span>${erro("valor")}</div>` +
+        `<div class="campo"><label class="campo__rotulo" for="g-data">Dia da compra</label><input type="date" class="controle" id="g-data" data-reg-texto="data" value="${esc(c.data)}" min="${MIN}-01" max="${hojeISO()}"${desc("data")}>${erro("data")}</div>` +
+        `<fieldset class="grupo-campos opcoes reg__bancos"><legend class="grupo-campos__legenda">Banco</legend>${BANCOS_DO_REGISTRO.map(opcao).join("")}</fieldset>` +
+        (c.banco === "caju"
+          ? `<div class="campo"><label class="campo__rotulo" for="g-vale">Qual vale</label><span class="controle-selecao"><select class="controle" id="g-vale" data-reg-texto="vale">${VALES.map(([v]) => `<option${c.vale === v ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></span></div>`
+          : alternador("Pagou com", "g-forma", "forma", [
+              ["cartao", "Cartão"],
+              ["conta", "Conta (Pix ou débito)"],
+            ]));
+    }
+    corpo += erro("geral");
+    el.innerHTML =
+      `<form class="reg" data-form-registrar novalidate>` +
+      `<div class="painel__cab"><h2 class="painel__titulo" id="registrar-t" tabindex="-1">Editar lançamento</h2><button type="button" class="botao botao--discreto botao--icone" data-reg-fechar aria-label="Fechar sem salvar">${icone("x")}</button></div>` +
+      `<div class="painel__corpo">${corpo}</div>` +
+      `<div class="painel__pe"><button type="button" class="botao botao--secundario" data-reg-fechar>Cancelar</button><button type="submit" class="botao">${icone("check")}<span>Salvar</span></button></div></form>`;
     el.hidden = false;
   }
 
@@ -2478,7 +2533,7 @@
     const categoria = x.cat
       ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
       : `${seloSemCategoria ? `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>` : ""}<span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
-    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}">${icone("trash-2")}</button></span></li>`;
+    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-editar-lanc="${esc(x.id)}" aria-label="Editar lançamento ${esc(x.desc)}" title="Editar">${icone("pencil")}</button><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}" title="Apagar">${icone("trash-2")}</button></span></li>`;
   }
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
@@ -5659,6 +5714,51 @@
     registrarPainel();
     $("g-valor").focus();
   }
+  // O banco, a forma e o vale de um meio guardado ("Cartão Inter", "Conta BB", "Caju VA").
+  function camposDoMeio(meio) {
+    const m = String(meio || "");
+    if (isCaju(m)) return { banco: "caju", forma: "cartao", vale: m.replace(/^Caju\s*/, "") || "" };
+    const b = BANCOS_DO_REGISTRO.find((x) => x[2] === m || x[3] === m);
+    return b
+      ? { banco: b[0], forma: b[3] === m ? "conta" : "cartao", vale: "VA" }
+      : { banco: "", forma: /pix|d[ée]bito/i.test(m) ? "conta" : "cartao", vale: "VA" };
+  }
+  function abreEdicao(id, origem) {
+    const x = S.lanc.find((l) => l.id === id);
+    if (!x) return;
+    if (S.arq) {
+      S.arq = null; // um painel de cada vez
+      arquivosPainel();
+    }
+    const doArquivo = x.origem === "arquivo" || !!x.fitid,
+      [, nomeDoBanco] = BANCO_DO_MEIO[x.meio] || [];
+    const trava = doArquivo
+      ? `Valor, dia e banco vêm ${/^Cartão /.test(x.meio) ? "da fatura" : "do extrato"}${nomeDoBanco ? " do " + nomeDoBanco.split(",")[0] : ""} e não mudam aqui.`
+      : Array.isArray(x.parcela)
+        ? "Valor, dia e banco de uma compra parcelada não mudam aqui. Para mudar, apague e registre de novo."
+        : "";
+    const campos = {
+      valor: n(x.valor).toFixed(2).replace(".", ","),
+      desc: x.desc || "",
+      cat: x.cat || "",
+      quando: "outro",
+      data: String(x.data || "").slice(0, 10),
+      ...camposDoMeio(x.meio),
+      parcelas: "vista",
+      vezes: "",
+    };
+    S.reg = {
+      editar: { id, antes: x, trava, inicio: { ...campos } },
+      passo: 1,
+      erros: {},
+      voltarPara: origem,
+      catTocada: true, // editando, a categoria não muda sozinha enquanto o nome é escrito
+      sugestao: null,
+      campos,
+    };
+    registrarPainel();
+    $("g-desc").focus();
+  }
   function fechaRegistro() {
     const origem = S.reg && S.reg.voltarPara;
     S.reg = null;
@@ -5777,6 +5877,11 @@
     );
   });
   document.addEventListener("click", async (e) => {
+    const editar = e.target.closest("[data-editar-lanc]");
+    if (editar) {
+      if (S.reg && S.reg.voltarPara === editar) return fechaRegistro();
+      return abreEdicao(editar.dataset.editarLanc, editar);
+    }
     const abrir = e.target.closest("[data-registrar]");
     if (abrir) {
       if (S.reg && S.reg.voltarPara === abrir) return fechaRegistro();
@@ -5854,6 +5959,7 @@
     const R = S.reg,
       c = R.campos,
       erros = {};
+    if (R.editar) return salvaEdicao(R);
     if (R.passo === 1) {
       if (!(parse(c.valor) > 0)) erros.valor = "Escreva quanto foi, como 64,00.";
       if (!c.desc.trim()) erros.desc = "Escreva com o quê, como Jantar com amigos.";
@@ -5929,6 +6035,75 @@
       },
     );
   });
+  /* Salvar a edição: só o que mudou; o resto do lançamento (de onde veio, quando foi registrado) fica. */
+  async function salvaEdicao(R) {
+    const c = R.campos,
+      { id, antes, trava, inicio } = R.editar,
+      erros = {};
+    if (!c.desc.trim()) erros.desc = "Escreva com o quê, como Jantar com amigos.";
+    if (!trava) {
+      if (!(parse(c.valor) > 0)) erros.valor = "Escreva quanto foi, como 64,00.";
+      if (!c.data) erros.data = "Escolha o dia da compra.";
+      else if (c.data > hojeISO()) erros.data = "Escolha hoje ou um dia que já passou.";
+      else if (c.data < MIN + "-01") erros.data = `Os dados começam em ${porExtenso(MIN)}.`;
+    }
+    if (Object.keys(erros).length) {
+      R.erros = erros;
+      registrarPainel();
+      $(erros.desc ? "g-desc" : erros.valor ? "g-valor" : "g-data").focus();
+      return;
+    }
+    if (!live()) {
+      R.erros = { geral: "Seus dados ainda não carregaram. Tente de novo em instantes." };
+      return registrarPainel();
+    }
+    const { id: _, ...dados } = antes;
+    const novo = { ...dados, desc: c.desc.trim(), cat: c.cat };
+    if (!trava) {
+      novo.valor = parse(c.valor);
+      novo.data = c.data;
+      const mudouMeio = ["banco", "forma", "vale"].some((q) => c[q] !== inicio[q]);
+      if (mudouMeio) novo.meio = meioDoRegistro(c);
+      // O mês vem do dia e do meio; um "mes" fixo só vale enquanto os dois não mudam.
+      if (mudouMeio || c.data !== inicio.data) delete novo.mes;
+    }
+    const mudou = ["desc", "cat", "valor", "data", "meio"].some((q) => novo[q] !== dados[q]);
+    if (!mudou) return fechaRegistro();
+    novo.editadoEm = new Date().toISOString();
+    // Parcelado: o nome das outras parcelas acompanha o do lançamento.
+    const C = S.comp || { parcelas: [], fixos: [] },
+      comParcelas =
+        antes.parcelamento &&
+        novo.desc !== dados.desc &&
+        (C.parcelas || []).some((p) => p.id === antes.parcelamento);
+    try {
+      await S.db.doc("lancamentos/" + id).set(novo);
+      if (comParcelas)
+        await S.db.doc("config/compromissos").set({
+          ...C,
+          parcelas: C.parcelas.map((p) =>
+            p.id === antes.parcelamento ? { ...p, item: novo.desc } : p,
+          ),
+        });
+    } catch (err) {
+      R.erros = { geral: "Não deu para salvar agora. Tente de novo." };
+      registrarPainel();
+      return;
+    }
+    fechaRegistro();
+    mostraDesfazer(
+      "Lançamento salvo",
+      `${novo.desc} · ${brl(n(novo.valor))} · entra em ${quandoDoMes(mesDe(novo))}`,
+      async () => {
+        await S.db.doc("lancamentos/" + id).set(dados);
+        if (comParcelas) await S.db.doc("config/compromissos").set(C);
+      },
+      {
+        ok: ["Edição desfeita", "O lançamento voltou a ser como era."],
+        erro: ["Não deu para desfazer agora", "Abra o lançamento no lápis e corrija à mão."],
+      },
+    );
+  }
   // Lançamento sem categoria: escolher a categoria na lista do Mês ou no "Sem categoria" do Para onde foi.
   // No Para onde foi, a lista continua aberta e o foco vai para o próximo lançamento sem categoria.
   document.addEventListener("change", async (e) => {

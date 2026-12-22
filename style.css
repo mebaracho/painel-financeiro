@@ -315,7 +315,7 @@ input[aria-invalid=true]{border-color:var(--neg)}
 .reg__vezes{max-width:8em}
 .reg .campo__ajuda svg{width:16px;height:16px;vertical-align:-3px;margin-right:var(--espaco-1)}
 .reg .campo__ajuda:empty{display:none}
-.mes__escolher{display:block;margin-top:var(--espaco-2)}
+.mes__escolher{display:block}
 @media(min-width:1101px){
  body.com-painel .app{margin-right:440px}
  /* com o painel aberto, a tela de trás fica estreita: os dois números do Início vão um embaixo do outro */

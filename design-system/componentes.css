@@ -733,7 +733,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .lancamento__descricao { grid-area: descricao; min-width: 0; font-weight: var(--peso-medio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lancamento__valor { grid-area: valor; align-self: start; font-weight: var(--peso-forte); text-align: right; white-space: nowrap; }
 .lancamento__meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-1) var(--espaco-2); margin-top: var(--espaco-fio); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
-.lancamento__categoria { grid-area: categoria; display: flex; margin-top: var(--espaco-2); }
+.lancamento__categoria { grid-area: categoria; display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin-top: var(--espaco-2); } /* sem espaço, o selo e o seletor vão um embaixo do outro */
 .lancamento__acoes { grid-area: acoes; display: flex; gap: 0; margin-top: var(--espaco-1); margin-right: calc(var(--espaco-1) * -1); }
 .lancamento__acoes .botao--icone { --b-texto: var(--texto-suave); }
 @media (max-width: 600px) {
