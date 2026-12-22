@@ -1,5 +1,5 @@
 // Extratos e faturas em PDF e CSV (fase 8b): o Atualizar dados lê o extrato e a fatura do Santander em
-// PDF e o extrato do Inter em CSV, e as contas de gás (Comgás) e de internet (Claro). Cada documento vira as
+// PDF, a fatura do Inter em PDF e o extrato do Inter em CSV, e as contas de gás (Comgás) e de internet (Claro). Cada documento vira as
 // mesmas transações do OFX: o Conferir é o mesmo. O pagamento de fatura e o PIX para a própria dona da conta
 // ficam de fora; gás e internet viram compromissos, como a conta de luz (decidido pela Madu).
 // Tudo é inventado: os arquivos saem de tests/arquivos/gera-pdfs.py. Hoje é 11 de dezembro de 2026.
@@ -135,6 +135,41 @@ describe("fatura do cartão do Santander em PDF", () => {
       const curso = L.find((l) => l.desc.startsWith("CURSO EXEMPLO"));
       assert.deepEqual([curso.data, curso.valor], ["2026-02-20", 80]);
       assert.equal(L.find((l) => l.desc === "UBER *TRIP").data, "2026-11-28");
+    }));
+});
+
+describe("fatura do cartão do Inter em PDF", () => {
+  it("lê os dois cartões, a parcela e os juros, e deixa de fora o pagamento e a próxima fatura", () =>
+    comPagina({}, async ({ page }) => {
+      await envia(page, "fatura-inter.pdf", "1234");
+      assert.match(await texto(page, "#arquivos .arquivo"), /Inter, cartão · 7 transações Lido/);
+      await page.click("[data-arq-continuar]");
+      const c = await texto(page, "#arquivos .painel__corpo");
+      assert.match(c, /Fatura do cartão do Inter/);
+      assert.match(c, /Vence em 25 de dezembro de 2026 · fatura-inter\.pdf/);
+      assert.match(c, /Gastos novos 6 · R\$ 612,40/);
+      assert.match(c, /1 pagamento ou estorno \(R\$ 1\.050,00\) fica de fora\./);
+      assert.match(c, /Confere: a soma das linhas bate com a fatura\. Gastos R\$ 612,40\./);
+      assert.ok(c.includes("LOJA DE MOVEIS (parcela 6 de 10)"));
+      assert.ok(c.includes("PIX NO CREDITO PESSOA INVENTADA"), "o beneficiário entra na descrição");
+      assert.ok(c.includes("Juros e encargos da fatura"), "os juros viram um lançamento");
+      assert.ok(!c.includes("parcela 7 de 10"), "a parcela da próxima fatura não entra");
+    }));
+
+  it("grava tudo no mês da fatura, no cartão do Inter", () =>
+    comPagina({}, async ({ page, valoresGravados }) => {
+      await envia(page, "fatura-inter.pdf", "1234");
+      await page.click("[data-arq-continuar]");
+      await page.click("[data-arq-gravar]");
+      await ate(() => lancamentosGravados(valoresGravados).length === 6);
+      const L = lancamentosGravados(valoresGravados);
+      assert.equal(L.length, 6);
+      assert.ok(L.every((l) => l.meio === "Cartão Inter" && l.mes === "2026-12"));
+      const loja = L.find((l) => l.desc.startsWith("LOJA DE MOVEIS"));
+      assert.deepEqual([loja.data, loja.valor], ["2026-07-15", 120]);
+      assert.equal(L.find((l) => l.desc === "MERCADO EXEMPLO").data, "2026-12-14");
+      await ate(() => !!valoresGravados["meses/2026-12"]);
+      assert.equal(valoresGravados["meses/2026-12"].interCartao, 612.4, "a fatura preenche o Fechar o mês");
     }));
 });
 

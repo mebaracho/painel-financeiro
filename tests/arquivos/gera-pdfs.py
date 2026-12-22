@@ -8,6 +8,7 @@
 - extrato-santander.pdf: extrato da conta no formato do Santander, em 2 páginas (senha 1234).
 - extrato-santander-soma-errada.pdf: o mesmo, com o total de débitos errado (para o aviso de soma).
 - fatura-santander.pdf: fatura do cartão no formato do Santander, com as compras em duas colunas.
+- fatura-inter.pdf: fatura do cartão no formato do Inter, com dois cartões, juros e a próxima fatura (senha 1234).
 - conta-de-gas.pdf: conta de gás no formato da Comgás, em débito automático sem dizer o banco.
 - conta-de-internet.pdf: conta de internet no formato da Claro, em boleto, com multa e juros.
 - extrato-inter.csv: extrato da conta no CSV do Inter, na codificação do Windows.
@@ -132,6 +133,60 @@ FATURA_P2 = [
     (40, 500, "(=) Saldo Desta Fatura"), (330, 500, "539,70"),
 ]
 
+# Fatura do cartão do Inter. Cada compra: data por extenso, descrição, beneficiário ("-" quando não há) e valor;
+# pagamento com "+". Dois cartões (o físico e o virtual), juros sem linha própria e a próxima fatura no fim.
+def item_inter(y, data, desc, valor, benef="-"):
+    return [(40, y, data), (130, y, desc), (330, y, benef), (460, y, valor)]
+
+
+CABECALHO_INTER = [(40, 815, "ANA EXEMPLO DE TESTE"), (40, 800, "0000****0000"), (200, 800, "25/12/2026"), (350, 800, "R$ 612,40")]
+COLUNAS_INTER = [(40, 0, "Data"), (130, 0, "Movimentação"), (330, 0, "Beneficiário"), (460, 0, "Valor")]
+
+
+def colunas_inter(y):
+    return [(x, y, t) for x, _, t in COLUNAS_INTER]
+
+
+FATURA_INTER_P1 = [
+    (40, 800, "Resumo da fatura"),
+    (40, 785, "Olá, Ana ! A sua fatura chegou!"),
+    (40, 760, "Limite de crédito total"), (40, 745, "Total da sua fatura"),
+    (300, 760, "R$ 5.000,00"), (300, 745, "R$ 612,40"),
+    (40, 720, "Data de Vencimento"),
+    (40, 705, "Este é o valor que você precisa pagar nesse mês"), (400, 705, "25/12/2026"),
+    (40, 690, "Pagamento mínimo: R$ 91,86"),
+]
+FATURA_INTER_P2 = CABECALHO_INTER + [
+    (40, 770, "DESPESAS DO MÊS"), (200, 770, "VALOR ANTECIPADO"), (350, 770, "FATURA ATUAL"),
+    (40, 755, "R$ 600,00"), (200, 755, "R$ 0,00"), (350, 755, "R$ 612,40"),
+    (40, 730, "Descritivo detalhado"),
+    (40, 715, "Despesas do mês"), (350, 715, "R$ 600,00"),
+    (40, 700, "Valor total de juros e encargos"), (350, 700, "R$ 12,40"),
+    (40, 685, "Valor antecipado"), (350, 685, "R$ 0,00"),
+]
+FATURA_INTER_P3 = [(40, 830, "Fatura atual"), (350, 830, "R$ 612,40")] + CABECALHO_INTER + [
+    (40, 770, "Despesas da fatura"),
+    (40, 755, "CARTÃO 0000****0000"), *colunas_inter(740),
+    *item_inter(725, "20 de nov. 2026", "PAGAMENTO ON LINE", "+ R$ 1.050,00"),
+    (40, 710, "Total CARTÃO 0000****0000"), (460, 710, "R$ 0,00"),
+    (40, 690, "CARTÃO 0000****1111"), *colunas_inter(675),
+    *item_inter(660, "15 de jul. 2026", "LOJA DE MOVEIS (Parcela 06 de 10)", "R$ 120,00"),
+    *item_inter(645, "21 de nov. 2026", "PADARIA EXEMPLO", "R$ 23,50"),
+    *item_inter(630, "03 de dez. 2026", "LIVRARIA INVENTADA", "R$ 89,90"),
+    *item_inter(615, "10 de dez. 2026", "PIX NO CREDITO", "R$ 150,00", benef="PESSOA INVENTADA"),
+]
+FATURA_INTER_P4 = CABECALHO_INTER + [
+    (40, 770, "Despesas da fatura"),
+    (40, 755, "CARTÃO 0000****1111"), *colunas_inter(740),
+    *item_inter(725, "14 de dez. 2026", "MERCADO EXEMPLO", "R$ 216,60"),
+    (40, 710, "Total CARTÃO 0000****1111"), (460, 710, "R$ 600,00"),
+    (40, 680, "Próxima fatura"),
+    (40, 665, "Data de corte: 18/01/2027"),
+    (40, 650, "LOJA DE MOVEIS (Parcela 07 de 10)"), (330, 650, "R$ 120,00"),
+    (40, 620, "Fale com a gente pelo chat, no nosso Super App,"),
+    (40, 605, "ou acesse: www.bancointer.com.br"),
+]
+
 # Conta de gás da Comgás: débito automático, sem dizer o banco.
 GAS = [
     (40, 800, "Companhia de Gás de São Paulo"), (300, 800, "ANA EXEMPLO DE TESTE"), (40, 785, "COMGAS"),
@@ -253,6 +308,7 @@ if __name__ == "__main__":
     monta("extrato-santander.pdf", [conteudo(EXTRATO_P1), conteudo(EXTRATO_P2)], senha="1234")
     monta("extrato-santander-soma-errada.pdf", [conteudo(EXTRATO_ERRADO_P1), conteudo(EXTRATO_P2)])
     monta("fatura-santander.pdf", [conteudo(FATURA_P1), conteudo(FATURA_P2)])
+    monta("fatura-inter.pdf", [conteudo(p) for p in (FATURA_INTER_P1, FATURA_INTER_P2, FATURA_INTER_P3, FATURA_INTER_P4)], senha="1234")
     monta("conta-de-gas.pdf", conteudo(GAS))
     monta("conta-de-internet.pdf", conteudo(INTERNET))
     with open(os.path.join(PASTA, "extrato-inter.csv"), "wb") as f:

@@ -3511,9 +3511,10 @@
    O site lê no navegador os arquivos que o banco manda: OFX (formato padrão, igual em todos os bancos) e PDF
    (com a senha digitada na hora; a senha não é salva e não sai do aparelho). Painel à direita no computador e
    tela inteira no celular, como o Registrar gasto. Nada é gravado antes do Conferir.
-   O OFX, o extrato e a fatura do Santander em PDF e o extrato do Inter em CSV viram lançamentos; as contas de
-   luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site ainda não conhece: ele
-   oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao Claude (decidido por ela).
+   O OFX, o extrato e a fatura do Santander em PDF, a fatura do Inter em PDF e o extrato do Inter em CSV viram
+   lançamentos; as contas de luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site
+   ainda não conhece: ele oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao
+   Claude (decidido por ela).
    Fase 9: os extratos e as faturas também preenchem os números do Fechar o mês (Extratos e faturas). */
   const TITULOS_DOS_ARQUIVOS = ["Atualizar dados", "Arquivo com senha", "Conferir antes de gravar"];
   const NOME_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "Banco do Brasil" };
@@ -3791,6 +3792,97 @@
         ),
         entradas: somaOuNada(total("total de pagamentos"), total("total de creditos")),
       },
+    };
+  }
+
+  // Fatura do cartão do Inter. Cada compra é uma linha "21 de nov. 2026 | DESCRIÇÃO | beneficiário | R$ 23,50";
+  // pagamento e estorno vêm com "+". As compras parceladas da "Próxima fatura" não entram.
+  function lerFaturaInter(texto) {
+    const linhas = texto.split("\n").map((l) => l.trim()),
+      sem = linhas.map(semAcento);
+    const ini = sem.findIndex((l) => l.startsWith("despesas da fatura"));
+    if (
+      ini < 0 ||
+      !sem.some((l) => /bancointer|banco inter\b|conta inter\b|app do inter\b/.test(l))
+    )
+      return null;
+    const DATA = /(\d{2})\/(\d{2})\/(\d{4})/;
+    // Vencimento: a data na linha de "Data de Vencimento"; senão, a do cabeçalho de cada página
+    // ("0000****0000 | vencimento | total").
+    const iVenc = sem.findIndex((l) => l.startsWith("data de vencimento"));
+    const cabecalho = linhas.find((l) => /\*{4}\d{4}\s*\|\s*\d{2}\/\d{2}\/\d{4}/.test(l));
+    const venc =
+      [linhas[iVenc], linhas[iVenc + 1], linhas[iVenc + 2]]
+        .map((l) => iVenc >= 0 && l && l.match(DATA))
+        .find(Boolean) ||
+      (cabecalho && cabecalho.match(DATA));
+    if (!venc) return null;
+    const vence = `${venc[3]}-${venc[2]}-${venc[1]}`,
+      mes = vence.slice(0, 7);
+    // O valor em reais da primeira linha que começa com o rótulo e tem valor (o cabeçalho
+    // "DESPESAS DO MÊS | VALOR ANTECIPADO | FATURA ATUAL" não tem).
+    const REAIS = new RegExp(`r\\$\\s*(${DINHEIRO.source})`);
+    const valorDe = (rotulo) => {
+      const m = sem.map((x) => x.startsWith(rotulo) && x.match(REAIS)).find(Boolean);
+      return m ? reais(m[1]) : null;
+    };
+    let fim = sem.findIndex((l, i) => i > ini && l.startsWith("proxima fatura"));
+    if (fim < 0) fim = linhas.length;
+    const ITEM = new RegExp(
+      `^(\\d{1,2}) de ([a-z]{3})\\.?\\s+(\\d{4})\\s*\\|?\\s*(.*?)\\s*\\|?\\s*(\\+)?\\s*r\\$\\s*(${DINHEIRO.source})$`,
+    );
+    const transacoes = [];
+    for (let i = ini + 1; i < fim; i++) {
+      const m = sem[i].match(ITEM);
+      if (!m || !mesDoNome(m[2])) continue;
+      // A descrição sai da linha original (com maiúsculas e acentos): tudo entre a data e o valor.
+      const meio = linhas[i]
+        .replace(/^\d{1,2} de [^\s|]+\s+\d{4}\s*\|?\s*/, "")
+        .replace(/\s*\|?\s*\+?\s*R\$\s*[\d.,]+$/, "");
+      const partes = meio
+        .split("|")
+        .map((x) => x.trim())
+        .filter((x) => x && x !== "-");
+      let desc = partes.join(" ").replace(/\s+-$/, "").replace(/\s+/g, " ");
+      const parc = desc.match(/\s*\(parcela (\d+) de (\d+)\)/i);
+      if (parc) desc = desc.replace(parc[0], "") + ` (parcela ${+parc[1]} de ${+parc[2]})`;
+      // Compra é gasto (negativo, como no OFX); pagamento e estorno ("+") são positivos.
+      transacoes.push({
+        fitid: "",
+        data: `${m[3]}-${mesDoNome(m[2])}-${pad2(+m[1])}`,
+        valor: (m[5] ? 1 : -1) * reais(m[6]),
+        desc: desc || "Sem descrição",
+        mes,
+        parcela: !!parc,
+      });
+    }
+    const datas = transacoes
+      .filter((t) => !t.parcela && t.valor < 0)
+      .map((t) => t.data)
+      .sort();
+    // Juros e encargos entram na fatura sem uma linha própria: viram um lançamento, para a soma bater.
+    const despesas = valorDe("despesas do mes"),
+      juros = valorDe("valor total de juros e encargos");
+    if (juros > 0 && !transacoes.some((t) => /juros|encargo|\biof\b/i.test(t.desc)))
+      transacoes.push({
+        fitid: "",
+        data: vence,
+        valor: -juros,
+        desc: "Juros e encargos da fatura",
+        mes,
+        parcela: false,
+      });
+    const doCabecalho = cabecalho && semAcento(cabecalho).match(REAIS);
+    const aPagar = valorDe("fatura atual") ?? (doCabecalho ? reais(doCabecalho[1]) : null);
+    return {
+      banco: "inter",
+      cartao: true,
+      vence,
+      totalAPagar: aPagar,
+      inicio: datas[0] || vence,
+      fim: datas[datas.length - 1] || vence,
+      transacoes: transacoes.filter((t) => t.valor),
+      totais: { saidas: despesas === null ? null : despesas + (juros || 0) },
     };
   }
 
@@ -4098,7 +4190,8 @@
     try {
       const texto = await textoDoPdf(a.bytes, senha);
       a.bytes = null; // aberto: não precisa mais guardar o arquivo
-      const extrato = lerExtratoSantander(texto) || lerFaturaSantander(texto);
+      const extrato =
+        lerExtratoSantander(texto) || lerFaturaSantander(texto) || lerFaturaInter(texto);
       if (extrato) return Object.assign(a, { estado: "lido", ofx: extrato, meta: "" });
       const conta = lerContaDaCasa(texto);
       if (conta) return Object.assign(a, { estado: "lido", conta, meta: "" });
