@@ -225,6 +225,26 @@ describe("tela Ano: entradas e saídas", () => {
       assert.match(saidas, /^Saídas: Santander, cartão R\$/);
       assert.match(await texto(page, "#afluxo .legenda"), /Santander.*Inter.*Banco do Brasil/);
     }));
+
+  it("as entradas também são divididas pelo banco de cada entrada", () => {
+    const comBancos = structuredClone(docs);
+    for (const [k, v] of Object.entries(comBancos))
+      if (k.startsWith("meses/")) v.bancos = { salario: "santander", bolsa: "inter", outras: "bb" };
+    return noAno({ docs: comBancos }, async ({ page }) => {
+      const entradas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(1) .fluxo__trilho", "aria-label");
+      assert.match(entradas, /^Entradas: Santander, conta R\$.*Inter, conta R\$.*Banco do Brasil, conta R\$/);
+      assert.doesNotMatch(entradas, /sem banco/i);
+      assert.equal(await page.locator("#afluxo .fluxo__linha:nth-child(1) .listrado-conta.banco--santander").count(), 1);
+    });
+  });
+
+  it("entrada sem banco escolhido aparece como tal, numa cor neutra, sem chutar o banco", () =>
+    noAno({ docs }, async ({ page }) => {
+      const entradas = await page.getAttribute("#afluxo .fluxo__linha:nth-child(1) .fluxo__trilho", "aria-label");
+      assert.match(entradas, /Sem banco escolhido R\$/);
+      assert.match(await texto(page, "#afluxo .legenda"), /Entrada sem banco escolhido/);
+      assert.match(await texto(page, "#afluxo"), /escolha o banco de cada entrada no Fechar o mês/);
+    }));
 });
 
 describe("tela Ano: resultado de cada mês", () => {

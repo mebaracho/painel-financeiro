@@ -110,6 +110,31 @@ describe("A receber", () => {
       assert.equal(valoresGravados["config/divisao"], undefined);
     }));
 
+  it("no comprometido dos próximos meses, a conta entra só com a sua parte", () =>
+    comPagina(
+      { rota: "#/ano", docs: dados({ contas: [{ ...CONTA, chave: "luz:enel:2026-12", ref: "2026-12", vence: "2027-01-15" }] }) },
+      async ({ page }) => {
+        const janeiro = await conteudo(page, "#acomp details.linha-detalhe");
+        assert.match(janeiro, /Conta de luz \(Enel\)/);
+        assert.match(janeiro, /sua parte \(40%\) de R\$\s?187,43/);
+        assert.match(janeiro, /R\$\s?74,97/);
+        assert.doesNotMatch(janeiro, /-R\$\s?187,43|R\$\s?187,43\s*$/);
+      },
+    ));
+
+  it("sem divisão, o comprometido mostra a conta inteira", () =>
+    comPagina(
+      {
+        rota: "#/ano",
+        docs: dados({ divisao: null, contas: [{ ...CONTA, chave: "luz:enel:2026-12", ref: "2026-12", vence: "2027-01-15" }] }),
+      },
+      async ({ page }) => {
+        const janeiro = await conteudo(page, "#acomp details.linha-detalhe");
+        assert.doesNotMatch(janeiro, /sua parte/);
+        assert.match(janeiro, /R\$\s?187,43/);
+      },
+    ));
+
   it("as Pendências do Início dizem quanto falta receber e levam ao cartão", () =>
     comPagina({ rota: "#/inicio", docs: dados() }, async ({ page }) => {
       const mais = page.locator("#ipend details.avisos-mais summary");
