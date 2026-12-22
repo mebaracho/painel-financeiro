@@ -1781,17 +1781,44 @@
       L = S.lanc.concat(extra).filter((x) => mesDe(x) === k);
     const t = f ? tot(f) : { e: 0, s: 0, l: 0 };
     const sum = (fn) => L.filter(fn).reduce((a, x) => a + n(x.valor), 0);
+    const C = S.comp || { parcelas: [], fixos: [] };
+    const contas = contasSemLancamento(k, C, L),
+      somaDasContas = contas.reduce((a, x) => a + n(x.valor), 0);
     return {
       k,
       m,
       f,
       L,
       t,
-      fora: (c) => sum((x) => x.cat === c && !isCaju(x.meio)), // gasto de uma categoria fora do Caju
+      contas, // as contas da casa lidas dos arquivos que vencem no mês e ainda não têm lançamento
+      // gasto de uma categoria fora do Caju; as contas da casa sem lançamento contam em Contas da casa
+      fora: (c) =>
+        sum((x) => x.cat === c && !isCaju(x.meio)) + (c === "Contas da casa" ? somaDasContas : 0),
       caju: (c) => sum((x) => x.cat === c && isCaju(x.meio)), // gasto de uma categoria no Caju
       ob: f && f.obs ? String(f.obs) : "",
-      C: S.comp || { parcelas: [], fixos: [] },
+      C,
     };
+  }
+  /* As contas da casa (luz, gás, internet) lidas dos arquivos são comprovante: entram em Necessidades › Contas da
+     casa no mês do vencimento (decidido pela Madu). Quando o extrato traz o pagamento (um lançamento do mesmo valor,
+     até 7 dias do vencimento, em Contas da casa, sem categoria ou com o nome da empresa), vale só o lançamento. */
+  function contasSemLancamento(k, C, L) {
+    const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
+    return (C.contas || []).filter(
+      (x) =>
+        x.vence &&
+        x.vence.slice(0, 7) === k &&
+        !L.some(
+          (l) =>
+            !isCaju(l.meio) &&
+            Math.abs(n(l.valor) - n(x.valor)) < 0.005 &&
+            l.data &&
+            dias(l.data, x.vence) <= 7 &&
+            (l.cat === "Contas da casa" ||
+              !l.cat ||
+              semAcento(l.desc || "").includes(semAcento(x.empresa || "-"))),
+        ),
+    );
   }
   function ajustaAnos() {
     const ys = [
@@ -2149,10 +2176,11 @@
     /* Duas coisas que ainda não dizem para onde foi o dinheiro, cada uma com o seu nome (decidido pela Madu):
        os lançamentos sem categoria, que abrem com o seletor para escolher ali mesmo, e o que saiu do extrato e da
        fatura e ainda não virou lançamento, que pede o arquivo do banco ou o Registrar gasto. */
-    const explicado = L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
-      (a, x) => a + n(x.valor),
-      0,
-    );
+    const explicado =
+      L.filter((x) => !isCaju(x.meio) && CATS.some((y) => y[0] === x.cat)).reduce(
+        (a, x) => a + n(x.valor),
+        0,
+      ) + c.contas.reduce((a, x) => a + n(x.valor), 0);
     const semCategoria = L.filter((x) => !isCaju(x.meio) && !x.cat).sort((a, b) =>
       a.data < b.data ? 1 : a.data > b.data ? -1 : 0,
     );
@@ -4499,7 +4527,7 @@
       situacao = `<p class="arquivo__meta">Vence antes de ${porExtenso(MIN)}, quando o painel começa: fica de fora.</p>`;
     else
       situacao =
-        `<p class="arquivo__meta">Entra em O que já está comprometido, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato chegar, o pagamento entra como lançamento.</p>` +
+        `<p class="arquivo__meta">Entra em Necessidades, em Contas da casa, em ${porExtenso(mesVence)}, e desconta do Livre para gastar até o vencimento. Quando o extrato trouxer o pagamento, conta uma vez só.</p>` +
         (r.fixo
           ? `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> substitui a conta fixa “${esc(r.fixo.item)}” em ${esc(porExtenso(mesVence))}.</p><p class="aviso__texto">O valor da conta (${esc(brl(c.valor))}) entra no lugar do valor estimado (${esc(brl(n(r.fixo.valor)))}) só nesse mês.</p></div></div>`
           : "");
