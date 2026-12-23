@@ -23,6 +23,8 @@ Na pasta do projeto, rode `python3 -m http.server` e abra `localhost:8000/design
 2. Copie o código do componente na vitrine, no bloco "Código" de cada um.
 3. Troque só o texto. As cores, os tamanhos e os estados (mouse em cima, foco, desabilitado) já vêm prontos.
 
+**Utilitários:** três classes de uma regra só, que valem em qualquer lugar: `.sr-only` (o texto fica só para o leitor de tela), `.so-toque` e `.so-clique` (um texto para quem toca na tela e outro para quem usa mouse, sempre os dois juntos). Estão na seção Utilitários da vitrine.
+
 ## Os princípios
 
 ### 1. Escala de cores
@@ -116,12 +118,12 @@ Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px
 
 O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
 
+**Amostra de cor:** a marca do banco e os quadradinhos das legendas usam `--tamanho-amostra` (14px): pequena para caber ao lado do nome, sempre junto da palavra.
+
 **Exceções de medida** (ficam em px de propósito):
 
 | Onde | Medida | Por quê |
 |---|---|---|
-| Marca do banco e amostras de legenda | 14px | É a marca do banco: pequena para caber ao lado do nome, sempre junto da palavra. |
-| Visto da caixa de marcar | 18px | É o desenho dentro da caixa de 24px, não um ícone solto. |
 | Ponta do balão da Pepita | 18px | É a forma do balão, não um ícone. |
 | Ponto "agora" do progresso da Revisão | 36px de largura | É a forma alongada do ponto atual, não um espaço. |
 | Barra mínima de gráfico | 3px | Garante que um valor pequeno continue visível. |
@@ -131,13 +133,42 @@ O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
 Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
 
 - **No HTML:** copie o `<svg>` do arquivo, sem `width` e `height`, com `aria-hidden="true"` e `data-icone="<nome>"`. Botão só com ícone leva o nome em `aria-label`.
-- **Tamanho:** 16px em selos, 20px em botões e campos, 24px em avisos e no menu. O traço é sempre 2, e a cor vem do texto (`currentColor`).
+- **Tamanho:** sempre por token, nunca em px: `--icone-pequeno` (16px) em selos e textos pequenos, `--icone-medio` (20px) em botões e campos, `--icone-grande` (24px) em avisos, no menu e no desfazer. O visto da caixa de marcar usa o pequeno. O traço é sempre 2, e a cor vem do texto (`currentColor`).
 - **No CSS:** setas e vistos que não estão no HTML (seleção, caixa de marcar, linhas que abrem, ajuda) usam o mesmo ícone como máscara: `--icone-chevron-baixo`, `--icone-chevron-direita`, `--icone-visto` e `--icone-ajuda`, no começo de `componentes.css`.
 - **Ícone novo:** baixe o SVG do site da Lucide para `icones/`. Nunca desenhe à mão. O teste confere que todo ícone da vitrine é um arquivo dessa pasta, sem mudanças.
 
 ### 7. A Pepita
 - **Desenhos:** as 5 expressões ficam em `../pepita/`: `neutra`, `feliz`, `surpresa`, `triste` e `apaixonada`. A brava não se usa.
 - **Fala da Pepita** (`.fala`): o desenho com um balão lilás e uma frase. A expressão segue a situação (feliz no azul, surpresa na atenção, triste no grave, neutra sem dados, apaixonada numa conquista), mas a frase sempre diz tudo sozinha: o desenho tem `alt` vazio.
+
+### Tokens reservados
+Estes tokens existem, mas nenhuma tela usa ainda. Ficam no `tokens.css` de propósito: a escala completa deixa criar um componente novo sem inventar cor nem tamanho. Antes de usar um deles, confira na vitrine se o contraste serve para o trabalho.
+
+| Grupo | Tokens reservados | Por que ficam |
+|---|---|---|
+| Neutro | `--neutro-400`, `--neutro-600` | Completam a escala de 10 passos. |
+| Rosa | `--rosa-50`, `--rosa-400`, `--rosa-900` | Completam a escala. |
+| Lilás | `--lilas-50`, `--lilas-100`, `--lilas-400` | Completam a escala. |
+| Petróleo | `--petroleo-50` a `--petroleo-400` | Só os passos escuros servem para gráfico; os claros completam a escala. |
+| Coral, amarelo, verde e azul | os passos 50, 100, 400, 600 e 900 de cada | As mensagens usam os passos do meio; o resto completa a escala. |
+| Fundo escuro | `--superficie-inversa` (e `-hover`, `-destaque`), `--texto-inverso`, `--texto-inverso-suave`, `--foco-inverso` | Para uma peça escura sobre o fundo claro. Nenhuma tela tem uma ainda. |
+| Marca | `--marca` | O rosa da marca como papel. Hoje a marca usa `--acao` e `--rosa-700` direto. |
+| Letra | `--fonte-40`, `--fonte-64` | Completam a escala de tamanhos; os estilos de texto pulam esses passos. |
+| Espaço | `--espaco-8` (64px), `--respiro-interno`, `--respiro-tela` | O 64px completa a escala. Os dois papéis estão descritos acima, mas as telas ainda usam o passo direto. |
+
+### Exceções de medida no site
+O `style.css` não tem cor, tamanho de letra, peso, raio nem espaço solto. Ficam em px só medidas de layout, que não são escala:
+
+| Onde | Medida | Por quê |
+|---|---|---|
+| Largura do menu lateral e da página | 240px e 1360px | Medidas de layout da tela inteira. |
+| Altura da barra de menu do celular | 56px (no espaço que sobra embaixo da tela e do desfazer) | É a altura do item da `.navegacao--barra`. |
+| Largura do painel à direita | 440px | É a largura do `.painel` do design system. |
+| Esqueleto de carregamento | 88px de altura | O bloco vazio não recebe a classe `.esqueleto--bloco`; usa as mesmas cores e o mesmo brilho. |
+| Área de texto e campo do valor no Registrar | 70px e 56px de altura | Tamanho do campo, não espaço. |
+| Colunas de algumas grades | 136px, 140px, 160px, 180px, 320px, 16rem, 44rem | Larguras mínimas das colunas. |
+| Fio das tabelas e das listas | 1px | O fio fino de separar linhas, mais leve que a borda de controle (1,5px). |
+| Entrelinha do texto base (`body`) | 1,5 | É uma proporção, não um tamanho: cada texto que herda a entrelinha fica com 1,5 vez o seu tamanho. Um token em px deixaria os textos maiores apertados. |
 
 ### Regras que todo componente segue
 - Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.
