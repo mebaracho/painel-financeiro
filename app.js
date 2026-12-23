@@ -686,20 +686,28 @@
     const dia = today.getDate(),
       hoje = hojeISO();
     // A conta de luz do mês, lida do arquivo, desconta até o vencimento e substitui a conta fixa de luz.
-    const contas = (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === k);
-    const substituidos = new Set(contas.map((x) => x.substitui).filter(Boolean));
+    // A conta que já tem o pagamento (no extrato ou registrado à mão) já saiu: não desconta de novo.
+    const contas = contasSemLancamento(k, C, L);
+    const substituidos = new Set(
+      contasDoMes(k, C)
+        .map((x) => x.substitui)
+        .filter(Boolean),
+    );
+    // Num mês que já passou, nenhuma conta ainda vai sair: o que saiu já está no extrato.
     const fixos =
-      (C.fixos || [])
-        .filter(
-          (x) =>
-            x.bolso === "Salário" &&
-            x.meio !== "Santander" &&
-            x.meio !== "Inter" &&
-            n(x.dia) > dia &&
-            !substituidos.has(x.item),
-        )
-        .reduce((a, x) => a + n(x.valor), 0) +
-      contas.filter((x) => x.vence > hoje).reduce((a, x) => a + n(x.valor), 0);
+      k < curKey
+        ? 0
+        : (C.fixos || [])
+            .filter(
+              (x) =>
+                x.bolso === "Salário" &&
+                x.meio !== "Santander" &&
+                x.meio !== "Inter" &&
+                n(x.dia) > dia &&
+                !substituidos.has(x.item),
+            )
+            .reduce((a, x) => a + n(x.valor), 0) +
+          contas.filter((x) => x.vence > hoje).reduce((a, x) => a + n(x.valor), 0);
     const guardar = Math.max(0, aporteDoMes(m, k) - n(f.aplicado));
     const registrados = L.filter((x) => !isCaju(x.meio) && aindaSemExtrato(x, f)).reduce(
       (a, x) => a + n(x.valor),
@@ -899,6 +907,9 @@
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
     if (f.previsto) porque.push("o mês ainda está em andamento");
+    const faltam = faltamDo(f);
+    if (faltam.length)
+      porque.push(`ainda ${variosFaltam(faltam) ? "faltam" : "falta"} ${listar(faltam)}`);
     porque.push("o Livre para gastar conta com as contas que ainda vão sair");
     if (L.registrados > 0) porque.push("há gastos registrados que o extrato ainda não tem");
     const conquista = conquistaDaVez();
@@ -2066,7 +2077,23 @@
   const pad2 = (x) => String(x).padStart(2, "0");
   const hojeISO = () => curKey + "-" + pad2(today.getDate());
   const emAndamento = (f) => !!(f && (f.previsto || f.aberto));
-  const faltamDo = (f) => (f && Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : []);
+  /* O que ainda falta chegar no mês: o que a Madu marcou no Fechar o mês e, sozinho, cada banco sem nenhum número.
+     Sem número, o painel não sabe quanto saiu do banco: ele falta, nunca vira zero. Zero digitado é comprovante. */
+  const bancoSemNumero = (f, b) => ![b.fatura, ...b.conta, b.junto].some((c) => c && has(f, c));
+  const citaOBanco = (item, b) =>
+    semAcento(item).includes(semAcento(b.nome)) ||
+    (b.id === "bb" && /\bbb\b/.test(semAcento(item)));
+  const faltamDo = (f) => {
+    if (!f) return [];
+    const marcados = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
+    const semNumero = BANCOS_DO_MES.filter(
+      (b) => bancoSemNumero(f, b) && !marcados.some((x) => citaOBanco(x, b)),
+    ).map((b, i) => (i ? "do " : "") + b.nome);
+    // "os números do Inter e do Banco do Brasil": um item só.
+    return semNumero.length ? marcados.concat("os números do " + listar(semNumero)) : marcados;
+  };
+  // "Falta" ou "faltam": "os números do Inter" já é plural.
+  const variosFaltam = (lista) => lista.length > 1 || lista.some((x) => /^os /.test(x));
   const numero = (rotulo, valor, nota = "") =>
     `<div class="numeros__item"><dt class="numeros__rotulo">${rotulo}</dt><dd class="numeros__valor">${valor}</dd>${nota ? `<dd class="numeros__nota">${esc(nota)}</dd>` : ""}</div>`;
   const valorEm = (x, classe = "") => `<span class="valor${classe}">${esc(brl(x))}</span>`;
@@ -2163,7 +2190,7 @@
         : faltam.length
           ? [
               "surpresa",
-              `${base}, mas ainda ${faltam.length > 1 ? "faltam" : "falta"} ${listar(faltam)}.`,
+              `${base}, mas ainda ${variosFaltam(faltam) ? "faltam" : "falta"} ${listar(faltam)}.`,
             ]
           : passou
             ? ["surpresa", `${base}, mas ${nome(passou)} passou do combinado.`]
@@ -2347,7 +2374,7 @@
       const falta = [];
       if (k >= curKey) falta.push("o mês acabar");
       const faltam = faltamDo(f);
-      if (faltam.length) falta.push(`chegar${faltam.length > 1 ? "em" : ""} ${listar(faltam)}`);
+      if (faltam.length) falta.push(`chegar${variosFaltam(faltam) ? "em" : ""} ${listar(faltam)}`);
       if (f.aberto) falta.push("a fatura fechar");
       titulo = "Fechar " + mes;
       texto = falta.length
@@ -2622,7 +2649,7 @@
     const categoria = x.cat
       ? `<span class="categoria">${icone("tag")}${esc(x.cat)}</span>`
       : `${seloSemCategoria ? `<span class="selo selo--aviso">${icone("triangle-alert")}Sem categoria</span>` : ""}<span class="controle-selecao mes__escolher">${seletorDeCategoria("data-cat-de", x)}</span>`;
-    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-editar-lanc="${esc(x.id)}" aria-label="Editar lançamento ${esc(x.desc)}" title="Editar">${icone("pencil")}</button><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}" title="Apagar">${icone("trash-2")}</button></span></li>`;
+    return `<li class="lancamento">${marca}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(x.desc)}</span><span class="lancamento__meta">${esc([dia, nomeDoMeio(x.meio), Array.isArray(x.parcela) ? `parcela ${x.parcela[0]} de ${x.parcela[1]}` : "", n(x.valor) < 0 ? "estorno" : ""].filter(Boolean).join(" · "))}</span></span><span class="lancamento__valor valor">${esc(brl(-n(x.valor)))}</span><span class="lancamento__categoria">${categoria}</span><span class="lancamento__acoes"><button type="button" class="botao botao--discreto botao--icone" data-editar-lanc="${esc(x.id)}" aria-label="Editar lançamento ${esc(x.desc)}" title="Editar">${icone("pencil")}</button><button type="button" class="botao botao--discreto botao--icone" data-del="${esc(x.id)}" aria-label="Apagar lançamento ${esc(x.desc)}" title="Apagar">${icone("trash-2")}</button></span></li>`;
   }
   function mesListaDeLancamentos({ k, L }) {
     const mes = nomeDoMes(k);
@@ -2923,7 +2950,7 @@
           "#receber",
           "Ver o que falta receber",
         );
-      const faltam = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
+      const faltam = faltamDo(f);
       if (f.previsto && faltam.length)
         add(
           "md",
@@ -4721,7 +4748,9 @@
       qtdEntradas = 0,
       antigas = 0;
     const faturas = { qtd: 0, valor: 0 },
-      transferencias = { qtd: 0, valor: 0 };
+      transferencias = { qtd: 0, valor: 0 },
+      devolvido = { qtd: 0, valor: 0 },
+      estornos = [];
     // Cada linha do arquivo e o que ela é: os números do mês saem daqui (fase 9).
     const movimentos = [];
     for (const t of a.ofx.transacoes) {
@@ -4750,6 +4779,23 @@
           tipo: "entrada",
           chave: `${banco}:entrada:${base}${!t.fitid && n2 > 1 ? "#" + n2 : ""}`,
         });
+        /* Estorno no cartão: a fatura já vem com ele descontado. Ele vira um lançamento negativo, para a compra
+           devolvida deixar de contar no Para onde foi. O pagamento da fatura continua de fora. */
+        if (a.ofx.cartao && !pagamentoNoCartao(t.desc)) {
+          devolvido.qtd++;
+          devolvido.valor += valor;
+          const chave = `${banco}:estorno:${base}${!t.fitid && n2 > 1 ? "#" + n2 : ""}`;
+          const linha = {
+            chave,
+            data: t.data,
+            desc: t.desc,
+            valor: -valor,
+            meio,
+            ...(t.mes ? { mes: t.mes } : {}),
+          };
+          if (S.lanc.some((x) => x.fitid === chave)) ja.push(linha);
+          else estornos.push(linha);
+        }
         continue;
       }
       if (!a.ofx.cartao && pagamentoDeFatura(t.desc)) {
@@ -4796,6 +4842,18 @@
         cat: chave in A.escolhas ? A.escolhas[chave] : sugestao ? sugestao.cat : "",
       });
     }
+    // O estorno fica na categoria da compra devolvida: a que já está no painel ou a que vem no mesmo arquivo.
+    for (const l of estornos) {
+      const compra = compraDoEstorno(l, S.lanc.concat(novos));
+      const sugestao = compra
+        ? { cat: compra.cat, desc: compra.desc }
+        : sugereCategoria(l.desc.replace(/^estorno\s*(de\s*)?/i, ""));
+      novos.push({
+        ...l,
+        sugestao,
+        cat: l.chave in A.escolhas ? A.escolhas[l.chave] : sugestao ? sugestao.cat : "",
+      });
+    }
     return {
       banco,
       meio,
@@ -4807,8 +4865,30 @@
       antigas,
       faturas,
       transferencias,
+      devolvido,
       movimentos,
     };
+  }
+  // No cartão, o que entra é o pagamento da fatura ou um estorno.
+  const pagamentoNoCartao = (desc) => /\bpag(amento|to)?\b|\bpgto\b/.test(semAcento(desc));
+  /* A compra que o estorno devolve: no mesmo cartão, do mesmo valor, de antes do estorno e com categoria. Com mais
+     de uma, vale a de nome parecido; sem nome parecido, só quando há uma só. */
+  function compraDoEstorno(e, lista) {
+    const iguais = lista.filter(
+      (x) =>
+        x.meio === e.meio &&
+        x.cat &&
+        n(x.valor) > 0 &&
+        Math.abs(n(x.valor) + e.valor) < 0.005 &&
+        (!x.data || x.data <= e.data),
+    );
+    const nome = soLetras(e.desc).replace(/^estorno( de)? /, "");
+    return (
+      iguais.find((x) => {
+        const outro = soLetras(x.desc);
+        return nome.length >= 3 && (outro.includes(nome) || nome.includes(outro));
+      }) || (iguais.length === 1 ? iguais[0] : null)
+    );
   }
   const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
   const ofxProntos = () => prontos().filter((a) => a.ofx);
@@ -4935,7 +5015,7 @@
       : l.lanc
         ? `<span class="arquivo__meta">Registrado à mão: ganha o código do extrato, sem duplicar.</span>`
         : `<span class="arquivo__meta">Já está no painel.</span>`;
-    return `<li class="lancamento">${marcaDoMeio(l.meio)}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(l.desc)}</span><span class="lancamento__meta">${esc(dia + " · " + nomeDoMeio(l.meio))}</span></span><span class="lancamento__valor valor">${esc(brl(-l.valor))}</span><span class="lancamento__categoria arq__categoria">${categoria}</span></li>`;
+    return `<li class="lancamento">${marcaDoMeio(l.meio)}<span class="lancamento__texto"><span class="lancamento__descricao">${esc(l.desc)}</span><span class="lancamento__meta">${esc(dia + " · " + nomeDoMeio(l.meio) + (l.valor < 0 ? " · estorno" : ""))}</span></span><span class="lancamento__valor valor">${esc(brl(-l.valor))}</span><span class="lancamento__categoria arq__categoria">${categoria}</span></li>`;
   }
   const DO_BANCO = { santander: "do Santander", inter: "do Inter", bb: "do Banco do Brasil" };
   // Pagamento de fatura e PIX para você mesma: ficam de fora, e o Conferir diz quantos e quanto.
@@ -5184,18 +5264,27 @@
     const semSugestao = r.novos.filter((l) => !l.sugestao),
       comRegra = r.novos.filter((l) => l.sugestao && l.sugestao.regra),
       comSugestao = r.novos.filter((l) => l.sugestao && !l.sugestao.regra);
-    const total = r.novos.reduce((s, l) => s + l.valor, 0);
+    const gastos = r.novos.filter((l) => l.valor > 0),
+      total = gastos.reduce((s, l) => s + l.valor, 0);
+    const pagos = { qtd: r.qtdEntradas - r.devolvido.qtd, valor: r.entradas - r.devolvido.valor };
     const lista = (itens, comSeletor, base) =>
       `<ul class="lancamentos">${itens.map((l, i) => linhaParaConferir(l, `${idx}-${base}-${i}`, comSeletor)).join("")}</ul>`;
     return (
       `<section class="arq__doc" aria-label="${esc(a.nome)}">${cab}${escolha}` +
-      `<dl class="numeros arq__numeros">${numero("Gastos novos", `${r.novos.length} · ${valorEm(total)}`)}${numero("Já estavam no painel", `${r.ja.length + r.juntar.length} · não duplica`)}</dl>` +
+      `<dl class="numeros arq__numeros">${numero("Gastos novos", `${gastos.length} · ${valorEm(total)}`)}${numero("Já estavam no painel", `${r.ja.length + r.juntar.length} · não duplica`)}</dl>` +
       (r.antigas
         ? `<p class="arquivo__meta">${esc(`${plural(r.antigas, "transação", "transações")} de antes de ${porExtenso(MIN)} ${r.antigas === 1 ? "fica" : "ficam"} de fora: o painel começa aí.`)}</p>`
         : "") +
-      (r.qtdEntradas
-        ? `<p class="arquivo__meta">${esc(a.ofx.cartao ? `${plural(r.qtdEntradas, "pagamento ou estorno", "pagamentos ou estornos")} (${brl(r.entradas)}) ${r.qtdEntradas === 1 ? "fica" : "ficam"} de fora.` : `${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: ${r.qtdEntradas === 1 ? "entra" : "entram"} nos números do mês.`)}</p>`
-        : "") +
+      (a.ofx.cartao
+        ? (pagos.qtd
+            ? `<p class="arquivo__meta">${esc(`${plural(pagos.qtd, "pagamento da fatura", "pagamentos da fatura")} (${brl(pagos.valor)}) ${pagos.qtd === 1 ? "fica" : "ficam"} de fora.`)}</p>`
+            : "") +
+          (r.devolvido.qtd
+            ? `<p class="arquivo__meta">${esc(`${plural(r.devolvido.qtd, "estorno", "estornos")} (${brl(r.devolvido.valor)}) ${r.devolvido.qtd === 1 ? "vira lançamento e desconta" : "viram lançamento e descontam"} da categoria da compra devolvida.`)}</p>`
+            : "")
+        : r.qtdEntradas
+          ? `<p class="arquivo__meta">${esc(`${plural(r.qtdEntradas, "entrada", "entradas")} (${brl(r.entradas)}) não ${r.qtdEntradas === 1 ? "vira" : "viram"} lançamento: ${r.qtdEntradas === 1 ? "entra" : "entram"} nos números do mês.`)}</p>`
+          : "") +
       foraDoExtrato(r) +
       conferenciaDosTotais(a) +
       (semSugestao.length

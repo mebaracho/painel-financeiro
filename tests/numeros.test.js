@@ -151,9 +151,9 @@ describe("fatura e CSV nos números do mês", () => {
     comPagina({ docs: comDados((d) => (d["meses/2026-12"] = { ...d["meses/2026-12"], santander: 539.7 })) }, async ({ page, gravados }) => {
       await envia(page, "fatura-santander.pdf");
       assert.match(await numeros(page, "dezembro de 2026"), /Santander · Fatura do cartão que vence no mês R\$ 539,70 igual/);
-      assert.equal(await texto(page, "[data-arq-gravar]"), "Gravar 8 lançamentos");
+      assert.equal(await texto(page, "[data-arq-gravar]"), "Gravar 9 lançamentos");
       await page.click("[data-arq-gravar]");
-      await ate(() => gravados.length >= 8);
+      await ate(() => gravados.length >= 9);
       assert.ok(!gravados.includes("meses/2026-12"));
     }));
 });
