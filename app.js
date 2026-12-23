@@ -907,6 +907,9 @@
     if (!has(f, "salario") && RF.salario) porque.push(`o salário de ${mes} ainda não tem extrato`);
     if (!has(f, "bolsa") && RF.bolsa) porque.push(`a bolsa de ${mes} ainda não tem extrato`);
     if (f.previsto) porque.push("o mês ainda está em andamento");
+    const faltam = faltamDo(f);
+    if (faltam.length)
+      porque.push(`ainda ${variosFaltam(faltam) ? "faltam" : "falta"} ${listar(faltam)}`);
     porque.push("o Livre para gastar conta com as contas que ainda vão sair");
     if (L.registrados > 0) porque.push("há gastos registrados que o extrato ainda não tem");
     const conquista = conquistaDaVez();
@@ -2074,7 +2077,23 @@
   const pad2 = (x) => String(x).padStart(2, "0");
   const hojeISO = () => curKey + "-" + pad2(today.getDate());
   const emAndamento = (f) => !!(f && (f.previsto || f.aberto));
-  const faltamDo = (f) => (f && Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : []);
+  /* O que ainda falta chegar no mês: o que a Madu marcou no Fechar o mês e, sozinho, cada banco sem nenhum número.
+     Sem número, o painel não sabe quanto saiu do banco: ele falta, nunca vira zero. Zero digitado é comprovante. */
+  const bancoSemNumero = (f, b) => ![b.fatura, ...b.conta, b.junto].some((c) => c && has(f, c));
+  const citaOBanco = (item, b) =>
+    semAcento(item).includes(semAcento(b.nome)) ||
+    (b.id === "bb" && /\bbb\b/.test(semAcento(item)));
+  const faltamDo = (f) => {
+    if (!f) return [];
+    const marcados = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
+    const semNumero = BANCOS_DO_MES.filter(
+      (b) => bancoSemNumero(f, b) && !marcados.some((x) => citaOBanco(x, b)),
+    ).map((b, i) => (i ? "do " : "") + b.nome);
+    // "os números do Inter e do Banco do Brasil": um item só.
+    return semNumero.length ? marcados.concat("os números do " + listar(semNumero)) : marcados;
+  };
+  // "Falta" ou "faltam": "os números do Inter" já é plural.
+  const variosFaltam = (lista) => lista.length > 1 || lista.some((x) => /^os /.test(x));
   const numero = (rotulo, valor, nota = "") =>
     `<div class="numeros__item"><dt class="numeros__rotulo">${rotulo}</dt><dd class="numeros__valor">${valor}</dd>${nota ? `<dd class="numeros__nota">${esc(nota)}</dd>` : ""}</div>`;
   const valorEm = (x, classe = "") => `<span class="valor${classe}">${esc(brl(x))}</span>`;
@@ -2171,7 +2190,7 @@
         : faltam.length
           ? [
               "surpresa",
-              `${base}, mas ainda ${faltam.length > 1 ? "faltam" : "falta"} ${listar(faltam)}.`,
+              `${base}, mas ainda ${variosFaltam(faltam) ? "faltam" : "falta"} ${listar(faltam)}.`,
             ]
           : passou
             ? ["surpresa", `${base}, mas ${nome(passou)} passou do combinado.`]
@@ -2355,7 +2374,7 @@
       const falta = [];
       if (k >= curKey) falta.push("o mês acabar");
       const faltam = faltamDo(f);
-      if (faltam.length) falta.push(`chegar${faltam.length > 1 ? "em" : ""} ${listar(faltam)}`);
+      if (faltam.length) falta.push(`chegar${variosFaltam(faltam) ? "em" : ""} ${listar(faltam)}`);
       if (f.aberto) falta.push("a fatura fechar");
       titulo = "Fechar " + mes;
       texto = falta.length
@@ -2931,7 +2950,7 @@
           "#receber",
           "Ver o que falta receber",
         );
-      const faltam = Array.isArray(f.faltam) ? f.faltam.filter(Boolean) : [];
+      const faltam = faltamDo(f);
       if (f.previsto && faltam.length)
         add(
           "md",
