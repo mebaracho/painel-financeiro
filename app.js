@@ -686,8 +686,13 @@
     const dia = today.getDate(),
       hoje = hojeISO();
     // A conta de luz do mês, lida do arquivo, desconta até o vencimento e substitui a conta fixa de luz.
-    const contas = (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === k);
-    const substituidos = new Set(contas.map((x) => x.substitui).filter(Boolean));
+    // A conta que já tem o pagamento (no extrato ou registrado à mão) já saiu: não desconta de novo.
+    const contas = contasSemLancamento(k, C, L);
+    const substituidos = new Set(
+      contasDoMes(k, C)
+        .map((x) => x.substitui)
+        .filter(Boolean),
+    );
     const fixos =
       (C.fixos || [])
         .filter(

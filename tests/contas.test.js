@@ -164,6 +164,14 @@ describe("a conta nos números", () => {
       assert.match(await conteudo(page, "#imes"), /menos as contas que ainda vão sair \(R\$ 187,43\)/);
     }));
 
+  it("paga antes do vencimento, não desconta de novo (o pagamento já está no que saiu)", () => {
+    const d = COM_FIXA();
+    d["lancamentos/luz-paga"] = { data: "2026-12-10", desc: "ENEL PAGAMENTO", valor: 187.43, cat: "Contas da casa", meio: "Conta Santander" };
+    return comPagina({ rota: "#/inicio", docs: d }, async ({ page }) => {
+      assert.match(await conteudo(page, "#imes"), /menos as contas que ainda vão sair \(R\$ 0,00\)/);
+    });
+  });
+
   it("depois do vencimento, para de descontar (o débito entra pelo extrato)", () =>
     comPagina({ rota: "#/inicio", docs: comCompromissos((c) => ({ ...c, contas: [{ ...CONTA, vence: "2026-12-10" }] })) }, async ({ page }) => {
       assert.match(await conteudo(page, "#imes"), /menos as contas que ainda vão sair \(R\$ 0,00\)/);
