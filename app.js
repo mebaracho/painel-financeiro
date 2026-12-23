@@ -1882,11 +1882,9 @@
         el.textContent = curto;
         return;
       }
-      const aviso = `Não deu para mostrar «${esc(nome)}». <button type="button" class="tentar" data-tentar>Tentar de novo</button>`;
-      el.innerHTML =
-        el.tagName === "TBODY"
-          ? `<tr><td colspan="6" role="alert">${aviso}</td></tr>`
-          : `<p class="note erro-bloco" role="alert">${aviso}</p>`;
+      // O aviso de perigo do design system: diz o que houve, que o resto funciona e dá a saída.
+      const aviso = `<div class="aviso aviso--perigo" role="alert" data-erro-bloco>${icone("octagon-alert", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Grave:</span> Não deu para mostrar «${esc(nome)}».</p><p class="aviso__texto">O resto da tela continua funcionando.</p><div class="aviso__acoes"><button type="button" class="botao" data-tentar>Tentar de novo</button></div></div></div>`;
+      el.innerHTML = el.tagName === "TBODY" ? `<tr><td colspan="6">${aviso}</td></tr>` : aviso;
     }
   }
   // Tudo o que mais de um bloco precisa saber sobre o mês aberto.

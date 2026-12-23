@@ -21,7 +21,7 @@ describe("erro por bloco", () => {
   it("um bloco quebrado mostra aviso com saída e não derruba o resto", async () => {
     const { page, erros } = await abrirPagina(navegador, url, { docs: comParcelasQuebradas, rota: "#/ano" });
     try {
-      const aviso = page.locator("#acomp .erro-bloco");
+      const aviso = page.locator("#acomp [data-erro-bloco]");
       assert.equal(await aviso.count(), 1, "o bloco do comprometido deveria mostrar o aviso de erro");
       assert.match(await aviso.innerText(), /Não deu para mostrar/);
       assert.equal(await aviso.getByRole("button", { name: "Tentar de novo" }).count(), 1, "falta a saída (Tentar de novo)");
@@ -35,7 +35,7 @@ describe("erro por bloco", () => {
       assert.ok(caixa.height >= 44, `botão com ${caixa.height}px de altura`);
       // clicar em "Tentar de novo" redesenha sem travar a página
       await aviso.getByRole("button").click();
-      assert.equal(await page.locator("#acomp .erro-bloco").count(), 1);
+      assert.equal(await page.locator("#acomp [data-erro-bloco]").count(), 1);
     } finally {
       await page.close();
     }
@@ -44,7 +44,7 @@ describe("erro por bloco", () => {
   it("com dados normais nenhum aviso de erro aparece", async () => {
     const { page, erros } = await abrirPagina(navegador, url, { docs, rota: "#/mes" });
     try {
-      assert.equal(await page.locator(".erro-bloco").count(), 0);
+      assert.equal(await page.locator("[data-erro-bloco]").count(), 0);
       assert.deepEqual(erros, []);
     } finally {
       await page.close();

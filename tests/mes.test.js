@@ -361,7 +361,7 @@ describe("esqueleto de carregamento (U18)", () => {
     comPagina({ docs }, async ({ page }) => {
       await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("mcomo").innerHTML = ""; });
       assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").minHeight), "88px");
-      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "brilho");
+      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "esqueleto-brilho"); // o mesmo brilho do .esqueleto do design system
     }));
 
   it("respeita quem pede menos movimento", () =>

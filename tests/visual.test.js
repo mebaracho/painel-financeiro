@@ -59,7 +59,7 @@ for (const esquema of ["light"]) {
           };
           const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
           const razao = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-          const fundos = ["--panel", "--card", "--bg"].map((v) => [v, rgb(v, "backgroundColor")]);
+          const fundos = ["--superficie", "--fundo"].map((v) => [v, rgb(v, "backgroundColor")]);
           const sai = [];
           const exigir = (token, minimo) => {
             if (!getComputedStyle(document.documentElement).getPropertyValue(token).trim()) { sai.push(`${token} não está definido`); return; }
@@ -69,8 +69,8 @@ for (const esquema of ["light"]) {
               if (r < minimo) sai.push(`${token} sobre ${nome}: ${r.toFixed(2)}:1 (mínimo ${minimo})`);
             }
           };
-          ["--ok-l", "--p-l", "--y-l", "--b-l", "--pe-l", "--g-l", "--bs", "--bi", "--bb", "--cj"].forEach((t) => exigir(t, 3));
-          exigir("--neg", 4.5);
+          ["--sucesso-borda", "--perigo-borda", "--aviso-borda", "--info-borda", "--fill-neutro-borda", "--banco-santander", "--banco-inter", "--banco-bb", "--banco-caju"].forEach((t) => exigir(t, 3));
+          exigir("--perigo-texto", 4.5);
           return sai;
         });
         assert.deepEqual(falhas, []);
@@ -112,7 +112,7 @@ describe("identidade", () => {
     comPagina({ docs }, async ({ page }) => {
       const [r, g, b] = await page.evaluate(() => {
         const i = document.createElement("i");
-        i.style.color = "var(--ok-l)";
+        i.style.color = "var(--sucesso-borda)";
         document.body.append(i);
         return getComputedStyle(i).color.match(/\d+/g).slice(0, 3).map(Number);
       });
