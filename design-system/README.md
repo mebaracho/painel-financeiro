@@ -218,61 +218,62 @@ Cada estilo de texto diz qual fonte usa (`--tipo-titulo-2-fonte`, por exemplo). 
 
 Uma fonte de texto nova precisa ter algarismos de mesma largura e licença que permita uso em site, porque o repositório é público.
 
-## O que o painel usa hoje e o que muda
+## O que o painel usava e no que virou
 
-Esta lista compara o `style.css` atual com o design system e serve de guia para a integração.
-
-**Manter** quer dizer que a ideia fica e só ganha os tokens novos. **Mudar** quer dizer que tem problema ou vai mudar de visual. **Juntar** quer dizer que hoje são cópias quase iguais que viram um componente só.
+Esta lista comparava o `style.css` antigo com o design system e guiou a integração. A coluna "Situação" diz onde cada item está hoje (dezembro de 2026).
 
 ### Botões e links
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.pill` | `.botao` | Mudar: a pílula preta vira o botão principal rosa. |
-| `.ghost` | `.botao--secundario` (rosa suave) | Mudar: o secundário padrão é rosa suave, para não parecer desativado. Outras cores servem para separar grupos. |
-| `.tentar` | `.botao` | Juntar: é uma cópia da `.pill` com outro tamanho. |
-| `.undo` | `.botao--discreto` | Juntar e mudar: hoje tem cerca de 29px de altura, abaixo dos 44px. |
-| `.x` | `.botao--icone` | Mudar: hoje tem 36px. |
-| `.linkb` | `.link-botao` | Manter. |
-| `.yr button` | `.alternador` | Juntar. |
+| `.pill` | `.botao` | Feito. |
+| `.ghost` | `.botao--secundario` | Feito. |
+| `.tentar` | `.botao`, dentro do aviso de perigo do bloco quebrado | Feito. |
+| `.undo` | `.botao--discreto` (44px de altura) | Feito. |
+| `.x` | `.botao--icone` | Feito. |
+| `.linkb` | `.link-botao` | Feito. |
+| `.yr button` | `.alternador` | Feito. |
 
 ### Campos
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `input`, `select`, `textarea` | `.controle` | Mudar: a borda de hoje não chega a 3:1 e o foco não tem anel. |
-| Rótulos dos formulários | `.campo` | Manter, com rótulo, ajuda, controle e erro. |
-| `input[aria-invalid]` | `.campo__erro` | Mudar: o erro ganha ícone e frase, não só a borda vermelha. |
-| `.chk` | `.marcar` | Mudar: a caixa ganha desenho próprio e a linha inteira tem 44px. |
-| `fieldset.fg` | `.grupo-campos` | Manter. |
-| `.campo-sug`, `.sugestao` | `.campo__sugestao` | Mudar: a sugestão aparece embaixo e só entra no campo com "Usar". |
+| `input`, `select`, `textarea` | `.controle` | Feito nas telas novas e nos painéis. **Falta:** os campos do Fechar o mês e o e-mail do Entrar ainda são campos simples, com a borda e o foco já nos tokens. |
+| Rótulos dos formulários | `.campo` | Feito nas telas novas. **Falta:** o Fechar o mês ainda usa o rótulo simples (`.fields label`). |
+| `input[aria-invalid]` | `.campo__erro` | **Falta** no Fechar o mês: o erro ainda é só a borda vermelha. |
+| `.chk` | `.marcar` | Feito. |
+| `fieldset.fg` | `.grupo-campos` | Feito. |
+| `.campo-sug`, `.sugestao` | `.campo__sugestao` | Feito. |
 
 ### Avisos e selos
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.al` | `.aviso` | Manter a estrutura e mudar as cores. O ícone muda de forma em cada nível. |
-| `.maisav` | `.avisos-mais` | Manter. |
-| `.chip`, `.tag` | `.selo` | Juntar: eram dois selos quase iguais. |
-| `.resumo-imp` | `.aviso--grande` | Juntar. |
+| `.al` | `.aviso` | Feito. |
+| `.maisav` | `.avisos-mais` | Feito. |
+| `.chip`, `.tag` | `.selo` | Feito. |
+| `.resumo-imp` | `.aviso--grande` com `.aviso__acoes` | Feito. |
 
 ### Números
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Mudar: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. Dois números do mesmo tamanho disputam o olhar. |
-| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Mudar: o Resultado é o destaque da tela; Entrou e Saiu usam `tipo-numero`. |
-| Ano | nenhum `.destaque` | Ano não tem destaque, o gráfico é o elemento principal. |
+| Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Feito: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. |
+| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Feito. |
+| Ano | nenhum `.destaque` | Feito: o gráfico é o elemento principal. |
 
 ### Cartão e navegação
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.box` | `.cartao` | Mudar: fica branco sobre o fundo, com borda e raio vindos de token. |
-| `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Manter. |
-| h3 dos objetivos na Reserva em `.cartao__titulo` | `.cartao__titulo--3` | Mudar: dentro da seção "Para que você está guardando" (h2 em tipo-titulo-2), o nome do objetivo é h3 em tipo-titulo-3 (Nunito 20px, 600). |
-| `.erro-bloco` | Aviso perigo dentro do `.cartao` | Manter o comportamento. |
-| `.carregando` | `.esqueleto` | Manter. |
-| `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Juntar e mudar: hoje tem cores escritas direto no código. |
-| `.mon` | `.seletor-periodo` | Mudar: o desabilitado hoje fica com 35% de opacidade. |
+| `.box` | `.cartao` | Feito. |
+| `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Feito. O balão antigo saiu do código. |
+| h3 dos objetivos na Reserva | `.cartao__titulo--3` | Feito. |
+| `.erro-bloco` | Aviso perigo com "Tentar de novo" | Feito. |
+| `.carregando` | As cores e o brilho do `.esqueleto` | Feito. |
+| `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Feito. |
+| `.mon` | `.seletor-periodo` | Feito. |
 
-### Ficam para o próximo lote (dados e gráficos)
-`.row` + `.bar`, `.fl`, `.hc`, `.apoio`, `.resultado .big`, `table.stack`, `.dot` e `details.mc`.
+### Dados e gráficos
+`.row` + `.bar` viraram `.medidor`; `.fl`, `.fluxo`; `.hc`, `.colunas`; `.apoio`, `.numeros`; `.resultado .big`, `.destaque`; `table.stack`, `.tabela--empilha`; `.dot`, `.marca-banco`; `details.mc`, `.linha-detalhe`. Todos feitos.
+
+### O que ainda é só do site
+Ficam no `style.css`, porque só existem numa tela: `.app` e `.lateral` (o esqueleto da página), `.entrada` (Entrar), `.secao-atualizar` e `.fechar__*` (Fechar o mês), `.fields` (a grade de campos do Fechar o mês), `.msg` (a linha de status que guarda o espaço da mensagem) e os blocos de cada tela (`.inicio__*`, `.mes__*`, `.ano__*`, `.res__*`, `.rev__*`, `.reg__*`, `.arq__*`).
 
 ## Teste
 
