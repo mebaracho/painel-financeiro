@@ -148,6 +148,16 @@ describe("avisos do mês (nas Pendências do Início)", () => {
       for (const repetido of [/Saiu mais do que entrou/, /Vai faltar dinheiro/, /acima do teto/, /Já comprometido/, /está previst/, /Nada fora do lugar/])
         assert.doesNotMatch(avisos, repetido);
     }));
+
+  it("o aviso do cheque especial explica o termo no \"?\", antes do X", () =>
+    noInicio({ docs }, async ({ page }) => {
+      const aviso = page.locator("#ipend .aviso", { hasText: "Conta Santander no cheque especial" });
+      const ajuda = aviso.locator("details.ajuda");
+      assert.equal(await ajuda.locator("summary").getAttribute("aria-label"), "Ajuda: o que é cheque especial");
+      assert.equal(await aviso.locator("details.ajuda + .aviso__fechar").count(), 1);
+      await ajuda.locator("summary").click();
+      assert.match(await visivel(page, "#ipend"), /IOF é um imposto cobrado sobre o valor que você usa do limite\./);
+    }));
 });
 
 describe("extratos e faturas", () => {

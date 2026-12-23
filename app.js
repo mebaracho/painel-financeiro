@@ -962,7 +962,7 @@
     const fechar = foiDispensado
       ? ""
       : `<button type="button" class="botao botao--discreto botao--icone aviso__fechar" data-aviso-dispensar ${dados} aria-label="${esc("Dispensar o aviso: " + a.t)}" title="${a.lv === "hi" ? "Dispensar até a próxima visita" : "Dispensar"}">${icone("x")}</button>`;
-    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${fechar}</div>`;
+    return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${a.ajuda ? ajuda(...a.ajuda) : ""}${fechar}</div>`;
   };
   function inicioPendencias(c) {
     const A = avisosDoMes(c),
@@ -2768,9 +2768,15 @@
    pela Madu): no Mês, cada bloco já mostra a sua parte. Um aviso por assunto, só com o que a tela ainda não diz:
    o resultado, os combinados que passaram, o comprometido, a renda prevista e o mês sem números já aparecem nos
    próprios blocos. */
+  // A explicação do cheque especial, no "?" dos avisos dele.
+  const AJUDA_DO_CHEQUE = [
+    "o que é cheque especial",
+    "Cheque especial: quando a conta fica negativa, o banco empresta a diferença e cobra juros. IOF é um imposto cobrado sobre o valor que você usa do limite.",
+  ];
   function avisosDoMes({ k, f, ob, fora, L = [], aReceber = [] }) {
     const A = [],
-      add = (lv, t, d, v, h, acao) => A.push({ lv, t, d, v, h, acao });
+      add = (lv, t, d, v, h, acao, ajuda) =>
+        A.push({ lv, t, d, v, h, acao, ...(ajuda && { ajuda }) });
     if (f) {
       const t2 = tot(f),
         sfa = has(f, "saldoSantander") ? f.saldoSantander : null,
@@ -2787,6 +2793,7 @@
           "",
           "#bancos-santander",
           "Ver o Santander",
+          AJUDA_DO_CHEQUE,
         );
       else if (juros > 0)
         add(
@@ -2796,6 +2803,7 @@
           "",
           "#bancos-santander",
           "Ver o Santander",
+          AJUDA_DO_CHEQUE,
         );
       if (n(f.resgate) > 1)
         add(
@@ -2944,12 +2952,22 @@
         : null;
     // Salário e bolsa NÃO vêm preenchidos com a renda base: isso transformaria previsão em comprovante.
     // Se o mês ainda não tem o valor e há renda base, ela aparece só como sugestão, que a pessoa aceita se quiser.
+    // A renda base é explicada no "?" da primeira sugestão; a segunda fica logo abaixo.
+    let explicouRendaBase = false;
+    const explicaRendaBase = () => {
+      if (explicouRendaBase) return "";
+      explicouRendaBase = true;
+      return ajuda(
+        "o que é a renda base",
+        "O salário e a bolsa de sempre. Eu uso para prever o mês até chegar o extrato.",
+      );
+    };
     const campo = ([id, , l]) => {
       const entrada = `<label>${esc(l)}<input id="f_${id}" inputmode="decimal" value="${esc(toIn(typeof f?.[id] === "number" ? f[id] : null))}"></label>`;
       const sugestao =
         (id === "salario" || id === "bolsa") && typeof f?.[id] !== "number" && RF[id] > 0;
       const comSugestao = sugestao
-        ? `<div class="fechar__campo">${entrada}<p class="campo__sugestao"><span>Renda base: ${esc(brl(RF[id]))}</span><button type="button" class="link-botao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}" aria-label="Usar a renda base em ${esc(l)}: ${esc(brl(RF[id]))}">Usar</button></p></div>`
+        ? `<div class="fechar__campo">${entrada}<div class="campo__sugestao"><span>Renda base: ${esc(brl(RF[id]))}</span><button type="button" class="link-botao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}" aria-label="Usar a renda base em ${esc(l)}: ${esc(brl(RF[id]))}">Usar</button>${explicaRendaBase()}</div></div>`
         : entrada;
       return CAMPOS_DE_ENTRADA.includes(id) ? comSugestao + bancoDaEntrada(id) : comSugestao;
     };
@@ -5210,7 +5228,7 @@
     }
     if (A.passo === 1) {
       corpo =
-        `<div class="soltar${A.sobre ? " soltar--sobre" : ""}" data-arq-soltar>${icone("upload", "soltar__icone")}<p class="soltar__titulo">${A.sobre ? "Solte para enviar" : "Escolha os arquivos do banco"}</p><p class="soltar__texto">PDF, OFX ou CSV. Pode mandar vários de uma vez.</p><input type="file" id="arq-input" multiple accept=".pdf,.ofx,.csv,application/pdf,text/csv" hidden><button type="button" class="botao" id="arq-escolher">${icone("upload")}Escolher arquivos</button></div>` +
+        `<div class="soltar${A.sobre ? " soltar--sobre" : ""}" data-arq-soltar>${icone("upload", "soltar__icone")}<p class="soltar__titulo">${A.sobre ? "Solte para enviar" : "Escolha os arquivos do banco"}</p><div class="com-ajuda"><p class="soltar__texto">PDF, OFX ou CSV. Pode mandar vários de uma vez.</p>${ajuda("o que são OFX e CSV", "São formatos de extrato que o app do banco oferece para baixar.")}</div><input type="file" id="arq-input" multiple accept=".pdf,.ofx,.csv,application/pdf,text/csv" hidden><button type="button" class="botao" id="arq-escolher">${icone("upload")}Escolher arquivos</button></div>` +
         (regras().length
           ? `<button type="button" class="link-botao arq__regras" data-arq-regras>${icone("tag")}Suas regras (${regras().length})</button>`
           : "") +
@@ -6414,7 +6432,7 @@
     return (
       fala(expressao, frase) +
       `<dl class="numeros">${numero(t.l < 0 ? "Faltou" : "Sobrou", valorEm(Math.abs(t.l), previsto))}${numero("Entrou", valorEm(t.e, previsto), t.ep > 0 ? "Com a renda prevista: o salário ou a bolsa ainda sem extrato." : "")}${numero("Saiu", valorEm(t.s))}</dl>` +
-      `<section class="rev__secao" aria-labelledby="rev-503020-t">${subtitulo("Como ficou o 50/30/20", "rev-503020-t")}<p class="rev__nota">Quanto de tudo o que entrou foi para cada grupo, pelos lançamentos.</p><ul class="rev__grupos">` +
+      `<section class="rev__secao" aria-labelledby="rev-503020-t"><div class="com-ajuda">${subtitulo("Como ficou o 50/30/20", "rev-503020-t")}${ajuda("o que é o 50/30/20", "Uma regra comum para dividir o que entra: metade para Necessidades, 30% para Desejos e 20% para o Futuro, que é a reserva.")}</div><p class="rev__nota">Quanto de tudo o que entrou foi para cada grupo, pelos lançamentos.</p><ul class="rev__grupos">` +
       linha("Necessidades", grupo("Necessidades"), "50%", "sem lançamentos") +
       linha("Desejos", grupo("Desejos"), "30%", "sem lançamentos") +
       linha("Futuro", guardado, "20%", "sem extrato") +

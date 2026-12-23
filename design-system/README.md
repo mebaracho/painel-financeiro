@@ -263,6 +263,7 @@ Esta lista comparava o `style.css` antigo com o design system e guiou a integra�
 |---|---|---|
 | `.box` | `.cartao` | Feito. |
 | `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Feito. O balão antigo saiu do código. |
+| Termos sem explicação (cheque especial, OFX, renda base, 50/30/20) | `.ajuda` no aviso (antes do X) ou em `.com-ajuda` ao lado do texto | Feito. |
 | h3 dos objetivos na Reserva | `.cartao__titulo--3` | Feito. |
 | `.erro-bloco` | Aviso perigo com "Tentar de novo" | Feito. |
 | `.carregando` | As cores e o brilho do `.esqueleto` | Feito. |

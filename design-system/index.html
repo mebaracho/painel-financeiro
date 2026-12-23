@@ -439,7 +439,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 <h3>Aviso que dá para dispensar</h3>
 <p class="vt-nota">O X esconde o aviso depois de lido. Ele volta quando diz outra coisa. O grave volta na próxima visita, enquanto o problema existir.</p>
 <div class="vt-demo"><figure class="vt-estado"><div class="aviso aviso--aviso" style="width: 520px; max-width: 100%"><svg class="aviso__icone" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icone="triangle-alert"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> Mercado perto do limite.</p><p class="aviso__texto">Já foi 85% do combinado do mês.</p></div><button type="button" class="botao botao--discreto botao--icone aviso__fechar" aria-label="Dispensar o aviso: Mercado perto do limite" title="Dispensar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icone="x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><figcaption>Com X</figcaption></figure></div>
-<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Em avisos que se repetem a cada visita, como os do Início e do Mês.</li><li>Com Desfazer logo depois, e com a lista dos dispensados para mostrar de novo.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Em avisos de um formulário ou de um passo do Conferir: eles somem sozinhos quando o problema é resolvido.</li><li>Para esconder um grave de vez: ele só some até fechar o site.</li></ul></div></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Em avisos que se repetem a cada visita, como os do Início e do Mês.</li><li>Com Desfazer logo depois, e com a lista dos dispensados para mostrar de novo.</li></ul></div><div><h4>Quando não usar</h4><ul><li>Em avisos de um formulário ou de um passo do Conferir: eles somem sozinhos quando o problema é resolvido.</li><li>Para esconder um grave de vez: ele só some até a próxima visita.</li></ul></div></div>
 <details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;aviso aviso--aviso&quot;&gt;
   &lt;svg class=&quot;aviso__icone&quot; …triângulo…&gt;&lt;/svg&gt;
   &lt;div class=&quot;aviso__corpo&quot;&gt;…&lt;/div&gt;
@@ -447,6 +447,20 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
           aria-label=&quot;Dispensar o aviso: Mercado perto do limite&quot; title=&quot;Dispensar&quot;&gt;…x…&lt;/button&gt;
 &lt;/div&gt;
 &lt;!-- O aria-label diz qual aviso some. O X vem depois do corpo, para o leitor de tela ler o aviso antes. --&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Ajuda ao lado de um texto</h3>
+<p class="vt-nota">O "?" explica uma palavra difícil onde ela aparece. No aviso, fica antes do X. Fora do título de um cartão, o texto e o "?" ficam juntos em .com-ajuda.</p>
+<div class="vt-demo"><figure class="vt-estado"><div class="aviso aviso--aviso" style="width: 520px; max-width: 100%"><svg class="aviso__icone" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icone="triangle-alert"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> Juros e IOF do cheque especial</p><p class="aviso__texto">R$ 10,00 foram para juros e IOF por causa do cheque especial.</p></div><details class="ajuda"><summary aria-label="Ajuda: o que é cheque especial"></summary><div class="ajuda__balao"><p>Cheque especial: quando a conta fica negativa, o banco empresta a diferença e cobra juros. IOF é um imposto cobrado sobre o valor que você usa do limite.</p></div></details><button type="button" class="botao botao--discreto botao--icone aviso__fechar" aria-label="Dispensar o aviso: Juros e IOF do cheque especial" title="Dispensar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-icone="x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><figcaption>No aviso</figcaption></figure><figure class="vt-estado"><div class="com-ajuda"><p>PDF, OFX ou CSV.</p><details class="ajuda"><summary aria-label="Ajuda: o que são OFX e CSV"></summary><div class="ajuda__balao"><p>São formatos de extrato que o app do banco oferece para baixar.</p></div></details></div><figcaption>Ao lado de um texto</figcaption></figure></div>
+<div class="vt-regras"><div><h4>Quando usar</h4><ul><li>Para explicar uma palavra do banco ou da conta (cheque especial, OFX, renda base) onde ela aparece.</li><li>Com um rótulo que diz o assunto: "Ajuda: o que é cheque especial".</li></ul></div><div><h4>Quando não usar</h4><ul><li>Para esconder o próximo passo: o que fazer fica no texto, à vista.</li><li>Dois "?" no mesmo bloco: junte as explicações numa só.</li></ul></div></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;div class=&quot;com-ajuda&quot;&gt;
+  &lt;p&gt;PDF, OFX ou CSV.&lt;/p&gt;
+  &lt;details class=&quot;ajuda&quot;&gt;
+    &lt;summary aria-label=&quot;Ajuda: o que são OFX e CSV&quot;&gt;&lt;/summary&gt;
+    &lt;div class=&quot;ajuda__balao&quot;&gt;&lt;p&gt;São formatos de extrato…&lt;/p&gt;&lt;/div&gt;
+  &lt;/details&gt;
+&lt;/div&gt;
+&lt;!-- No aviso, o details.ajuda vem depois de .aviso__corpo e antes do X. --&gt;</code></pre></details>
 </div>
 <div class="vt-comp">
 <h3>Aviso grande</h3>
