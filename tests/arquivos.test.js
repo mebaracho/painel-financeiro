@@ -279,7 +279,7 @@ describe("o que o site não lê", () => {
       await abrePainel(page);
       await envia(page, arquivo("print.png", Buffer.from([137, 80, 78, 71]), "image/png"), arquivo("notas.docx", Buffer.from("x")));
       const itens = await textos(page, "#arquivos .arquivo");
-      assert.match(itens[1], /Use PDF, OFX ou CSV/);
+      assert.match(itens[1], /Eu ainda não sei ler este tipo de arquivo\. Use um PDF, OFX ou CSV\./);
       await page.click("[data-arq-registrar]");
       assert.ok(await page.locator("#arquivos").isHidden());
       assert.ok(await page.locator("#registrar").isVisible());

@@ -88,7 +88,7 @@ describe("Avisos com X", () => {
       );
       assert.ok(r.length >= 3, "dezembro tem avisos");
       for (const a of r) assert.equal(a.rotulo, "Dispensar o aviso: " + a.t);
-      assert.equal(r[0].titulo, "Dispensar até fechar o site", "o grave avisa que volta");
+      assert.equal(r[0].titulo, "Dispensar até a próxima visita", "o grave avisa que volta");
       assert.ok(r.slice(1).every((a) => a.titulo === "Dispensar"));
       const caixa = await xDe(page, "ipend", "Conta Santander").boundingBox();
       assert.ok(caixa.width >= 44 && caixa.height >= 44, `X com ${caixa.width}x${caixa.height}`);
@@ -176,7 +176,7 @@ describe("Avisos com X", () => {
       let r = await avisos(page, "ipend");
       assert.ok(!r.aVista.some((x) => x.includes("Conta Santander")));
       assert.ok(r.dispensados.some((x) => x.includes("Conta Santander")));
-      assert.match(await mensagem(page, "Aviso escondido"), /Aviso escondido até você fechar o site.*próxima visita.*Desfazer/);
+      assert.match(await mensagem(page, "Aviso escondido"), /Aviso escondido até a próxima visita.*próxima visita.*Desfazer/);
       assert.ok(!gravados.includes("config/avisos"), "o grave não vai para o banco");
       // Recarregar a página é a mesma visita: continua escondido.
       await page.reload();
@@ -194,9 +194,9 @@ describe("Avisos com X", () => {
   it("no Início, a Pepita conta todos os graves, mas só os avisos de atenção que estão à vista", async () => {
     await comPagina({ rota: "#/inicio" }, async ({ page }) => {
       const fala = () => page.locator("#ipend .fala__balao").innerText();
-      assert.equal(await fala(), "Tem 1 coisa grave para resolver.");
+      assert.equal(await fala(), "Tem 1 coisa para resolver primeiro.");
       await xDe(page, "ipend", "Conta Santander").click();
-      assert.equal(await fala(), "Tem 1 coisa grave para resolver.", "o grave escondido continua existindo");
+      assert.equal(await fala(), "Tem 1 coisa para resolver primeiro.", "o grave escondido continua existindo");
     });
     // Dispensar todos os de atenção não esconde o grave da conta da Pepita.
     await comPagina({ rota: "#/inicio" }, async ({ page, valoresGravados }) => {
@@ -210,7 +210,7 @@ describe("Avisos com X", () => {
       }
       await ate(() => valoresGravados["config/avisos"] && valoresGravados["config/avisos"].lista.length === n);
       assert.equal(valoresGravados["config/avisos"].lista.length, n);
-      assert.equal(await page.locator("#ipend .fala__balao").innerText(), "Tem 1 coisa grave para resolver.");
+      assert.equal(await page.locator("#ipend .fala__balao").innerText(), "Tem 1 coisa para resolver primeiro.");
       assert.equal((await avisos(page, "ipend")).resumo, `${n} avisos dispensados`);
     });
   });

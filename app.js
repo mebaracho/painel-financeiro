@@ -961,7 +961,7 @@
       : "";
     const fechar = foiDispensado
       ? ""
-      : `<button type="button" class="botao botao--discreto botao--icone aviso__fechar" data-aviso-dispensar ${dados} aria-label="${esc("Dispensar o aviso: " + a.t)}" title="${a.lv === "hi" ? "Dispensar até fechar o site" : "Dispensar"}">${icone("x")}</button>`;
+      : `<button type="button" class="botao botao--discreto botao--icone aviso__fechar" data-aviso-dispensar ${dados} aria-label="${esc("Dispensar o aviso: " + a.t)}" title="${a.lv === "hi" ? "Dispensar até a próxima visita" : "Dispensar"}">${icone("x")}</button>`;
     return `<div class="aviso aviso--${classe}">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${palavra}:</span> ${esc(a.t)}</p>${a.d ? `<p class="aviso__texto">${esc(a.d)}</p>` : ""}${a.h ? irPara(a.acao || "Ver no Mês", a.h, hoje) : ""}${voltar}</div>${fechar}</div>`;
   };
   function inicioPendencias(c) {
@@ -972,8 +972,8 @@
       ? [
           "triste",
           graves.length === 1
-            ? "Tem 1 coisa grave para resolver."
-            : `Tem ${graves.length} coisas graves para resolver.`,
+            ? "Tem 1 coisa para resolver primeiro."
+            : `Tem ${graves.length} coisas para resolver primeiro.`,
         ]
       : atencao.length
         ? [
@@ -1268,7 +1268,7 @@
     const notas = [];
     if (o.seisMeses && media && saldo > 0)
       notas.push(`Hoje cobre ${Math.floor((saldo / media.media) * 30)} dias sem renda.`);
-    if (estado === "chegou") notas.push("A meta foi alcançada.");
+    if (estado === "chegou") notas.push("Meta alcançada! Esse objetivo está completo.");
     else if (estado === "sem-meta")
       notas.push("A meta aparece quando houver um mês fechado para calcular a média do que sai.");
     else if (!plano) notas.push("Use o lápis para combinar quanto guardar por mês.");
@@ -2792,7 +2792,7 @@
         add(
           "md",
           "Juros e IOF do cheque especial",
-          `${brl(n(f.juros))} pagos só por estar no vermelho.`,
+          `${brl(n(f.juros))} foram para juros e IOF por causa do cheque especial.`,
           "",
           "#bancos-santander",
           "Ver o Santander",
@@ -2835,7 +2835,7 @@
         add(
           "md",
           "Vestimenta num mês sem sobra",
-          `${brl(roupa)} em Vestimenta, mas o mês está no vermelho. Roupa só com a sobra do salário.`,
+          `${brl(roupa)} em Vestimenta, mas o mês está no vermelho. Combinado seu: roupa só com a sobra do salário.`,
           "",
           "#lancamentos",
           "Ver os lançamentos",
@@ -4529,7 +4529,7 @@
     if (a.tipo === "outro")
       return Object.assign(a, {
         estado: "erro",
-        meta: "Este tipo de arquivo o site não lê. Use PDF, OFX ou CSV.",
+        meta: "Eu ainda não sei ler este tipo de arquivo. Use um PDF, OFX ou CSV.",
       });
     if (a.tipo === "ofx") {
       const ofx = lerOFX(await textoDoArquivo(f));
@@ -4547,7 +4547,7 @@
       return Object.assign(a, {
         estado: "nao-sei",
         texto,
-        meta: "O site ainda não conhece este CSV.",
+        meta: "Eu ainda não conheço este CSV.",
       });
     }
     a.bytes = new Uint8Array(await f.arrayBuffer());
@@ -4570,7 +4570,7 @@
       return Object.assign(a, {
         estado: "nao-sei",
         texto,
-        meta: "O site ainda não conhece o formato deste banco.",
+        meta: "Eu ainda não sei ler o formato deste banco.",
       });
     } catch (e) {
       if (e && e.name === "PasswordException")
@@ -4888,9 +4888,7 @@
       return `<div class="aviso aviso--sucesso">${icone("circle-check", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Confere:</span> a soma das linhas bate com ${esc(doc)}.</p><p class="aviso__texto">${esc(cap(listar(partes.map(([k, , rot]) => `${rot.toLowerCase()} ${brl(T[k])}`))) + ".")}</p></div></div>`;
     return `<div class="aviso aviso--aviso" role="alert">${icone("triangle-alert", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Atenção:</span> a soma das linhas não bate com ${esc(doc)}.</p><p class="aviso__texto">${esc(
       erradas
-        .map(
-          ([k, sinal, rot]) => `${rot}: ${doc} diz ${brl(T[k])} e o site leu ${brl(soma(sinal))}.`,
-        )
+        .map(([k, sinal, rot]) => `${rot}: ${doc} diz ${brl(T[k])} e eu li ${brl(soma(sinal))}.`)
         .join(" "),
     )} Pode faltar alguma linha. Confira no PDF antes de gravar.</p></div></div>`;
   }
@@ -5235,7 +5233,7 @@
         `<p class="campo__ajuda" id="arq-senha-ajuda">É a senha que o banco põe no PDF. Ela é usada só agora, neste aparelho, e não fica salva.</p></div>` +
         (erro
           ? ""
-          : `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> se a senha estiver errada, o site avisa e você tenta de novo.</p></div></div>`);
+          : `<div class="aviso aviso--info">${icone("info", "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">Para saber:</span> se a senha estiver errada, eu aviso e você tenta de novo.</p></div></div>`);
       pe = `<button type="button" class="botao botao--secundario" data-arq-pular>Pular este arquivo</button><button type="button" class="botao" data-arq-abrir${A.abrindo ? ' disabled aria-busy="true"' : ""}>${A.abrindo ? "Abrindo…" : "Abrir arquivo"}</button>`;
     } else {
       const docs = prontos(),
@@ -5926,7 +5924,7 @@
     const desfaz = () => mudaAviso(copia, !esconder).then(reabre);
     if (!esconder) return mostraDesfazer("Aviso de volta", "Ele aparece de novo na lista.");
     mostraDesfazer(
-      grave ? "Aviso escondido até você fechar o site" : "Aviso dispensado",
+      grave ? "Aviso escondido até a próxima visita" : "Aviso dispensado",
       grave
         ? "Ele volta na próxima visita, enquanto o problema continuar."
         : "Ele volta se a situação mudar. Para ver de novo, abra os avisos dispensados.",
@@ -6617,7 +6615,7 @@
     if (p.naoRevisados.length)
       linhas.push(linhaOk(`Não revisado: ${listar(p.naoRevisados)}`, true));
     return (
-      fala("apaixonada", `Pronto! ${cap(mes)} está revisado. Até a revisão de ${seguinte}.`) +
+      fala("feliz", `Pronto! ${cap(mes)} está revisado. Até a revisão de ${seguinte}.`) +
       `<ul class="rev__lista">${linhas.join("")}</ul>` +
       `<a class="botao rev__inicio" href="#/inicio">${icone("house")}Voltar ao Início</a>`
     );

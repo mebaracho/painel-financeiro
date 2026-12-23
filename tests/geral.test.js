@@ -158,7 +158,7 @@ describe("tela Início", () => {
   it("pendências: o grave aparece inteiro e o resto fica em 'Mais N avisos'", () =>
     comPagina({ docs }, async ({ page }) => {
       const pend = await visivel(page, "#ipend");
-      assert.match(pend, /Tem 1 coisa grave para resolver/);
+      assert.match(pend, /Tem 1 coisa para resolver primeiro/);
       assert.match(pend, /Grave: Conta Santander no cheque especial/);
       assert.match(pend, /Hoje em −\u2060?R\$\s?50,00\. Este mês, R\$\s?5,00 de juros e IOF/);
       assert.match(pend, /Mais 2 avisos/); // os extratos que faltam e o convite para revisar novembro (fase 7)
