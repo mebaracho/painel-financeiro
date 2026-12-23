@@ -125,6 +125,7 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
 <li><a href="#listas">Listas e tabelas</a></li>
 <li><a href="#fluxos">Fluxos</a></li>
 <li><a href="#pepita">Pepita</a></li>
+<li><a href="#utilitarios">Utilitários</a></li>
 <li><a href="#telas">Telas</a></li>
 </ol>
 </nav>
@@ -969,6 +970,22 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: var(--tip
   &lt;img class=&quot;fala__pepita&quot; src=&quot;pepita/feliz.svg&quot; alt=&quot;&quot; width=&quot;96&quot; height=&quot;96&quot;&gt;
   &lt;p class=&quot;fala__balao&quot;&gt;Sobrou dinheiro em 9 dos 10 meses. Julho foi o melhor.&lt;/p&gt;
 &lt;/div&gt;</code></pre></details>
+</div>
+</section>
+<section class="vt-secao" id="utilitarios" aria-labelledby="t-utilitarios">
+<h2 id="t-utilitarios">Utilitários</h2>
+<p>Classes de uma regra só, que valem em qualquer componente.</p>
+<div class="vt-comp">
+<h3>Só para o leitor de tela</h3>
+<p class="vt-nota"><code>.sr-only</code> some da vista, mas o leitor de tela continua lendo. Serve para dar nome a uma tabela ou explicar um número que na tela já está claro pelo desenho.</p>
+<div class="vt-demo"><figure class="vt-estado"><p>Resultado: R$ 0,00<span class="sr-only">, sem dados de exemplo</span></p><figcaption>O trecho escondido só aparece no leitor de tela</figcaption></figure></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;span class=&quot;sr-only&quot;&gt;texto só para o leitor de tela&lt;/span&gt;</code></pre></details>
+</div>
+<div class="vt-comp">
+<h3>Toque ou clique</h3>
+<p class="vt-nota"><code>.so-toque</code> aparece só em tela de toque e <code>.so-clique</code> só com mouse. Use os dois juntos, para a instrução usar o verbo certo.</p>
+<div class="vt-demo"><figure class="vt-estado"><p><span class="so-toque">Toque</span><span class="so-clique">Clique</span> no mês para abrir.</p><figcaption>Com mouse, aparece "Clique"</figcaption></figure></div>
+<details class="vt-codigo"><summary>Código</summary><pre><code>&lt;span class=&quot;so-toque&quot;&gt;Toque&lt;/span&gt;&lt;span class=&quot;so-clique&quot;&gt;Clique&lt;/span&gt; no mês para abrir.</code></pre></details>
 </div>
 </section>
 <section class="vt-secao" id="telas" aria-labelledby="t-telas"><h2 id="t-telas">Telas</h2><p class="vt-em-breve">Em construção.</p></section>

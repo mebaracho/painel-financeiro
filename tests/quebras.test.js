@@ -58,7 +58,7 @@ for (const largura of LARGURAS_CELULAR) {
       abrir(async ({ page }) => {
         for (const rota of ["#/inicio", "#/mes", "#/ano"]) {
           await page.evaluate((r) => (location.hash = r), rota);
-          const balao = "[data-view]:not([hidden]) :is(details.help, details.ajuda):not([hidden] *)"; // cartões escondidos (ex.: A receber sem conta) ficam de fora
+          const balao = "[data-view]:not([hidden]) details.ajuda:not([hidden] *)"; // cartões escondidos (ex.: A receber sem conta) ficam de fora
           const total = await page.locator(balao).count();
           assert.ok(total > 0);
           for (let i = 0; i < total; i++) {
@@ -66,8 +66,8 @@ for (const largura of LARGURAS_CELULAR) {
             await d.locator("summary").scrollIntoViewIfNeeded();
             await d.locator("summary").click();
             // O balão é posicionado um instante depois de abrir; espera ficar pronto e confere.
-            await d.locator(":is(.hp, .ajuda__balao).pronto").waitFor({ timeout: 2000 });
-            const c = await d.locator(".hp, .ajuda__balao").boundingBox();
+            await d.locator(".ajuda__balao[data-posicionado]").waitFor({ timeout: 2000 });
+            const c = await d.locator(".ajuda__balao").boundingBox();
             assert.ok(c.x >= 0 && c.x + c.width <= largura, `balão ${i} de ${rota} fora da tela: ${JSON.stringify(c)}`);
             await page.keyboard.press("Escape"); // quem lê fecha um balão antes de abrir o próximo
           }
@@ -77,7 +77,7 @@ for (const largura of LARGURAS_CELULAR) {
     it("alvos de toque do ? e do menu têm pelo menos 44px", () =>
       abrir(async ({ page }) => {
         const medir = async (sel) => (await page.locator(sel).first().boundingBox());
-        const q = await medir("[data-view]:not([hidden]) :is(details.help, details.ajuda) summary");
+        const q = await medir("[data-view]:not([hidden]) details.ajuda summary");
         assert.ok(q.width >= 44 && q.height >= 44, `? com ${q.width}x${q.height}`);
         for (const a of await page.locator(".navegacao--barra a").all()) {
           assert.ok((await a.boundingBox()).height >= 44, "link do menu baixo demais");
@@ -89,16 +89,16 @@ for (const largura of LARGURAS_CELULAR) {
 describe("balões do ? (qualquer tela)", () => {
   it("fecham com Esc e ao clicar fora, e só um fica aberto", () =>
     comPagina({ docs, largura: 1280, rota: "#/ano" }, async ({ page }) => {
-      const resumos = page.locator("[data-view]:not([hidden]) :is(details.help, details.ajuda) summary");
+      const resumos = page.locator("[data-view]:not([hidden]) details.ajuda summary");
       assert.ok((await resumos.count()) >= 2);
       await resumos.nth(0).click();
       await resumos.nth(1).click();
-      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 1, "dois abertos ao mesmo tempo");
+      assert.equal(await page.locator("details.ajuda[open]").count(), 1, "dois abertos ao mesmo tempo");
       await page.keyboard.press("Escape");
-      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 0, "Esc não fechou");
+      assert.equal(await page.locator("details.ajuda[open]").count(), 0, "Esc não fechou");
       await resumos.nth(0).click();
       await page.mouse.click(5, 5);
-      assert.equal(await page.locator(":is(details.help, details.ajuda)[open]").count(), 0, "clique fora não fechou");
+      assert.equal(await page.locator("details.ajuda[open]").count(), 0, "clique fora não fechou");
     }));
 });
 

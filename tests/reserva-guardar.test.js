@@ -54,13 +54,13 @@ describe("Guardar", () => {
       await page.selectOption("#rf-objetivo", "curso");
       await page.fill("#rf-data", "2026-12-05");
       await enviar(page);
-      await page.waitForSelector("#rmsg .undo");
+      await page.waitForSelector("#rmsg [data-desfazer]");
       const novos = registros(ctx);
       assert.equal(novos.length, 1);
       assert.deepEqual(novos[0][1], { data: "2026-12-05", objetivo: "curso", valor: 150, tipo: "guardar" });
       assert.match(await texto(page, "#rmsg"), /R\$ 150,00 guardados em Curso\./);
       assert.equal(await page.locator("[data-form-reserva]").count(), 0, "o formulário fecha");
-      await page.click("#rmsg .undo");
+      await page.click("#rmsg [data-desfazer]");
       assert.ok(await ate(() => ctx.apagados.includes(novos[0][0])), "o desfazer apaga o registro");
     }));
 
@@ -106,7 +106,7 @@ describe("Resgatar", () => {
       assert.match(await texto(page, '#rf-objetivo option[value="seg"]'), /Segurança \(tem R\$ 1\.000,00\)/);
       await page.fill("#rf-valor", "200");
       await enviar(page);
-      await page.waitForSelector("#rmsg .undo");
+      await page.waitForSelector("#rmsg [data-desfazer]");
       const [[, dado]] = registros(ctx);
       assert.deepEqual(dado, { data: "2026-12-11", objetivo: "seg", valor: -200, tipo: "resgatar" });
       assert.match(await texto(page, "#rmsg"), /R\$ 200,00 resgatados de Segurança\./);
@@ -164,7 +164,7 @@ describe("Dividir entre os objetivos", () => {
       await page.fill("#rf-p-seg", "600");
       await page.fill("#rf-p-sofa", "400");
       await enviar(page);
-      await page.waitForSelector("#rmsg .undo");
+      await page.waitForSelector("#rmsg [data-desfazer]");
       const dados = registros(ctx).map(([, d]) => d).sort((a, b) => a.objetivo.localeCompare(b.objetivo));
       assert.deepEqual(dados, [
         { data: "2026-12-11", objetivo: "seg", valor: 600, tipo: "dividir" },
@@ -182,10 +182,10 @@ describe("registros de cada objetivo", () => {
       await seg.locator(".res__movs summary").click();
       assert.match(await texto(page, '.res__obj:has(h3:text-is("Segurança")) .res__movs summary'), /Ver os 2 registros/);
       await seg.locator('[data-apagar-mov="m4"]').click();
-      await page.waitForSelector("#romsg .undo");
+      await page.waitForSelector("#romsg [data-desfazer]");
       assert.ok(ctx.apagados.includes("reserva/m4"));
       assert.match(await texto(page, "#romsg"), /Registro de R\$ 200,00 em Segurança apagado\./);
-      await page.click("#romsg .undo");
+      await page.click("#romsg [data-desfazer]");
       assert.ok(await ate(() => ctx.valoresGravados["reserva/m4"]), "o desfazer grava o registro de volta");
       assert.equal(ctx.valoresGravados["reserva/m4"].valor, -200);
     }));

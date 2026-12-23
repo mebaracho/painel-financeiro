@@ -2885,7 +2885,7 @@
    O que a Madu digitou e ainda não salvou fica guardado em rascunhos[mês]. Assim, nada se perde quando a tela
    é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). */
   const rascunhos = {};
-  const COR_DO_BANCO = { Santander: "--bs", Inter: "--bi", "Banco do Brasil": "--bb" };
+  const CLASSE_DO_BANCO = { Santander: "santander", Inter: "inter", "Banco do Brasil": "bb" };
   const camposDoFormulario = () => [...$("ffields").querySelectorAll("input,textarea,select")];
   function guardaRascunho(k) {
     const r = {};
@@ -2909,7 +2909,7 @@
       .querySelectorAll("fieldset[data-grupo]")
       .forEach((g) => {
         const campos = [...g.querySelectorAll("input")]; // os bancos das entradas não contam: não são valores
-        g.querySelector(".cont").textContent =
+        g.querySelector("[data-contador]").textContent =
           campos.filter((c) => c.value.trim() !== "").length +
           " de " +
           campos.length +
@@ -2936,7 +2936,7 @@
       const sugestao =
         (id === "salario" || id === "bolsa") && typeof f?.[id] !== "number" && RF[id] > 0;
       const comSugestao = sugestao
-        ? `<div class="campo-sug">${entrada}<button type="button" class="sugestao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}">Renda base: ${esc(brl(RF[id]))} · usar</button></div>`
+        ? `<div class="fechar__campo">${entrada}<p class="campo__sugestao"><span>Renda base: ${esc(brl(RF[id]))}</span><button type="button" class="link-botao" data-usar="f_${id}" data-valor="${esc(toIn(RF[id]))}" aria-label="Usar a renda base em ${esc(l)}: ${esc(brl(RF[id]))}">Usar</button></p></div>`
         : entrada;
       return CAMPOS_DE_ENTRADA.includes(id) ? comSugestao + bancoDaEntrada(id) : comSugestao;
     };
@@ -2954,14 +2954,14 @@
       return `<label>Banco: ${esc(nome.toLowerCase())}<select id="fb_${id}"><option value="">Escolher</option>${BANCOS_DO_MES.map((b) => `<option value="${b.id}"${b.id === atual ? " selected" : ""}>${esc(b.nome)}</option>`).join("")}</select></label>`;
     };
     const grupo = (g) =>
-      `<fieldset class="fg" data-grupo="${esc(g)}"><legend>${COR_DO_BANCO[g] ? `<span class="dot kc" style="--bc:var(${COR_DO_BANCO[g]})"></span>` : ""}${esc(g)}<span class="cont"></span></legend><div class="fields">${FIELDS.filter(
+      `<fieldset class="grupo-campos fechar__grupo" data-grupo="${esc(g)}"><legend class="grupo-campos__legenda">${CLASSE_DO_BANCO[g] ? `<span class="marca-banco banco--${CLASSE_DO_BANCO[g]}" aria-hidden="true"></span>` : ""}${esc(g)}<span class="fechar__contador" data-contador></span></legend><div class="fields">${FIELDS.filter(
         (x) => x[1] === g,
       )
         .map(campo)
         .join("")}</div></fieldset>`;
     $("ffields").innerHTML =
       [...new Set(FIELDS.map((x) => x[1]))].map(grupo).join("") +
-      `<fieldset class="fg"><legend>Situação do mês</legend><label class="chk"><input type="checkbox" id="f_prev"${f?.previsto ? " checked" : ""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam || []).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs || "")}</textarea></label></fieldset>`;
+      `<fieldset class="grupo-campos fechar__grupo"><legend class="grupo-campos__legenda">Situação do mês</legend><label class="marcar"><input type="checkbox" id="f_prev"${f?.previsto ? " checked" : ""}> O mês ainda está em andamento</label><label>Ainda faltam (um por linha)<textarea id="f_falt" rows="3" placeholder="contas da casa">${esc((f?.faltam || []).join("\n"))}</textarea></label><label>Observação<textarea id="f_obs" rows="6">${esc(f?.obs || "")}</textarea></label></fieldset>`;
     aplicaRascunho(k);
     atualizaStatusDoFormulario(k);
     if (foco) {
@@ -3395,7 +3395,7 @@
         ? `<li><b>${esc(rotulo)}:</b> ${x.n} ${x.n === 1 ? "registro" : "registros"} (${esc(x.texto)})</li>`
         : "";
     $("bresumo").innerHTML =
-      `<h3 class="h2" id="bres-t" tabindex="-1">Confira antes de importar</h3><p class="note" style="margin:0">O arquivo tem ${r.ks.length} ${r.ks.length === 1 ? "registro" : "registros"}. Nada foi gravado ainda.</p><ul>${linha("Novos", r.novos)}${linha("Já existem e serão substituídos pelos do arquivo", r.substituem)}</ul><p class="note" style="margin:0">O que não está no arquivo continua como está. Depois de importar, dá para desfazer.</p><div class="acoes"><button type="button" class="pill" id="bok">Importar ${r.ks.length} ${r.ks.length === 1 ? "registro" : "registros"}</button><button type="button" class="pill ghost" id="bcancela">Cancelar</button></div>`;
+      `${icone("info", "aviso__icone")}<div class="aviso__corpo"><h3 class="aviso__titulo" id="bres-t" tabindex="-1"><span class="aviso__nivel">Para saber:</span> Confira antes de importar</h3><p class="aviso__texto">O arquivo tem ${r.ks.length} ${r.ks.length === 1 ? "registro" : "registros"}. Nada foi gravado ainda.</p><ul>${linha("Novos", r.novos)}${linha("Já existem e serão substituídos pelos do arquivo", r.substituem)}</ul><p class="aviso__texto">O que não está no arquivo continua como está. Depois de importar, dá para desfazer.</p><div class="aviso__acoes"><button type="button" class="botao" id="bok">Importar ${r.ks.length} ${r.ks.length === 1 ? "registro" : "registros"}</button><button type="button" class="botao botao--discreto" id="bcancela">Cancelar</button></div></div>`;
     $("bresumo").hidden = false;
     $("bres-t").focus();
   }
@@ -3480,7 +3480,8 @@
     el.textContent = t + " ";
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "undo";
+    b.className = "botao botao--discreto";
+    b.dataset.desfazer = "";
     b.textContent = "Desfazer";
     b.onclick = async () => {
       b.disabled = true;
@@ -7352,16 +7353,16 @@
 
   /* Balões do "?": só um aberto por vez, fecham com Esc e ao clicar fora, e nunca saem da tela. */
   // Vale também para os balões que o JavaScript desenha depois (como o do Livre para gastar).
-  const AJUDA = "details.help, details.ajuda";
+  const AJUDA = "details.ajuda";
   const ajudas = () => [...document.querySelectorAll(AJUDA)];
   document.addEventListener(
     "toggle",
     (e) => {
       const d = e.target;
       if (!d.matches || !d.matches(AJUDA)) return;
-      const hp = d.querySelector(".hp, .ajuda__balao");
+      const hp = d.querySelector(".ajuda__balao");
       hp.style.transform = "";
-      hp.classList.remove("pronto");
+      delete hp.dataset.posicionado;
       if (!d.open) return;
       ajudas().forEach((o) => {
         if (o !== d) o.open = false;
@@ -7371,7 +7372,7 @@
         w = document.documentElement.clientWidth;
       const desloca = r.right > w - m ? w - m - r.right : r.left < m ? m - r.left : 0;
       if (desloca) hp.style.transform = `translateX(${desloca}px)`;
-      hp.classList.add("pronto");
+      hp.dataset.posicionado = ""; // já está dentro da tela
     },
     true,
   );

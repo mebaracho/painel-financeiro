@@ -11,7 +11,8 @@
    - No HTML: copie o <svg> do arquivo, sem width e height, com
      aria-hidden="true" quando há texto ao lado. Botão só com ícone
      precisa de aria-label. A cor vem do texto (currentColor).
-   - Tamanhos: 16px em selos, 20px em botões, 24px em avisos e no menu.
+   - Tamanhos: --icone-pequeno (16px) em selos, --icone-medio (20px) em botões,
+     --icone-grande (24px) em avisos e no menu. Nunca escreva o tamanho em px.
    - Traço sempre 2 (o padrão da Lucide). Não desenhe ícone à mão.
    Os ícones abaixo são usados dentro do CSS (como máscara, pintados com
    a cor do token), para setas e vistos que não estão no HTML.
@@ -910,3 +911,14 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .arquivo__nome { font-weight: var(--peso-forte); overflow-wrap: anywhere; }
 .arquivo__meta { font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
 .arquivo__acoes { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-3); }
+
+/* =====================================================================
+   UTILITÁRIOS
+   Classes de uma regra só, que valem em qualquer componente.
+   - .sr-only: o texto fica só para o leitor de tela (some da vista, mas não do leitor).
+   - .so-toque e .so-clique: um texto para quem toca na tela e outro para quem usa mouse
+     ("Toque no mês" ou "Clique no mês"). Use os dois juntos, um ao lado do outro.
+   ===================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .so-toque { display: none; } }
+@media not all and (hover: hover) and (pointer: fine) { .so-clique { display: none; } }

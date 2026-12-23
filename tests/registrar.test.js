@@ -321,7 +321,7 @@ describe("lançamento sem categoria na lista do Mês", () => {
       await page.selectOption('#mlanc [data-cat-de="r1"]', "Cultura e lazer");
       assert.ok(await ate(() => ctx.valoresGravados["lancamentos/r1"]));
       assert.equal(ctx.valoresGravados["lancamentos/r1"].cat, "Cultura e lazer");
-      await page.waitForSelector("#mlmsg .undo");
+      await page.waitForSelector("#mlmsg [data-desfazer]");
       assert.match(await texto(page, "#mlmsg"), /“Presente” agora é Cultura e lazer\./);
     });
   });
@@ -447,12 +447,12 @@ describe("parcelado (fase 6b)", () => {
       const { page } = ctx;
       assert.match(await texto(page, "#mlanc"), /Sofá 10 dez · Inter, cartão · parcela 1 de 3/);
       await page.click('[data-del="p1"]');
-      await page.waitForSelector("#mlmsg .undo");
+      await page.waitForSelector("#mlmsg [data-desfazer]");
       assert.ok(ctx.apagados.includes("lancamentos/p1"));
       assert.ok(await ate(() => ctx.valoresGravados["config/compromissos"]));
       assert.equal(parcelaGravada(ctx, "p1"), undefined);
       assert.match(await texto(page, "#mlmsg"), /Lançamento “Sofá” apagado, com as outras parcelas\./);
-      await page.click("#mlmsg .undo");
+      await page.click("#mlmsg [data-desfazer]");
       assert.ok(await ate(() => ctx.valoresGravados["lancamentos/p1"]));
       assert.ok(await ate(() => parcelaGravada(ctx, "p1")), "as parcelas voltam");
     });

@@ -86,9 +86,9 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
   it("cada grupo mostra quantos campos já têm valor", () =>
     comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       const grupo = page.locator('fieldset[data-grupo="Inter"]');
-      assert.match(await grupo.locator(".cont").innerText(), /^2 de 3 preenchidos$/);
+      assert.match(await grupo.locator("[data-contador]").innerText(), /^2 de 3 preenchidos$/);
       await grupo.locator("input").nth(2).fill("10");
-      assert.match(await grupo.locator(".cont").innerText(), /^3 de 3 preenchidos$/);
+      assert.match(await grupo.locator("[data-contador]").innerText(), /^3 de 3 preenchidos$/);
     }));
 
   it("o que foi digitado não se perde quando a tela é redesenhada", () =>
@@ -142,7 +142,7 @@ describe("formulário Fechar o mês em grupos (U22)", () => {
 
   it("a nota explica que em branco vira 'sem extrato', nunca zero", () =>
     comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
-      assert.match(await page.locator("#fechar .note").first().innerText(), /em branco.*sem extrato.*nunca zero/s);
+      assert.match(await page.locator("#fechar .fechar__intro").first().innerText(), /em branco.*sem extrato.*nunca zero/s);
     }));
 
   it("no celular os campos ficam em duas colunas e sem rolagem lateral", () =>
@@ -170,17 +170,17 @@ describe("renda base só como sugestão (Fase 6)", () => {
     comPagina({ docs: dezSemRenda, rota: "#/fechar" }, async ({ page }) => {
       assert.equal(await page.inputValue("#f_salario"), "");
       assert.equal(await page.inputValue("#f_bolsa"), "");
-      const botao = page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ });
+      const botao = page.getByRole("button", { name: /Usar a renda base em Salário: R\$\s*2\.000,00/ });
       assert.equal(await botao.count(), 1);
       assert.equal((await botao.boundingBox()).height >= 44, true, "alvo de toque abaixo de 44px");
     }));
 
   it("clicar em 'usar' preenche o campo e conta como alteração não salva", () =>
     comPagina({ docs: dezSemRenda, rota: "#/fechar" }, async ({ page }) => {
-      await page.getByRole("button", { name: /Renda base: R\$\s*2\.000,00 · usar/ }).click();
+      await page.getByRole("button", { name: /Usar a renda base em Salário: R\$\s*2\.000,00/ }).click();
       assert.equal(await page.inputValue("#f_salario"), "2000");
       assert.match(await page.textContent("#fstatus"), /não foram salvas/);
-      assert.match(await page.locator('fieldset[data-grupo="Entradas"] .cont').innerText(), /^2 de 4/); // "Outras" já tinha valor; o salário entra agora
+      assert.match(await page.locator('fieldset[data-grupo="Entradas"] [data-contador]').innerText(), /^2 de 4/); // "Outras" já tinha valor; o salário entra agora
     }));
 
   it("salvar sem usar a sugestão NÃO grava salário nem bolsa", () =>
@@ -195,6 +195,6 @@ describe("renda base só como sugestão (Fase 6)", () => {
   it("mês que já tem salário e bolsa não mostra sugestão", () =>
     comPagina({ docs, rota: "#/fechar" }, async ({ page }) => {
       assert.equal(await page.inputValue("#f_salario"), "2000");
-      assert.equal(await page.locator(".sugestao").count(), 0);
+      assert.equal(await page.locator(".campo__sugestao").count(), 0);
     }));
 });
