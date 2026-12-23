@@ -68,7 +68,7 @@
     ["bbConta", "Banco do Brasil", "Conta: tarifas e débitos"],
     ["saldoBB", "Banco do Brasil", "Saldo no fim"],
     ...VALES.map(([v, campo]) => [campo, "Caju", "Saldo do vale " + v]),
-    ["resgate", "Reserva", "Tirado no mês"],
+    ["resgate", "Reserva", "Resgatado no mês"],
     ["aplicado", "Reserva", "Guardado no mês"],
     ["reserva", "Reserva", "Saldo"],
   ];
@@ -547,7 +547,7 @@
         ? `${brl(ent.sem.v + ent.sem.p)} de entradas ainda sem banco escolhido: escolha o banco de cada entrada no Fechar o mês.`
         : "",
       A.apl > 0 ? `Além disso, ${brl(A.apl)} foram guardados na reserva.` : "",
-      A.res > 0 ? `Além disso, ${brl(A.res)} foram tirados da reserva.` : "",
+      A.res > 0 ? `Além disso, ${brl(A.res)} foram resgatados da reserva.` : "",
     ].filter(Boolean);
     $("afluxo").innerHTML =
       `<div class="fluxo">${linha("Entrou", ENTRADAS, A.e, A.ep > 0)}${linha("Saiu", SAIDAS, saiu, false)}${diferenca}</div>` +
@@ -2929,7 +2929,7 @@
           " preenchidos";
       });
     $("fstatus").textContent = rascunhos[k]
-      ? "Você tem alterações que ainda não foram salvas."
+      ? "Tem alterações que ainda não foram salvas. Use Salvar mês para não perder."
       : "";
     $("fdescartar").hidden = !rascunhos[k];
   }
@@ -3512,7 +3512,7 @@
       try {
         await fn();
       } catch (e) {
-        el.textContent = "Não deu para desfazer agora.";
+        el.textContent = "Não deu para desfazer agora. Tente de novo.";
       }
     };
     el.appendChild(b);
@@ -3577,7 +3577,7 @@
         },
       );
     } catch (err) {
-      $(msg).textContent = "Não deu para apagar agora.";
+      $(msg).textContent = "Não deu para apagar agora. Tente de novo.";
     }
   });
   // Fechar o mês: marca os números como conferidos. Dá para desfazer.
@@ -3617,7 +3617,8 @@
   }
   $("mnota").addEventListener("input", () => {
     rascunhoDaNota[S.cur] = true;
-    $("mnmsg").textContent = "Você tem alterações que ainda não foram salvas.";
+    $("mnmsg").textContent =
+      "Tem alterações que ainda não foram salvas. Use Salvar notas para não perder.";
   });
   $("mnota-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -4536,7 +4537,7 @@
       if (!ofx)
         return Object.assign(a, {
           estado: "erro",
-          meta: "Não consegui ler este OFX: não achei nenhuma transação.",
+          meta: "Não consegui ler este OFX: não achei nenhuma transação. Confira se é o extrato do mês certo.",
         });
       return Object.assign(a, { estado: "lido", ofx });
     }
