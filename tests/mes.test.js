@@ -193,7 +193,7 @@ describe("extratos e faturas", () => {
       await page.waitForFunction(() => /fechado/.test(document.getElementById("mfmsg")?.textContent || ""));
       assert.equal(valoresGravados["meses/2026-11"].previsto, false);
       assert.equal(valoresGravados["meses/2026-11"].santander, docs["meses/2026-11"].santander, "os números continuam os mesmos");
-      await page.click("#mfmsg .undo");
+      await page.click("#mfmsg [data-desfazer]");
       await page.waitForFunction(() => /em aberto/.test(document.getElementById("mfmsg")?.textContent || ""));
       assert.equal(valoresGravados["meses/2026-11"].previsto, true);
     }));
@@ -313,7 +313,7 @@ describe("lançamentos", () => {
       await page.click('#mlanc [data-del="a2"]');
       await page.waitForFunction(() => /apagado/.test(document.getElementById("mlmsg").textContent));
       assert.deepEqual(apagados, ["lancamentos/a2"]);
-      assert.equal(await page.locator("#mlmsg .undo").count(), 1);
+      assert.equal(await page.locator("#mlmsg [data-desfazer]").count(), 1);
     }));
 
   it("um nome antigo de categoria aparece com o nome novo", () =>
@@ -378,7 +378,7 @@ describe("esqueleto de carregamento (U18)", () => {
     comPagina({ docs }, async ({ page }) => {
       await page.evaluate(() => { document.body.classList.add("carregando"); document.getElementById("mcomo").innerHTML = ""; });
       assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").minHeight), "88px");
-      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "brilho");
+      assert.equal(await page.locator("#mcomo").evaluate((e) => getComputedStyle(e, "::before").animationName), "esqueleto-brilho"); // o mesmo brilho do .esqueleto do design system
     }));
 
   it("respeita quem pede menos movimento", () =>

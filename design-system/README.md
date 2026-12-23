@@ -23,6 +23,8 @@ Na pasta do projeto, rode `python3 -m http.server` e abra `localhost:8000/design
 2. Copie o código do componente na vitrine, no bloco "Código" de cada um.
 3. Troque só o texto. As cores, os tamanhos e os estados (mouse em cima, foco, desabilitado) já vêm prontos.
 
+**Utilitários:** três classes de uma regra só, que valem em qualquer lugar: `.sr-only` (o texto fica só para o leitor de tela), `.so-toque` e `.so-clique` (um texto para quem toca na tela e outro para quem usa mouse, sempre os dois juntos). Estão na seção Utilitários da vitrine.
+
 ## Os princípios
 
 ### 1. Escala de cores
@@ -116,12 +118,12 @@ Regra do raio aninhado: quando uma peça fica perto da borda de outra (até 16px
 
 O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
 
+**Amostra de cor:** a marca do banco e os quadradinhos das legendas usam `--tamanho-amostra` (14px): pequena para caber ao lado do nome, sempre junto da palavra.
+
 **Exceções de medida** (ficam em px de propósito):
 
 | Onde | Medida | Por quê |
 |---|---|---|
-| Marca do banco e amostras de legenda | 14px | É a marca do banco: pequena para caber ao lado do nome, sempre junto da palavra. |
-| Visto da caixa de marcar | 18px | É o desenho dentro da caixa de 24px, não um ícone solto. |
 | Ponta do balão da Pepita | 18px | É a forma do balão, não um ícone. |
 | Ponto "agora" do progresso da Revisão | 36px de largura | É a forma alongada do ponto atual, não um espaço. |
 | Barra mínima de gráfico | 3px | Garante que um valor pequeno continue visível. |
@@ -131,13 +133,42 @@ O teste confere que nenhum componente tem raio ou `gap` escrito direto em px.
 Todos vêm da **Lucide** (lucide.dev, licença ISC, em `icones/LICENSE`). Só os ícones usados ficam no projeto, como arquivos SVG originais em `icones/`, sem depender de site externo.
 
 - **No HTML:** copie o `<svg>` do arquivo, sem `width` e `height`, com `aria-hidden="true"` e `data-icone="<nome>"`. Botão só com ícone leva o nome em `aria-label`.
-- **Tamanho:** 16px em selos, 20px em botões e campos, 24px em avisos e no menu. O traço é sempre 2, e a cor vem do texto (`currentColor`).
+- **Tamanho:** sempre por token, nunca em px: `--icone-pequeno` (16px) em selos e textos pequenos, `--icone-medio` (20px) em botões e campos, `--icone-grande` (24px) em avisos, no menu e no desfazer. O visto da caixa de marcar usa o pequeno. O traço é sempre 2, e a cor vem do texto (`currentColor`).
 - **No CSS:** setas e vistos que não estão no HTML (seleção, caixa de marcar, linhas que abrem, ajuda) usam o mesmo ícone como máscara: `--icone-chevron-baixo`, `--icone-chevron-direita`, `--icone-visto` e `--icone-ajuda`, no começo de `componentes.css`.
 - **Ícone novo:** baixe o SVG do site da Lucide para `icones/`. Nunca desenhe à mão. O teste confere que todo ícone da vitrine é um arquivo dessa pasta, sem mudanças.
 
 ### 7. A Pepita
 - **Desenhos:** as 5 expressões ficam em `../pepita/`: `neutra`, `feliz`, `surpresa`, `triste` e `apaixonada`. A brava não se usa.
 - **Fala da Pepita** (`.fala`): o desenho com um balão lilás e uma frase. A expressão segue a situação (feliz no azul, surpresa na atenção, triste no grave, neutra sem dados, apaixonada numa conquista), mas a frase sempre diz tudo sozinha: o desenho tem `alt` vazio.
+
+### Tokens reservados
+Estes tokens existem, mas nenhuma tela usa ainda. Ficam no `tokens.css` de propósito: a escala completa deixa criar um componente novo sem inventar cor nem tamanho. Antes de usar um deles, confira na vitrine se o contraste serve para o trabalho.
+
+| Grupo | Tokens reservados | Por que ficam |
+|---|---|---|
+| Neutro | `--neutro-400`, `--neutro-600` | Completam a escala de 10 passos. |
+| Rosa | `--rosa-50`, `--rosa-400`, `--rosa-900` | Completam a escala. |
+| Lilás | `--lilas-50`, `--lilas-100`, `--lilas-400` | Completam a escala. |
+| Petróleo | `--petroleo-50` a `--petroleo-400` | Só os passos escuros servem para gráfico; os claros completam a escala. |
+| Coral, amarelo, verde e azul | os passos 50, 100, 400, 600 e 900 de cada | As mensagens usam os passos do meio; o resto completa a escala. |
+| Fundo escuro | `--superficie-inversa` (e `-hover`, `-destaque`), `--texto-inverso`, `--texto-inverso-suave`, `--foco-inverso` | Para uma peça escura sobre o fundo claro. Nenhuma tela tem uma ainda. |
+| Marca | `--marca` | O rosa da marca como papel. Hoje a marca usa `--acao` e `--rosa-700` direto. |
+| Letra | `--fonte-40`, `--fonte-64` | Completam a escala de tamanhos; os estilos de texto pulam esses passos. |
+| Espaço | `--espaco-8` (64px), `--respiro-interno`, `--respiro-tela` | O 64px completa a escala. Os dois papéis estão descritos acima, mas as telas ainda usam o passo direto. |
+
+### Exceções de medida no site
+O `style.css` não tem cor, tamanho de letra, peso, raio nem espaço solto. Ficam em px só medidas de layout, que não são escala:
+
+| Onde | Medida | Por quê |
+|---|---|---|
+| Largura do menu lateral e da página | 240px e 1360px | Medidas de layout da tela inteira. |
+| Altura da barra de menu do celular | 56px (no espaço que sobra embaixo da tela e do desfazer) | É a altura do item da `.navegacao--barra`. |
+| Largura do painel à direita | 440px | É a largura do `.painel` do design system. |
+| Esqueleto de carregamento | 88px de altura | O bloco vazio não recebe a classe `.esqueleto--bloco`; usa as mesmas cores e o mesmo brilho. |
+| Área de texto e campo do valor no Registrar | 70px e 56px de altura | Tamanho do campo, não espaço. |
+| Colunas de algumas grades | 136px, 140px, 160px, 180px, 320px, 16rem, 44rem | Larguras mínimas das colunas. |
+| Fio das tabelas e das listas | 1px | O fio fino de separar linhas, mais leve que a borda de controle (1,5px). |
+| Entrelinha do texto base (`body`) | 1,5 | É uma proporção, não um tamanho: cada texto que herda a entrelinha fica com 1,5 vez o seu tamanho. Um token em px deixaria os textos maiores apertados. |
 
 ### Regras que todo componente segue
 - Contraste: texto com 4,5:1 ou mais, bordas e ícones com 3:1 ou mais.
@@ -187,61 +218,62 @@ Cada estilo de texto diz qual fonte usa (`--tipo-titulo-2-fonte`, por exemplo). 
 
 Uma fonte de texto nova precisa ter algarismos de mesma largura e licença que permita uso em site, porque o repositório é público.
 
-## O que o painel usa hoje e o que muda
+## O que o painel usava e no que virou
 
-Esta lista compara o `style.css` atual com o design system e serve de guia para a integração.
-
-**Manter** quer dizer que a ideia fica e só ganha os tokens novos. **Mudar** quer dizer que tem problema ou vai mudar de visual. **Juntar** quer dizer que hoje são cópias quase iguais que viram um componente só.
+Esta lista comparava o `style.css` antigo com o design system e guiou a integração. A coluna "Situação" diz onde cada item está hoje (dezembro de 2026).
 
 ### Botões e links
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.pill` | `.botao` | Mudar: a pílula preta vira o botão principal rosa. |
-| `.ghost` | `.botao--secundario` (rosa suave) | Mudar: o secundário padrão é rosa suave, para não parecer desativado. Outras cores servem para separar grupos. |
-| `.tentar` | `.botao` | Juntar: é uma cópia da `.pill` com outro tamanho. |
-| `.undo` | `.botao--discreto` | Juntar e mudar: hoje tem cerca de 29px de altura, abaixo dos 44px. |
-| `.x` | `.botao--icone` | Mudar: hoje tem 36px. |
-| `.linkb` | `.link-botao` | Manter. |
-| `.yr button` | `.alternador` | Juntar. |
+| `.pill` | `.botao` | Feito. |
+| `.ghost` | `.botao--secundario` | Feito. |
+| `.tentar` | `.botao`, dentro do aviso de perigo do bloco quebrado | Feito. |
+| `.undo` | `.botao--discreto` (44px de altura) | Feito. |
+| `.x` | `.botao--icone` | Feito. |
+| `.linkb` | `.link-botao` | Feito. |
+| `.yr button` | `.alternador` | Feito. |
 
 ### Campos
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `input`, `select`, `textarea` | `.controle` | Mudar: a borda de hoje não chega a 3:1 e o foco não tem anel. |
-| Rótulos dos formulários | `.campo` | Manter, com rótulo, ajuda, controle e erro. |
-| `input[aria-invalid]` | `.campo__erro` | Mudar: o erro ganha ícone e frase, não só a borda vermelha. |
-| `.chk` | `.marcar` | Mudar: a caixa ganha desenho próprio e a linha inteira tem 44px. |
-| `fieldset.fg` | `.grupo-campos` | Manter. |
-| `.campo-sug`, `.sugestao` | `.campo__sugestao` | Mudar: a sugestão aparece embaixo e só entra no campo com "Usar". |
+| `input`, `select`, `textarea` | `.controle` | Feito nas telas novas e nos painéis. **Falta:** os campos do Fechar o mês e o e-mail do Entrar ainda são campos simples, com a borda e o foco já nos tokens. |
+| Rótulos dos formulários | `.campo` | Feito nas telas novas. **Falta:** o Fechar o mês ainda usa o rótulo simples (`.fields label`). |
+| `input[aria-invalid]` | `.campo__erro` | **Falta** no Fechar o mês: o erro ainda é só a borda vermelha. |
+| `.chk` | `.marcar` | Feito. |
+| `fieldset.fg` | `.grupo-campos` | Feito. |
+| `.campo-sug`, `.sugestao` | `.campo__sugestao` | Feito. |
 
 ### Avisos e selos
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.al` | `.aviso` | Manter a estrutura e mudar as cores. O ícone muda de forma em cada nível. |
-| `.maisav` | `.avisos-mais` | Manter. |
-| `.chip`, `.tag` | `.selo` | Juntar: eram dois selos quase iguais. |
-| `.resumo-imp` | `.aviso--grande` | Juntar. |
+| `.al` | `.aviso` | Feito. |
+| `.maisav` | `.avisos-mais` | Feito. |
+| `.chip`, `.tag` | `.selo` | Feito. |
+| `.resumo-imp` | `.aviso--grande` com `.aviso__acoes` | Feito. |
 
 ### Números
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Mudar: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. Dois números do mesmo tamanho disputam o olhar. |
-| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Mudar: o Resultado é o destaque da tela; Entrou e Saiu usam `tipo-numero`. |
-| Ano | nenhum `.destaque` | Ano não tem destaque, o gráfico é o elemento principal. |
+| Dois `.destaque__valor` lado a lado no Início | `.destaque` + `.destaque--secundario` | Feito: um `tipo-destaque` por tela, números secundários usam `tipo-numero`. |
+| Entrou, Saiu e Resultado do Mês em `.numeros` | `.destaque` (Resultado) + dois `.destaque--secundario` | Feito. |
+| Ano | nenhum `.destaque` | Feito: o gráfico é o elemento principal. |
 
 ### Cartão e navegação
-| Hoje | Vira | Veredito e por quê |
+| Antes | Virou | Situação |
 |---|---|---|
-| `.box` | `.cartao` | Mudar: fica branco sobre o fundo, com borda e raio vindos de token. |
-| `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Manter. |
-| h3 dos objetivos na Reserva em `.cartao__titulo` | `.cartao__titulo--3` | Mudar: dentro da seção "Para que você está guardando" (h2 em tipo-titulo-2), o nome do objetivo é h3 em tipo-titulo-3 (Nunito 20px, 600). |
-| `.erro-bloco` | Aviso perigo dentro do `.cartao` | Manter o comportamento. |
-| `.carregando` | `.esqueleto` | Manter. |
-| `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Juntar e mudar: hoje tem cores escritas direto no código. |
-| `.mon` | `.seletor-periodo` | Mudar: o desabilitado hoje fica com 35% de opacidade. |
+| `.box` | `.cartao` | Feito. |
+| `.hh` + `details.help` | `.cartao__cabeca` + `.ajuda` | Feito. O balão antigo saiu do código. |
+| h3 dos objetivos na Reserva | `.cartao__titulo--3` | Feito. |
+| `.erro-bloco` | Aviso perigo com "Tentar de novo" | Feito. |
+| `.carregando` | As cores e o brilho do `.esqueleto` | Feito. |
+| `.side`, `.mnav` | `.navegacao` (lateral ou `--barra`) | Feito. |
+| `.mon` | `.seletor-periodo` | Feito. |
 
-### Ficam para o próximo lote (dados e gráficos)
-`.row` + `.bar`, `.fl`, `.hc`, `.apoio`, `.resultado .big`, `table.stack`, `.dot` e `details.mc`.
+### Dados e gráficos
+`.row` + `.bar` viraram `.medidor`; `.fl`, `.fluxo`; `.hc`, `.colunas`; `.apoio`, `.numeros`; `.resultado .big`, `.destaque`; `table.stack`, `.tabela--empilha`; `.dot`, `.marca-banco`; `details.mc`, `.linha-detalhe`. Todos feitos.
+
+### O que ainda é só do site
+Ficam no `style.css`, porque só existem numa tela: `.app` e `.lateral` (o esqueleto da página), `.entrada` (Entrar), `.secao-atualizar` e `.fechar__*` (Fechar o mês), `.fields` (a grade de campos do Fechar o mês), `.msg` (a linha de status que guarda o espaço da mensagem) e os blocos de cada tela (`.inicio__*`, `.mes__*`, `.ano__*`, `.res__*`, `.rev__*`, `.reg__*`, `.arq__*`).
 
 ## Teste
 
