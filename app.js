@@ -901,8 +901,10 @@
     if (f.previsto) porque.push("o mês ainda está em andamento");
     porque.push("o Livre para gastar conta com as contas que ainda vão sair");
     if (L.registrados > 0) porque.push("há gastos registrados que o extrato ainda não tem");
+    const conquista = conquistaDaVez();
     $("imes").innerHTML =
       fala(expressao, frase) +
+      (conquista ? conquistaDS(conquista) : "") +
       `<div class="inicio__destaques"><div class="destaque"><p class="destaque__rotulo">Resultado do mês até hoje</p>${valor(t.l, previsto)}</div>` +
       `<div class="destaque destaque--secundario"><div class="inicio__rotulo"><p class="destaque__rotulo">Livre para gastar</p>${ajuda("como o Livre para gastar é calculado", conta)}</div>${valor(livreQueSobra(L.livre), true)}</div></div>` +
       `<p class="nota-previsto">Previsto: ${esc(listar(porque))}.</p>`;
@@ -952,6 +954,58 @@
     a.lv === "hi"
       ? gravesEscondidos().includes(a.k + ":" + a.c)
       : avisosDispensados().some((x) => x.c === a.c && x.k === a.k);
+  /* Conquistas: uma por vez, no Início, logo abaixo da fala do mês. Cada uma aparece até ser dispensada (o X)
+     e depois nunca mais: a chave fica em config/avisos, com k = "conquista". Nada de comparar meses nem de ranking. */
+  const CONQUISTA = "conquista";
+  const conquistaDispensada = (c) =>
+    avisosDispensados().some((x) => x.k === CONQUISTA && x.c === c);
+  // A reserva cresceu: 3 meses seguidos com dinheiro guardado no extrato, terminando neste mês ou no anterior.
+  const reservaCresceuTresMeses = () =>
+    [0, 1].some((atras) =>
+      [0, 1, 2].every((i) => {
+        const x = addM(curKey, -atras - i);
+        return x >= MIN && n((S.meses[x] || {}).aplicado) > 0;
+      }),
+    );
+  // A primeira sobra: o Livre para gastar deste mês passou de zero, e nenhum mês antes (desde março de 2026) teve sobra.
+  const temSobra = (k) => livreQueSobra(livreParaGastar(contextoDoMes(k)).livre) > 0;
+  const primeiraSobra = () =>
+    S.meses[curKey] &&
+    temSobra(curKey) &&
+    !Object.keys(S.meses).some((x) => x >= MIN && x < curKey && temSobra(x));
+  function conquistaDaVez() {
+    const media = mediaDoQueSai(),
+      lista = [];
+    for (const s of objetivos().map((o) => situacaoDoObjetivo(o, media))) {
+      if (s.estado === "chegou")
+        lista.push({
+          c: "meta:" + s.o.id,
+          expressao: "apaixonada",
+          texto: `${s.o.nome}: meta alcançada! Esse objetivo está completo.`,
+        });
+      else if (s.meta > 0 && s.saldo >= s.meta / 2)
+        lista.push({
+          c: "metade:" + s.o.id,
+          expressao: "feliz",
+          texto: `${s.o.nome} chegou na metade. Já dá para ver o fim.`,
+        });
+    }
+    if (!conquistaDispensada("reserva-3-meses") && reservaCresceuTresMeses())
+      lista.push({
+        c: "reserva-3-meses",
+        expressao: "feliz",
+        texto: "A reserva cresceu três meses seguidos.",
+      });
+    if (!conquistaDispensada("primeira-sobra") && primeiraSobra())
+      lista.push({
+        c: "primeira-sobra",
+        expressao: "feliz",
+        texto: "Pela primeira vez o Livre para gastar tem sobra. Gostei de ver.",
+      });
+    return lista.find((x) => !conquistaDispensada(x.c)) || null;
+  }
+  const conquistaDS = (q) =>
+    `<div class="fala fala--pequena" role="status"><img class="fala__pepita" src="pepita/${q.expressao}.svg" alt="" width="64" height="64"><p class="fala__balao">${esc(q.texto)}</p><button type="button" class="botao botao--discreto botao--icone fala__fechar" data-conquista="${esc(q.c)}" aria-label="${esc("Dispensar a conquista: " + q.texto)}" title="Dispensar">${icone("x")}</button></div>`;
   const avisoDS = (a, hoje = true, foiDispensado = false) => {
     const [classe, palavra, ic] = NIVEL[a.lv];
     const dados = `data-aviso-chave="${a.c}" data-aviso-mes="${a.k}" data-aviso-nivel="${a.lv}"`;
@@ -5902,7 +5956,9 @@
     }
     const antes = avisosDispensados(),
       limite = addM(curKey, -12),
-      lista = antes.filter((x) => !(x.c === c && x.k === k) && x.k >= limite);
+      lista = antes.filter(
+        (x) => !(x.c === c && x.k === k) && (x.k >= limite || x.k === CONQUISTA),
+      );
     if (esconder) lista.push({ c, k });
     S.avisos = { lista };
     render();
@@ -5914,6 +5970,32 @@
       throw err;
     }
   }
+  // Dispensar uma conquista: some de vez, com Desfazer. O foco vai para o título do bloco.
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-conquista]");
+    if (!b) return;
+    const copia = {
+      dataset: { avisoChave: b.dataset.conquista, avisoMes: CONQUISTA, avisoNivel: "ok" },
+    };
+    try {
+      await mudaAviso(copia, true);
+    } catch (err) {
+      return mostraDesfazer(
+        "Não deu para dispensar agora",
+        "Verifique a conexão e tente outra vez.",
+      );
+    }
+    $("inicio-mes-t").focus?.();
+    mostraDesfazer(
+      "Conquista dispensada",
+      "Ela não aparece de novo.",
+      () => mudaAviso(copia, false),
+      {
+        ok: ["Conquista de volta", "Ela aparece de novo no Início."],
+        erro: ["Não deu para desfazer agora", "Tente de novo."],
+      },
+    );
+  });
   // Depois de redesenhar, o foco vai para o próximo X da mesma caixa (ou para a lista dos dispensados).
   function focoDepoisDoAviso(caixa, i) {
     const el = caixa && $(caixa);
