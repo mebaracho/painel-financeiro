@@ -78,6 +78,7 @@ describe("topo e como está o mês", () => {
       assert.doesNotMatch(await visivel(page, "#v-mes"), /R\$\s?0,00/);
       assert.equal(await page.locator("#mcomo .valor--sem-dados").count(), 3);
       assert.equal(await page.isDisabled("#mnota"), true);
+      assert.equal(await page.isDisabled("#mnota-marcar"), true);
       assert.equal(await page.locator('#mfechar-caixa a[href="#fechar"]').count(), 1);
     }));
 });
@@ -365,6 +366,22 @@ describe("notas do mês", () => {
       await page.click("#mnota-salvar");
       await page.waitForFunction(() => /salvas/.test(document.getElementById("mnmsg").textContent));
       assert.equal(valoresGravados["meses/2026-12"].obs, "Uma nota inventada.");
+    }));
+
+  it("Marcar para confirmar põe a marca na linha do cursor, e ela vai para A confirmar ao salvar", () =>
+    comPagina({ docs }, async ({ page, valoresGravados }) => {
+      await page.fill("#mnota", "Primeira linha.\nConferir a conta de luz.");
+      await page.evaluate(() => document.getElementById("mnota").setSelectionRange(20, 20));
+      await page.click("#mnota-marcar");
+      assert.equal(await page.inputValue("#mnota"), "Primeira linha.\n[CONFIRMAR] Conferir a conta de luz.");
+      assert.match(await visivel(page, "#mnmsg"), /Use Salvar notas para não perder/);
+      await page.click("#mnota-marcar");
+      assert.match(await visivel(page, "#mnmsg"), /já está marcada/);
+      assert.equal(await page.inputValue("#mnota"), "Primeira linha.\n[CONFIRMAR] Conferir a conta de luz.", "não marca duas vezes");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => /salvas/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(valoresGravados["meses/2026-12"].obs, "Primeira linha.\n[CONFIRMAR] Conferir a conta de luz.");
+      assert.match(await visivel(page, "#mconfirmar"), /Conferir a conta de luz\./);
     }));
 });
 

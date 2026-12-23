@@ -178,8 +178,7 @@
     Object.assign({}, DEF, S.metas || {}, {
       grupos: Object.assign({}, DEF.grupos, (S.metas || {}).grupos || {}),
     });
-  /* Um combinado pode mudar de valor com o tempo. O valor novo vale do mês seguinte ao que está na tela
-   (decidido pela Madu). config/metas.combinados guarda, para cada combinado, as mudanças {de: AAAA-MM, valor};
+  /* Um combinado pode mudar de valor com o tempo. O valor novo vale do mês seguinte ao que está na tela. config/metas.combinados guarda, para cada combinado, as mudanças {de: AAAA-MM, valor};
    valor null quer dizer "tirado". O valor de um mês é o da última mudança até ele. Sem mudança, vale o valor
    de antes (tetoSantander, tetoInter e grupos). Os combinados antigos do Caju continuam guardados no banco,
    mas não aparecem mais. */
@@ -669,7 +668,7 @@
 
   /* O combinado de reserva do mês: o último aporte do cronograma que já começou. */
   const aporteDoMes = (m, k) => {
-    // Com objetivos cadastrados, o combinado de guardar é a soma do que cada objetivo pede no mês (decidido pela Madu).
+    // Com objetivos cadastrados, o combinado de guardar é a soma do que cada objetivo pede no mês.
     if (objetivos().length)
       return emCentavos(objetivos().reduce((a, o) => a + planoDoObjetivo(o, k), 0));
     const ap = (m.aportes || DEF.aportes)
@@ -679,7 +678,7 @@
     return ap ? emCentavos(ap.valor) : 0;
   };
 
-  /* Livre para gastar (decidido pela Madu): entradas do mês − o que já saiu − contas fixas que ainda vão
+  /* Livre para gastar: entradas do mês − o que já saiu − contas fixas que ainda vão
    sair este mês, pelo dia cadastrado − o que falta guardar do aporte do mês. Sempre é previsão.
    As contas fixas no cartão não entram: caem numa fatura que vence depois.
    Os gastos registrados depois do último Fechar o mês também descontam: o extrato ainda não tem. */
@@ -715,10 +714,10 @@
       livre: t.e - t.s - fixos - guardar - registrados,
     };
   }
-  // O Livre para gastar nunca é negativo: não dá para gastar o que não sobrou (decidido pela Madu). O quanto
+  // O Livre para gastar nunca é negativo: não dá para gastar o que não sobrou. O quanto
   // falta já aparece no Resultado do mês; a conta completa fica no "?".
   const livreQueSobra = (livre) => Math.max(0, livre);
-  // Um gasto registrado à mão depois do último Fechar o mês: o extrato ainda não tem (decidido pela Madu).
+  // Um gasto registrado à mão depois do último Fechar o mês: o extrato ainda não tem.
   const aindaSemExtrato = (x, f) =>
     !!x.registradoEm && !!f && (!f.atualizadoEm || x.registradoEm > f.atualizadoEm);
 
@@ -731,7 +730,7 @@
     const inter =
       f && has(f, "interCartao") ? f.interCartao : f && has(f, "inter") ? f.inter : null;
     if (inter !== null && m.tetoInter > 0) lista.push(["Cartão Inter", inter, m.tetoInter]);
-    // Necessidades e Desejos não são combinados: o limite de cada grupo fica no Para onde foi (decidido pela Madu).
+    // Necessidades e Desejos não são combinados: o limite de cada grupo fica no Para onde foi.
     for (const [cat, de] of Object.entries(m.categorias || {}))
       if (L.some((x) => !isCaju(x.meio) && x.cat === cat)) lista.push([cat, fora(cat), de]);
     return lista
@@ -754,7 +753,7 @@
       : "Faltam " + brl(emCentavos(de) - emCentavos(gasto));
     const passou = passouDoCombinado(gasto, de),
       banco = BANCO_DO_COMBINADO[nome];
-    // O combinado de um cartão tem a cor do banco; a situação fica no selo (decidido pela Madu).
+    // O combinado de um cartão tem a cor do banco; a situação fica no selo.
     return `<div class="medidor${nivel ? " medidor--" + nivel : ""}${passou ? " medidor--passou" : ""}${banco ? ` medidor--banco banco--${banco}` : ""}"><div class="medidor__topo"><span class="medidor__nome">${esc(nome)}</span><span class="medidor__valor"><span class="valor">${esc(brl(gasto))}</span> <span class="medidor__de">de <span class="valor">${esc(brl(de))}</span></span></span></div><div class="medidor__trilho" role="meter" aria-label="${esc(nome)}: ${pct}% do combinado${passou ? ", passou " + esc(brl(emCentavos(gasto) - emCentavos(de))) : ""}" aria-valuemin="0" aria-valuemax="${de}" aria-valuenow="${gasto}"><span class="medidor__barra" style="${estiloDaBarra(gasto, de, pct)}"></span></div><div class="medidor__pe"><span>${esc(resto)}</span>${selo}</div></div>`;
   };
 
@@ -771,7 +770,7 @@
       ? `--limite:${((de / gasto) * 100).toFixed(1)}%`
       : `--pct:${Math.min(pct, 100)}%`;
 
-  /* Rosca: como um total se divide (as categorias de um grupo no Para onde foi, decidido pela Madu).
+  /* Rosca: como um total se divide (as categorias de um grupo no Para onde foi).
      Até 5 fatias, da maior para a menor, em tons de lilás do mais escuro ao mais claro; o resto vira "Outras".
      O desenho é só imagem (aria-hidden); a lista ao lado traz nome, valor e parte de cada fatia. */
   const rosca = (itens, cor = "") => {
@@ -853,7 +852,7 @@
       perto = apertados.find((x) => x.nivel === "aviso");
     // Na frase, "o cartão Inter" e "Necessidades" leem melhor do que "Cartão Inter".
     const nome = (x) => x && x.nome.replace(/^Cartão /, "o cartão ");
-    /* A fala cita só o problema mais grave (decidido pela Madu): cheque especial, depois combinado estourado.
+    /* A fala cita só o problema mais grave: cheque especial, depois combinado estourado.
        Fala do mês, sem "você"; o convite a agir ("vale olhar") é o único lugar com a pessoa. */
     const cheque = contaNoChequeEspecial(f),
       Mes = cap(mes);
@@ -1084,7 +1083,7 @@
    config/objetivos guarda {lista: [{id, nome, icone, meta, seisMeses, prazo, planos: [{de, valor}]}]}.
    Os movimentos (Guardar, Resgatar e Dividir) ficam em reserva/<id>: {data, objetivo, valor}; valor negativo é resgate.
    O total da reserva sempre vem do extrato (o campo "reserva" do mês). O que os objetivos não explicam
-   aparece como "Sem objetivo" (decidido pela Madu). Nomes e metas dos objetivos só existem no banco. */
+   aparece como "Sem objetivo". Nomes e metas dos objetivos só existem no banco. */
   const ICONES_DO_OBJETIVO = [
     ["piggy-bank", "Cofrinho"],
     ["shield-check", "Escudo"],
@@ -1387,7 +1386,7 @@
         : "");
   }
 
-  /* Guardar, Resgatar e Dividir: registram para qual objetivo foi o dinheiro (decidido pela Madu).
+  /* Guardar, Resgatar e Dividir: registram para qual objetivo foi o dinheiro.
    O total do mês continua vindo do extrato, no Fechar o mês. Cada registro vira reserva/<id>. */
   const NOMES_DO_MOVIMENTO = { guardar: "Guardado", resgatar: "Resgatado", dividir: "Dividido" };
   const diaPorExtenso = (d) => {
@@ -1897,7 +1896,7 @@
     const C = S.comp || { parcelas: [], fixos: [] };
     const contas = contasSemLancamento(k, C, L),
       somaDasContas = contas.reduce((a, x) => a + n(x.valor), 0);
-    /* Contas da casa divididas (decidido pela Madu): só a parte dela conta em Contas da casa; a parte da outra
+    /* Contas da casa divididas: só a parte dela conta em Contas da casa; a parte da outra
        pessoa fica A receber. Vale para a conta ainda sem lançamento e para o pagamento que veio pelo extrato. */
     const d = divisao(),
       aReceber = d
@@ -1929,7 +1928,7 @@
     };
   }
   /* As contas da casa (luz, gás, internet) lidas dos arquivos são comprovante: entram em Necessidades › Contas da
-     casa no mês do vencimento (decidido pela Madu). Quando o extrato traz o pagamento (um lançamento do mesmo valor,
+     casa no mês do vencimento. Quando o extrato traz o pagamento (um lançamento do mesmo valor,
      até 7 dias do vencimento, em Contas da casa, sem categoria ou com o nome da empresa), vale só o lançamento. */
   const contasDoMes = (k, C) =>
     (C.contas || []).filter((x) => x.vence && x.vence.slice(0, 7) === k);
@@ -2165,7 +2164,7 @@
       `</div>`
     );
   }
-  /* "A receber" (decidido pela Madu): a parte de quem divide a casa em cada conta da casa do mês, com "Recebi".
+  /* "A receber": a parte de quem divide a casa em cada conta da casa do mês, com "Recebi".
      O resultado do mês continua vindo do extrato: o débito inteiro sai, e o que a pessoa devolve entra como
      Reembolso das contas da casa. Sem conta da casa no mês, o cartão some. */
   function mesAReceber(c) {
@@ -2362,7 +2361,7 @@
       ) +
       linha(
         des,
-        // Cada grupo com a sua cor: Necessidades em lilás, Desejos em petróleo (decidido pela Madu).
+        // Cada grupo com a sua cor: Necessidades em lilás, Desejos em petróleo.
         des.itens.length
           ? rosca(des.itens, "petroleo")
           : `<p class="mes__texto">${esc(semLanc)}</p>`,
@@ -2375,7 +2374,7 @@
           : `<p class="mes__texto">Nada guardado na reserva em ${esc(mes)}.</p>`,
         "nada guardado ainda",
       );
-    /* Duas coisas que ainda não dizem para onde foi o dinheiro, cada uma com o seu nome (decidido pela Madu):
+    /* Duas coisas que ainda não dizem para onde foi o dinheiro, cada uma com o seu nome:
        os lançamentos sem categoria, que abrem com o seletor para escolher ali mesmo, e o que saiu do extrato e da
        fatura e ainda não virou lançamento, que pede o arquivo do banco ou o Registrar gasto. */
     const explicado =
@@ -2398,7 +2397,7 @@
   }
 
   /* Combinados: o teto de cada cartão, os de categoria e de grupo e o quanto guardar. Os vales do Caju não
-     entram: são limites fixos que a empresa põe (decidido pela Madu); o saldo de cada vale fica no bloco Caju. */
+     entram: são limites fixos que a empresa põe; o saldo de cada vale fica no bloco Caju. */
   // O nome de um combinado a partir da chave guardada no banco ("cartao:Inter", "categoria:Vestimenta"...).
   const nomeDoCombinado = (chave) => {
     const [tipo, alvo] = [chave.slice(0, chave.indexOf(":")), chave.slice(chave.indexOf(":") + 1)];
@@ -2655,8 +2654,9 @@
     if (document.activeElement !== campo && !rascunhoDaNota[k]) campo.value = ob;
     campo.disabled = !podeEditar;
     $("mnota-salvar").disabled = !podeEditar;
+    $("mnota-marcar").disabled = !podeEditar;
     $("mnota-ajuda").textContent = podeEditar
-      ? "Escreva [CONFIRMAR] numa linha para ela aparecer em A confirmar."
+      ? "Quer conferir algo depois? Escreva numa linha e use Marcar para confirmar."
       : "As notas ficam disponíveis quando o mês tiver números.";
     const itens = ob
       .split("\n")
@@ -3283,7 +3283,7 @@
       });
       $("loginbtn").disabled = false;
       $("loginmsg").textContent = error
-        ? "Não deu para enviar o link. Confira se é o e-mail cadastrado no Supabase e tente de novo."
+        ? "Não deu para enviar o link. Confira se o e-mail está certo e tente de novo."
         : "Pronto. Abra o link que chegou no seu e-mail neste mesmo navegador.";
     });
   }
@@ -3341,7 +3341,7 @@
       else if (k === "config/metas") {
         checaNumeros(k, d, ["tetoSantander", "tetoInter", "reservaMeta", "ecommerce"], (x) => x);
         if (d.reservaPrazo && !isMes(d.reservaPrazo))
-          out.push(`${k}: "reservaPrazo" deveria ser AAAA-MM`);
+          out.push(`O prazo da reserva em ${k} está num formato que eu não conheço.`);
         if (
           d.aportes != null &&
           !(
@@ -3633,6 +3633,24 @@
       $("mnmsg").textContent = "Não deu para salvar agora. O que você escreveu continua na tela.";
     }
   }
+  // Marcar para confirmar: põe [CONFIRMAR] no começo da linha onde está o cursor. A linha só vai para
+  // A confirmar depois de Salvar notas, como qualquer mudança na nota.
+  $("mnota-marcar").addEventListener("click", () => {
+    const campo = $("mnota"),
+      texto = campo.value,
+      cursor = campo.selectionStart ?? texto.length,
+      inicio = texto.lastIndexOf("\n", cursor - 1) + 1,
+      fim = texto.indexOf("\n", cursor) === -1 ? texto.length : texto.indexOf("\n", cursor);
+    campo.focus();
+    if (MARCA_DE_CONFIRMAR.test(texto.slice(inicio, fim))) {
+      $("mnmsg").textContent = "Esta linha já está marcada para confirmar.";
+      return;
+    }
+    const marca = "[CONFIRMAR] ";
+    campo.value = texto.slice(0, inicio) + marca + texto.slice(inicio);
+    campo.setSelectionRange(cursor + marca.length, cursor + marca.length);
+    campo.dispatchEvent(new Event("input"));
+  });
   $("mnota").addEventListener("input", () => {
     rascunhoDaNota[S.cur] = true;
     $("mnmsg").textContent =
@@ -3899,8 +3917,8 @@
    tela inteira no celular, como o Registrar gasto. Nada é gravado antes do Conferir.
    O OFX, o extrato e a fatura do Santander em PDF, a fatura do Inter em PDF e o extrato do Inter em CSV viram
    lançamentos; as contas de luz (Enel), gás (Comgás) e internet (Claro) viram compromissos. Formato que o site
-   ainda não conhece: ele oferece "Copiar o texto sem números" (todo algarismo vira 9) para a Madu mandar ao
-   Claude (decidido por ela).
+   ainda não conhece: ele oferece "Copiar o texto sem números" (todo algarismo vira 9) para mandar a quem
+   cuida do site.
    Fase 9: os extratos e as faturas também preenchem os números do Fechar o mês (Extratos e faturas). */
   const TITULOS_DOS_ARQUIVOS = ["Atualizar dados", "Arquivo com senha", "Conferir antes de gravar"];
   const NOME_DO_BANCO = { santander: "Santander", inter: "Inter", bb: "Banco do Brasil" };
@@ -4320,7 +4338,7 @@
   }
 
   // O que fica de fora do extrato da conta: o pagamento da fatura (os gastos do cartão vêm da fatura) e o
-  // dinheiro que vai para outra conta sua (decidido pela Madu). O nome vem do próprio documento.
+  // dinheiro que vai para outra conta sua. O nome vem do próprio documento.
   const pagamentoDeFatura = (desc) =>
     /\bpag(amento|to)?\.? (de |da )?(cartao|fatura)\b/.test(semAcento(desc));
   const soLetras = (t) =>
@@ -4466,7 +4484,7 @@
   }
   const lerContaDaCasa = (texto) =>
     lerContaDeLuz(texto) || lerContaDeGas(texto) || lerContaDeInternet(texto);
-  // Cada conta da casa: o nome dela e como achar a conta fixa que ela substitui (decidido pela Madu: o site confere).
+  // Cada conta da casa: o nome dela e como achar a conta fixa que ela substitui (o site confere).
   const TIPOS_DE_CONTA = {
     luz: { nome: "conta de luz", fixo: /\b(luz|energia|enel)\b/ },
     gas: { nome: "conta de gás", fixo: /\b(gas|comgas)\b/ },
@@ -4659,7 +4677,7 @@
         continue;
       }
       const valor = Math.round(Math.abs(t.valor) * 100) / 100;
-      // O dinheiro que passou de uma conta sua para outra, nos dois sentidos, fica de fora (decidido pela Madu).
+      // O dinheiro que passou de uma conta sua para outra, nos dois sentidos, fica de fora.
       if (!a.ofx.cartao && paraVoceMesma(t.desc, titular)) {
         transferencias.qtd++;
         transferencias.valor += valor;
@@ -4839,7 +4857,7 @@
       );
     const texto =
       a.estado === "nao-sei"
-        ? `<p class="arquivo__meta">Mande o texto para o Claude, para ele ensinar o site a ler este banco. Todo algarismo vira 9: valores, CPF, conta e cartão não aparecem. Nomes e endereços continuam no texto: apague antes de mandar.</p><details class="arq__texto"><summary class="link-botao">Ver o texto que vai ser copiado</summary><pre class="arq__pre">${esc(semNumeros(a.texto))}</pre></details>`
+        ? `<p class="arquivo__meta">Para eu aprender a ler este banco, copie o texto sem números e mande para quem cuida do site. Todo algarismo vira 9: valores, CPF, conta e cartão não aparecem. Nomes e endereços continuam no texto: apague antes de mandar.</p><details class="arq__texto"><summary class="link-botao">Ver o texto que vai ser copiado</summary><pre class="arq__pre">${esc(semNumeros(a.texto))}</pre></details>`
         : "";
     const selo =
       SELO[0] === "sem-dados"
@@ -4912,7 +4930,7 @@
     )} Pode faltar alguma linha. Confira no PDF antes de gravar.</p></div></div>`;
   }
   /* ---- Os números do mês (fase 9): o que os arquivos preenchem no Fechar o mês. O arquivo é o comprovante,
-     então vale sobre o que estava digitado, e o Conferir mostra o antes e o depois (decidido pela Madu). ---- */
+     então vale sobre o que estava digitado, e o Conferir mostra o antes e o depois. ---- */
   const CAMPO_DA_FATURA = { santander: "santander", inter: "interCartao", bb: "bbCartao" };
   const CAMPO_DO_SALDO = { santander: "saldoSantander", inter: "saldoInter", bb: "saldoBB" };
   const CAMPO_DA_CONTA = { inter: "interConta", bb: "bbConta" }; // no Santander, a conta se divide em 4
@@ -5593,7 +5611,7 @@
       }
       if (!prontos().length) {
         A.erro = A.arquivos.some((a) => a.estado === "nao-sei")
-          ? "Ainda não há o que conferir: o site ainda não sabe ler estes arquivos. Use Copiar o texto sem números e mande para o Claude."
+          ? "Ainda não há o que conferir: eu ainda não sei ler estes arquivos. Por enquanto, digite os valores em Fechar o mês."
           : "Nenhum arquivo pronto para conferir. Escolha um OFX ou um PDF.";
         arquivosPainel();
         return;
@@ -5672,7 +5690,7 @@
       try {
         await navigator.clipboard.writeText(semNumeros(a.texto));
         $("arq-msg").textContent =
-          `Texto de ${a.nome} copiado, sem números. Cole na conversa com o Claude.`;
+          `Texto de ${a.nome} copiado, sem números. Agora é só mandar para quem cuida do site.`;
       } catch (err) {
         $("arq-msg").textContent =
           "Não deu para copiar. Abra Ver o texto que vai ser copiado e copie de lá.";

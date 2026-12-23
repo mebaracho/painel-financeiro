@@ -249,7 +249,7 @@ describe("PDF", () => {
       assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).includes("1234"));
       assert.deepEqual(gravados, []);
       await page.click("[data-arq-continuar]");
-      assert.match(await conteudo(page, "#arquivos .campo__erro"), /o site ainda não sabe ler estes arquivos/);
+      assert.match(await conteudo(page, "#arquivos .campo__erro"), /eu ainda não sei ler estes arquivos\. Por enquanto, digite os valores em Fechar o mês\./);
     }));
 
   it("pular o arquivo com senha deixa digitar depois", () =>
