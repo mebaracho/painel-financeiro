@@ -53,7 +53,7 @@
     ["salario", "Entradas", "Salário"],
     ["bolsa", "Entradas", "Bolsa"],
     ["reembolso", "Entradas", "Reembolso das contas da casa"],
-    ["outras", "Entradas", "Outras (reserva, família)"],
+    ["outras", "Entradas", "Outras (família, presentes)"],
     ["santander", "Santander", "Fatura do cartão que vence no mês"],
     ["casa", "Santander", "Conta: contas da casa"],
     ["pix", "Santander", "Conta: Pix e débito"],
@@ -4721,7 +4721,8 @@
       qtdEntradas = 0,
       antigas = 0;
     const faturas = { qtd: 0, valor: 0 },
-      transferencias = { qtd: 0, valor: 0 };
+      transferencias = { qtd: 0, valor: 0 },
+      caixinha = { qtd: 0, valor: 0 };
     // Cada linha do arquivo e o que ela é: os números do mês saem daqui (fase 9).
     const movimentos = [];
     for (const t of a.ofx.transacoes) {
@@ -4731,6 +4732,14 @@
         continue;
       }
       const valor = Math.round(Math.abs(t.valor) * 100) / 100;
+      /* A reserva fica na caixinha do Inter: guardar e resgatar não são gasto nem entrada. Ficam fora do resultado
+         do mês e vão para Guardado no mês e Resgatado no mês. */
+      if (!a.ofx.cartao && banco === "inter" && movimentoDaCaixinha(t.desc)) {
+        caixinha.qtd++;
+        caixinha.valor += valor;
+        movimentos.push({ t, valor, tipo: t.valor < 0 ? "guardou" : "resgatou" });
+        continue;
+      }
       // O dinheiro que passou de uma conta sua para outra, nos dois sentidos, fica de fora.
       if (!a.ofx.cartao && paraVoceMesma(t.desc, titular)) {
         transferencias.qtd++;
@@ -4807,9 +4816,12 @@
       antigas,
       faturas,
       transferencias,
+      caixinha,
       movimentos,
     };
   }
+  // Guardar ou resgatar na caixinha do Inter, pela descrição do extrato.
+  const movimentoDaCaixinha = (desc) => /\bcaixinha|\baplicac|\bresgate/.test(semAcento(desc));
   const prontos = () => (S.arq ? S.arq.arquivos.filter((a) => a.estado === "lido") : []);
   const ofxProntos = () => prontos().filter((a) => a.ofx);
   // Uma conta da casa (luz, gás, internet): nova, já nos compromissos (mesma empresa e referência) ou de antes
@@ -4952,6 +4964,12 @@
         "os gastos do cartão vêm da fatura.",
       ) +
       linha(
+        r.caixinha,
+        "movimento da caixinha",
+        "movimentos da caixinha",
+        "são a reserva. Entram em Guardado e Resgatado no mês.",
+      ) +
+      linha(
         r.transferencias,
         "transferência entre suas contas",
         "transferências entre suas contas",
@@ -4992,7 +5010,7 @@
     ["salario", "Salário"],
     ["bolsa", "Bolsa"],
     ["reembolso", "Reembolso das contas da casa"],
-    ["outras", "Outras (reserva, família)"],
+    ["outras", "Outras (família, presentes)"],
     ["nao", "Não contar"],
   ];
   // As saídas da conta do Santander, nos 4 campos do Fechar o mês, pela descrição.
@@ -5059,6 +5077,14 @@
           for (const c of ["casa", "pix", "juros", "outros"]) M.campos[c] = 0;
           for (const m of saidas) M.campos[parteDaContaSantander(m.t.desc)] += m.valor;
         } else M.campos[CAMPO_DA_CONTA[r.banco]] = saidas.reduce((soma, m) => soma + m.valor, 0);
+        // A caixinha: só quando houve movimento no mês, para não apagar o que foi digitado.
+        for (const [tipo, campo] of [
+          ["guardou", "aplicado"],
+          ["resgatou", "resgate"],
+        ]) {
+          const doTipo = doMes.filter((m) => m.tipo === tipo);
+          if (doTipo.length) M.campos[campo] = doTipo.reduce((soma, m) => soma + m.valor, 0);
+        }
         // O saldo: o do extrato do Santander, o da última linha do mês no CSV ou o saldo final do OFX.
         if (o.saldos && o.inicio.slice(0, 7) === k) {
           M.campos.saldoSantanderIni = o.saldos.inicio;
