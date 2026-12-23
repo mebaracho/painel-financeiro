@@ -693,18 +693,21 @@
         .map((x) => x.substitui)
         .filter(Boolean),
     );
+    // Num mês que já passou, nenhuma conta ainda vai sair: o que saiu já está no extrato.
     const fixos =
-      (C.fixos || [])
-        .filter(
-          (x) =>
-            x.bolso === "Salário" &&
-            x.meio !== "Santander" &&
-            x.meio !== "Inter" &&
-            n(x.dia) > dia &&
-            !substituidos.has(x.item),
-        )
-        .reduce((a, x) => a + n(x.valor), 0) +
-      contas.filter((x) => x.vence > hoje).reduce((a, x) => a + n(x.valor), 0);
+      k < curKey
+        ? 0
+        : (C.fixos || [])
+            .filter(
+              (x) =>
+                x.bolso === "Salário" &&
+                x.meio !== "Santander" &&
+                x.meio !== "Inter" &&
+                n(x.dia) > dia &&
+                !substituidos.has(x.item),
+            )
+            .reduce((a, x) => a + n(x.valor), 0) +
+          contas.filter((x) => x.vence > hoje).reduce((a, x) => a + n(x.valor), 0);
     const guardar = Math.max(0, aporteDoMes(m, k) - n(f.aplicado));
     const registrados = L.filter((x) => !isCaju(x.meio) && aindaSemExtrato(x, f)).reduce(
       (a, x) => a + n(x.valor),
