@@ -2586,16 +2586,31 @@
     const item = (x) => itemDeLancamento(x);
     const aVista = ordem.slice(0, 5),
       resto = ordem.slice(5);
+    // Os outros lançamentos só entram na tela quando o "Ver os outros" abre (com 90, a página fica leve).
+    // Eles continuam nos totais e nos combinados, que vêm de todos os lançamentos do mês.
+    const aberto = S.lancAberto === k;
+    restoDosLancamentos = () => resto.map(item).join("");
     $("mlanc").innerHTML =
       `<ul class="lancamentos">${aVista.map(item).join("")}</ul>` +
       (resto.length
-        ? `<details class="mes__mais"><summary class="link-botao">Ver ${resto.length === 1 ? "o outro lançamento" : `os outros ${resto.length} lançamentos`}</summary><ul class="lancamentos">${resto.map(item).join("")}</ul></details>`
+        ? `<details class="mes__mais" data-lanc-mais${aberto ? " open" : ""}><summary class="link-botao">Ver ${resto.length === 1 ? "o outro lançamento" : `os outros ${resto.length} lançamentos`}</summary><ul class="lancamentos">${aberto ? restoDosLancamentos() : ""}</ul></details>`
         : "");
   }
+  let restoDosLancamentos = () => "";
+  $("mlanc").addEventListener(
+    "toggle",
+    (e) => {
+      const d = e.target;
+      if (!d.matches || !d.matches("[data-lanc-mais]")) return;
+      S.lancAberto = d.open ? S.cur : null;
+      const ul = d.querySelector(".lancamentos");
+      if (d.open && !ul.children.length) ul.innerHTML = restoDosLancamentos();
+    },
+    true,
+  );
 
   /* Caju: o saldo de cada vale (copiado do app do Caju no "Fechar o mês") e quanto saiu de cada um no mês. */
-  function mesCaju({ k, f, L }) {
-    const mes = nomeDoMes(k);
+  function mesCaju({ f, L }) {
     $("mcaju-texto").textContent =
       `Saldo de cada vale ${emAndamento(f) || !f ? "hoje" : "no fim do mês"}. Fica fora do resultado do mês.`;
     const gasto = (meio) => L.filter((x) => x.meio === meio).reduce((a, x) => a + n(x.valor), 0);
@@ -2613,7 +2628,7 @@
         has(f, campo)
           ? valorEm(n(f[campo]) - pendente, pendente > 0 ? " valor--previsto" : "")
           : semExtrato(),
-        g > 0 ? `gastou ${brl(g)} em ${mes}` : `nada lançado em ${mes}`,
+        g > 0 ? `gastou ${brl(g)}` : "nada lançado", // o mês já está no topo da tela
       );
     }).join("");
     const semVale = gasto("Caju");
@@ -3146,26 +3161,36 @@
   // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
   function mkdb(sb, uid) {
     let cache = {},
-      loaded = false;
+      loaded = false,
+      lendo = null, // a leitura em andamento: quem pedir de novo espera por ela, sem outra chamada
+      lidoEm = 0;
     const subs = [];
+    // Cada parte dos dados atualiza o seu pedaço e, no fim, a tela é desenhada uma vez só (antes eram 11).
+    const db = { depois: null };
     const fire = () => {
-      if (loaded)
-        subs.forEach((f) => {
-          try {
-            f();
-          } catch (e) {
-            console.error("Erro ao desenhar o painel:", e);
-          }
-        });
+      if (!loaded) return;
+      for (const f of subs.concat(db.depois || [])) {
+        try {
+          f();
+        } catch (e) {
+          console.error("Erro ao desenhar o painel:", e);
+        }
+      }
     };
-    const load = async () => {
-      const { data, error } = await sb.from("docs").select("path,data");
-      if (error) throw error;
-      cache = {};
-      data.forEach((r) => (cache[r.path] = r.data));
-      loaded = true;
-      fire();
-    };
+    const load = () =>
+      (lendo ||= (async () => {
+        const { data, error } = await sb.from("docs").select("path,data");
+        if (error) throw error;
+        cache = {};
+        data.forEach((r) => (cache[r.path] = r.data));
+        loaded = true;
+        lidoEm = Date.now();
+        fire();
+      })().finally(() => (lendo = null)));
+    // Ao voltar para a janela, lê de novo (para ver o que mudou em outro aparelho), mas não se acabou de ler.
+    const RELER_DEPOIS_DE = 60000;
+    const reload = () =>
+      Date.now() - lidoEm < RELER_DEPOIS_DE ? lendo || Promise.resolve() : load();
     const put = async (path, d) => {
       const { error } = await sb
         .from("docs")
@@ -3184,8 +3209,9 @@
       Object.keys(cache)
         .filter((p) => p.startsWith(name + "/") && p.split("/").length === 2)
         .map((p) => ({ id: p.slice(name.length + 1), data: () => cache[p] }));
-    return {
+    return Object.assign(db, {
       load,
+      reload,
       all: () => Object.assign({}, cache),
       put,
       collection: (name) => ({
@@ -3206,7 +3232,7 @@
         set: (d) => put(path, d),
         delete: () => del(path),
       }),
-    };
+    });
   }
   const gate = (t, u) => {
     $("gate").hidden = false;
@@ -7226,14 +7252,20 @@
       x: false,
       d: false,
     };
+    let desenhar = false;
     const done = (key) => {
       got[key] = true;
       if (Object.values(got).every(Boolean) && !S.ready) {
         S.ready = true;
         clearTimeout(timer);
         $("sync").textContent = "Dados sincronizados";
-        render();
-      } else if (S.ready) render();
+      }
+      if (S.ready) desenhar = true;
+    };
+    db.depois = () => {
+      if (!desenhar) return;
+      desenhar = false;
+      render();
     };
     const err = (e) => {
       clearTimeout(timer);
@@ -7295,7 +7327,7 @@
       done("r");
     }, err);
     db.load().catch(err);
-    addEventListener("focus", () => db.load().catch(() => {}));
+    addEventListener("focus", () => db.reload().catch(() => {}));
   })().catch(() => {
     $("sync").textContent = "Não foi possível ler os dados agora.";
   });

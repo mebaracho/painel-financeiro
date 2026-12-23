@@ -284,6 +284,22 @@ describe("para onde foi e combinados", () => {
 });
 
 describe("lançamentos", () => {
+  it("mostra os 5 mais recentes; os outros só entram na tela ao abrir, e todos contam nos totais", async () => {
+    const d = comLancamentos();
+    for (let i = 0; i < 20; i++)
+      d[`lancamentos/z${i}`] = { data: `2026-12-${String(1 + (i % 10)).padStart(2, "0")}`, desc: `Gasto ${i}`, cat: "Mobilidade", meio: "Conta Inter", valor: 10 };
+    return comPagina({ docs: d }, async ({ page }) => {
+      const grupos = await visivel(page, "#grplist");
+      assert.equal(await page.locator("#mlanc .lancamento").count(), 5);
+      assert.equal(await visivel(page, "#mlanc .mes__mais summary"), "Ver os outros 18 lançamentos");
+      await page.click("#mlanc .mes__mais summary");
+      await page.locator("#mlanc .lancamento").nth(22).waitFor();
+      assert.equal(await page.locator("#mlanc .lancamento").count(), 23);
+      assert.equal(await visivel(page, "#grplist"), grupos, "os totais não dependem do que está aberto");
+      assert.match(grupos, /Necessidades R\$\s?230,00/, "os 20 de Mobilidade (R$ 200) contam");
+    });
+  });
+
   it("do mais novo para o mais antigo, com o banco, a data e a categoria", () =>
     comPagina({ docs: comLancamentos() }, async ({ page }) => {
       const descricoes = await page.$$eval("#mlanc .lancamento__descricao", (e) => e.map((x) => x.textContent));
@@ -316,8 +332,9 @@ describe("Caju", () => {
   it("cada vale mostra o saldo e quanto saiu dele no mês", () =>
     comPagina({ docs: { ...comMes("2026-12", { cajuVA: 310 }), "lancamentos/v1": { data: "2026-12-02", desc: "Almoço", cat: "Alimentação (necessidade)", meio: "Caju VR", valor: 42 } } }, async ({ page }) => {
       assert.equal(await page.locator("#cajulist .numeros__item").count(), 6);
-      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=0"), /VA R\$\s?310,00 nada lançado em dezembro/);
-      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=1"), /VR sem extrato gastou R\$\s?42,00 em dezembro/);
+      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=0"), /VA R\$\s?310,00 nada lançado/);
+      assert.match(await visivel(page, "#cajulist .numeros__item >> nth=1"), /VR sem extrato gastou R\$\s?42,00/);
+      assert.doesNotMatch(await visivel(page, "#cajulist"), /em dezembro/, "o mês já está no topo da tela");
     }));
 });
 
