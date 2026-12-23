@@ -249,7 +249,7 @@ describe("PDF", () => {
       assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).includes("1234"));
       assert.deepEqual(gravados, []);
       await page.click("[data-arq-continuar]");
-      assert.match(await conteudo(page, "#arquivos .campo__erro"), /o site ainda não sabe ler estes arquivos/);
+      assert.match(await conteudo(page, "#arquivos .campo__erro"), /eu ainda não sei ler estes arquivos\. Por enquanto, digite os valores em Fechar o mês\./);
     }));
 
   it("pular o arquivo com senha deixa digitar depois", () =>
@@ -279,7 +279,7 @@ describe("o que o site não lê", () => {
       await abrePainel(page);
       await envia(page, arquivo("print.png", Buffer.from([137, 80, 78, 71]), "image/png"), arquivo("notas.docx", Buffer.from("x")));
       const itens = await textos(page, "#arquivos .arquivo");
-      assert.match(itens[1], /Use PDF, OFX ou CSV/);
+      assert.match(itens[1], /Eu ainda não sei ler este tipo de arquivo\. Use um PDF, OFX ou CSV\./);
       await page.click("[data-arq-registrar]");
       assert.ok(await page.locator("#arquivos").isHidden());
       assert.ok(await page.locator("#registrar").isVisible());

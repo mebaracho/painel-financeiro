@@ -364,6 +364,13 @@ textarea.controle { min-height: 96px; padding: var(--espaco-2) var(--espaco-3); 
 .ajuda[open] > summary { color: var(--texto); background: var(--superficie-2); }
 .ajuda__balao { position: absolute; right: 0; top: calc(100% + var(--espaco-1)); z-index: 2; width: min(320px, 80vw); padding: var(--espaco-3) var(--espaco-4); border: var(--borda-largura) solid var(--borda); border-radius: var(--raio-controle); background: var(--superficie); box-shadow: var(--sombra-flutuante); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto); }
 .ajuda__balao p { margin: 0; }
+/* Ajuda ao lado de um texto que não é título de cartão: o texto e o "?" na mesma linha. */
+.com-ajuda { display: flex; align-items: center; gap: var(--espaco-1); }
+.com-ajuda > :first-child { margin: 0; }
+/* Ajuda dentro de um aviso: fica antes do X e pega a cor do aviso. */
+.aviso .ajuda { margin: calc(var(--espaco-2) * -1) 0; }
+.aviso .ajuda > summary, .aviso .ajuda[open] > summary { color: var(--a-texto); }
+.aviso .ajuda > summary:hover, .aviso .ajuda[open] > summary { background: var(--a-hover); }
 
 /* ===================================================================
    ESQUELETO
@@ -776,6 +783,8 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
 .fala__balao::before { content: ""; position: absolute; left: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: var(--raio-1); background: inherit; transform: rotate(45deg); }
 .fala--pequena .fala__pepita { width: 64px; height: 64px; }
 .fala--pequena .fala__balao { font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); font-weight: var(--peso-medio); }
+/* Conquista: a fala com um X, que a dispensa de vez. Uma por vez, logo abaixo da fala do bloco. */
+.fala__fechar { flex: none; margin-left: calc(var(--espaco-2) * -1); }
 @media (max-width: 600px) {
   .fala { gap: var(--espaco-3); }
   .fala__pepita { width: 64px; height: 64px; }

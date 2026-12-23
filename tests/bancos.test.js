@@ -102,7 +102,7 @@ describe("extrato da conta do Santander em PDF", () => {
       await page.click("[data-arq-continuar]");
       const aviso = await texto(page, "#arquivos .aviso--aviso");
       assert.match(aviso, /Atenção: a soma das linhas não bate com o extrato\./);
-      assert.match(aviso, /Saiu: o extrato diz R\$ 2\.700,00 e o site leu R\$ 2\.774,73\. Pode faltar alguma linha\. Confira no PDF antes de gravar\./);
+      assert.match(aviso, /Saiu: o extrato diz R\$ 2\.700,00 e eu li R\$ 2\.774,73\. Pode faltar alguma linha\. Confira no PDF antes de gravar\./);
     }));
 });
 
