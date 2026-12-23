@@ -359,6 +359,14 @@
   --alvo-minimo: 44px;  /* nenhum alvo de toque menor que isto */
   --anel-foco: 3px;
   --borda-largura: 1.5px;
+
+  /* Tamanho dos ícones (Lucide). Pequeno: dentro de selos e textos pequenos; médio: em botões e links;
+     grande: sozinhos ou em destaque (menu, avisos, desfazer). */
+  --icone-pequeno: 16px;
+  --icone-medio: 20px;
+  --icone-grande: 24px;
+  /* Amostras de cor: a marca do banco e os quadradinhos das legendas dos gráficos. */
+  --tamanho-amostra: 14px;
   --sombra-flutuante: 0 8px 24px rgb(44 33 30 / 0.1);
 }
 
