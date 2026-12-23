@@ -107,7 +107,7 @@ describe("extrato da conta do Santander em PDF", () => {
 });
 
 describe("fatura do cartão do Santander em PDF", () => {
-  it("lê as duas colunas, as parcelas e deixa de fora pagamento e estorno", () =>
+  it("lê as duas colunas, as parcelas, deixa de fora o pagamento e lança o estorno", () =>
     comPagina({}, async ({ page }) => {
       await envia(page, "fatura-santander.pdf");
       assert.match(await texto(page, "#arquivos .arquivo"), /Santander, cartão · 10 transações Lido/);
@@ -116,7 +116,9 @@ describe("fatura do cartão do Santander em PDF", () => {
       assert.match(c, /Fatura do cartão do Santander/);
       assert.match(c, /Vence em 5 de dezembro de 2026 · fatura-santander\.pdf/);
       assert.match(c, /Gastos novos 8 · R\$ 599,60/);
-      assert.match(c, /2 pagamentos ou estornos \(R\$ 1\.159,90\) ficam de fora\./);
+      assert.match(c, /1 pagamento da fatura \(R\$ 1\.100,00\) fica de fora\./);
+      assert.match(c, /1 estorno \(R\$ 59,90\) vira lançamento e desconta da categoria da compra devolvida\./);
+      assert.match(c, /LOJA INVENTADA 3 nov · Santander, cartão · estorno R\$ 59,90/);
       assert.match(c, /Confere: a soma das linhas bate com a fatura\. Gastos R\$ 599,60 e pagamentos e estornos R\$ 1\.159,90\./);
       assert.ok(c.includes("LOJA DE MOVEIS TESTE (parcela 5 de 10)"));
       assert.ok(c.includes("CURSO EXEMPLO (parcela 10 de 10)"), "parcela de compra antiga entra: vale o mês da fatura");
@@ -128,14 +130,50 @@ describe("fatura do cartão do Santander em PDF", () => {
       await envia(page, "fatura-santander.pdf");
       await page.click("[data-arq-continuar]");
       await page.click("[data-arq-gravar]");
-      await ate(() => lancamentosGravados(valoresGravados).length === 8);
+      await ate(() => lancamentosGravados(valoresGravados).length === 9);
       const L = lancamentosGravados(valoresGravados);
-      assert.equal(L.length, 8);
+      assert.equal(L.length, 9, "8 gastos e 1 estorno");
+      assert.equal(L.find((l) => l.desc === "LOJA INVENTADA").valor, -59.9);
       assert.ok(L.every((l) => l.meio === "Cartão Santander" && l.mes === "2026-12"));
       const curso = L.find((l) => l.desc.startsWith("CURSO EXEMPLO"));
       assert.deepEqual([curso.data, curso.valor], ["2026-02-20", 80]);
       assert.equal(L.find((l) => l.desc === "UBER *TRIP").data, "2026-11-28");
     }));
+});
+
+describe("estorno no cartão", () => {
+  // A compra devolvida já está no painel: o estorno ganha a categoria dela e desconta no Para onde foi.
+  const comACompra = () => {
+    const d = comLancamentos();
+    d["lancamentos/devolvida"] = { data: "2026-11-01", desc: "LOJA INVENTADA", valor: 59.9, cat: "Vestimenta", meio: "Cartão Santander" };
+    return d;
+  };
+  it("fica na categoria da compra devolvida", () =>
+    comPagina({ docs: comACompra() }, async ({ page, valoresGravados }) => {
+      await envia(page, "fatura-santander.pdf");
+      await page.click("[data-arq-continuar]");
+      const sel = page.locator('#arquivos select[aria-label="Escolher a categoria de LOJA INVENTADA"]');
+      assert.equal(await sel.inputValue(), "Vestimenta");
+      await page.click("[data-arq-gravar]");
+      await ate(() => lancamentosGravados(valoresGravados).length === 9);
+      const e = lancamentosGravados(valoresGravados).find((l) => l.desc === "LOJA INVENTADA");
+      assert.deepEqual([e.valor, e.cat, e.mes], [-59.9, "Vestimenta", "2026-12"]);
+    }));
+
+  it("desconta da categoria no Para onde foi e aparece como estorno na lista", () => {
+    const d = comACompra();
+    d["lancamentos/estorno"] = { data: "2026-11-03", desc: "LOJA INVENTADA", valor: -59.9, cat: "Vestimenta", meio: "Cartão Santander", mes: "2026-12", fitid: "santander:estorno:x" };
+    return comPagina({ docs: d }, async ({ page }) => {
+      const desejos = await page.evaluate(() => {
+        const l = [...document.querySelectorAll("#grplist .mes__cat, #grplist li")].map((x) => x.textContent.replace(/\s+/g, " "));
+        return l.filter((t) => t.includes("Vestimenta"));
+      });
+      assert.ok(desejos.every((t) => !/59,90/.test(t)), "a compra devolvida não conta em Vestimenta: " + desejos.join(" | "));
+      await page.click("[data-lanc-mais] summary").catch(() => {});
+      const lista = await texto(page, "#mlanc");
+      assert.match(lista, /LOJA INVENTADA 3 nov · Santander, cartão · estorno R\$ 59,90/);
+    });
+  });
 });
 
 describe("fatura do cartão do Inter em PDF", () => {
@@ -148,7 +186,7 @@ describe("fatura do cartão do Inter em PDF", () => {
       assert.match(c, /Fatura do cartão do Inter/);
       assert.match(c, /Vence em 25 de dezembro de 2026 · fatura-inter\.pdf/);
       assert.match(c, /Gastos novos 6 · R\$ 612,40/);
-      assert.match(c, /1 pagamento ou estorno \(R\$ 1\.050,00\) fica de fora\./);
+      assert.match(c, /1 pagamento da fatura \(R\$ 1\.050,00\) fica de fora\./);
       assert.match(c, /Confere: a soma das linhas bate com a fatura\. Gastos R\$ 612,40\./);
       assert.ok(c.includes("LOJA DE MOVEIS (parcela 6 de 10)"));
       assert.ok(c.includes("PIX NO CREDITO PESSOA INVENTADA"), "o beneficiário entra na descrição");
@@ -292,8 +330,8 @@ describe("contas de gás e de internet", () => {
       await page.click("[data-arq-continuar]");
       assert.equal(await texto(page, "[data-arq-gravar]"), "Gravar tudo");
       await page.click("[data-arq-gravar]");
-      await ate(() => !!valoresGravados["config/compromissos"] && lancamentosGravados(valoresGravados).length === 8);
-      assert.equal(lancamentosGravados(valoresGravados).length, 8);
+      await ate(() => !!valoresGravados["config/compromissos"] && lancamentosGravados(valoresGravados).length === 9);
+      assert.equal(lancamentosGravados(valoresGravados).length, 9);
       assert.equal(valoresGravados["config/compromissos"].contas.length, 1);
     }));
 });
