@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { iniciarServidor, abrirNavegador, abrirPagina, sessaoFalsa } = require("./helpers");
-const { docs, comLancamentos } = require("./dados");
+const { docs, comLancamentos, comObjetivos } = require("./dados");
 
 let servidor, url, navegador;
 before(async () => {
@@ -283,5 +283,131 @@ describe("Desfazer que não deu certo", () => {
       assert.equal(apagados.filter((p) => p.startsWith("lancamentos/")).length, 1);
       assert.ok(!(await page.locator("#regmsg .desfazer--erro").count()));
       semOsProvocados(erros);
+    }));
+});
+
+/* Duas abas (ou dois aparelhos) com o mesmo banco. Este banco falso guarda a versão de cada registro (a hora
+   da última mudança) e, como o Supabase, só muda ou apaga a linha quando os filtros do pedido batem. */
+function bancoCompartilhado(iniciais) {
+  let relogio = 0;
+  const versaoNova = () => `2026-12-11T12:00:${String(++relogio).padStart(2, "0")}+00:00`;
+  const linhas = {};
+  for (const [p, data] of Object.entries(JSON.parse(JSON.stringify(iniciais)))) linhas[p] = { data, updated_at: versaoNova() };
+  const responde = (r) => {
+    const req = r.request(),
+      q = new URL(req.url()).searchParams;
+    const filtro = (nome) => (q.get(nome) || "").replace(/^eq\./, "");
+    const bate = (p) => (!q.has("path") || p === filtro("path")) && (!q.has("updated_at") || linhas[p].updated_at === filtro("updated_at"));
+    if (req.method() === "GET") return json(r, 200, Object.entries(linhas).map(([path, l]) => ({ path, ...l })));
+    if (req.method() === "DELETE") {
+      const foram = Object.keys(linhas).filter(bate);
+      foram.forEach((p) => delete linhas[p]);
+      return json(r, 200, foram.map((path) => ({ path })));
+    }
+    const corpo = req.postDataJSON();
+    if (req.method() === "PATCH") {
+      const foram = Object.keys(linhas).filter(bate);
+      foram.forEach((p) => (linhas[p] = { data: corpo.data, updated_at: corpo.updated_at }));
+      return json(r, 200, foram.map((path) => ({ path })));
+    }
+    if (corpo.path in linhas) return json(r, 409, { code: "23505", message: "duplicate key value violates unique constraint" });
+    linhas[corpo.path] = { data: corpo.data, updated_at: corpo.updated_at };
+    return json(r, 201, [{ path: corpo.path }]);
+  };
+  return {
+    dados: (p) => linhas[p] && linhas[p].data,
+    // Outro aparelho mexe no registro sem passar por nenhuma das abas.
+    mudaPorFora: (p, data) => (linhas[p] = { data, updated_at: versaoNova() }),
+    apagaPorFora: (p) => delete linhas[p],
+    // Liga a aba a este banco e lê de novo, para ela começar com as versões dele.
+    liga: async (page) => {
+      await page.route("**/*.supabase.co/rest/v1/docs**", responde);
+      await page.reload();
+      await page.waitForFunction(() => !document.body.classList.contains("carregando") && document.getElementById("gate").hidden);
+    },
+  };
+}
+async function duasAbas(iniciais, rotaA, rotaB, teste) {
+  const banco = bancoCompartilhado(iniciais);
+  const A = await abrirPagina(navegador, url, { docs: iniciais, rota: rotaA });
+  const B = await abrirPagina(navegador, url, { docs: iniciais, rota: rotaB });
+  try {
+    await banco.liga(A.page);
+    await banco.liga(B.page);
+    await teste(A, B, banco);
+    // O 409 do "já existe" aparece no console como recurso que falhou: é o próprio teste que provoca.
+    for (const aba of [A, B]) assert.deepEqual(aba.erros.filter((e) => !/status of 409/.test(e)), [], "o console da página mostrou erros");
+  } finally {
+    await A.page.close();
+    await B.page.close();
+  }
+}
+const OUTRO_APARELHO = /Isto mudou em outro aparelho\. Para não apagar o que foi feito lá, nada foi salvo\. Confira e salve de novo\./;
+
+describe("duas abas ou dois aparelhos", () => {
+  it("uma aba não grava o mês por cima da nota que a outra salvou; salvar de novo junta as duas", () =>
+    duasAbas(docs, "#/mes", "#/fechar", async (A, B, banco) => {
+      await A.page.fill("#mnota", "Nota inventada da aba A");
+      await A.page.click("#mnota-salvar");
+      await A.page.waitForFunction(() => /salva/i.test(document.getElementById("mnmsg").textContent));
+      assert.equal(banco.dados("meses/2026-12").obs, "Nota inventada da aba A");
+
+      await B.page.fill("#f_santander", "1234");
+      await B.page.click("#fsave");
+      await B.page.waitForFunction(() => /outro aparelho/.test(document.getElementById("fmsg").textContent));
+      assert.match(limpa(await B.page.textContent("#fmsg")), OUTRO_APARELHO);
+      assert.equal(banco.dados("meses/2026-12").obs, "Nota inventada da aba A", "a nota da aba A continua no banco");
+      assert.equal(await B.page.inputValue("#f_santander"), "1234", "o que foi digitado continua no campo");
+
+      await B.page.click("#fsave");
+      await B.page.waitForFunction(() => !/outro aparelho/.test(document.getElementById("fmsg").textContent));
+      const mes = banco.dados("meses/2026-12");
+      assert.equal(mes.obs, "Nota inventada da aba A");
+      assert.equal(mes.santander, 1234);
+    }));
+
+  it("duas abas criam o primeiro objetivo ao mesmo tempo: o da outra não some", () =>
+    duasAbas(docs, "#/reserva", "#/reserva", async (A, B, banco) => {
+      for (const [aba, nome] of [[A, "Objetivo inventado A"], [B, "Objetivo inventado B"]]) {
+        await aba.page.click('[data-editar-objetivo="novo"]');
+        await aba.page.fill("#ob-nome", nome);
+        await aba.page.fill("#ob-meta", "800");
+        await aba.page.click("[data-form-objetivo] [type=submit]");
+      }
+      await A.page.waitForFunction(() => !document.querySelector("[data-form-objetivo]"));
+      await B.page.waitForFunction(() => /outro aparelho/.test((document.getElementById("ob-nome-erro") || {}).textContent || ""));
+      assert.match(limpa(await B.page.textContent("#ob-nome-erro")), OUTRO_APARELHO);
+      assert.deepEqual(banco.dados("config/objetivos").lista.map((o) => o.nome), ["Objetivo inventado A"]);
+      // A aba B já leu de novo: o objetivo da A aparece nela, e criar de novo junta os dois.
+      assert.match(limpa(await B.page.textContent("[data-view=reserva]")), /Objetivo inventado A/);
+      await B.page.click("[data-form-objetivo] [type=submit]");
+      await B.page.waitForFunction(() => !document.querySelector("[data-form-objetivo]"));
+      assert.deepEqual(banco.dados("config/objetivos").lista.map((o) => o.nome).sort(), ["Objetivo inventado A", "Objetivo inventado B"]);
+    }));
+
+  it("mudar um objetivo que mudou em outro aparelho não grava por cima", () =>
+    duasAbas(comObjetivos(), "#/reserva", "#/reserva", async (A, B, banco) => {
+      const antes = banco.dados("config/objetivos");
+      banco.mudaPorFora("config/objetivos", { ...antes, lista: antes.lista.map((o, i) => (i ? o : { ...o, nome: "Mudado no celular" })) });
+      const id = antes.lista[0].id;
+      await B.page.click(`[data-editar-objetivo="${id}"]`);
+      await B.page.fill("#ob-nome", "Mudado no computador");
+      await B.page.click("[data-form-objetivo] [type=submit]");
+      await B.page.waitForFunction(() => /outro aparelho/.test((document.getElementById("ob-nome-erro") || {}).textContent || ""));
+      assert.equal(banco.dados("config/objetivos").lista[0].nome, "Mudado no celular");
+    }));
+
+  it("apagar: se mudou em outro aparelho, não apaga; se já foi apagado lá, só some da lista", () =>
+    duasAbas(comLancamentos(), "#/mes", "#/mes", async (A, B, banco) => {
+      banco.mudaPorFora("lancamentos/a2", { ...banco.dados("lancamentos/a2"), desc: "Corrida corrigida no celular" });
+      await B.page.click('#mlanc [data-del="a2"]');
+      await B.page.waitForFunction(() => /outro aparelho/.test(document.getElementById("mlmsg").textContent));
+      assert.equal(banco.dados("lancamentos/a2").desc, "Corrida corrigida no celular", "o lançamento mudado continua no banco");
+      assert.match(limpa(await B.page.textContent("#mlanc")), /Corrida corrigida no celular/);
+
+      banco.apagaPorFora("lancamentos/a1");
+      await A.page.click('#mlanc [data-del="a1"]');
+      await A.page.waitForFunction(() => /apagado/.test(document.getElementById("mlmsg").textContent));
+      assert.equal(await A.page.locator('#mlanc [data-del="a1"]').count(), 0);
     }));
 });

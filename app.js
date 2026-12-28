@@ -3161,7 +3161,7 @@
       render();
       mostraDesfazer(
         "Não deu para salvar a divisão",
-        "Confira a conexão e tente de novo.",
+        naoSalvou(err, "Confira a conexão e tente de novo."),
         null,
         undefined,
         true,
@@ -3214,7 +3214,7 @@
       console.error(err);
       mostraDesfazer(
         "Não deu para marcar agora",
-        "Confira a conexão e tente de novo.",
+        naoSalvou(err, "Confira a conexão e tente de novo."),
         null,
         undefined,
         true,
@@ -3277,6 +3277,11 @@
     servidor: "Banco sem resposta",
     login: "Login vencido",
   };
+  /* Quando a gravação foi recusada porque o registro mudou em outro aparelho (ou outra aba), a mensagem diz
+     isso, e não "tente de novo": o site já leu a versão nova, e salvar de novo é uma escolha consciente. */
+  const OUTRO_APARELHO =
+    "Isto mudou em outro aparelho. Para não apagar o que foi feito lá, nada foi salvo. Confira e salve de novo.";
+  const naoSalvou = (erro, texto) => (erro && erro.conflito ? OUTRO_APARELHO : texto);
   const FALHA_DOS_DADOS = {
     rede: [
       "aviso",
@@ -3313,6 +3318,7 @@
   });
   function mkdb(sb, uid) {
     let cache = {},
+      versao = {}, // a hora da última mudança de cada registro, como o banco informou na leitura
       loaded = false,
       lendo = null, // a leitura em andamento: quem pedir de novo espera por ela, sem outra chamada
       lidoEm = 0;
@@ -3338,7 +3344,7 @@
         const { data, count } = await comLogin(() =>
           sb
             .from("docs")
-            .select("path,data", { count: "exact" })
+            .select("path,data,updated_at", { count: "exact" })
             .order("path")
             .range(linhas.length, linhas.length + POR_PEDIDO - 1),
         );
@@ -3352,7 +3358,11 @@
       (lendo ||= (async () => {
         const data = await lerTudo();
         cache = {};
-        data.forEach((r) => (cache[r.path] = r.data));
+        versao = {};
+        data.forEach((r) => {
+          cache[r.path] = r.data;
+          versao[r.path] = r.updated_at;
+        });
         loaded = true;
         lidoEm = Date.now();
         fire();
@@ -3385,27 +3395,64 @@
         );
         if (renovou) r = await pedido();
       }
-      if (r.error) {
+      // Já existe no banco (23505): o banco respondeu, então não é falha de conexão. Quem pediu decide.
+      if (r.error && r.error.code !== "23505") {
         mostraEstado(motivoDaFalha(r));
         throw r.error;
       }
       if (falhando) mostraEstado(null);
       return r;
     };
-    const put = async (path, d) => {
-      await comLogin(() =>
-        sb
-          .from("docs")
-          .upsert({ user_id: uid, path, data: d, updated_at: new Date().toISOString() }),
-      );
-      cache[path] = d;
-      fire();
+    /* Duas abas ou dois aparelhos: cada gravação só vale se o registro ainda estiver como foi lido. Se mudou
+       em outro lugar, nada é gravado por cima: o site lê de novo e quem chamou mostra o aviso. */
+    const conflito = () =>
+      Object.assign(new Error("Isto mudou em outro aparelho."), { conflito: true });
+    const mudouEmOutroLugar = async () => {
+      await load().catch(() => {});
+      throw conflito();
     };
-    const del = async (path) => {
-      await comLogin(() => sb.from("docs").delete().eq("path", path));
-      delete cache[path];
-      fire();
-    };
+    // Uma gravação de cada vez em cada registro, para a segunda já saber a versão que a primeira deixou.
+    const fila = {};
+    const naFila = (path, f) =>
+      (fila[path] = (fila[path] || Promise.resolve()).catch(() => {}).then(f));
+    const put = (path, d) =>
+      naFila(path, async () => {
+        const agora = new Date().toISOString();
+        const r = await comLogin(() =>
+          path in versao
+            ? sb
+                .from("docs")
+                .update({ data: d, updated_at: agora })
+                .eq("path", path)
+                .eq("updated_at", versao[path])
+                .select("path")
+            : sb
+                .from("docs")
+                .insert({ user_id: uid, path, data: d, updated_at: agora })
+                .select("path"),
+        );
+        // Nenhuma linha mudou (outro lugar mudou ou apagou) ou já existia (outro lugar criou).
+        if (r.error || !r.data || !r.data.length) return mudouEmOutroLugar();
+        cache[path] = d;
+        versao[path] = agora;
+        fire();
+      });
+    const del = (path) =>
+      naFila(path, async () => {
+        const conhecido = path in versao;
+        const r = await comLogin(() => {
+          const q = sb.from("docs").delete().eq("path", path);
+          return (conhecido ? q.eq("updated_at", versao[path]) : q).select("path");
+        });
+        // Nada apagado: se outro lugar já apagou, está certo; se mudou, não apaga o que mudou.
+        if (conhecido && (!r.data || !r.data.length)) {
+          await load().catch(() => {});
+          if (path in cache) throw conflito();
+        }
+        delete cache[path];
+        delete versao[path];
+        fire();
+      });
     const docsOf = (name) =>
       Object.keys(cache)
         .filter((p) => p.startsWith(name + "/") && p.split("/").length === 2)
@@ -3787,7 +3834,7 @@
         },
       );
     } catch (err) {
-      $(msg).textContent = "Não deu para apagar agora. Tente de novo.";
+      $(msg).textContent = naoSalvou(err, "Não deu para apagar agora. Tente de novo.");
     }
   });
   // Fechar o mês: marca os números como conferidos. Dá para desfazer.
@@ -3806,7 +3853,7 @@
         $("mfmsg").textContent = "Voltou a ficar em aberto.";
       });
     } catch (err) {
-      $("mfmsg").textContent = "Não deu para fechar agora. Tente de novo.";
+      $("mfmsg").textContent = naoSalvou(err, "Não deu para fechar agora. Tente de novo.");
     }
   });
   // Notas do mês: salvar o texto e confirmar um item (tira a marca [CONFIRMAR] daquela linha).
@@ -3822,7 +3869,10 @@
         $("mnmsg").textContent = "Voltou ao que era antes.";
       });
     } catch (err) {
-      $("mnmsg").textContent = "Não deu para salvar agora. O que você escreveu continua na tela.";
+      $("mnmsg").textContent = naoSalvou(
+        err,
+        "Não deu para salvar agora. O que você escreveu continua na tela.",
+      );
     }
   }
   // Marcar para confirmar: põe [CONFIRMAR] no começo da linha onde está o cursor. A linha só vai para
@@ -3909,7 +3959,10 @@
         rascunhos[key] = rascunho;
         atualizaStatusDoFormulario(key);
       }
-      $("fmsg").textContent = "Não deu para salvar agora. O que você digitou continua na tela.";
+      $("fmsg").textContent = naoSalvou(
+        err,
+        "Não deu para salvar agora. O que você digitou continua na tela.",
+      );
     }
   });
   $("ffields").addEventListener("input", (e) => {
@@ -4004,8 +4057,8 @@
       if (alvo) alvo.focus();
     } catch (e) {
       S.resForm.erros = {
-        geral: "Não deu para salvar agora. Tente de novo.",
-        valor: "Não deu para salvar agora. Tente de novo.",
+        geral: naoSalvou(e, "Não deu para salvar agora. Tente de novo."),
+        valor: naoSalvou(e, "Não deu para salvar agora. Tente de novo."),
       };
       render();
     }
@@ -4033,7 +4086,7 @@
           },
         );
       } catch (err) {
-        $("romsg").textContent = "Não deu para apagar agora. Tente de novo.";
+        $("romsg").textContent = naoSalvou(err, "Não deu para apagar agora. Tente de novo.");
       }
     }
   });
@@ -5492,7 +5545,7 @@
       await S.db.doc("config/regras").set({ lista });
     } catch (e) {
       S.regras = { lista: antes };
-      A.erro = "Não deu para salvar a regra agora. Tente de novo.";
+      A.erro = naoSalvou(e, "Não deu para salvar a regra agora. Tente de novo.");
       arquivosPainel();
       return false;
     }
@@ -5825,7 +5878,7 @@
         });
       A.salvando = false;
       A.erro = !ficaram
-        ? "Não deu para gravar agora. Nada foi gravado: tente de novo."
+        ? naoSalvou(e, "Não deu para gravar agora. Nada foi gravado: tente de novo.")
         : `Não deu para gravar tudo. Parte já entrou${ficouLancamento ? ` (${ficouLancamento} de ${novos.length} ${novos.length === 1 ? "lançamento" : "lançamentos"})` : ""} e não deu para tirar. Tente de novo: o que já entrou não se repete.`;
       arquivosPainel();
       return;
@@ -6234,7 +6287,7 @@
     } catch (err) {
       return mostraDesfazer(
         "Não deu para dispensar agora",
-        "Verifique a conexão e tente outra vez.",
+        naoSalvou(err, "Verifique a conexão e tente outra vez."),
         null,
         undefined,
         true,
@@ -6288,7 +6341,7 @@
       reabre();
       mostraDesfazer(
         esconder ? "Não deu para dispensar agora" : "Não deu para mostrar de novo agora",
-        "Verifique a conexão e tente outra vez.",
+        naoSalvou(err, "Verifique a conexão e tente outra vez."),
         null,
         undefined,
         true,
@@ -6455,7 +6508,7 @@
         }
       }
     } catch (err) {
-      R.erros = { geral: "Não deu para registrar agora. Tente de novo." };
+      R.erros = { geral: naoSalvou(err, "Não deu para registrar agora. Tente de novo.") };
       registrarPainel();
       return;
     }
@@ -6522,7 +6575,7 @@
           ),
         });
     } catch (err) {
-      R.erros = { geral: "Não deu para salvar agora. Tente de novo." };
+      R.erros = { geral: naoSalvou(err, "Não deu para salvar agora. Tente de novo.") };
       registrarPainel();
       return;
     }
@@ -6570,7 +6623,7 @@
         await S.db.doc("lancamentos/" + id).set(dados);
       });
     } catch (err) {
-      $(msg()).textContent = "Não deu para salvar agora. Tente de novo.";
+      $(msg()).textContent = naoSalvou(err, "Não deu para salvar agora. Tente de novo.");
     }
   });
   // A lista "Sem categoria" do Para onde foi lembra se está aberta: escolher uma categoria redesenha a tela.
@@ -7170,7 +7223,7 @@
       }
     } catch (e) {
       r.salvando = false;
-      r.erro = "Não deu para salvar a revisão agora. Nada se perdeu: tente de novo.";
+      r.erro = naoSalvou(e, "Não deu para salvar a revisão agora. Nada se perdeu: tente de novo.");
       render();
       return;
     }
@@ -7253,7 +7306,7 @@
           null,
         );
       } catch (err) {
-        r.erro = "Não deu para guardar agora. Tente de novo.";
+        r.erro = naoSalvou(err, "Não deu para guardar agora. Tente de novo.");
         render();
       }
     }
@@ -7287,7 +7340,7 @@
         : `“${x.desc}” voltou a ficar sem categoria.`;
     } catch (err) {
       if (!ja) S.rev.cats = S.rev.cats.filter((y) => y.id !== id);
-      $("rev-cat-msg").textContent = "Não deu para salvar agora. Tente de novo.";
+      $("rev-cat-msg").textContent = naoSalvou(err, "Não deu para salvar agora. Tente de novo.");
     }
   });
 
@@ -7347,7 +7400,7 @@
       const b = foco && document.querySelector(`[data-editar-objetivo="${CSS.escape(foco)}"]`);
       if (b) b.focus();
     } catch (e) {
-      S.objEditando.erros = { nome: "Não deu para salvar agora. Tente de novo." };
+      S.objEditando.erros = { nome: naoSalvou(e, "Não deu para salvar agora. Tente de novo.") };
       render();
     }
   }
@@ -7488,7 +7541,7 @@
         await S.db.doc("config/metas").set(antes);
       });
     } catch (e) {
-      S.editando.erro = "Não deu para salvar agora. Tente de novo.";
+      S.editando.erro = naoSalvou(e, "Não deu para salvar agora. Tente de novo.");
       render();
       focaCombinado(S.editando.chave);
     }
@@ -7546,7 +7599,7 @@
         await S.db.doc("config/metas").set(Object.assign({}, S.metas, { aceitas: false }));
       });
     } catch (e) {
-      $("mamsg").textContent = "Não deu para salvar agora. Tente de novo.";
+      $("mamsg").textContent = naoSalvou(e, "Não deu para salvar agora. Tente de novo.");
     }
   });
   // Links que levam a uma seção (data-go). Com data-hoje, abrem o Mês no mês de hoje (links do Início).
