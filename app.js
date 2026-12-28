@@ -2986,16 +2986,15 @@
   const ORDEM_DOS_AVISOS = { hi: 0, md: 1, ok: 2, in: 3 };
   /* ---- Formulário "Fechar o mês" ----
    O que a Madu digitou e ainda não salvou fica guardado em rascunhos[mês]. Assim, nada se perde quando a tela
-   é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). */
+   é redesenhada (voltar para a aba, adicionar um lançamento, trocar de mês e voltar). Só os campos mexidos entram
+   no rascunho: os outros mostram o que está no banco, mesmo que tenha mudado em outro aparelho. */
   const rascunhos = {};
   const CLASSE_DO_BANCO = { Santander: "santander", Inter: "inter", "Banco do Brasil": "bb" };
   const camposDoFormulario = () => [...$("ffields").querySelectorAll("input,textarea,select")];
-  function guardaRascunho(k) {
-    const r = {};
-    camposDoFormulario().forEach((el) => {
-      r[el.id] = el.type === "checkbox" ? el.checked : el.value;
-    });
-    rascunhos[k] = r;
+  function guardaRascunho(k, el) {
+    if (!el.id) return;
+    const r = (rascunhos[k] ||= {});
+    r[el.id] = el.type === "checkbox" ? el.checked : el.value;
   }
   function aplicaRascunho(k) {
     const r = rascunhos[k];
@@ -3957,6 +3956,8 @@
     } catch (err) {
       if (rascunho) {
         rascunhos[key] = rascunho;
+        // Se mudou em outro aparelho, a tela já foi redesenhada com o que está no banco: o digitado volta por cima.
+        if (S.cur === key) aplicaRascunho(key);
         atualizaStatusDoFormulario(key);
       }
       $("fmsg").textContent = naoSalvou(
@@ -3967,7 +3968,7 @@
   });
   $("ffields").addEventListener("input", (e) => {
     e.target.removeAttribute("aria-invalid");
-    guardaRascunho(S.cur);
+    guardaRascunho(S.cur, e.target);
     atualizaStatusDoFormulario(S.cur);
     $("fmsg").textContent = "";
   });
