@@ -31,10 +31,12 @@ const base64url = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 // Como o Supabase de verdade: no máximo 1.000 linhas por pedido (o resto é cortado sem erro), em ordem de path
 // quando pedido, com offset e limit, e o total em content-range quando o pedido traz Prefer: count=exact.
 const MAXIMO_POR_PEDIDO = 1000;
+// A hora da última mudança que o banco falso informa para os registros que já existiam.
+const VERSAO_INICIAL = "2026-12-01T12:00:00+00:00";
 function lerComoOSupabase(rota_, docs) {
   const req = rota_.request(),
     q = new URL(req.url()).searchParams;
-  let linhas = Object.entries(docs).map(([path, data]) => ({ path, data }));
+  let linhas = Object.entries(docs).map(([path, data]) => ({ path, data, updated_at: VERSAO_INICIAL }));
   if (/path\.asc/.test(q.get("order") || "")) linhas.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const total = linhas.length,
     de = +q.get("offset") || 0,
@@ -84,13 +86,17 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
     if (req.url().includes("/auth/v1/user")) return json(200, sessaoFalsa().user);
     if (!req.url().includes("/rest/v1/docs")) return json(200, {});
     if (req.method() === "GET") return lerComoOSupabase(rota_, docs);
+    // Mudar (PATCH) e apagar (DELETE) dizem o caminho no endereço; criar (POST), no corpo. Devolve a linha
+    // afetada, como o Supabase faz com .select(): o painel confere que a gravação valeu.
+    const doEndereco = decodeURIComponent((req.url().match(/path=eq\.([^&]+)/) || [])[1] || "");
     if (req.method() === "DELETE") {
-      apagados.push(decodeURIComponent((req.url().match(/path=eq\.([^&]+)/) || [])[1] || ""));
-      return json(204, []);
+      apagados.push(doEndereco);
+      return json(200, [{ path: doEndereco }]);
     }
     const corpo = req.postDataJSON();
-    (Array.isArray(corpo) ? corpo : [corpo]).forEach((l) => { gravados.push(l.path); valoresGravados[l.path] = l.data; });
-    return json(201, []);
+    const linhas = (Array.isArray(corpo) ? corpo : [corpo]).map((l) => ({ ...l, path: l.path || doEndereco }));
+    linhas.forEach((l) => { gravados.push(l.path); valoresGravados[l.path] = l.data; });
+    return json(req.method() === "PATCH" ? 200 : 201, linhas.map((l) => ({ path: l.path })));
   });
   await page.goto(url + rota);
   // Pronta = a tela de dados apareceu (logada) ou o portão de entrada apareceu (sem login).
@@ -105,4 +111,4 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
 const telasVisiveis = (page) =>
   page.evaluate(() => [...document.querySelectorAll("[data-view]")].filter((e) => e.offsetParent).map((e) => e.dataset.view));
 
-module.exports = { iniciarServidor, abrirNavegador, abrirPagina, telasVisiveis, sessaoFalsa };
+module.exports = { iniciarServidor, abrirNavegador, abrirPagina, telasVisiveis, sessaoFalsa, VERSAO_INICIAL };
