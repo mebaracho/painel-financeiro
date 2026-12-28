@@ -136,3 +136,62 @@ describe("o status do menu diz a verdade", () => {
       semOsProvocados(erros);
     }));
 });
+
+// Fatura do Santander em OFX, inventada: 4 compras novas.
+const FATURA = Buffer.from(
+  "OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nCHARSET:1252\n\n<OFX><SIGNONMSGSRSV1><SONRS><STATUS><CODE>0</STATUS><FI><ORG>SANTANDER<FID>033</FI></SONRS></SIGNONMSGSRSV1>" +
+    "<CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><CURDEF>BRL<CCACCTFROM><ACCTID>9999</CCACCTFROM><BANKTRANLIST><DTSTART>20261130<DTEND>20261210\n" +
+    [["03", 11, "A"], ["04", 22, "B"], ["05", 33, "C"], ["06", 44, "D"]]
+      .map(([d, v, l]) => `<STMTTRN>\n<TRNTYPE>DEBIT\n<DTPOSTED>202612${d}120000[-3:BRT]\n<TRNAMT>-${v}.00\n<FITID>Z${l}\n<MEMO>LOJA ${l} INVENTADA\n</STMTTRN>`)
+      .join("\n") +
+    "\n</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>",
+  "latin1",
+);
+async function ateOConferir(page) {
+  await page.click(".mes__acoes [data-arquivos]");
+  await page.waitForSelector("#arquivos:not([hidden])");
+  await page.setInputFiles("#arq-input", { name: "fatura.ofx", mimeType: "application/octet-stream", buffer: FATURA });
+  await page.click("[data-arq-continuar]");
+  await page.waitForSelector("[data-arq-gravar]");
+}
+const lojasGravadas = (valores) =>
+  Object.entries(valores)
+    .filter(([p, v]) => p.startsWith("lancamentos/") && v && /INVENTADA/.test(v.desc))
+    .map(([, v]) => v.desc)
+    .sort();
+const erroDoPainel = (page) => page.innerText("#arquivos").then(limpa);
+
+describe("Gravar do Atualizar dados quando a internet cai no meio", () => {
+  it("se a internet cai e não volta, diz o que já entrou; tentar de novo não repete nada", () =>
+    comPagina({ rota: "#/mes", docs: comLancamentos() }, async ({ page, erros, valoresGravados }) => {
+      await ateOConferir(page);
+      assert.equal(limpa(await page.textContent("[data-arq-gravar]")), "Gravar 4 lançamentos");
+      let passaram = 0;
+      await gravacoes(page, (r) => (passaram++ < 2 ? r.fallback() : r.abort("internetdisconnected")));
+      await page.click("[data-arq-gravar]");
+      await page.waitForFunction(() => /Não deu/.test(document.getElementById("arquivos").textContent));
+      assert.ok(
+        (await erroDoPainel(page)).includes(
+          "Não deu para gravar tudo. Parte já entrou (2 de 4 lançamentos) e não deu para tirar. Tente de novo: o que já entrou não se repete.",
+        ),
+      );
+      await page.unroute("**/*.supabase.co/rest/v1/docs**");
+      assert.equal(limpa(await page.textContent("[data-arq-gravar]")), "Gravar 2 lançamentos");
+      await page.click("[data-arq-gravar]");
+      await page.waitForFunction(() => !/Não deu/.test(document.getElementById("arquivos").textContent) || document.getElementById("arquivos").hidden);
+      assert.deepEqual(lojasGravadas(valoresGravados), ["LOJA A INVENTADA", "LOJA B INVENTADA", "LOJA C INVENTADA", "LOJA D INVENTADA"]);
+      semOsProvocados(erros);
+    }));
+
+  it("se só uma gravação falha e o resto responde, tira o que entrou e diz que nada foi gravado", () =>
+    comPagina({ rota: "#/mes", docs: comLancamentos() }, async ({ page, erros, apagados }) => {
+      await ateOConferir(page);
+      let gravou = 0;
+      await gravacoes(page, (r) => (r.request().method() === "DELETE" || gravou++ < 2 ? r.fallback() : json(r, 500, { message: "falhou" })));
+      await page.click("[data-arq-gravar]");
+      await page.waitForFunction(() => /Não deu/.test(document.getElementById("arquivos").textContent));
+      assert.ok((await erroDoPainel(page)).includes("Não deu para gravar agora. Nada foi gravado: tente de novo."));
+      assert.equal(apagados.filter((p) => p.startsWith("lancamentos/")).length, 2, "os 2 que tinham entrado saíram");
+      semOsProvocados(erros);
+    }));
+});

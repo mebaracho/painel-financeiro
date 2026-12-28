@@ -5740,7 +5740,9 @@
     try {
       for (const x of novos) {
         await S.db.doc("lancamentos/" + x.id).set(x.dados);
-        feitos.push(() => S.db.doc("lancamentos/" + x.id).delete());
+        feitos.push(
+          Object.assign(() => S.db.doc("lancamentos/" + x.id).delete(), { lancamento: true }),
+        );
       }
       for (const x of juntados) {
         await S.db.doc("lancamentos/" + x.id).set(x.depois);
@@ -5780,10 +5782,18 @@
         feitos.push(() => S.db.doc("config/regras").set({ lista: regrasAntes }));
       }
     } catch (e) {
-      // Nada pela metade: o que já tinha sido gravado volta.
-      for (const desfaz of feitos.reverse()) await desfaz().catch(() => {});
+      // Nada pela metade: o que já tinha sido gravado volta. Sem internet, nem isso dá: então a mensagem diz o que ficou.
+      let ficaram = 0,
+        ficouLancamento = 0;
+      for (const desfaz of feitos.reverse())
+        await desfaz().catch(() => {
+          ficaram++;
+          if (desfaz.lancamento) ficouLancamento++;
+        });
       A.salvando = false;
-      A.erro = "Não deu para gravar agora. Nada foi gravado: tente de novo.";
+      A.erro = !ficaram
+        ? "Não deu para gravar agora. Nada foi gravado: tente de novo."
+        : `Não deu para gravar tudo. Parte já entrou${ficouLancamento ? ` (${ficouLancamento} de ${novos.length} ${novos.length === 1 ? "lançamento" : "lançamentos"})` : ""} e não deu para tirar. Tente de novo: o que já entrou não se repete.`;
       arquivosPainel();
       return;
     }
