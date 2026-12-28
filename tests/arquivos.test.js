@@ -118,7 +118,7 @@ describe("OFX", () => {
       assert.match(c, /30 de novembro a 10 de dezembro/);
       assert.match(c, /Gastos novos 1 · R\$ 12,50/);
       assert.match(c, /Já estavam no painel 1 · não duplica/);
-      assert.match(c, /1 pagamento ou estorno \(R\$ 500,00\) fica de fora\./);
+      assert.match(c, /1 pagamento da fatura \(R\$ 500,00\) fica de fora\./);
       assert.match(c, /Escolha a categoria \(1\)/);
       assert.match(c, /1 transação de antes de março de 2026 fica de fora: o painel começa aí\./);
       assert.match(c, /Santander, cartão: o arquivo não diz em que mês a fatura vence, então o valor da fatura continua vindo do Fechar o mês\./);

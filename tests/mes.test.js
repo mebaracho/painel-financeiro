@@ -84,6 +84,32 @@ describe("topo e como está o mês", () => {
 });
 
 // Os avisos ficam só nas Pendências do Início (decidido pela Madu): no Mês, cada bloco já mostra a sua parte.
+describe("banco sem nenhum número no mês", () => {
+  // Sem número, o painel não sabe quanto saiu do banco: ele falta, nunca vira zero.
+  const semOs = (k, campos, extra = {}) => {
+    const f = { ...docs[`meses/${k}`], ...extra };
+    for (const c of campos) delete f[c];
+    return { ...docs, [`meses/${k}`]: f };
+  };
+  it("entra sozinho no que falta, na fala da Pepita e no Fechar o mês", () =>
+    comPagina({ docs: semOs("2026-12", ["interCartao", "interConta"]) }, async ({ page }) => {
+      assert.match(await visivel(page, "#mcomo .fala"), /mas ainda faltam contas da casa, fatura do BB e os números do Inter\.$/);
+      assert.match(await visivel(page, "#mfechar-texto"), /chegarem contas da casa, fatura do BB e os números do Inter/);
+    }));
+
+  it("zero digitado é comprovante: o banco não falta", () =>
+    comPagina({ docs: semOs("2026-12", [], { interCartao: 0, interConta: 0 }) }, async ({ page }) => {
+      assert.doesNotMatch(await visivel(page, "#mcomo .fala"), /Inter/);
+    }));
+
+  it("o que já está marcado como faltando não se repete", () =>
+    comPagina({ docs: semOs("2026-12", ["bbCartao", "bbConta"]) }, async ({ page }) => {
+      const fala = await visivel(page, "#mcomo .fala");
+      assert.match(fala, /fatura do BB/);
+      assert.doesNotMatch(fala, /Banco do Brasil/);
+    }));
+});
+
 describe("avisos do mês (nas Pendências do Início)", () => {
   const noInicio = (o, t) => comPagina({ rota: "#/inicio", ...o }, t);
   // Dezembro sem nada fora do lugar, e novembro já revisado (senão aparece o convite da Revisão).

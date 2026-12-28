@@ -92,6 +92,16 @@ describe("conquistas no Início", () => {
     });
   });
 
+  it("num mês que já passou, nenhuma conta fixa ainda vai sair: a sobra dele conta", () => {
+    // Junho sobrou R$ 100. A conta fixa do dia 20 já tinha saído em junho: não desconta de novo.
+    const d = semSobraAntes();
+    d["meses/2026-06"].santander = 1830;
+    d["config/compromissos"].fixos.push({ bolso: "Salário", item: "Aluguel inventado", meio: "Pix/débito", dia: 20, valor: 300 });
+    return noInicio(d, async ({ page }) => {
+      assert.equal(await conquista(page).count(), 0, "junho já teve sobra: dezembro não é a primeira vez");
+    });
+  });
+
   it("objetivo na metade: o nome dele e Pepita feliz", () => {
     const d = comObjetivos();
     for (let m = 3; m <= 12; m++) delete d[`meses/2026-${String(m).padStart(2, "0")}`].aplicado;
