@@ -407,7 +407,7 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .navegacao--barra { flex-direction: row; padding: var(--espaco-1); border-radius: var(--raio-bloco); }
 .navegacao--barra .navegacao__marca { display: none; }
 .navegacao--barra .navegacao__lista { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
-.navegacao--barra .navegacao__item { border-radius: var(--raio-controle); flex-direction: column; justify-content: center; gap: var(--espaco-fio); min-height: 56px; padding: var(--espaco-1); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); text-align: center; }
+.navegacao--barra .navegacao__item { border-radius: var(--raio-controle); flex-direction: column; justify-content: center; gap: var(--espaco-fio); min-height: var(--barra-altura); padding: var(--espaco-1); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); text-align: center; }
 .navegacao--barra .navegacao__item[aria-current="page"]::before { left: 30%; right: 30%; top: 0; bottom: auto; width: auto; height: 4px; }
 
 /* ===================================================================
@@ -446,7 +446,8 @@ button.navegacao__item { width: 100%; border: 0; background: none; font-family: 
 .valor--negativo { color: var(--perigo-texto); }
 /* Valor em reais no meio do texto: peso forte (600). O 700 fica só em títulos, tipo-destaque e tipo-numero. */
 b.valor, strong.valor { font-weight: var(--peso-forte); }
-.valor--previsto::after { content: "*"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
+/* O leitor de tela diz "previsto" no lugar do asterisco. A primeira linha fica para navegador que não entende a segunda. */
+.valor--previsto::after { content: "*"; content: "*" / ", previsto"; margin-left: 1px; color: var(--info-texto); font-weight: var(--peso-forte); }
 /* Sem dados: uma pílula tracejada e menor, para nunca parecer um valor. */
 .valor--sem-dados { display: inline-block; box-sizing: border-box; padding: 1px var(--espaco-3); border: var(--borda-largura) dashed var(--borda-forte); border-radius: var(--raio-pilula); color: var(--texto-suave); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); font-weight: var(--peso-medio); font-variant-numeric: normal; }
 .nota-previsto { margin: 0; max-width: var(--medida-texto); font-size: var(--tipo-pequeno); line-height: var(--tipo-pequeno-linha); color: var(--texto-suave); }
@@ -699,7 +700,10 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
    tabela--empilha: no celular, cada linha vira um bloco e cada célula
    mostra o nome da coluna (vem de data-rotulo).
    =================================================================== */
+/* Quando a tabela não cabe, ela rola para o lado. Para rolar pelo teclado, a área recebe foco (tabindex="0"),
+   com role="region" e o nome da tabela em aria-label: com o foco nela, as setas rolam. */
 .tabela-rolagem { overflow-x: auto; }
+.tabela-rolagem:focus-visible { outline: var(--anel-foco) solid var(--foco); outline-offset: 2px; border-radius: var(--raio-detalhe); }
 .tabela { width: 100%; border-collapse: collapse; font-size: var(--tipo-corpo); line-height: var(--tipo-corpo-linha); }
 .tabela caption { text-align: left; padding-bottom: var(--espaco-2); font-weight: var(--peso-forte); }
 .tabela th, .tabela td { padding: var(--espaco-2) var(--espaco-3); border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }

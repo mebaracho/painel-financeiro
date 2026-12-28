@@ -36,7 +36,10 @@ section{scroll-margin-top:var(--espaco-5)}
 body.out [data-view],body.out .navegacao{display:none}
 #gate{margin-bottom:var(--espaco-2)}
 .secao-atualizar{margin-top:var(--espaco-5);scroll-margin-top:var(--espaco-4)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);padding-bottom:calc(56px + var(--espaco-2) * 4)}.lateral{display:contents}.navegacao--lateral{display:none}
+/* No celular, o menu fica preso embaixo. O espaço dele fica livre no fim da página e na rolagem do foco:
+   assim o Tab nunca para num controle escondido atrás do menu. */
+:root{--espaco-da-barra:calc(var(--barra-altura) + var(--espaco-2) * 4)}
+@media(max-width:900px){html{scroll-padding-bottom:var(--espaco-da-barra)}.app{grid-template-columns:minmax(0,1fr);padding-bottom:var(--espaco-da-barra)}.lateral{display:contents}.navegacao--lateral{display:none}
 .lateral__pe{display:flex;flex-wrap:wrap;align-items:center;gap:var(--espaco-1) var(--espaco-3);padding:0}
 .lateral__marca{display:flex;align-items:center;gap:var(--espaco-2);margin-right:auto;font-family:var(--tipo-titulo-2-fonte);font-size:var(--tipo-titulo-3);font-weight:var(--tipo-titulo-2-peso);color:var(--rosa-700)}
 .navegacao--barra{display:flex;position:fixed;left:var(--espaco-2);right:var(--espaco-2);bottom:var(--espaco-2);z-index:20;box-shadow:var(--sombra-flutuante)}}
@@ -298,7 +301,7 @@ input[aria-invalid=true]{border-color:var(--perigo-texto)}
  body.com-painel .inicio__destaques .destaque+.destaque{padding:var(--espaco-4) 0 0;border-left:0;border-top:var(--borda-largura) solid var(--borda)}
 }
 /* no celular, a barra de desfazer fica acima do menu de baixo */
-@media(max-width:900px){#regmsg .desfazer--flutuante{bottom:calc(56px + var(--espaco-2) * 4)}}
+@media(max-width:900px){#regmsg .desfazer--flutuante{bottom:var(--espaco-da-barra)}}
 @media(max-width:600px){body.com-painel{overflow:hidden}}
 .res__acoes{display:flex;gap:var(--espaco-3);flex-wrap:wrap}
 #rform:empty,#rmsg:empty{display:none}
@@ -370,7 +373,7 @@ input[aria-invalid=true]{border-color:var(--perigo-texto)}
  .rev__grade{grid-template-columns:minmax(0,1fr)}
  .rev__lista-passos{display:none}
  .rev__progresso{display:flex}
- .rev__pe{bottom:calc(56px + var(--espaco-2))}
+ .rev__pe{bottom:calc(var(--barra-altura) + var(--espaco-2))}
  .rev__pe .botao:last-child{flex:1 1 auto;justify-content:center}
 }
 @media(max-width:600px){

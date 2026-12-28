@@ -1103,11 +1103,12 @@
     const marcas = marcasDaEscala(0, maior),
       passo = marcas[1] - marcas[0] || maior,
       topo = Math.ceil(maior / passo) * passo;
+    // A escala é só para quem vê: o leitor de tela ouve o valor de cada mês no link.
     const mil = (x) => (x === 0 ? "0" : (x / 1000).toLocaleString("pt-BR") + " mil");
     const grade = [];
     for (let x = topo; x >= 0; x -= passo)
       grade.push(
-        `<span class="pares__linha${x === 0 ? " pares__linha--zero" : ""}" style="--y:${(x / topo).toFixed(3)}"><span>${mil(x)}</span></span>`,
+        `<span class="pares__linha${x === 0 ? " pares__linha--zero" : ""}" style="--y:${(x / topo).toFixed(3)}" aria-hidden="true"><span>${mil(x)}</span></span>`,
       );
     let temPrevisto = false;
     const colunas = dados
@@ -1351,7 +1352,7 @@
           ? " medidor--sem-dados"
           : "";
     const valorMeta = meta === null ? semExtrato() : `<span class="valor">${esc(brl(meta))}</span>`;
-    const aberto = editandoObjetivo(o.id);
+    const aberto = !!editandoObjetivo(o.id);
     return (
       `<article class="cartao res__obj" aria-labelledby="${esc(id)}"><header class="cartao__cabeca"><div class="res__obj-nome"><span class="res__obj-icone" aria-hidden="true">${icone(icone_)}</span><div><h3 class="cartao__titulo cartao__titulo--3" id="${esc(id)}">${esc(o.nome)}</h3><p class="res__obj-prazo">${esc(prazo)}</p></div></div><button type="button" class="botao botao--discreto botao--icone" data-editar-objetivo="${esc(o.id)}" aria-label="Mudar o objetivo ${esc(o.nome)}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button></header>` +
       `<div class="cartao__corpo"><div class="medidor${nivel}"><div class="medidor__topo"><span class="medidor__valor"><span class="valor res__obj-saldo">${esc(brl(saldo))}</span> <span class="medidor__de">de ${valorMeta}</span></span>${selo}</div><div class="medidor__trilho" role="meter" aria-label="${esc(o.nome)}: ${meta === null ? "sem meta" : pct + "% guardado"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(pct, 100)}"><span class="medidor__barra" style="--pct:${Math.min(pct, 100)}%"></span></div><div class="medidor__pe"><span>${meta === null ? "" : pct + "% guardado · "}${esc(porMes)}</span></div></div>` +
@@ -1445,7 +1446,7 @@
       .join("");
     $("rhist").classList.toggle("res__hist--todos", !!S.histTodos);
     $("rhist").innerHTML =
-      `<div class="tabela-rolagem"><table class="tabela res__tabela"><caption class="sr-only">Quanto foi guardado e resgatado em cada mês de ${esc(Y)}, e quanto ficou na reserva no fim do mês</caption><thead><tr><th scope="col">Mês</th><th scope="col" class="tabela__num">Guardou</th><th scope="col" class="tabela__num">Resgatou</th><th scope="col" class="tabela__num">No fim do mês</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
+      `<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Guardado e resgatado em ${esc(Y)}"><table class="tabela res__tabela"><caption class="sr-only">Quanto foi guardado e resgatado em cada mês de ${esc(Y)}, e quanto ficou na reserva no fim do mês</caption><thead><tr><th scope="col">Mês</th><th scope="col" class="tabela__num">Guardou</th><th scope="col" class="tabela__num">Resgatou</th><th scope="col" class="tabela__num">No fim do mês</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
       (ks.length > 3
         ? `<button type="button" class="link-botao res__todos" aria-expanded="${!!S.histTodos}" data-ver-todos>${S.histTodos ? "Ver só os 3 últimos" : `Ver os ${ks.length} meses`}</button>`
         : "");
@@ -2539,7 +2540,7 @@
     );
   }
   const lapis = (chave) => {
-    const aberto = S.editando && S.editando.chave === chave;
+    const aberto = !!(S.editando && S.editando.chave === chave);
     return `<button type="button" class="botao botao--discreto botao--icone" data-editar="${esc(chave)}" aria-label="Mudar o combinado de ${esc(nomeDoCombinado(chave))}" title="Mudar" aria-expanded="${aberto}">${icone("pencil")}</button>`;
   };
   const editando = (chave) => S.editando && S.editando.chave === chave;
@@ -5253,7 +5254,7 @@
         return (
           `<section class="arq__doc" aria-label="Números de ${esc(porExtenso(k))}"><h3 class="arq__doc-titulo">Números de ${esc(porExtenso(k))}</h3>` +
           `<p class="arquivo__meta">${esc(`Vão para o Fechar o mês${M.ate ? `, até ${diaEMes(M.ate)}` : ""}. O arquivo é o comprovante: vale sobre o que estava digitado.`)}</p>` +
-          `<div class="tabela-rolagem"><table class="tabela tabela--empilha"><caption class="sr-only">Os números de ${esc(porExtenso(k))} que vêm dos arquivos e o que estava antes</caption><thead><tr><th scope="col">Campo</th><th scope="col" class="tabela__num">Do arquivo</th><th scope="col" class="tabela__num">Antes</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
+          `<div class="tabela-rolagem" tabindex="0" role="region" aria-label="Números de ${esc(porExtenso(k))} que vêm dos arquivos"><table class="tabela tabela--empilha"><caption class="sr-only">Os números de ${esc(porExtenso(k))} que vêm dos arquivos e o que estava antes</caption><thead><tr><th scope="col">Campo</th><th scope="col" class="tabela__num">Do arquivo</th><th scope="col" class="tabela__num">Antes</th></tr></thead><tbody>${linhas}</tbody></table></div>` +
           entradas +
           `</section>`
         );
