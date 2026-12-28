@@ -3159,7 +3159,13 @@
       console.error(err);
       S.editandoDivisao = true;
       render();
-      mostraDesfazer("Não deu para salvar a divisão", "Confira a conexão e tente de novo.", null);
+      mostraDesfazer(
+        "Não deu para salvar a divisão",
+        "Confira a conexão e tente de novo.",
+        null,
+        undefined,
+        true,
+      );
     }
   });
   document.addEventListener("click", async (e) => {
@@ -3206,7 +3212,13 @@
       );
     } catch (err) {
       console.error(err);
-      mostraDesfazer("Não deu para marcar agora", "Confira a conexão e tente de novo.", null);
+      mostraDesfazer(
+        "Não deu para marcar agora",
+        "Confira a conexão e tente de novo.",
+        null,
+        undefined,
+        true,
+      );
     }
   });
   // Os seletores de mês (no Mês e no Fechar o mês) andam juntos: os dois mostram S.cur.
@@ -3257,6 +3269,48 @@
     el.textContent = mesPorExtenso(S.cur);
   const live = () => S.db && S.ready;
   // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
+  /* Quando nada está sendo salvo, o status do menu diz o motivo em poucas palavras e um aviso em cima da tela
+     diz o que fazer. Some sozinho quando o banco volta a responder. */
+  const ESTADO_DOS_DADOS = {
+    ok: "Dados sincronizados",
+    rede: "Sem conexão",
+    servidor: "Banco sem resposta",
+    login: "Login vencido",
+  };
+  const FALHA_DOS_DADOS = {
+    rede: [
+      "aviso",
+      "triangle-alert",
+      "Atenção:",
+      "Sem conexão com a internet.",
+      "O que você salvar agora não vai para o banco. Quando a internet voltar, salve de novo.",
+    ],
+    servidor: [
+      "aviso",
+      "triangle-alert",
+      "Atenção:",
+      "O banco não respondeu.",
+      "O que você salvou agora pode não ter ido. Tente de novo daqui a pouco.",
+    ],
+    login: [
+      "perigo",
+      "octagon-alert",
+      "Grave:",
+      "Seu login venceu.",
+      "O que você salvar agora não vai para o banco. Copie o que digitou e entre de novo.",
+    ],
+  };
+  function mostraFalhaDosDados(motivo) {
+    $("sync").textContent = ESTADO_DOS_DADOS[motivo || "ok"];
+    const el = $("falha-dados");
+    el.hidden = !motivo;
+    if (!motivo) return (el.innerHTML = "");
+    const [tipo, ic, nivel, titulo, texto] = FALHA_DOS_DADOS[motivo];
+    el.innerHTML = `<div class="aviso aviso--${tipo}" role="alert">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${nivel}</span> ${titulo}</p><p class="aviso__texto">${texto}</p>${motivo === "login" ? '<div class="aviso__acoes"><button type="button" class="botao" data-entrar-de-novo>Sair e entrar de novo</button></div>' : ""}</div></div>`;
+  }
+  $("falha-dados").addEventListener("click", (e) => {
+    if (e.target.closest("[data-entrar-de-novo]")) $("logout").click();
+  });
   function mkdb(sb, uid) {
     let cache = {},
       loaded = false,
@@ -3275,10 +3329,28 @@
         }
       }
     };
+    /* O Supabase entrega no máximo 1.000 linhas por pedido e corta o resto sem avisar. Então a leitura vai em
+       partes, em ordem de path, até chegar ao total que ele informa. Com até 1.000 registros, é um pedido só. */
+    const POR_PEDIDO = 1000;
+    const lerTudo = async () => {
+      const linhas = [];
+      for (;;) {
+        const { data, count } = await comLogin(() =>
+          sb
+            .from("docs")
+            .select("path,data", { count: "exact" })
+            .order("path")
+            .range(linhas.length, linhas.length + POR_PEDIDO - 1),
+        );
+        linhas.push(...data);
+        const acabou =
+          typeof count === "number" ? linhas.length >= count : data.length < POR_PEDIDO;
+        if (acabou || !data.length) return linhas;
+      }
+    };
     const load = () =>
       (lendo ||= (async () => {
-        const { data, error } = await sb.from("docs").select("path,data");
-        if (error) throw error;
+        const data = await lerTudo();
         cache = {};
         data.forEach((r) => (cache[r.path] = r.data));
         loaded = true;
@@ -3289,17 +3361,48 @@
     const RELER_DEPOIS_DE = 60000;
     const reload = () =>
       Date.now() - lidoEm < RELER_DEPOIS_DE ? lendo || Promise.resolve() : load();
+    /* O status do menu diz a verdade: sem conexão ou com o login vencido, nada que for salvo vai para o banco.
+       Com o login vencido, tenta renovar uma vez antes de desistir. Quando volta a funcionar, volta o normal. */
+    // Pelo código da resposta: 401 é login vencido; sem resposta nenhuma é falta de internet; o resto é o banco.
+    const motivoDaFalha = (r) =>
+      r.status === 401 || /^PGRST30/.test(r.error.code || "") || /jwt/i.test(r.error.message || "")
+        ? "login"
+        : !r.status
+          ? "rede"
+          : "servidor";
+    let falhando = null;
+    const mostraEstado = (motivo) => {
+      if (motivo === falhando) return;
+      falhando = motivo;
+      mostraFalhaDosDados(motivo);
+    };
+    const comLogin = async (pedido) => {
+      let r = await pedido();
+      if (r.error && motivoDaFalha(r) === "login") {
+        const renovou = await sb.auth.refreshSession().then(
+          (x) => !x.error,
+          () => false,
+        );
+        if (renovou) r = await pedido();
+      }
+      if (r.error) {
+        mostraEstado(motivoDaFalha(r));
+        throw r.error;
+      }
+      if (falhando) mostraEstado(null);
+      return r;
+    };
     const put = async (path, d) => {
-      const { error } = await sb
-        .from("docs")
-        .upsert({ user_id: uid, path, data: d, updated_at: new Date().toISOString() });
-      if (error) throw error;
+      await comLogin(() =>
+        sb
+          .from("docs")
+          .upsert({ user_id: uid, path, data: d, updated_at: new Date().toISOString() }),
+      );
       cache[path] = d;
       fire();
     };
     const del = async (path) => {
-      const { error } = await sb.from("docs").delete().eq("path", path);
-      if (error) throw error;
+      await comLogin(() => sb.from("docs").delete().eq("path", path));
       delete cache[path];
       fire();
     };
@@ -3310,6 +3413,7 @@
     return Object.assign(db, {
       load,
       reload,
+      semConexao: () => mostraEstado("rede"),
       all: () => Object.assign({}, cache),
       put,
       collection: (name) => ({
@@ -3612,7 +3716,13 @@
       try {
         await fn();
       } catch (e) {
-        el.textContent = "Não deu para desfazer agora. Tente de novo.";
+        // O botão fica, para dar para tentar de novo sem procurar onde.
+        el.textContent = "Não deu para desfazer agora. ";
+        b.textContent = "Tentar de novo";
+        b.disabled = false;
+        el.appendChild(b);
+        clearTimeout(el._t);
+        el._t = setTimeout(() => b.isConnected && b.remove(), ms);
       }
     };
     el.appendChild(b);
@@ -3820,6 +3930,21 @@
     delete rascunhos[S.cur];
     $("fmsg").textContent = "Voltou ao que está salvo.";
     render();
+  });
+  /* Fechar a aba (ou recarregar) com algo digitado e ainda não salvo: o navegador pergunta antes. Vale para os
+     números do Fechar o mês, as notas e um Registrar gasto começado. */
+  const temAlgoPorSalvar = () =>
+    Object.keys(rascunhos).length > 0 ||
+    Object.values(rascunhoDaNota).some(Boolean) ||
+    !!(
+      S.reg &&
+      !S.reg.editar &&
+      (String(S.reg.campos.valor || "").trim() || String(S.reg.campos.desc || "").trim())
+    );
+  addEventListener("beforeunload", (e) => {
+    if (!temAlgoPorSalvar()) return;
+    e.preventDefault();
+    e.returnValue = "";
   });
   /* Guardar, Resgatar e Dividir: o formulário abre no alto da Reserva. */
   let voltarPara = null; // o botão que abriu o formulário, para devolver o foco ao fechar
@@ -5648,7 +5773,9 @@
     try {
       for (const x of novos) {
         await S.db.doc("lancamentos/" + x.id).set(x.dados);
-        feitos.push(() => S.db.doc("lancamentos/" + x.id).delete());
+        feitos.push(
+          Object.assign(() => S.db.doc("lancamentos/" + x.id).delete(), { lancamento: true }),
+        );
       }
       for (const x of juntados) {
         await S.db.doc("lancamentos/" + x.id).set(x.depois);
@@ -5688,10 +5815,18 @@
         feitos.push(() => S.db.doc("config/regras").set({ lista: regrasAntes }));
       }
     } catch (e) {
-      // Nada pela metade: o que já tinha sido gravado volta.
-      for (const desfaz of feitos.reverse()) await desfaz().catch(() => {});
+      // Nada pela metade: o que já tinha sido gravado volta. Sem internet, nem isso dá: então a mensagem diz o que ficou.
+      let ficaram = 0,
+        ficouLancamento = 0;
+      for (const desfaz of feitos.reverse())
+        await desfaz().catch(() => {
+          ficaram++;
+          if (desfaz.lancamento) ficouLancamento++;
+        });
       A.salvando = false;
-      A.erro = "Não deu para gravar agora. Nada foi gravado: tente de novo.";
+      A.erro = !ficaram
+        ? "Não deu para gravar agora. Nada foi gravado: tente de novo."
+        : `Não deu para gravar tudo. Parte já entrou${ficouLancamento ? ` (${ficouLancamento} de ${novos.length} ${novos.length === 1 ? "lançamento" : "lançamentos"})` : ""} e não deu para tirar. Tente de novo: o que já entrou não se repete.`;
       arquivosPainel();
       return;
     }
@@ -6043,13 +6178,14 @@
     ok: ["Registro desfeito", "O gasto saiu dos lançamentos."],
     erro: ["Não deu para desfazer agora", "Tente apagar o gasto na lista de lançamentos."],
   };
-  function mostraDesfazer(titulo, detalhe, fn, depois = DEPOIS_DO_REGISTRO) {
+  /* erro: a barra fica coral, com o ícone de alerta. Com fn, o botão vira "Tentar de novo" (o mesmo desfazer). */
+  function mostraDesfazer(titulo, detalhe, fn, depois = DEPOIS_DO_REGISTRO, erro = false) {
     const el = $("regmsg");
     clearTimeout(tempoDoDesfazer);
     el.innerHTML =
-      `<div class="desfazer desfazer--flutuante" style="--duracao: 10s"><span class="desfazer__icone">${icone("circle-check")}</span><span class="desfazer__texto"><span class="desfazer__titulo">${esc(titulo)}</span><span class="desfazer__detalhe">${esc(detalhe)}</span></span>` +
+      `<div class="desfazer desfazer--flutuante${erro ? " desfazer--erro" : ""}" style="--duracao: 10s"><span class="desfazer__icone">${icone(erro ? "circle-alert" : "circle-check")}</span><span class="desfazer__texto"><span class="desfazer__titulo">${esc(titulo)}</span><span class="desfazer__detalhe">${esc(detalhe)}</span></span>` +
       (fn
-        ? `<button type="button" class="botao desfazer__acao" data-reg-desfazer>${icone("undo-2")}Desfazer</button><button type="button" class="botao botao--icone desfazer__fechar" data-reg-fechar-aviso aria-label="Fechar" title="Fechar">${icone("x")}</button><span class="desfazer__tempo" aria-hidden="true"></span>`
+        ? `<button type="button" class="botao desfazer__acao" data-reg-desfazer>${icone("undo-2")}${erro ? "Tentar de novo" : "Desfazer"}</button><button type="button" class="botao botao--icone desfazer__fechar" data-reg-fechar-aviso aria-label="Fechar" title="Fechar">${icone("x")}</button><span class="desfazer__tempo" aria-hidden="true"></span>`
         : "") +
       `</div>`;
     el.desfazer = fn;
@@ -6099,6 +6235,9 @@
       return mostraDesfazer(
         "Não deu para dispensar agora",
         "Verifique a conexão e tente outra vez.",
+        null,
+        undefined,
+        true,
       );
     }
     $("inicio-mes-t").focus?.();
@@ -6150,6 +6289,9 @@
       mostraDesfazer(
         esconder ? "Não deu para dispensar agora" : "Não deu para mostrar de novo agora",
         "Verifique a conexão e tente outra vez.",
+        null,
+        undefined,
+        true,
       );
       return;
     }
@@ -6190,7 +6332,7 @@
         await fn();
         mostraDesfazer(...depois.ok);
       } catch (err) {
-        mostraDesfazer(...depois.erro);
+        mostraDesfazer(...depois.erro, fn, depois, true);
       }
       return;
     }
@@ -7560,6 +7702,9 @@
     }, err);
     db.load().catch(err);
     addEventListener("focus", () => db.reload().catch(() => {}));
+    // Sem internet, o status avisa na hora. Quando ela volta, lê de novo (e o status volta ao normal).
+    addEventListener("offline", () => db.semConexao());
+    addEventListener("online", () => db.load().catch(() => {}));
   })().catch(() => {
     $("sync").textContent = "Não foi possível ler os dados agora.";
   });

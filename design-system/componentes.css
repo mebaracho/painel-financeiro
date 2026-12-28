@@ -804,6 +804,8 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
    role="status": quem usa leitor de tela ouve a mensagem.
    desfazer--flutuante: presa embaixo da tela (bom no celular).
    desfazer--parado: a linha do tempo fica parada em --resta (0 a 1).
+   desfazer--erro: quando o desfazer não deu certo. Coral, com o ícone de alerta,
+   e o botão vira "Tentar de novo" para a pessoa não ficar sem saída.
    =================================================================== */
 .desfazer { --duracao: 6s; --resta: 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: var(--espaco-3); width: min(100%, 580px); padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4); overflow: hidden; border: var(--borda-largura) solid var(--fill-rosa-borda); border-radius: var(--raio-bloco); background: var(--fill-rosa); color: var(--fill-rosa-texto); box-shadow: var(--sombra-flutuante); }
 .desfazer__icone { flex: none; display: grid; place-items: center; width: var(--icone-grande); height: var(--icone-grande); }
@@ -826,6 +828,10 @@ b.valor, strong.valor { font-weight: var(--peso-forte); }
   .desfazer__fechar { grid-column: 3; grid-row: 1; }
   .desfazer__acao { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; }
 }
+.desfazer--erro { border-color: var(--perigo-borda); background: var(--perigo-fundo); color: var(--perigo-texto); }
+.desfazer--erro .desfazer__tempo { background: var(--perigo-borda); }
+.desfazer--erro .desfazer__acao { --b-fundo: var(--perigo-acao); --b-hover: var(--perigo-acao-hover); --b-borda: var(--perigo-acao); --b-texto: var(--texto-sobre-acao); }
+.desfazer--erro .desfazer__fechar { --b-texto: var(--perigo-texto); --b-hover: var(--fill-coral-hover); }
 .desfazer--flutuante { position: fixed; left: 50%; bottom: var(--espaco-4); transform: translateX(-50%); z-index: 10; width: min(580px, calc(100% - var(--espaco-6))); }
 @media (prefers-reduced-motion: reduce) { .desfazer__tempo { display: none; } }
 
