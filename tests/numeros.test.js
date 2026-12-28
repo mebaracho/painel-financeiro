@@ -119,7 +119,7 @@ describe("fatura e CSV nos números do mês", () => {
       const N = await numeros(page, "novembro de 2026");
       assert.match(N, /Inter · Conta: Pix e débito R\$ 180,00 R\$ 200,00/, "sem o pagamento da fatura e sem a transferência");
       assert.match(N, /Inter · Saldo no fim −\u2060R\$ 1\.030,00 sem valor/);
-      assert.match(N, /Outras \(reserva, família\) R\$ 500,00 R\$ 100,00/);
+      assert.match(N, /Outras \(família, presentes\) R\$ 500,00 R\$ 100,00/);
       await page.selectOption("[data-arq-entrada]", "reembolso");
       assert.equal(await page.locator("[data-arq-entrada]").inputValue(), "reembolso");
       assert.ok(await page.locator("[data-arq-entrada]").evaluate((el) => el === document.activeElement), "o foco fica no seletor");
@@ -132,6 +132,36 @@ describe("fatura e CSV nos números do mês", () => {
       assert.deepEqual([novembro.interConta, novembro.saldoInter, novembro.reembolso, novembro.outras], [180, -1030, 500, 100]);
       assert.deepEqual(novembro.bancos, { reembolso: "inter" });
       assert.deepEqual(valoresGravados["config/entradas"], { lista: [{ chave: "pix recebido pessoa inventada", tipo: "reembolso" }] });
+    }));
+
+  it("a caixinha do Inter fica fora do resultado e vai para Guardado e Resgatado no mês", () =>
+    comPagina({}, async ({ page, valoresGravados }) => {
+      // A reserva fica na caixinha do Inter (decidido pela Madu): guardar e resgatar não são gasto nem entrada.
+      const csv = [
+        "Extrato Conta Corrente ",
+        "Período ;01/11/2026 a 30/11/2026",
+        "",
+        "Data Lançamento;Histórico;Descrição;Valor;Saldo",
+        "03/11/2026;Pix recebido;Pessoa Inventada;500,00;500,00",
+        "05/11/2026;Pix enviado ;Clinica Exemplo Ltda;-180,00;320,00",
+        "10/11/2026;Aplicação;Caixinha Viagem;-200,00;120,00",
+        "20/11/2026;Resgate;Caixinha Viagem;50,00;170,00",
+      ].join("\n");
+      await page.click(".mes__acoes [data-arquivos]");
+      await page.setInputFiles("#arq-input", [{ name: "extrato-inter.csv", mimeType: "text/csv", buffer: Buffer.from(csv) }]);
+      await ate(() => page.locator('#arquivos .selo:has-text("Lendo")').count().then((c) => c === 0));
+      await page.click("[data-arq-continuar]");
+      const c = await texto(page, "#arquivos .painel__corpo");
+      assert.match(c, /2 movimentos da caixinha \(R\$ 250,00\) ficam de fora: são a reserva\. Entram em Guardado e Resgatado no mês\./);
+      const N = await numeros(page, "novembro de 2026");
+      assert.match(N, /Inter · Conta: Pix e débito R\$ 180,00 R\$ 200,00/, "guardar na caixinha não é gasto");
+      assert.match(N, /Outras \(família, presentes\) R\$ 500,00 R\$ 100,00/, "resgatar não é entrada");
+      assert.match(N, /Reserva · Guardado no mês R\$ 200,00/);
+      assert.match(N, /Reserva · Resgatado no mês R\$ 50,00/);
+      await page.click("[data-arq-gravar]");
+      await ate(() => !!valoresGravados["meses/2026-11"]);
+      const novembro = valoresGravados["meses/2026-11"];
+      assert.deepEqual([novembro.interConta, novembro.aplicado, novembro.resgate, novembro.outras], [180, 200, 50, 500]);
     }));
 
   it("a escolha lembrada já vem marcada, e Não contar deixa a entrada fora dos números", () =>
