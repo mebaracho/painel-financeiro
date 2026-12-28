@@ -35,6 +35,8 @@ section{scroll-margin-top:var(--espaco-5)}
 [hidden]{display:none!important}
 body.out [data-view],body.out .navegacao{display:none}
 #gate{margin-bottom:var(--espaco-2)}
+/* Aviso de que nada está sendo salvo (sem conexão, banco sem resposta, login vencido): em cima de qualquer tela */
+#falha-dados{margin-bottom:var(--espaco-4)}
 .secao-atualizar{margin-top:var(--espaco-5);scroll-margin-top:var(--espaco-4)}
 /* No celular, o menu fica preso embaixo. O espaço dele fica livre no fim da página e na rolagem do foco:
    assim o Tab nunca para num controle escondido atrás do menu. */

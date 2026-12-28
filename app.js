@@ -3257,6 +3257,48 @@
     el.textContent = mesPorExtenso(S.cur);
   const live = () => S.db && S.ready;
   // ---- dados no Supabase: tabela docs(user_id, path, data) com acesso só do próprio usuário
+  /* Quando nada está sendo salvo, o status do menu diz o motivo em poucas palavras e um aviso em cima da tela
+     diz o que fazer. Some sozinho quando o banco volta a responder. */
+  const ESTADO_DOS_DADOS = {
+    ok: "Dados sincronizados",
+    rede: "Sem conexão",
+    servidor: "Banco sem resposta",
+    login: "Login vencido",
+  };
+  const FALHA_DOS_DADOS = {
+    rede: [
+      "aviso",
+      "triangle-alert",
+      "Atenção:",
+      "Sem conexão com a internet.",
+      "O que você salvar agora não vai para o banco. Quando a internet voltar, salve de novo.",
+    ],
+    servidor: [
+      "aviso",
+      "triangle-alert",
+      "Atenção:",
+      "O banco não respondeu.",
+      "O que você salvou agora pode não ter ido. Tente de novo daqui a pouco.",
+    ],
+    login: [
+      "perigo",
+      "octagon-alert",
+      "Grave:",
+      "Seu login venceu.",
+      "O que você salvar agora não vai para o banco. Copie o que digitou e entre de novo.",
+    ],
+  };
+  function mostraFalhaDosDados(motivo) {
+    $("sync").textContent = ESTADO_DOS_DADOS[motivo || "ok"];
+    const el = $("falha-dados");
+    el.hidden = !motivo;
+    if (!motivo) return (el.innerHTML = "");
+    const [tipo, ic, nivel, titulo, texto] = FALHA_DOS_DADOS[motivo];
+    el.innerHTML = `<div class="aviso aviso--${tipo}" role="alert">${icone(ic, "aviso__icone")}<div class="aviso__corpo"><p class="aviso__titulo"><span class="aviso__nivel">${nivel}</span> ${titulo}</p><p class="aviso__texto">${texto}</p>${motivo === "login" ? '<div class="aviso__acoes"><button type="button" class="botao" data-entrar-de-novo>Sair e entrar de novo</button></div>' : ""}</div></div>`;
+  }
+  $("falha-dados").addEventListener("click", (e) => {
+    if (e.target.closest("[data-entrar-de-novo]")) $("logout").click();
+  });
   function mkdb(sb, uid) {
     let cache = {},
       loaded = false,
@@ -3281,12 +3323,13 @@
     const lerTudo = async () => {
       const linhas = [];
       for (;;) {
-        const { data, error, count } = await sb
-          .from("docs")
-          .select("path,data", { count: "exact" })
-          .order("path")
-          .range(linhas.length, linhas.length + POR_PEDIDO - 1);
-        if (error) throw error;
+        const { data, count } = await comLogin(() =>
+          sb
+            .from("docs")
+            .select("path,data", { count: "exact" })
+            .order("path")
+            .range(linhas.length, linhas.length + POR_PEDIDO - 1),
+        );
         linhas.push(...data);
         const acabou =
           typeof count === "number" ? linhas.length >= count : data.length < POR_PEDIDO;
@@ -3306,17 +3349,48 @@
     const RELER_DEPOIS_DE = 60000;
     const reload = () =>
       Date.now() - lidoEm < RELER_DEPOIS_DE ? lendo || Promise.resolve() : load();
+    /* O status do menu diz a verdade: sem conexão ou com o login vencido, nada que for salvo vai para o banco.
+       Com o login vencido, tenta renovar uma vez antes de desistir. Quando volta a funcionar, volta o normal. */
+    // Pelo código da resposta: 401 é login vencido; sem resposta nenhuma é falta de internet; o resto é o banco.
+    const motivoDaFalha = (r) =>
+      r.status === 401 || /^PGRST30/.test(r.error.code || "") || /jwt/i.test(r.error.message || "")
+        ? "login"
+        : !r.status
+          ? "rede"
+          : "servidor";
+    let falhando = null;
+    const mostraEstado = (motivo) => {
+      if (motivo === falhando) return;
+      falhando = motivo;
+      mostraFalhaDosDados(motivo);
+    };
+    const comLogin = async (pedido) => {
+      let r = await pedido();
+      if (r.error && motivoDaFalha(r) === "login") {
+        const renovou = await sb.auth.refreshSession().then(
+          (x) => !x.error,
+          () => false,
+        );
+        if (renovou) r = await pedido();
+      }
+      if (r.error) {
+        mostraEstado(motivoDaFalha(r));
+        throw r.error;
+      }
+      if (falhando) mostraEstado(null);
+      return r;
+    };
     const put = async (path, d) => {
-      const { error } = await sb
-        .from("docs")
-        .upsert({ user_id: uid, path, data: d, updated_at: new Date().toISOString() });
-      if (error) throw error;
+      await comLogin(() =>
+        sb
+          .from("docs")
+          .upsert({ user_id: uid, path, data: d, updated_at: new Date().toISOString() }),
+      );
       cache[path] = d;
       fire();
     };
     const del = async (path) => {
-      const { error } = await sb.from("docs").delete().eq("path", path);
-      if (error) throw error;
+      await comLogin(() => sb.from("docs").delete().eq("path", path));
       delete cache[path];
       fire();
     };
@@ -3327,6 +3401,7 @@
     return Object.assign(db, {
       load,
       reload,
+      semConexao: () => mostraEstado("rede"),
       all: () => Object.assign({}, cache),
       put,
       collection: (name) => ({
@@ -7577,6 +7652,9 @@
     }, err);
     db.load().catch(err);
     addEventListener("focus", () => db.reload().catch(() => {}));
+    // Sem internet, o status avisa na hora. Quando ela volta, lê de novo (e o status volta ao normal).
+    addEventListener("offline", () => db.semConexao());
+    addEventListener("online", () => db.load().catch(() => {}));
   })().catch(() => {
     $("sync").textContent = "Não foi possível ler os dados agora.";
   });

@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { iniciarServidor, abrirNavegador, abrirPagina } = require("./helpers");
+const { iniciarServidor, abrirNavegador, abrirPagina, sessaoFalsa } = require("./helpers");
 const { docs, comLancamentos } = require("./dados");
 
 let servidor, url, navegador;
@@ -58,5 +58,81 @@ describe("mais de 1.000 registros", () => {
   it("com poucos registros, continua lendo uma vez só", () =>
     comPagina({ rota: "#/inicio" }, async ({ requisicoes }) => {
       assert.equal(requisicoes.filter((u) => u.includes("/rest/v1/docs")).length, 1);
+    }));
+});
+
+// Faz o banco responder do jeito pedido só nas gravações (as leituras seguem normais).
+const gravacoes = (page, responde) =>
+  page.route("**/*.supabase.co/rest/v1/docs**", (r) => (r.request().method() === "GET" ? r.fallback() : responde(r)));
+const json = (r, status, corpo) => r.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
+// Os erros que o próprio teste provoca não contam como erro da página.
+const semOsProvocados = (erros) => erros.splice(0, erros.length, ...erros.filter((e) => !/status of (400|401|500)|ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(e)));
+const status = (page) => page.innerText("#sync").then(limpa);
+const aviso = (page) => page.innerText("#falha-dados").then(limpa);
+
+describe("o status do menu diz a verdade", () => {
+  it("sem internet ao salvar, avisa; quando a internet volta, salva e volta ao normal", () =>
+    comPagina({ rota: "#/mes" }, async ({ page, erros }) => {
+      assert.equal(await status(page), "Dados sincronizados");
+      await gravacoes(page, (r) => r.abort("internetdisconnected"));
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => document.getElementById("sync").textContent === "Sem conexão");
+      assert.equal(await aviso(page), "Atenção: Sem conexão com a internet. O que você salvar agora não vai para o banco. Quando a internet voltar, salve de novo.");
+      assert.equal(await page.getAttribute("#falha-dados .aviso", "role"), "alert");
+      assert.equal(await page.inputValue("#mnota"), "Nota inventada nova", "o texto continua na tela");
+      await page.unroute("**/*.supabase.co/rest/v1/docs**");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => document.getElementById("sync").textContent === "Dados sincronizados");
+      assert.ok(await page.locator("#falha-dados").isHidden(), "o aviso some quando volta a salvar");
+      semOsProvocados(erros);
+    }));
+
+  it("avisa assim que o aparelho fica sem internet", () =>
+    comPagina({ rota: "#/inicio" }, async ({ page }) => {
+      await page.evaluate(() => dispatchEvent(new Event("offline")));
+      assert.equal(await status(page), "Sem conexão");
+      assert.ok(await page.locator("#falha-dados").isVisible());
+    }));
+
+  it("quando o banco dá erro, diz que o banco não respondeu (e não que falta internet)", () =>
+    comPagina({ rota: "#/mes" }, async ({ page, erros }) => {
+      await gravacoes(page, (r) => json(r, 500, { message: "falhou" }));
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => document.getElementById("sync").textContent === "Banco sem resposta");
+      assert.match(await aviso(page), /^Atenção: O banco não respondeu\. O que você salvou agora pode não ter ido\./);
+      semOsProvocados(erros);
+    }));
+
+  it("com o login vencido, renova sozinho e salva", () =>
+    comPagina({ rota: "#/mes" }, async ({ page, erros, valoresGravados }) => {
+      let recusou = false;
+      await page.route("**/auth/v1/token**", (r) => json(r, 200, sessaoFalsa()));
+      await gravacoes(page, (r) => {
+        if (recusou) return r.fallback();
+        recusou = true;
+        return json(r, 401, { code: "PGRST301", message: "JWT expired" });
+      });
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => /Desfazer/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(valoresGravados["meses/2026-12"].obs, "Nota inventada nova");
+      assert.equal(await status(page), "Dados sincronizados");
+      semOsProvocados(erros);
+    }));
+
+  it("se não der para renovar o login, diz o que fazer", () =>
+    comPagina({ rota: "#/mes" }, async ({ page, erros }) => {
+      await page.route("**/auth/v1/token**", (r) => json(r, 400, { error: "invalid_grant", error_description: "Refresh Token Not Found" }));
+      await gravacoes(page, (r) => json(r, 401, { code: "PGRST301", message: "JWT expired" }));
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => document.getElementById("sync").textContent === "Login vencido");
+      assert.equal(await aviso(page), "Grave: Seu login venceu. O que você salvar agora não vai para o banco. Copie o que digitou e entre de novo. Sair e entrar de novo");
+      // O botão do aviso sai da conta (e a página recarrega na tela de entrar).
+      const [saida] = await Promise.all([page.waitForRequest("**/auth/v1/logout**"), page.click("[data-entrar-de-novo]")]);
+      assert.ok(saida);
+      semOsProvocados(erros);
     }));
 });
