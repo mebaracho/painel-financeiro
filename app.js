@@ -3159,7 +3159,13 @@
       console.error(err);
       S.editandoDivisao = true;
       render();
-      mostraDesfazer("Não deu para salvar a divisão", "Confira a conexão e tente de novo.", null);
+      mostraDesfazer(
+        "Não deu para salvar a divisão",
+        "Confira a conexão e tente de novo.",
+        null,
+        undefined,
+        true,
+      );
     }
   });
   document.addEventListener("click", async (e) => {
@@ -3206,7 +3212,13 @@
       );
     } catch (err) {
       console.error(err);
-      mostraDesfazer("Não deu para marcar agora", "Confira a conexão e tente de novo.", null);
+      mostraDesfazer(
+        "Não deu para marcar agora",
+        "Confira a conexão e tente de novo.",
+        null,
+        undefined,
+        true,
+      );
     }
   });
   // Os seletores de mês (no Mês e no Fechar o mês) andam juntos: os dois mostram S.cur.
@@ -3704,7 +3716,13 @@
       try {
         await fn();
       } catch (e) {
-        el.textContent = "Não deu para desfazer agora. Tente de novo.";
+        // O botão fica, para dar para tentar de novo sem procurar onde.
+        el.textContent = "Não deu para desfazer agora. ";
+        b.textContent = "Tentar de novo";
+        b.disabled = false;
+        el.appendChild(b);
+        clearTimeout(el._t);
+        el._t = setTimeout(() => b.isConnected && b.remove(), ms);
       }
     };
     el.appendChild(b);
@@ -6160,13 +6178,14 @@
     ok: ["Registro desfeito", "O gasto saiu dos lançamentos."],
     erro: ["Não deu para desfazer agora", "Tente apagar o gasto na lista de lançamentos."],
   };
-  function mostraDesfazer(titulo, detalhe, fn, depois = DEPOIS_DO_REGISTRO) {
+  /* erro: a barra fica coral, com o ícone de alerta. Com fn, o botão vira "Tentar de novo" (o mesmo desfazer). */
+  function mostraDesfazer(titulo, detalhe, fn, depois = DEPOIS_DO_REGISTRO, erro = false) {
     const el = $("regmsg");
     clearTimeout(tempoDoDesfazer);
     el.innerHTML =
-      `<div class="desfazer desfazer--flutuante" style="--duracao: 10s"><span class="desfazer__icone">${icone("circle-check")}</span><span class="desfazer__texto"><span class="desfazer__titulo">${esc(titulo)}</span><span class="desfazer__detalhe">${esc(detalhe)}</span></span>` +
+      `<div class="desfazer desfazer--flutuante${erro ? " desfazer--erro" : ""}" style="--duracao: 10s"><span class="desfazer__icone">${icone(erro ? "circle-alert" : "circle-check")}</span><span class="desfazer__texto"><span class="desfazer__titulo">${esc(titulo)}</span><span class="desfazer__detalhe">${esc(detalhe)}</span></span>` +
       (fn
-        ? `<button type="button" class="botao desfazer__acao" data-reg-desfazer>${icone("undo-2")}Desfazer</button><button type="button" class="botao botao--icone desfazer__fechar" data-reg-fechar-aviso aria-label="Fechar" title="Fechar">${icone("x")}</button><span class="desfazer__tempo" aria-hidden="true"></span>`
+        ? `<button type="button" class="botao desfazer__acao" data-reg-desfazer>${icone("undo-2")}${erro ? "Tentar de novo" : "Desfazer"}</button><button type="button" class="botao botao--icone desfazer__fechar" data-reg-fechar-aviso aria-label="Fechar" title="Fechar">${icone("x")}</button><span class="desfazer__tempo" aria-hidden="true"></span>`
         : "") +
       `</div>`;
     el.desfazer = fn;
@@ -6216,6 +6235,9 @@
       return mostraDesfazer(
         "Não deu para dispensar agora",
         "Verifique a conexão e tente outra vez.",
+        null,
+        undefined,
+        true,
       );
     }
     $("inicio-mes-t").focus?.();
@@ -6267,6 +6289,9 @@
       mostraDesfazer(
         esconder ? "Não deu para dispensar agora" : "Não deu para mostrar de novo agora",
         "Verifique a conexão e tente outra vez.",
+        null,
+        undefined,
+        true,
       );
       return;
     }
@@ -6307,7 +6332,7 @@
         await fn();
         mostraDesfazer(...depois.ok);
       } catch (err) {
-        mostraDesfazer(...depois.erro);
+        mostraDesfazer(...depois.erro, fn, depois, true);
       }
       return;
     }

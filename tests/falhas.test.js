@@ -244,3 +244,44 @@ describe("fechar a aba com algo por salvar", () => {
       assert.equal(await pedeConfirmacao(page), false);
     }));
 });
+
+describe("Desfazer que não deu certo", () => {
+  it("nas notas, o botão fica como Tentar de novo, e tentar de novo desfaz", () =>
+    comPagina({ rota: "#/mes" }, async ({ page, erros, valoresGravados }) => {
+      const antes = docs["meses/2026-12"].obs;
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForSelector("#mnmsg [data-desfazer]");
+      await gravacoes(page, (r) => r.abort("internetdisconnected"));
+      await page.click("#mnmsg [data-desfazer]");
+      await page.waitForFunction(() => /Não deu para desfazer/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(limpa(await page.innerText("#mnmsg")), "Não deu para desfazer agora. Tentar de novo");
+      await page.unroute("**/*.supabase.co/rest/v1/docs**");
+      await page.click("#mnmsg [data-desfazer]");
+      await page.waitForFunction(() => /Voltou ao que era antes/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(valoresGravados["meses/2026-12"].obs, antes);
+      semOsProvocados(erros);
+    }));
+
+  it("na barra do Registrar gasto, fica coral com Tentar de novo, e tentar de novo desfaz", () =>
+    comPagina({ rota: "#/inicio" }, async ({ page, erros, apagados }) => {
+      await page.click("#iregistrar");
+      await page.fill("#g-valor", "64,00");
+      await page.fill("#g-desc", "Mercado");
+      for (let i = 0; i < 3; i++) await page.click("#registrar [type=submit]");
+      await page.waitForSelector("#regmsg [data-reg-desfazer]");
+      assert.ok(!(await page.locator("#regmsg .desfazer--erro").count()));
+      await gravacoes(page, (r) => r.abort("internetdisconnected"));
+      await page.click("#regmsg [data-reg-desfazer]");
+      await page.waitForSelector("#regmsg .desfazer--erro");
+      assert.match(limpa(await page.innerText("#regmsg")), /^Não deu para desfazer agora .* Tentar de novo$/);
+      // O ícone é o de alerta (o círculo com a exclamação), não o visto de sucesso.
+      assert.equal(await page.locator('#regmsg .desfazer__icone line[y1="8"]').count(), 1);
+      await page.unroute("**/*.supabase.co/rest/v1/docs**");
+      await page.click("#regmsg [data-reg-desfazer]");
+      await page.waitForFunction(() => /Registro desfeito/.test(document.getElementById("regmsg").textContent));
+      assert.equal(apagados.filter((p) => p.startsWith("lancamentos/")).length, 1);
+      assert.ok(!(await page.locator("#regmsg .desfazer--erro").count()));
+      semOsProvocados(erros);
+    }));
+});
