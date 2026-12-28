@@ -28,6 +28,23 @@ const abrirNavegador = () => chromium.launch({ channel: process.env.NAVEGADOR ||
 
 const base64url = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 
+// Como o Supabase de verdade: no máximo 1.000 linhas por pedido (o resto é cortado sem erro), em ordem de path
+// quando pedido, com offset e limit, e o total em content-range quando o pedido traz Prefer: count=exact.
+const MAXIMO_POR_PEDIDO = 1000;
+function lerComoOSupabase(rota_, docs) {
+  const req = rota_.request(),
+    q = new URL(req.url()).searchParams;
+  let linhas = Object.entries(docs).map(([path, data]) => ({ path, data }));
+  if (/path\.asc/.test(q.get("order") || "")) linhas.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const total = linhas.length,
+    de = +q.get("offset") || 0,
+    quantas = Math.min(q.has("limit") ? +q.get("limit") : Infinity, MAXIMO_POR_PEDIDO);
+  linhas = linhas.slice(de, de + quantas);
+  const headers = { "access-control-expose-headers": "content-range" };
+  headers["content-range"] = (linhas.length ? `${de}-${de + linhas.length - 1}` : "*") + (/count=exact/.test(req.headers()["prefer"] || "") ? `/${total}` : "/*");
+  return rota_.fulfill({ status: 200, contentType: "application/json", headers, body: JSON.stringify(linhas) });
+}
+
 /** Chave de login falsa, só para o painel achar que há alguém logada. */
 function sessaoFalsa() {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -66,7 +83,7 @@ async function abrirPagina(navegador, url, { logada = true, viaLink = false, doc
     const json = (status, corpo) => rota_.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
     if (req.url().includes("/auth/v1/user")) return json(200, sessaoFalsa().user);
     if (!req.url().includes("/rest/v1/docs")) return json(200, {});
-    if (req.method() === "GET") return json(200, Object.entries(docs).map(([path, data]) => ({ path, data })));
+    if (req.method() === "GET") return lerComoOSupabase(rota_, docs);
     if (req.method() === "DELETE") {
       apagados.push(decodeURIComponent((req.url().match(/path=eq\.([^&]+)/) || [])[1] || ""));
       return json(204, []);

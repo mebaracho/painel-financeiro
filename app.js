@@ -3275,10 +3275,27 @@
         }
       }
     };
+    /* O Supabase entrega no máximo 1.000 linhas por pedido e corta o resto sem avisar. Então a leitura vai em
+       partes, em ordem de path, até chegar ao total que ele informa. Com até 1.000 registros, é um pedido só. */
+    const POR_PEDIDO = 1000;
+    const lerTudo = async () => {
+      const linhas = [];
+      for (;;) {
+        const { data, error, count } = await sb
+          .from("docs")
+          .select("path,data", { count: "exact" })
+          .order("path")
+          .range(linhas.length, linhas.length + POR_PEDIDO - 1);
+        if (error) throw error;
+        linhas.push(...data);
+        const acabou =
+          typeof count === "number" ? linhas.length >= count : data.length < POR_PEDIDO;
+        if (acabou || !data.length) return linhas;
+      }
+    };
     const load = () =>
       (lendo ||= (async () => {
-        const { data, error } = await sb.from("docs").select("path,data");
-        if (error) throw error;
+        const data = await lerTudo();
         cache = {};
         data.forEach((r) => (cache[r.path] = r.data));
         loaded = true;
