@@ -195,3 +195,52 @@ describe("Gravar do Atualizar dados quando a internet cai no meio", () => {
       semOsProvocados(erros);
     }));
 });
+
+describe("fechar a aba com algo por salvar", () => {
+  /* Pergunta se o site pede para o navegador confirmar antes de sair (o evento beforeunload cancelado).
+     O navegador sem janela dos testes não mostra a caixa de confirmação; o navegador de verdade mostra. */
+  const pedeConfirmacao = (page) =>
+    page.evaluate(() => {
+      const e = new Event("beforeunload", { cancelable: true });
+      dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+
+  it("pede confirmação quando há nota escrita e não salva", () =>
+    comPagina({ rota: "#/mes" }, async ({ page }) => {
+      await page.fill("#mnota", "Nota inventada nova");
+      assert.equal(await pedeConfirmacao(page), true);
+    }));
+
+  it("pede confirmação quando há números do Fechar o mês não salvos", () =>
+    comPagina({ rota: "#/fechar" }, async ({ page }) => {
+      await page.fill("#f_santander", "1500");
+      assert.equal(await pedeConfirmacao(page), true);
+    }));
+
+  it("pede confirmação quando um Registrar gasto foi começado", () =>
+    comPagina({ rota: "#/inicio" }, async ({ page }) => {
+      await page.click("#iregistrar");
+      await page.fill("#g-valor", "64,00");
+      assert.equal(await pedeConfirmacao(page), true);
+    }));
+
+  it("não pede nada quando está tudo salvo, nem com o Registrar gasto aberto e vazio", () =>
+    comPagina({ rota: "#/inicio" }, async ({ page }) => {
+      assert.equal(await pedeConfirmacao(page), false);
+      await page.click("#iregistrar");
+      assert.equal(await pedeConfirmacao(page), false);
+    }));
+
+  it("depois de salvar a nota, ou de descartar os números do mês, não pede mais", () =>
+    comPagina({ rota: "#/mes" }, async ({ page }) => {
+      await page.fill("#mnota", "Nota inventada nova");
+      await page.click("#mnota-salvar");
+      await page.waitForFunction(() => /Desfazer/.test(document.getElementById("mnmsg").textContent));
+      assert.equal(await pedeConfirmacao(page), false);
+      await page.goto(url + "#/fechar");
+      await page.fill("#f_santander", "1500");
+      await page.click("#fdescartar");
+      assert.equal(await pedeConfirmacao(page), false);
+    }));
+});

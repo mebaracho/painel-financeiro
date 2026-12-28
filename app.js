@@ -3913,6 +3913,21 @@
     $("fmsg").textContent = "Voltou ao que está salvo.";
     render();
   });
+  /* Fechar a aba (ou recarregar) com algo digitado e ainda não salvo: o navegador pergunta antes. Vale para os
+     números do Fechar o mês, as notas e um Registrar gasto começado. */
+  const temAlgoPorSalvar = () =>
+    Object.keys(rascunhos).length > 0 ||
+    Object.values(rascunhoDaNota).some(Boolean) ||
+    !!(
+      S.reg &&
+      !S.reg.editar &&
+      (String(S.reg.campos.valor || "").trim() || String(S.reg.campos.desc || "").trim())
+    );
+  addEventListener("beforeunload", (e) => {
+    if (!temAlgoPorSalvar()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
   /* Guardar, Resgatar e Dividir: o formulário abre no alto da Reserva. */
   let voltarPara = null; // o botão que abriu o formulário, para devolver o foco ao fechar
   function abreReserva(tipo, origem) {
