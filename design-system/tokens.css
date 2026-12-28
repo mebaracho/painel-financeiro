@@ -357,6 +357,7 @@
 
   /* ---------- 6. Medidas fixas ---------- */
   --alvo-minimo: 44px;  /* nenhum alvo de toque menor que isto */
+  --barra-altura: 56px; /* itens do menu preso embaixo, no celular */
   --anel-foco: 3px;
   --borda-largura: 1.5px;
 
